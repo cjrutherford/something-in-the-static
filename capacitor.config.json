@@ -1,0 +1,23 @@
+{
+  "appId": "com.aetheria.vpet",
+  "appName": "Aetheria V-Pet Neo",
+  "webDir": "dist",
+  "bundledWebRuntime": false,
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1500,
+      "launchAutoHide": true,
+      "backgroundColor": "#07090e",
+      "androidSplashResourceName": "splash",
+      "androidScaleType": "CENTER_CROP",
+      "showSpinner": false
+    },
+    "StatusBar": {
+      "style": "DARK",
+      "backgroundColor": "#07090e"
+    }
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}

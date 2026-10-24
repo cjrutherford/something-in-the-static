@@ -1,0 +1,751 @@
+import { DungeonMap } from './dungeon_generator.js';
+import { sound } from './sound.js';
+import { autoSave } from './storage.js';
+import { ALL_SPECIES } from './creatures.js';
+
+// 5 Thematic Exploration Zones with Distinct Hazard Levels & Visual Themes
+export const EXPEDITION_ZONES = [
+  {
+    id: 'sunlit_plains',
+    name: 'Sunlit Plains',
+    element: 'EARTH',
+    description: 'Breezy grassy plains bathed in radiant solar daylight. Gentle foraging ground.',
+    difficulty: 1,
+    floorCount: 5,
+    wildEncounters: ['puffil', 'emberpup', 'scaleling', 'floraling'],
+    bossId: 'titancrag',
+    dropWeights: { meat: 35, energyBerry: 35, shards: 20, ancientRune: 10 }
+  },
+  {
+    id: 'ember_ridge',
+    name: 'Ember Ridge',
+    element: 'FIRE',
+    description: 'Volcanic crags and smoking fissures testing physical fortitude.',
+    difficulty: 2,
+    floorCount: 6,
+    wildEncounters: ['emberpup', 'pyrodrake', 'magmasaur', 'torchhound'],
+    bossId: 'volcanobeast',
+    dropWeights: { meat: 30, energyBerry: 25, shards: 30, ancientRune: 15 }
+  },
+  {
+    id: 'abyssal_reef',
+    name: 'Abyssal Reef',
+    element: 'WATER',
+    description: 'Submerged coral trenches pulsing with bioluminescent tides.',
+    difficulty: 3,
+    floorCount: 6,
+    wildEncounters: ['droplette', 'tidefin', 'craboroc', 'aerofin', 'abysswalker'],
+    bossId: 'tideleviathan',
+    dropWeights: { meat: 25, energyBerry: 25, shards: 30, ancientRune: 20 }
+  },
+  {
+    id: 'cyber_grid',
+    name: 'Cyber Grid',
+    element: 'CYBER',
+    description: 'Digital matrix highways constructed of neon flux pathways.',
+    difficulty: 4,
+    floorCount: 7,
+    wildEncounters: ['bitling', 'bytebug', 'voltstrike', 'gearjaw', 'photonwasp'],
+    bossId: 'dreadpanzer',
+    dropWeights: { meat: 20, energyBerry: 20, shards: 35, ancientRune: 25 }
+  },
+  {
+    id: 'void_nexus',
+    name: 'Void Nexus',
+    element: 'VOID',
+    description: 'Gravity-defying dimensional rift at the boundary of spacetime.',
+    difficulty: 5,
+    floorCount: 8,
+    wildEncounters: ['gloomkin', 'spookat', 'specterling', 'fangclaw', 'hellpup'],
+    bossId: 'chaoschimera',
+    dropWeights: { meat: 15, energyBerry: 15, shards: 40, ancientRune: 30 }
+  }
+];
+
+export const NODE_TYPES = {
+  FORAGE: { id: 'forage', name: 'Forage Glade', icon: '🌿', desc: 'Lush terrain with edible berries and herbs' },
+  SHRINE: { id: 'shrine', name: 'Ancient Shrine', icon: '🏛️', desc: 'Runic monument holding ancient relic blessings' },
+  MINE: { id: 'mine', name: 'Crystal Geode', icon: '💎', desc: 'Rich crystal deposit with elemental shards' },
+  CAMPFIRE: { id: 'campfire', name: 'Warm Campfire', icon: '⛺', desc: 'Rest site to restore energy and warm carrier eggs' },
+  BATTLE: { id: 'battle', name: 'Territorial Beast', icon: '⚔️', desc: 'Wild resident guarding the pathway' },
+  CHEST: { id: 'chest', name: 'Relic Cache', icon: '🎁', desc: 'Hidden chest containing ancient equipment and resources' },
+  BOSS: { id: 'boss', name: 'Zone Guardian', icon: '👑', desc: 'Colossal apex guardian blocking extraction' }
+};
+
+export class ExpeditionEngine {
+  constructor(pet, onEventCallback) {
+    this.pet = pet;
+    this.onEvent = onEventCallback || (() => {});
+    this.isStepping = false;
+
+    // Rogue-lite Dungeon Crawl State
+    this.inDungeonRun = false;
+    this.floorIndex = 0;
+    this.totalFloors = 5;
+    this.floorNodes = [];
+    this.selectedNodeIndex = 0;
+    this.activeNode = null;
+    this.lootCollected = { meat: 0, berries: 0, shards: 0, runes: 0 };
+    this.activeEncounter = null;
+    this.timingMinigame = null; // { progress: 0, speed: 0.05, targetMin: 0.4, targetMax: 0.6 }
+    
+    // Hardware accelerometer tracking
+    this.accelerometerActive = false;
+    this.lastAccelMagnitude = 9.8;
+    this.lastStepTimestamp = 0;
+  }
+
+  get currentZone() {
+    const idx = Math.max(0, Math.min(EXPEDITION_ZONES.length - 1, this.pet.currentZoneIndex || 0));
+    return EXPEDITION_ZONES[idx];
+  }
+
+  setZone(zoneIndex) {
+    if (zoneIndex >= 0 && zoneIndex < EXPEDITION_ZONES.length) {
+      this.pet.currentZoneIndex = zoneIndex;
+      this.inDungeonRun = false;
+      this.floorIndex = 0;
+      this.floorNodes = [];
+      this.activeNode = null;
+      this.activeEncounter = null;
+      autoSave(this.pet);
+      return true;
+    }
+    return false;
+  }
+
+  // Start a fresh rogue-lite expedition run
+  startDungeonRun() {
+    const zone = this.currentZone;
+    this.inDungeonRun = true;
+    this.floorIndex = 0;
+    this.totalFloors = zone.floorCount || 5;
+    this.lootCollected = { meat: 0, berries: 0, shards: 0, runes: 0, relics: 0 };
+    this.activeNode = null;
+    this.activeEncounter = null;
+    this.timingMinigame = null;
+    this.nodeResult = null;
+    this.dungeonMap = new DungeonMap(zone, this.floorIndex, this.totalFloors);
+    this.generateFloorNodes();
+    sound.select();
+    
+    const result = {
+      type: 'dungeon_start',
+      text: `🗺️ ENTERED ${zone.name.toUpperCase()} (Floor 1/${this.totalFloors})! Choose your route.`
+    };
+    this.onEvent(result);
+    return result;
+  }
+
+  // Generate 2-3 branching nodes for the current floor
+
+  // TOP-DOWN DUNGEON ROOM EXPLORATION
+  moveRoom(direction) {
+    if (!this.dungeonMap) return false;
+    const moved = this.dungeonMap.move(direction);
+    if (moved) {
+      sound.switchClick('medium');
+      const room = this.dungeonMap.getCurrentRoom();
+      const eventResult = {
+        type: 'room_entered',
+        room,
+        text: `Entered ${room.name} [${room.x},${room.y}]`
+      };
+      this.onEvent(eventResult);
+      return true;
+    }
+    return false;
+  }
+
+  interactCurrentRoom() {
+    if (!this.dungeonMap) return false;
+    const room = this.dungeonMap.getCurrentRoom();
+    if (!room || !room.entity || room.isCleared) return false;
+
+    const ent = room.entity;
+    // Map room type to node challenge
+    const fakeNode = {
+      type: ent.type,
+      name: ent.name,
+      icon: ent.icon,
+      danger: ent.isBoss ? 'HIGH' : 'MED',
+      reward: 'Tactile Rewards'
+    };
+
+    if (ent.type === 'forage') {
+      this.startTimingMinigame('forage');
+      return { type: 'timing_minigame', node: fakeNode, text: '🌿 SICKLE STRIKE: Tap in Green Zone!' };
+    }
+    if (ent.type === 'mine') {
+      this.startTimingMinigame('mine');
+      return { type: 'timing_minigame', node: fakeNode, text: '💎 RESONANCE PICK: Crack the core!' };
+    }
+    if (ent.type === 'shrine') {
+      this.startInteractivePuzzle('shrine');
+      return { type: 'puzzle_minigame', node: fakeNode, text: '🏛️ GLYPH HARMONY: Align the runes!' };
+    }
+    if (ent.type === 'chest') {
+      this.startInteractivePuzzle('chest');
+      return { type: 'puzzle_minigame', node: fakeNode, text: '🎁 ANCIENT TUMBLER: Pick the lock!' };
+    }
+    if (ent.type === 'campfire') {
+      this.startTimingMinigame('campfire');
+      return { type: 'timing_minigame', node: fakeNode, text: '⛺ EMBER BLOW: Stoke the embers!' };
+    }
+    if (ent.type === 'mystery') {
+      this.startInteractivePuzzle('mystery');
+      return { type: 'puzzle_minigame', node: fakeNode, text: '🌀 SPACETIME RIFT: Calibrate waves!' };
+    }
+    if (ent.type === 'fountain') {
+      this.startTimingMinigame('fountain');
+      return { type: 'timing_minigame', node: fakeNode, text: '⛲ CELESTIAL DEW: Intercept dew!' };
+    }
+    if (ent.type === 'battle' || ent.type === 'boss') {
+      return this.resolveBattleNode(ent.isBoss);
+    }
+    return null;
+  }
+
+  generateFloorNodes() {
+    const zone = this.currentZone;
+    const isFinalFloor = this.floorIndex >= this.totalFloors - 1;
+
+    if (isFinalFloor) {
+      this.floorNodes = [
+        {
+          id: 'node_boss',
+          type: 'boss',
+          name: `${zone.name} Guardian`,
+          icon: '👑',
+          desc: 'Defeat the zone guardian to extract with all collected loot!',
+          danger: 'HIGH',
+          reward: 'Massive Bond XP, Relic & Full Extraction'
+        }
+      ];
+      this.selectedNodeIndex = 0;
+      return;
+    }
+
+    const availablePool = ['forage', 'mine', 'campfire', 'battle', 'chest', 'shrine'];
+    const count = 3;
+    const nodes = [];
+
+    for (let i = 0; i < count; i++) {
+      const typeKey = availablePool[Math.floor(Math.random() * availablePool.length)];
+      const def = NODE_TYPES[typeKey.toUpperCase()] || NODE_TYPES.FORAGE;
+      nodes.push({
+        id: `node_${this.floorIndex}_${i}`,
+        type: def.id,
+        name: def.name,
+        icon: def.icon,
+        desc: def.desc,
+        danger: def.id === 'battle' ? 'MODERATE' : 'SAFE',
+        reward: def.id === 'mine' ? 'Shards' : def.id === 'forage' ? 'Nutrients' : 'Blessing'
+      });
+    }
+    this.floorNodes = nodes;
+    this.selectedNodeIndex = 0;
+  }
+
+  // Select and engage a node on the current floor
+  chooseNode(index) {
+    if (index < 0 || index >= this.floorNodes.length) return null;
+    this.selectedNodeIndex = index;
+    const node = this.floorNodes[index];
+    this.activeNode = node;
+    sound.click();
+
+    if (node.type === 'forage') {
+      // 1. Foraging: Timing Strike Mini-Game
+      this.startTimingMinigame('forage');
+      return { type: 'timing_minigame', node, text: '🌿 SICKLE STRIKE: Tap screen or [B] in the Green Zone!' };
+    }
+
+    if (node.type === 'mine') {
+      // 2. Mining: Dual-Needle Resonance Breaker
+      this.startTimingMinigame('mine');
+      return { type: 'timing_minigame', node, text: '💎 RESONANCE PICK: Crack the crystal fissure in the Golden Core!' };
+    }
+
+    if (node.type === 'shrine') {
+      // 3. Shrine: Celestial Glyph Alignment (Interactive 3-Glyph Sequence)
+      this.startInteractivePuzzle('shrine');
+      return { type: 'puzzle_minigame', node, text: '🏛️ GLYPH HARMONY: Align the glowing elemental runes!' };
+    }
+
+    if (node.type === 'chest') {
+      // 4. Chest: Lockpick Dial Tension
+      this.startInteractivePuzzle('chest');
+      return { type: 'puzzle_minigame', node, text: '🎁 ANCIENT TUMBLER: Crack the runic tumbler lock!' };
+    }
+
+    if (node.type === 'campfire') {
+      // 5. Campfire: Flame Kindling Breath Rhythm
+      this.startTimingMinigame('campfire');
+      return { type: 'timing_minigame', node, text: '⛺ EMBER BLOW: Stoke the fire at peak glow!' };
+    }
+
+    if (node.type === 'mystery') {
+      // 6. Void Rift: Quantum Dice Gamble / Calibration
+      this.startInteractivePuzzle('mystery');
+      return { type: 'puzzle_minigame', node, text: '🌀 SPACETIME RIFT: Stabilize the dimensional frequency!' };
+    }
+
+    if (node.type === 'fountain') {
+      // 7. Celestial Spring: Vitality Basin Catch
+      this.startTimingMinigame('fountain');
+      return { type: 'timing_minigame', node, text: '⛲ CELESTIAL SPRING: Catch the sparkling falling dew!' };
+    }
+
+    if (node.type === 'battle' || node.type === 'boss') {
+      return this.resolveBattleNode(node.type === 'boss');
+    }
+
+    return null;
+  }
+
+
+  // UNIQUE INTERACTIVE PUZZLE ENGINE (SHRINE, CHEST, VOID RIFT)
+  startInteractivePuzzle(type = 'shrine') {
+    if (type === 'shrine') {
+      // 3 Elemental Glyphs puzzle: Pick the resonant matching glyph
+      const glyphs = ['🔥 IGNIS', '💧 ABYSS', '🌿 TERRA', '⚡ VOLT'];
+      const target = glyphs[Math.floor(Math.random() * glyphs.length)];
+      const choices = [...glyphs].sort(() => 0.5 - Math.random());
+      this.activePuzzle = {
+        type: 'shrine',
+        title: '🏛️ ANCIENT RUNE TUNING',
+        prompt: `Tune resonance to align with: ${target}`,
+        target,
+        options: choices,
+        rewardMsg: 'Aligned sacred frequency!'
+      };
+    } else if (type === 'chest') {
+      // 3-Pin Tumbler Lock
+      const sweetSpot = 0.35 + Math.random() * 0.30;
+      this.activePuzzle = {
+        type: 'chest',
+        title: '🎁 RUNIC LOCKPICKING',
+        prompt: 'Tap to stop the tension dial inside the golden tumbler zone!',
+        position: 0.0,
+        direction: 1,
+        speed: 0.042,
+        targetMin: sweetSpot,
+        targetMax: sweetSpot + 0.18
+      };
+    } else if (type === 'mystery') {
+      // Quantum Rift Stabilizer
+      this.activePuzzle = {
+        type: 'mystery',
+        title: '🌀 RIFT FREQUENCY CALIBRATION',
+        prompt: 'Choose Rift Wave Phase: [ALPHA 432Hz] or [OMEGA 528Hz]',
+        options: ['[1] 🌌 ALPHA FLUX', '[2] ⚡ OMEGA SURGE']
+      };
+    }
+  }
+
+  solvePuzzleChoice(choiceIdx) {
+    if (!this.activePuzzle) return;
+    const p = this.activePuzzle;
+    this.activePuzzle = null;
+
+    if (p.type === 'shrine') {
+      const chosen = p.options[choiceIdx];
+      const isSuccess = chosen === p.target;
+      if (isSuccess) {
+        this.lootCollected.runes += 2;
+        this.lootCollected.shards += 3;
+        this.pet.inventory.ancientRunes = (this.pet.inventory.ancientRunes || 0) + 2;
+        this.pet.inventory.elementalShards = (this.pet.inventory.elementalShards || 0) + 3;
+        this.pet.discipline = Math.min(100, this.pet.discipline + 8);
+        this.pet.addBondXp(45);
+        this.showRewardCard('🏛️ PERFECT RUNE HARMONY!', `Resonance tuned to ${chosen} flawlessly!`, [
+          { name: 'Ancient Runes', count: 2, icon: '📜' },
+          { name: 'Elemental Shards', count: 3, icon: '💎' },
+          { name: 'Discipline', count: '+8%', icon: '🛡️' },
+          { name: 'Bond XP', count: '+45 XP', icon: '💖' }
+        ], true);
+        this.advanceFloor('🏛️ SHRINE HARMONIZED: Inscribed 2x Runes!');
+      } else {
+        this.lootCollected.runes += 1;
+        this.pet.inventory.ancientRunes = (this.pet.inventory.ancientRunes || 0) + 1;
+        this.showRewardCard('🏛️ PARTIAL HARMONY', `Minor static frequency. Recovered partial glyph.`, [
+          { name: 'Ancient Rune', count: 1, icon: '📜' }
+        ], false);
+        this.advanceFloor('🏛️ Shrine resonated with partial rune.');
+      }
+    } else if (p.type === 'mystery') {
+      const isMegaJackpot = Math.random() < 0.70;
+      if (isMegaJackpot) {
+        this.lootCollected.shards += 8;
+        this.lootCollected.runes += 2;
+        this.pet.inventory.elementalShards = (this.pet.inventory.elementalShards || 0) + 8;
+        this.pet.inventory.ancientRunes = (this.pet.inventory.ancientRunes || 0) + 2;
+        this.showRewardCard('🌀 QUANTUM STABILIZATION!', 'Rift collapsed into crystallized cosmic wealth!', [
+          { name: 'Elemental Shards', count: 8, icon: '💎' },
+          { name: 'Ancient Runes', count: 2, icon: '📜' },
+          { name: 'Bond XP', count: '+60 XP', icon: '💖' }
+        ], true);
+        this.advanceFloor('🌀 QUANTUM RIFT: Mined 8x Shards & 2x Runes!');
+      } else {
+        this.pet.happiness = Math.max(0, this.pet.happiness - 10);
+        this.showRewardCard('🌀 RIFT COLLAPSE', 'Subtle anti-matter wave rattled companion nerves (-10 Happiness)', [
+          { name: 'Happiness', count: '-10', icon: '💔' }
+        ], false);
+        this.advanceFloor('🌀 Rift vanished in faint ether.');
+      }
+    }
+  }
+
+  startTimingMinigame(mode = 'forage') {
+    this.timingMinigame = {
+      mode,
+      position: 0.0,
+      direction: 1,
+      speed: 0.035,
+      targetMin: 0.38,
+      targetMax: 0.62,
+      hits: 0,
+      requiredHits: 1
+    };
+  }
+
+  updateTimingMinigame() {
+    if (!this.timingMinigame) return;
+    this.timingMinigame.position += this.timingMinigame.speed * this.timingMinigame.direction;
+    if (this.timingMinigame.position >= 1.0) {
+      this.timingMinigame.position = 1.0;
+      this.timingMinigame.direction = -1;
+    } else if (this.timingMinigame.position <= 0.0) {
+      this.timingMinigame.position = 0.0;
+      this.timingMinigame.direction = 1;
+    }
+  }
+
+  pressTimingAction() {
+    if (!this.timingMinigame) return false;
+    const { position, targetMin, targetMax, mode } = this.timingMinigame;
+    const isSuccess = position >= targetMin && position <= targetMax;
+    this.timingMinigame = null;
+
+    if (isSuccess) {
+      if (mode === 'forage') {
+        this.lootCollected.meat += 2;
+        this.lootCollected.berries += 2;
+        this.pet.inventory.meat = (this.pet.inventory.meat || 0) + 2;
+        this.pet.inventory.energyBerries = (this.pet.inventory.energyBerries || 0) + 2;
+        this.showRewardCard('🌿 PERFECT HARVEST!', 'Flawless sickle cut yielded pristine provisions!', [
+          { name: 'Protein Meat', count: 2, icon: '🍖' },
+          { name: 'Energy Berries', count: 2, icon: '🫐' }
+        ], true);
+        this.advanceFloor('🌿 PERFECT HARVEST: Gathered 2x Meat & 2x Berries!');
+      } else if (mode === 'mine') {
+        this.lootCollected.shards += 4;
+        this.pet.inventory.elementalShards = (this.pet.inventory.elementalShards || 0) + 4;
+        this.showRewardCard('💎 CLEAN STRIKE!', 'Direct bullseye strike cracked the geode wide open!', [
+          { name: 'Elemental Shards', count: 4, icon: '💎' }
+        ], true);
+        this.advanceFloor('💎 CLEAN STRIKE: Mined 4x Elemental Shards!');
+      } else if (mode === 'campfire') {
+        this.pet.energy = Math.min(100, this.pet.energy + 45);
+        this.pet.happiness = Math.min(100, this.pet.happiness + 25);
+        const isEgg = this.pet.species.stageLevel === 0;
+        if (isEgg) {
+          this.pet.stageStartedTimestamp = Math.max(0, this.pet.stageStartedTimestamp - (60 * 60 * 1000));
+        }
+        this.showRewardCard('⛺ ROARING ROAST!', 'Perfect breath stoking ignited a warm hearth!', [
+          { name: 'Energy', count: '+45', icon: '⚡' },
+          { name: 'Happiness', count: '+25', icon: '💖' },
+          ...(isEgg ? [{ name: 'Egg Warmth', count: '+60 min', icon: '🥚' }] : [])
+        ], true);
+        this.advanceFloor('⛺ ROARING CAMPFIRE: Sizzling trail rations!');
+      } else if (mode === 'fountain') {
+        this.pet.energy = 100;
+        this.pet.isSick = false;
+        this.pet.happiness = Math.min(100, this.pet.happiness + 30);
+        this.showRewardCard('⛲ PERFECT DEW CATCH!', 'Caught pure pristine drop of revitalizing celestial nectar!', [
+          { name: 'Energy', count: '100% FULL', icon: '⚡' },
+          { name: 'Sickness', count: 'CLEANSED', icon: '💉' },
+          { name: 'Happiness', count: '+30', icon: '💖' }
+        ], true);
+        this.advanceFloor('⛲ CELESTIAL SPRING: Nectar caught!');
+      }
+      return true;
+    } else {
+      if (mode === 'forage') {
+        this.lootCollected.berries += 1;
+        this.pet.inventory.energyBerries = (this.pet.inventory.energyBerries || 0) + 1;
+        this.showRewardCard('🌿 GRAZED HARVEST', 'Off-center cut recovered basic wild berries.', [
+          { name: 'Energy Berries', count: 1, icon: '🫐' }
+        ], false);
+        this.advanceFloor('🌿 Partial harvest: Gathered 1x Berry.');
+      } else {
+        this.lootCollected.shards += 1;
+        this.pet.inventory.elementalShards = (this.pet.inventory.elementalShards || 0) + 1;
+        this.showRewardCard('💎 CHIPPED QUARRY', 'Glancing pick blow yielded a minor shard fragment.', [
+          { name: 'Elemental Shards', count: 1, icon: '💎' }
+        ], false);
+        this.advanceFloor('💎 Chipped stone: Recovered 1x Shard.');
+      }
+      return false;
+    }
+  }
+
+
+  showRewardCard(title, subtitle, items = [], isVictory = true) {
+    this.nodeResult = {
+      title,
+      subtitle,
+      items,
+      isVictory,
+      timestamp: Date.now()
+    };
+    if (isVictory) sound.victory();
+    else sound.cancel();
+  }
+
+  dismissRewardCard() {
+    this.nodeResult = null;
+    sound.select();
+  }
+
+  resolveMysteryNode() {
+    const isLucky = Math.random() < 0.65;
+    if (isLucky) {
+      this.lootCollected.shards += 6;
+      this.lootCollected.runes += 2;
+      this.pet.inventory.elementalShards = (this.pet.inventory.elementalShards || 0) + 6;
+      this.pet.inventory.ancientRunes = (this.pet.inventory.ancientRunes || 0) + 2;
+      this.showRewardCard('🌀 ANCIENT RIFT LOOTED!', 'Dimensional fracture surrendered lost treasures!', [
+        { name: 'Elemental Shards', count: 6, icon: '💎' },
+        { name: 'Ancient Runes', count: 2, icon: '📜' },
+        { name: 'Bond Experience', count: 50, icon: '💖' }
+      ], true);
+      this.advanceFloor('🌀 Dimensional Rift yielded 6x Shards & 2x Runes!');
+    } else {
+      this.pet.happiness = Math.max(0, this.pet.happiness - 15);
+      this.showRewardCard('🌀 UNSTABLE VOID SHOCK!', 'Spatial feedback jolted companion (-15 Happiness)', [
+        { name: 'Happiness Morale', count: -15, icon: '💔' }
+      ], false);
+      this.advanceFloor('🌀 Spacetime rift collapsed with shockwave.');
+    }
+  }
+
+  resolveFountainNode() {
+    this.pet.energy = 100;
+    this.pet.isSick = false;
+    this.pet.happiness = Math.min(100, this.pet.happiness + 25);
+    this.showRewardCard('⛲ CELESTIAL FOUNTAIN', 'Pure glowing waters cleansed companions sickness & vitals!', [
+      { name: 'Energy', count: '+100% MAX', icon: '⚡' },
+      { name: 'Status', count: 'SICKNESS CURED', icon: '💉' },
+      { name: 'Happiness', count: '+25', icon: '💖' }
+    ], true);
+    return this.advanceFloor('⛲ CELESTIAL FOUNTAIN: Restored full energy and cleansed sickness!');
+  }
+
+  resolveShrineNode() {
+    this.lootCollected.runes += 1;
+    this.pet.inventory.ancientRunes = (this.pet.inventory.ancientRunes || 0) + 1;
+    this.pet.discipline = Math.min(100, this.pet.discipline + 6);
+    this.pet.addBondXp(35);
+    this.showRewardCard('🏛️ SHRINE BLESSING', 'Primordial altar channeled ancient knowledge!', [
+      { name: 'Ancient Rune', count: 1, icon: '📜' },
+      { name: 'Discipline', count: '+6%', icon: '🛡️' },
+      { name: 'Bond XP', count: '+35 XP', icon: '💖' }
+    ], true);
+    return this.advanceFloor('🏛️ ANCIENT SHRINE: Primordial rune channeled!');
+  }
+
+  resolveCampfireNode() {
+    this.pet.energy = Math.min(100, this.pet.energy + 35);
+    this.pet.happiness = Math.min(100, this.pet.happiness + 20);
+    this.pet.addBondXp(25);
+    const isEgg = this.pet.species.stageLevel === 0;
+    if (isEgg) {
+      this.pet.stageStartedTimestamp = Math.max(0, this.pet.stageStartedTimestamp - (45 * 60 * 1000));
+    }
+    this.showRewardCard('⛺ WARM CAMPFIRE', 'Sheltered campsite warmed companion and roasted trail snacks!', [
+      { name: 'Energy Restored', count: '+35', icon: '⚡' },
+      { name: 'Happiness', count: '+20', icon: '💖' },
+      ...(isEgg ? [{ name: 'Egg Incubation', count: '+45 min warmth', icon: '🥚' }] : [])
+    ], true);
+    return this.advanceFloor('⛺ WARM CAMPFIRE: Rested by crackling embers!');
+  }
+
+  resolveChestNode() {
+    this.lootCollected.shards += 4;
+    this.lootCollected.runes += 1;
+    this.pet.inventory.elementalShards = (this.pet.inventory.elementalShards || 0) + 4;
+    this.pet.inventory.ancientRunes = (this.pet.inventory.ancientRunes || 0) + 1;
+    this.showRewardCard('🎁 RELIC LOCKBOX', 'Cracked open an ancient stone-bound chest!', [
+      { name: 'Elemental Shards', count: 4, icon: '💎' },
+      { name: 'Ancient Runes', count: 1, icon: '📜' }
+    ], true);
+    return this.advanceFloor('🎁 RELIC CACHE: Recovered 4x Shards & 1x Rune!');
+  }
+
+  resolveBattleNode(isBoss = false) {
+    const zone = this.currentZone;
+    let rivalId = 'pyrodrake';
+
+    if (isBoss) {
+      rivalId = zone.bossId || 'ignisrex';
+    } else {
+      const pool = zone.wildEncounters || ['puffil'];
+      rivalId = pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    const sp = ALL_SPECIES[rivalId] || ALL_SPECIES.pyrodrake;
+    this.activeEncounter = {
+      isBoss,
+      speciesKey: sp.id,
+      speciesName: isBoss ? `👑 ${sp.name} [BOSS]` : sp.name,
+      element: sp.element,
+      secondaryElement: sp.secondaryElement || null,
+      ability: sp.ability || 'Wild Fury',
+      hp: isBoss ? Math.floor(sp.maxHp * 1.25) : sp.maxHp,
+      maxHp: isBoss ? Math.floor(sp.maxHp * 1.25) : sp.maxHp,
+      atk: isBoss ? Math.floor(sp.atk * 1.15) : sp.atk,
+      def: sp.def,
+      spd: sp.spd,
+      specialMove: sp.specialMove || 'Primal Surge'
+    };
+
+    sound.callAlert();
+    const result = {
+      type: 'wild_choice',
+      encounter: this.activeEncounter,
+      text: isBoss
+        ? `👑 APEX GUARDIAN ${this.activeEncounter.speciesName} BLOCKS EXTRACTION!`
+        : `🐾 WILD ${this.activeEncounter.speciesName} APPEARED!`
+    };
+    this.onEvent(result);
+    return result;
+  }
+
+  befriendEncounter() {
+    if (!this.activeEncounter) return null;
+    const rival = this.activeEncounter;
+    this.activeEncounter = null;
+
+    if (rival.isBoss) {
+      sound.cancel();
+      const result = { type: 'boss_immune', text: '👑 The Zone Guardian cannot be pacified! You must duel!' };
+      this.onEvent(result);
+      return result;
+    }
+
+    // Cost 1 berry to befriend
+    if (this.pet.inventory.energyBerries >= 1) {
+      this.pet.inventory.energyBerries -= 1;
+      this.pet.addBondXp(40);
+      this.pet.discoveredSpecies[rival.speciesKey] = true;
+      sound.victory();
+      return this.advanceFloor(`🤝 Shared berries with ${rival.speciesName}! Logged in Codex & +40 Bond XP.`);
+    } else {
+      sound.cancel();
+      return this.advanceFloor(`🐾 ${rival.speciesName} growled and dashed away (no berries to offer).`);
+    }
+  }
+
+  fleeEncounter() {
+    if (!this.activeEncounter) return null;
+    const rival = this.activeEncounter;
+    this.activeEncounter = null;
+    sound.click();
+    return this.advanceFloor(`💨 Slipped away quietly from ${rival.speciesName}.`);
+  }
+
+  // Advance to next floor or complete extraction
+  advanceFloor(summaryText) {
+    this.activeNode = null;
+    this.floorIndex += 1;
+
+    if (this.floorIndex >= this.totalFloors) {
+      // Completed Expedition Run
+      this.inDungeonRun = false;
+      this.pet.stepsWalked = (this.pet.stepsWalked || 0) + 12;
+      this.pet.addBondXp(80);
+      autoSave(this.pet);
+      sound.victory();
+
+      this.showRewardCard('🏆 EXPEDITION EXTRACTED!', 'All floors traversed and guardian surpassed!', [
+        { name: 'Elemental Shards', count: this.lootCollected.shards, icon: '💎' },
+        { name: 'Ancient Runes', count: this.lootCollected.runes, icon: '📜' },
+        { name: 'Protein Meat', count: this.lootCollected.meat, icon: '🍖' },
+        { name: 'Energy Berries', count: this.lootCollected.berries, icon: '🫐' },
+        { name: 'Tamer Bond XP', count: '+80 XP', icon: '💖' }
+      ], true);
+      const result = {
+        type: 'extraction_complete',
+        loot: this.lootCollected,
+        text: `🏆 EXTRACTION SUCCESSFUL! Extracted with ${this.lootCollected.shards} Shards & ${this.lootCollected.runes} Runes! (+80 Bond XP)`
+      };
+      this.onEvent(result);
+      return result;
+    } else {
+      this.generateFloorNodes();
+      this.dungeonMap = new DungeonMap(this.currentZone, this.floorIndex, this.totalFloors);
+      autoSave(this.pet);
+      const result = {
+        type: 'floor_advanced',
+        floor: this.floorIndex + 1,
+        total: this.totalFloors,
+        text: `${summaryText} -> Floor ${this.floorIndex + 1}/${this.totalFloors}`
+      };
+      this.onEvent(result);
+      return result;
+    }
+  }
+
+  // HARDWARE ACCELEROMETER MOTION INTEGRATION
+  initAccelerometer() {
+    if (this.accelerometerActive) return;
+    if (typeof window !== 'undefined' && 'DeviceMotionEvent' in window) {
+      try {
+        window.addEventListener('devicemotion', (e) => this.handleDeviceMotion(e), true);
+        this.accelerometerActive = true;
+      } catch (err) {
+        console.warn('[Accelerometer] DeviceMotion listener failed:', err);
+      }
+    }
+  }
+
+  handleDeviceMotion(event) {
+    const acc = event.accelerationIncludingGravity || event.acceleration;
+    if (!acc) return;
+    const x = acc.x || 0;
+    const y = acc.y || 0;
+    const z = acc.z || 0;
+
+    const mag = Math.sqrt(x * x + y * y + z * z);
+    const delta = Math.abs(mag - this.lastAccelMagnitude);
+    this.lastAccelMagnitude = mag;
+
+    const now = Date.now();
+    // Peak threshold: typical human walking generates 10.5 - 13.5 m/s^2 spike with 350ms stride cadence
+    if (delta > 2.8 && now - this.lastStepTimestamp > 340) {
+      this.lastStepTimestamp = now;
+      this.registerHardwareStep();
+    }
+  }
+
+  registerHardwareStep() {
+    this.pet.stepsWalked = (this.pet.stepsWalked || 0) + 1;
+    this.pet.eggCarrierSteps = (this.pet.eggCarrierSteps || 0) + 1;
+
+    // Egg warmth acceleration
+    if (this.pet.species.stageLevel === 0) {
+      this.pet.stageStartedTimestamp = Math.max(0, this.pet.stageStartedTimestamp - (15 * 1000));
+    }
+
+    sound.click();
+    const result = {
+      type: 'accel_step',
+      totalSteps: this.pet.stepsWalked,
+      text: `👟 REAL STEP +1 (Total: ${this.pet.stepsWalked}) | Warmth +15s`
+    };
+    this.onEvent(result);
+    autoSave(this.pet);
+  }
+}
