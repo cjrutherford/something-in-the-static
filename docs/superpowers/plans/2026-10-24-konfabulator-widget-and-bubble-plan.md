@@ -31,10 +31,10 @@
   - `getContextualSpeech(pet, envSnapshot)`: returns live speech bubble text + icon based on hunger, poop, sickness, evolution readiness, or ambient curiosity.
   - `notifyTamerIfNeeded(pet, swRegistration)`: dispatches non-intrusive OS/PWA notification (with cooldown) when evolution epoch completes or vitals drop below critical threshold.
 
-- [ ] **Step 1: Write unit tests in `tests/telemetry.test.js` for `evaluateEnvironment` and `getContextualSpeech`**
-- [ ] **Step 2: Run tests to verify RED**
-- [ ] **Step 3: Implement `src/telemetry.js` with full browser/headless guards**
-- [ ] **Step 4: Run tests to verify GREEN**
+- [x] **Step 1: Write unit tests in `tests/telemetry.test.js` for `evaluateEnvironment` and `getContextualSpeech`**
+- [x] **Step 2: Run tests to verify RED**
+- [x] **Step 3: Implement `src/telemetry.js` with full browser/headless guards**
+- [x] **Step 4: Run tests to verify GREEN**
 
 ---
 
@@ -60,10 +60,10 @@
     - Renders an SVG circular progress ring around the orb (outer ring = Stage Epoch progress, inner glow = Satiety/Attention state) + live animated monster sprite canvas.
     - Tapping the bubble pops out a compact floating radial tray (`🍖 Feed`, `🧹 Clean`, `🏋️ Drill`, `💡 Sleep`, `🧬 Evolve`, `⛶ Expand`) without leaving the current view.
 
-- [ ] **Step 1: Write unit tests in `tests/widget.test.js` for mode transitions, magnetic edge-snap math, and radial action dispatching**
-- [ ] **Step 2: Run tests to verify RED**
-- [ ] **Step 3: Implement `src/widget.js` and add Konfabulator / Bubble / WCO styles in `src/style.css`**
-- [ ] **Step 4: Run tests to verify GREEN**
+- [x] **Step 1: Write unit tests in `tests/widget.test.js` for mode transitions, magnetic edge-snap math, and radial action dispatching**
+- [x] **Step 2: Run tests to verify RED**
+- [x] **Step 3: Implement `src/widget.js` and add Konfabulator / Bubble / WCO styles in `src/style.css`**
+- [x] **Step 4: Run tests to verify GREEN**
 
 ---
 
@@ -80,8 +80,8 @@
 - Updates `public/sw.js` to handle `notificationclick` actions (`feed`, `clean`, `open_bubble`) so tapping an Android/Desktop notification can feed or clean the pet directly.
 - Adds `android-bubble/AetheriaBubbleHelper.kt` + `capacitor.config.json` Bubble metadata configuration documenting and implementing Android 11+ `Notification.BubbleMetadata` (`setAutoExpandBubble`, `setSuppressNotification`, `PendingIntent` to `/?mode=bubble`) so building with Capacitor on Android produces a real OS-level Android Bubble overlay.
 
-- [ ] **Step 1: Update `public/manifest.json`, `public/sw.js`, and `capacitor.config.json`, and create `android-bubble/AetheriaBubbleHelper.kt`**
-- [ ] **Step 2: Verify JSON validity and Service Worker syntax**
+- [x] **Step 1: Update `public/manifest.json`, `public/sw.js`, and `capacitor.config.json`, and create `android-bubble/AetheriaBubbleHelper.kt`**
+- [x] **Step 2: Verify JSON validity and Service Worker syntax**
 
 ---
 
@@ -99,6 +99,6 @@
     2. **Borderless Always-On-Top Window** (one-click Document PiP floating window + Desktop WCO PWA install)
     3. **Android Bubble / Chat-Head Mode** (instant magnetic bubble mode + Android Bubble notification test trigger)
 
-- [ ] **Step 1: Wire `WidgetController`, `CompanionTelemetry`, the decluttered Mode Switcher, and the live Habitat Speech Bubble into `src/main.js`**
-- [ ] **Step 2: Run full test suite (`npm test`) and production build (`npm run build`)**
-- [ ] **Step 3: Verify Vite server is running and responsive on `http://localhost:5173/`**
+- [x] **Step 1: Wire `WidgetController`, `CompanionTelemetry`, the decluttered Mode Switcher, and the live Habitat Speech Bubble into `src/main.js`**
+- [x] **Step 2: Run full test suite (`npm test`) and production build (`npm run build`)**
+- [x] **Step 3: Verify Vite server is running and responsive on `http://localhost:5173/`**

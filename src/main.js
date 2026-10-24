@@ -24,13 +24,24 @@ import {
 } from './storage.js';
 import { ExpeditionEngine, EXPEDITION_ZONES } from './adventure.js';
 import { boutique, SHELL_THEMES, SCREEN_SHADERS, HABITAT_BIOMES } from './boutique.js';
+import { CompanionTelemetry, getContextualSpeech } from './telemetry.js';
+import { WidgetController, KONFAB_SKINS } from './widget.js';
 
-// Check if running in minimal pop-out companion mode via URL parameter
+// Check URL parameters for startup mode (`?mode=konfab`, `?mode=bubble`, or `?popout=minimal`)
 const urlParams = new URLSearchParams(window.location.search);
+const startupModeParam = urlParams.get('mode');
+const initialCareParam = urlParams.get('care');
 const isMinimalPopout = urlParams.get('popout') === 'minimal';
 if (isMinimalPopout) {
   document.body.classList.add('minimal-popout');
 }
+
+// Track deferred PWA installation prompt for borderless desktop widget install
+let deferredInstallPrompt = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+});
 
 // User-configurable Keymap
 let userKeyMap = getKeyMap();
@@ -54,7 +65,7 @@ let pet = new Pet(sanctuaryList[activeSlot]);
 window.pet = pet;
 boutique.applyActiveCosmetics();
 
-// Setup Fullscreen Stage DOM with Streamlined 2-Bar HUD, Glassmorphic DOM Panel Drawer & 6-Button Action Dock
+// Setup Fullscreen Stage DOM with Streamlined 2-Bar HUD, Glassmorphic DOM Panel Drawer, Habitat Companion Card & 6-Button Action Dock
 const app = document.querySelector('#app');
 app.innerHTML = `
 <div class="fullscreen-stage">
@@ -74,20 +85,30 @@ app.innerHTML = `
       <div class="pet-slots-bar" id="petSlotsBar"></div>
 
       <div class="top-right-deck">
-        <button class="action-pill-btn" id="btnTutorial" title="View Tutorial Dialog">🎓 TUTORIAL</button>
-        <button class="action-pill-btn" id="btnGuide" title="Interactive Tamer Field Manual">❓ GUIDE</button>
-        <button class="action-pill-btn" id="btnPopout" title="Open Minimal Desktop Companion Widget">🪟 POP OUT</button>
-        <button class="action-pill-btn" id="btnDock" title="Toggle Desktop Bottom Taskbar Dock Mode">📌 DOCK</button>
-        <button class="action-pill-btn" id="btnFullscreen" title="Toggle Fullscreen">⛶ FULL</button>
+        <button class="action-pill-btn" id="btnKonfabMode" title="Switch to Draggable Konfabulator Hardware Desklet" style="border-color: rgba(56, 189, 248, 0.55); color: #38bdf8;">📟 KONFAB WIDGET</button>
+        <button class="action-pill-btn" id="btnBubbleMode" title="Switch to Magnetic Edge-Snapping Mobile Bubble Orb" style="border-color: rgba(168, 85, 247, 0.55); color: #e9d5ff;">🫧 BUBBLE ORB</button>
+        <button class="action-pill-btn" id="btnFloatOnTop" title="Pop Out Always-On-Top Frameless OS Companion Window (Document PiP)" style="border-color: rgba(16, 185, 129, 0.55); color: #6ee7b7;">📌 FLOAT ON TOP</button>
+        <button class="action-pill-btn" id="btnWidgetHub" title="Borderless Desktop App & Android Floating Bubble Setup">📲 ANDROID / APP</button>
         <div class="action-pill-btn" id="prongPort" title="Tap to Link Prongs via WebRTC">🔗 PRONG</div>
         <button class="sfx-toggle-btn" id="soundToggle" title="Toggle Sound FX">🔊 SFX</button>
         <button class="sfx-toggle-btn" id="bgmToggle" title="Toggle Procedural 8-bit Ambient BGM">🎵 BGM: OFF</button>
       </div>
     </div>
 
-    <!-- LIVE VITALS & EPOCH TRAJECTORY STRIP -->
+    <!-- LIVE VITALS, HOST TELEMETRY & EPOCH TRAJECTORY STRIP -->
     <div class="live-vitals-strip" id="liveVitalsStrip"></div>
   </header>
+
+  <!-- ORGANIC HABITAT COMPANION CARD & LIVE SPEECH BUBBLE -->
+  <div class="habitat-companion-card" id="habitatCompanionCard">
+    <div class="companion-nameplate-pill" id="companionNameplatePill">
+      <span id="companionNameText">${pet.name}</span>
+      <span class="stage-chip" id="companionStageChip">${pet.species.stage}</span>
+    </div>
+    <div class="companion-speech-bubble" id="companionSpeechBubble">
+      ✨ Synchronizing with your device telemetry...
+    </div>
+  </div>
 
   <!-- CRISP HTML/CSS GLASSMORPHIC DRAWER PANEL (CARE, TRAIN, EXPLORE, EVOLVE, STATUS, SYSTEM) -->
   <section class="hud-panel-drawer" id="hudPanelDrawer" aria-live="polite"></section>
@@ -142,9 +163,10 @@ app.innerHTML = `
 <!-- TUTORIAL DIALOG CONTAINER -->
 <div id="tutorialContainer"></div>
 
-<!-- IN-GAME P2P PRONG MODAL CONTAINERS -->
+<!-- IN-GAME P2P PRONG & WIDGET HUB MODAL CONTAINERS -->
 <div id="prongModalContainer"></div>
 <div id="challengeModalContainer"></div>
+<div id="widgetHubModalContainer"></div>
 
 <!-- IN-GAME NOTIFICATION TOAST & CONFIRM MODALS -->
 <div class="hud-toast-banner" id="hudToast"></div>
@@ -153,6 +175,39 @@ app.innerHTML = `
 
 const canvas = document.getElementById('lcdCanvas');
 const renderer = new LCDRenderer(canvas);
+
+// Initialize Ambient Living Telemetry (Host Battery, Network, Circadian Symbiosis)
+const telemetry = new CompanionTelemetry({
+  onUpdate: () => {
+    updateCompanionCard();
+    updateLiveBars();
+  }
+});
+telemetry.init();
+
+// Initialize Konfabulator Desklet + Magnetic Mobile Bubble Controller
+const widgetCtrl = new WidgetController({
+  getPet: () => pet,
+  getTelemetry: () => telemetry.snapshot,
+  onAction: (actionId) => handleWidgetCareAction(actionId),
+  onModeChange: (newMode) => {
+    sound.switchClick('heavy');
+    if (newMode === 'konfab') {
+      showToast('📟 Konfabulator Desklet Active! Drag casing, click monster for Radial Wheel, or cycle skins.');
+    } else if (newMode === 'bubble') {
+      showToast('🫧 Magnetic Companion Bubble Active! Drag orb to screen edges or tap to expand care tray.');
+    } else {
+      showToast('🏛️ Full Sanctuary View Restored.');
+      setTimeout(handleResize, 40);
+    }
+  }
+});
+widgetCtrl.mountDOM(app);
+
+// Apply startup URL mode (`?mode=konfab` or `?mode=bubble`)
+if (startupModeParam === 'konfab' || startupModeParam === 'bubble') {
+  widgetCtrl.setMode(startupModeParam);
+}
 
 // UI Modes & Interactive View State
 let screenMode = 'room';
@@ -191,9 +246,114 @@ function getSpriteDataUrl(speciesId, element = 'FIRE') {
   return spriteThumbCache[key];
 }
 
+function updateCompanionCard() {
+  const card = document.getElementById('habitatCompanionCard');
+  const nameEl = document.getElementById('companionNameText');
+  const stageEl = document.getElementById('companionStageChip');
+  const speechEl = document.getElementById('companionSpeechBubble');
+  if (!card) return;
+
+  // Hide floating companion card when a full-screen mini-game or DOM drawer is open
+  const showCard = screenMode === 'room' && widgetCtrl.mode === 'sanctuary';
+  card.style.display = showCard ? 'flex' : 'none';
+
+  const speechObj = getContextualSpeech(pet, telemetry.snapshot);
+  if (nameEl) nameEl.textContent = `${pet.name} (${pet.species.name})`;
+  if (stageEl) stageEl.textContent = `${pet.species.stage} • ${speechObj.env.circadianLabel}`;
+  if (speechEl) {
+    speechEl.textContent = speechObj.line;
+    speechEl.classList.toggle('urgent', Boolean(speechObj.urgent));
+  }
+}
+
+function handleWidgetCareAction(actionId) {
+  if (actionId === 'feed_meat') {
+    if (pet.species.stageLevel === 0) {
+      pet.warmEgg();
+      sound.victory();
+      showToast('🔥 Warmed DigiEgg shell! (-15m Incubation Epoch)');
+    } else if (pet.feedMeat()) {
+      sound.eat();
+      showToast('🍖 Fed Protein Meat! (+30% Satiety, -10m Epoch)');
+    } else {
+      sound.cancel();
+      showToast('❌ Out of Protein Meat or pet is full!');
+    }
+  } else if (actionId === 'feed_berry') {
+    if (pet.species.stageLevel === 0) {
+      pet.warmEgg();
+      sound.victory();
+      showToast('🔥 Warmed DigiEgg shell! (-15m Incubation Epoch)');
+    } else if (pet.feedSnack()) {
+      sound.eat();
+      showToast('🍒 Fed Agility Berry! (+Energy & Happiness)');
+    } else {
+      sound.cancel();
+      showToast('❌ Out of Agility Berries!');
+    }
+  } else if (actionId === 'clean') {
+    if (pet.cleanPoop()) {
+      sound.poopClean();
+      showToast('✨ Habitat scrubbed sparkling clean! (+15% Happiness)');
+    } else {
+      sound.select();
+      showToast('✨ Habitat is already spotless!');
+    }
+  } else if (actionId === 'bond') {
+    if (pet.species.stageLevel === 0) {
+      pet.warmEgg();
+      sound.victory();
+      showToast('🔥 Warmed DigiEgg shell! (-15m Epoch)');
+    } else {
+      pet.scoldOrPraise('praise');
+      sound.victory();
+      showToast(`💖 Bonded with ${pet.name}! (+Happiness, +Discipline & -15m Epoch)`);
+    }
+  } else if (actionId === 'sleep') {
+    if (pet.species.stageLevel === 0) {
+      showToast('🥚 Eggs rest continuously while incubating!');
+    } else {
+      pet.toggleSleep();
+      sound.select();
+      showToast(pet.isSleeping ? '🌙 Lights out! Decay slowed by 70%.' : '☀️ Lights on! Companion is awake.');
+    }
+  } else if (actionId === 'heal') {
+    if (pet.isSick) {
+      pet.heal();
+      sound.victory();
+      showToast('💊 Nanomedicine administered! Companion cured.');
+    } else {
+      sound.select();
+      showToast('💚 Companion is in peak cellular health!');
+    }
+  }
+  autoSave(pet);
+  updateStageActivityUI();
+  updateCompanionCard();
+}
+
+// Handle Service Worker notification action messages (e.g., Android Bubble quick actions)
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.addEventListener('message', (event) => {
+    if (event.data && event.data.type === 'AETHERIA_NOTIFICATION_ACTION') {
+      const act = event.data.action;
+      if (act === 'feed') handleWidgetCareAction('feed_meat');
+      else if (act === 'clean') handleWidgetCareAction('clean');
+      else if (act === 'open_bubble') widgetCtrl.setMode('bubble');
+    }
+  });
+}
+
+if (initialCareParam === 'feed') {
+  setTimeout(() => handleWidgetCareAction('feed_meat'), 300);
+} else if (initialCareParam === 'clean') {
+  setTimeout(() => handleWidgetCareAction('clean'), 300);
+}
+
 function setScreenMode(mode) {
   screenMode = mode;
   updateDockBadges();
+  updateCompanionCard();
   renderDOMDrawer();
 }
 
@@ -260,7 +420,7 @@ function updateDockBadges() {
   });
 }
 
-// STAGE-RELEVANT MAIN UI STATUS BARS & LIVE FORECAST PILL
+// STAGE-RELEVANT MAIN UI STATUS BARS, HOST TELEMETRY & LIVE FORECAST PILL
 function updateLiveBars() {
   const strip = document.getElementById('liveVitalsStrip');
   if (!strip) return;
@@ -281,6 +441,10 @@ function updateLiveBars() {
   const evoPct = forecast.epochProgressPct || 0;
   const projName = forecast.projectedBranch?.targetSpecies?.name || forecast.nextStageLabel;
   const isReady = forecast.canEvolveNow;
+  const speechObj = getContextualSpeech(pet, telemetry.snapshot);
+  const envBadge = speechObj.env.buffActive
+    ? `<div class="vital-meter" title="${speechObj.env.buffDescription}" style="color: #fde047; border-color: rgba(250, 204, 21, 0.5);"><span>${speechObj.env.buffLabel}</span></div>`
+    : `<div class="vital-meter" title="Real-Time Circadian Phase & Host Power"><span>${speechObj.env.circadianIcon} ${speechObj.env.circadianLabel} ${telemetry.snapshot.batteryCharging ? '⚡AC' : `🔋${Math.round(telemetry.snapshot.batteryLevel * 100)}%`}</span></div>`;
 
   if (stage === 0) {
     strip.innerHTML = `
@@ -292,6 +456,7 @@ function updateLiveBars() {
       <div class="vital-meter" title="Remaining Incubation Time">
         <span>🥚 HATCH: ${forecast.remainingText}</span>
       </div>
+      ${envBadge}
       <button class="trajectory-pill ${isReady ? 'ready' : ''}" id="topTrajectoryPill" title="Open Evolution Tree">
         ${isReady ? `✨ HATCH READY → ${projName}` : `🔮 NEXT: ${projName}`}
       </button>
@@ -322,6 +487,7 @@ function updateLiveBars() {
         <div class="vital-meter-track"><div class="vital-meter-fill fill-evo" style="width: ${evoPct}%"></div></div>
         <span style="color: #4ade80;">${forecast.remainingText}</span>
       </div>
+      ${envBadge}
       <button class="trajectory-pill ${isReady ? 'ready' : ''}" id="topTrajectoryPill" title="Click to inspect Evolution Tree & Branch Recipes">
         ${isReady ? `✨ EVOLVE READY → ${projName}` : `🔮 ${projName}`}
       </button>
@@ -377,6 +543,7 @@ function switchPetSlot(slotIdx) {
   renderSanctuaryTabs();
   updateStageActivityUI();
   updateLiveBars();
+  updateCompanionCard();
   setScreenMode('room');
 }
 
@@ -433,6 +600,116 @@ function showConfirmModal(title, message, onConfirm, confirmText = 'CONFIRM', ca
     container.innerHTML = '';
     sound.select();
     if (onConfirm) onConfirm();
+  });
+}
+
+// WIDGET & ANDROID BUBBLE LAUNCHER HUB MODAL
+function showWidgetHubModal() {
+  const container = document.getElementById('widgetHubModalContainer');
+  if (!container) return;
+  sound.select();
+
+  const hasDocPiP = 'documentPictureInPicture' in window;
+  const notifState = ('Notification' in window) ? Notification.permission : 'unsupported';
+
+  container.innerHTML = `
+    <div class="link-modal-backdrop" id="widgetHubBackdrop">
+      <div class="link-modal-card" style="max-width: 500px;">
+        <div class="tutorial-modal-header">
+          <span class="icon">📟</span>
+          <span class="tutorial-modal-title">DESKTOP WIDGET & ANDROID BUBBLE HUB</span>
+        </div>
+        <div class="tutorial-modal-body" style="display:flex; flex-direction:column; gap:10px;">
+          <p style="font-size:0.82rem; color:#cbd5e1;">
+            Run <strong>Aetheria: Monster V-Pet Neo</strong> as an authentic 2000s <strong>Konfabulator / Yahoo! Widget desklet</strong>, an <strong>Always-On-Top OS Window</strong>, or a <strong>Mobile / Android Floating Bubble</strong>:
+          </p>
+
+          <div style="background:rgba(15,23,42,0.85); border:1px solid rgba(56,189,248,0.35); border-radius:12px; padding:10px; display:flex; justify-content:space-between; align-items:center; gap:10px;">
+            <div>
+              <div style="font-size:0.84rem; font-weight:800; color:#38bdf8;">📟 1. Konfabulator Hardware Desklet</div>
+              <div style="font-size:0.73rem; color:#94a3b8;">Sculpted translucent Digivice shell with Radial Petal Action Wheel, 4 skins & scale toggle.</div>
+            </div>
+            <button class="link-connect-btn" id="hubBtnKonfab">LAUNCH</button>
+          </div>
+
+          <div style="background:rgba(15,23,42,0.85); border:1px solid rgba(16,185,129,0.35); border-radius:12px; padding:10px; display:flex; justify-content:space-between; align-items:center; gap:10px;">
+            <div>
+              <div style="font-size:0.84rem; font-weight:800; color:#6ee7b7;">📌 2. Always-On-Top OS Widget (${hasDocPiP ? 'Document PiP Ready' : 'Frameless Window'})</div>
+              <div style="font-size:0.73rem; color:#94a3b8;">Floats your live Konfabulator Digivice above all other desktop windows without browser chrome.</div>
+            </div>
+            <button class="link-connect-btn" id="hubBtnPiP" style="background:linear-gradient(135deg,#10b981,#059669); color:#fff;">FLOAT</button>
+          </div>
+
+          <div style="background:rgba(15,23,42,0.85); border:1px solid rgba(168,85,247,0.35); border-radius:12px; padding:10px; display:flex; justify-content:space-between; align-items:center; gap:10px;">
+            <div>
+              <div style="font-size:0.84rem; font-weight:800; color:#e9d5ff;">🫧 3. Magnetic Mobile Bubble & Android 11+ Bubble</div>
+              <div style="font-size:0.73rem; color:#94a3b8;">Edge-snapping chat-head orb with dual SVG progress rings, plus actionable OS Care Notifications (${notifState.toUpperCase()}).</div>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:5px;">
+              <button class="link-connect-btn" id="hubBtnBubble" style="background:linear-gradient(135deg,#a855f7,#7e22ce); color:#fff;">ORB MODE</button>
+              <button class="tutorial-btn-secondary" id="hubBtnTestNotif" style="padding:4px 8px; font-size:0.68rem;">🔔 TEST ALERT</button>
+            </div>
+          </div>
+
+          <div style="background:rgba(15,23,42,0.85); border:1px solid rgba(250,204,21,0.35); border-radius:12px; padding:10px; display:flex; justify-content:space-between; align-items:center; gap:10px;">
+            <div>
+              <div style="font-size:0.84rem; font-weight:800; color:#fde047;">💻 4. Install Borderless Desktop / Mobile App</div>
+              <div style="font-size:0.73rem; color:#94a3b8;">Configured with <code>window-controls-overlay</code> & Capacitor Android <code>BubbleMetadata</code>.</div>
+            </div>
+            <button class="tutorial-btn-secondary" id="hubBtnInstallPwa">${deferredInstallPrompt ? 'INSTALL NOW' : 'HOW TO INSTALL'}</button>
+          </div>
+        </div>
+        <div class="tutorial-modal-actions">
+          <button class="tutorial-btn-secondary" id="btnCloseWidgetHub">CLOSE</button>
+        </div>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('hubBtnKonfab')?.addEventListener('click', () => {
+    container.innerHTML = '';
+    widgetCtrl.setMode('konfab');
+  });
+
+  document.getElementById('hubBtnPiP')?.addEventListener('click', async () => {
+    container.innerHTML = '';
+    const res = await widgetCtrl.launchAlwaysOnTopWidget();
+    if (res.method === 'document-pip') {
+      showToast('📌 Always-on-top Document PiP Desklet launched!');
+    } else {
+      showToast('🪟 Floating companion window launched!');
+    }
+  });
+
+  document.getElementById('hubBtnBubble')?.addEventListener('click', () => {
+    container.innerHTML = '';
+    widgetCtrl.setMode('bubble');
+  });
+
+  document.getElementById('hubBtnTestNotif')?.addEventListener('click', async () => {
+    const perm = await telemetry.requestNotificationPermission();
+    if (perm === 'granted') {
+      const sent = await telemetry.notifyTamerIfNeeded(pet, true);
+      showToast(sent ? '🔔 Sent Companion Bubble Alert to OS Notification Tray!' : '🔔 Notification dispatched!');
+    } else {
+      showToast('⚠️ Enable browser notifications to receive background Care Bubble alerts.');
+    }
+  });
+
+  document.getElementById('hubBtnInstallPwa')?.addEventListener('click', async () => {
+    if (deferredInstallPrompt) {
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      container.innerHTML = '';
+    } else {
+      showToast('💡 Click the "Install App" icon in your browser address bar (or Add to Home Screen on Android) for Borderless Overlay mode!', 4500);
+    }
+  });
+
+  document.getElementById('btnCloseWidgetHub')?.addEventListener('click', () => {
+    container.innerHTML = '';
+    sound.cancel();
   });
 }
 
@@ -506,6 +783,7 @@ function updateStageActivityUI() {
     }
   }
   updateLiveBars();
+  updateCompanionCard();
   if (isDomDrawerMode(screenMode)) {
     renderDOMDrawer();
   }
@@ -1040,6 +1318,7 @@ function renderDOMDrawer() {
     const hap = Math.round(pet.happiness);
     const dsc = Math.round(pet.discipline);
     const quests = pet.dailyQuests || [];
+    const speechObj = getContextualSpeech(pet, telemetry.snapshot);
 
     drawer.innerHTML = `
       <div class="drawer-header">
@@ -1052,7 +1331,7 @@ function renderDOMDrawer() {
       <div class="drawer-body">
         <div class="status-tabs-row">
           <button class="status-tab-btn ${statusTab === 0 ? 'active' : ''}" data-status-tab="0">⚡ VITALS & RPG ATTRIBUTES</button>
-          <button class="status-tab-btn ${statusTab === 1 ? 'active' : ''}" data-status-tab="1">📜 DAILY BOUNTIES & LINEAGE</button>
+          <button class="status-tab-btn ${statusTab === 1 ? 'active' : ''}" data-status-tab="1">📜 DAILY BOUNTIES & TELEMETRY</button>
         </div>
 
         <div class="status-hero-banner">
@@ -1137,12 +1416,12 @@ function renderDOMDrawer() {
             </div>
 
             <div class="status-panel-box">
-              <div class="status-box-title">🧬 LINEAGE & EXPEDITION RECORD</div>
+              <div class="status-box-title">🧬 LINEAGE & HOST SYMBIOSIS</div>
               <div style="font-size:0.78rem; color:#e2e8f0;">
                 <strong>Evolution History:</strong> ${(pet.lineageHistory || [pet.speciesId]).map(id => ALL_SPECIES[id]?.name || id).join(' → ')}
               </div>
-              <div style="font-size:0.78rem; color:#cbd5e1;">
-                <strong>Steps Walked:</strong> ${pet.stepsWalked} steps
+              <div style="font-size:0.78rem; color:#fde047;">
+                <strong>Host Symbiosis:</strong> ${speechObj.env.buffActive ? `${speechObj.env.buffLabel} — ${speechObj.env.buffDescription}` : `${speechObj.env.circadianIcon} ${speechObj.env.circadianLabel} (${Math.round(telemetry.snapshot.batteryLevel * 100)}% Battery)`}
               </div>
               <div style="font-size:0.78rem; color:#cbd5e1;">
                 <strong>Codex Discovered:</strong> ${Object.keys(pet.discoveredSpecies || {}).length} / ${Object.keys(ALL_SPECIES).length} Species
@@ -1468,11 +1747,11 @@ const TUTORIAL_STEPS = [
     `
   },
   {
-    title: 'Active Care Acceleration',
-    icon: '⚡',
+    title: 'Konfabulator Widget & Mobile Bubble',
+    icon: '📟',
     body: `
-      <p>While evolution follows a rich long-term timeline, <strong>every active session accelerates your pet's growth</strong>!</p>
-      <p>Drills, nursery games, Colosseum victories, and Dungeon floors shave up to <strong>25% off each stage's timer</strong>.</p>
+      <p>Use the top bar at any time to switch between <strong>📟 KONFAB WIDGET</strong> (a draggable 2000s-style hardware desklet with a Radial Petal Wheel), <strong>🫧 BUBBLE ORB</strong> (a magnetic chat-head companion), or <strong>📌 FLOAT ON TOP</strong>!</p>
+      <p>Your monster also senses your device's real battery & AC charging state for live elemental buffs.</p>
     `
   },
   {
@@ -1542,12 +1821,7 @@ function showTutorialDialog(stepIndex = 0) {
   });
 }
 
-document.getElementById('btnTutorial').addEventListener('click', () => {
-  sound.select();
-  showTutorialDialog(0);
-});
-
-if (!getTutorialSeen()) {
+if (!getTutorialSeen() && !startupModeParam) {
   setTimeout(() => showTutorialDialog(0), 400);
 }
 
@@ -1627,41 +1901,27 @@ if (bgmToggle) {
   });
 }
 
-const btnFullscreen = document.getElementById('btnFullscreen');
-const btnDock = document.getElementById('btnDock');
-if (btnDock) {
-  btnDock.addEventListener('click', () => {
-    document.body.classList.toggle('taskbar-dock-mode');
-    const isDocked = document.body.classList.contains('taskbar-dock-mode');
-    btnDock.textContent = isDocked ? '📌 UNDOCK' : '📌 DOCK';
-    sound.switchClick('heavy');
-    showToast(isDocked ? '📌 Taskbar Dock Mode: Sits right above OS taskbar' : '📌 Restored full sanctuary view');
-    setTimeout(handleResize, 50);
-  });
-}
+// Top-bar Widget & Bubble Mode Launchers
+document.getElementById('btnKonfabMode')?.addEventListener('click', () => {
+  widgetCtrl.setMode(widgetCtrl.mode === 'konfab' ? 'sanctuary' : 'konfab');
+});
 
-btnFullscreen.addEventListener('click', () => {
-  if (!document.fullscreenElement) {
-    document.documentElement.requestFullscreen().catch(() => {});
-    btnFullscreen.textContent = '✖ EXIT';
+document.getElementById('btnBubbleMode')?.addEventListener('click', () => {
+  widgetCtrl.setMode(widgetCtrl.mode === 'bubble' ? 'sanctuary' : 'bubble');
+});
+
+document.getElementById('btnFloatOnTop')?.addEventListener('click', async () => {
+  sound.select();
+  const res = await widgetCtrl.launchAlwaysOnTopWidget();
+  if (res.method === 'document-pip') {
+    showToast('📌 Always-on-top Document PiP Desklet launched!');
   } else {
-    document.exitFullscreen().catch(() => {});
-    btnFullscreen.textContent = '⛶ FULL';
+    showToast('🪟 Floating companion window launched!');
   }
 });
 
-const btnPopout = document.getElementById('btnPopout');
-btnPopout.addEventListener('click', () => {
-  const width = 360;
-  const height = 480;
-  const left = window.screenX + (window.outerWidth - width) / 2;
-  const top = window.screenY + (window.outerHeight - height) / 2;
-  const popoutUrl = `${window.location.origin}${window.location.pathname}?popout=minimal`;
-  window.open(
-    popoutUrl,
-    'AetheriaMinimalCompanion',
-    `width=${width},height=${height},left=${left},top=${top},menubar=no,toolbar=no,location=no,status=no,resizable=yes`
-  );
+document.getElementById('btnWidgetHub')?.addEventListener('click', () => {
+  showWidgetHubModal();
 });
 
 // BATTLE ENGINE
@@ -1974,11 +2234,11 @@ function openMenu(type) {
   if (type === 'menu_guide') {
     menuOptions = [
       { text: '⏳ Multi-Month Real-Time Pacing', subtext: '2h Egg → 36h Baby → 7d In-Training → 35d Rookie → 90d Champion → Eternal Ascendant.' },
-      { text: '⚡ Active Care Acceleration', subtext: 'Drills, Nursery games, Battles & Dungeons shave up to 25% off each stage timer!' },
+      { text: '📟 Konfabulator & Bubble Modes', subtext: 'Switch between Full Sanctuary, Draggable Hardware Desklet, Document PiP, or Magnetic Bubble!' },
+      { text: '⚡ Host Battery & Circadian Symbiosis', subtext: 'Your pet reacts to your real device battery, AC charging, and time of day with elemental buffs.' },
       { text: '🧬 Interactive Evolution Tree', subtext: 'Inspect every species recipe and live trajectory inside the [EVOLVE] dock.' },
       { text: '🌙 Sleep Mode Protection', subtext: 'Turning off the lights in [CARE] slows satiety decay by 70% while you are away.' },
       { text: '🔄 Stage Checkpoints', subtext: 'If neglect triggers a penalty mutation, you can rewind and retry the stage!' },
-      { text: '🏆 100% Single-Player Complete', subtext: 'All 113 species across 6 elemental trees can be unlocked solo.' },
       { text: '🏠 Return to Habitat', subtext: 'Close manual and return to your companion', action: () => setScreenMode('room') }
     ];
   } else if (type === 'menu_sanctuary') {
@@ -2179,6 +2439,10 @@ function openMenu(type) {
     menuOptions.push({ text: '◀ Back to Explore Hub', subtext: 'Return to Explore Hub', action: () => setScreenMode('hub_explore') });
   } else if (type === 'menu_system') {
     menuOptions = [
+      { text: '📟 Desktop Widget & Android Bubble Hub', subtext: 'Launch Konfabulator Desklet, Document PiP, or Mobile Bubble', action: () => {
+        setScreenMode('room');
+        showWidgetHubModal();
+      }},
       { text: '📖 Aether-Codex Encyclopedia', subtext: `View all 113 virtual monster species (${Object.keys(pet.discoveredSpecies || {}).length} discovered)`, action: () => openMenu('menu_codex') },
       { text: '💎 The Cyber Boutique', subtext: 'Unlock custom shells, LCD shaders & habitat biomes', action: () => openMenu('menu_boutique') },
       { text: '🏛️ Sanctuary Multi-Pet Manager', subtext: 'Switch between up to 4 active pet slots or incubate eggs', action: () => openMenu('menu_sanctuary') },
@@ -2277,11 +2541,6 @@ function openMenu(type) {
 
 renderSanctuaryTabs();
 updateStageActivityUI();
-
-document.getElementById('btnGuide').addEventListener('click', () => {
-  sound.select();
-  openMenu('menu_guide');
-});
 
 // 6-Button Action Dock Listeners
 document.querySelectorAll('.dock-btn').forEach(btn => {
@@ -2801,6 +3060,8 @@ setInterval(() => {
 let notifiedEvoReady = false;
 setInterval(() => {
   const res = pet.tick();
+  telemetry.applySymbiosisTick(pet);
+  telemetry.notifyTamerIfNeeded(pet, false);
   updateStageActivityUI();
   if (res && res.event === 'evolution_ready' && !notifiedEvoReady) {
     notifiedEvoReady = true;
@@ -2811,6 +3072,13 @@ setInterval(() => {
 }, 15000);
 
 function render() {
+  const speechObj = getContextualSpeech(pet, telemetry.snapshot);
+
+  // Render Konfabulator hardware desklet / Document PiP / Magnetic Bubble frames when active
+  if (widgetCtrl.mode !== 'sanctuary' || widgetCtrl.pipWindow) {
+    widgetCtrl.renderFrame(pet, animFrame, speechObj);
+  }
+
   if (screenMode === 'room' || isDomDrawerMode(screenMode)) {
     // Keep the animated pet & habitat alive behind the glassmorphic DOM drawer!
     renderer.clear();
