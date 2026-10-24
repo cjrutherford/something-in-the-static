@@ -1,5 +1,5 @@
-// Aetheria PWA Cache-First Service Worker
-const CACHE_NAME = 'aetheria-vpet-v1';
+// Aetheria PWA Cache-First Service Worker + Android Bubble Notification Actions
+const CACHE_NAME = 'aetheria-vpet-v2';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
@@ -31,7 +31,7 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
-  
+
   event.respondWith(
     caches.match(event.request).then((cachedResponse) => {
       if (cachedResponse) {
@@ -51,6 +51,31 @@ self.addEventListener('fetch', (event) => {
           return caches.match('/index.html');
         }
       });
+    })
+  );
+});
+
+// Handle Android / PWA Companion Notification Actions (Feed, Clean, Open Bubble)
+self.addEventListener('notificationclick', (event) => {
+  const action = event.action || 'open_bubble';
+  event.notification.close();
+
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
+      for (const client of clientList) {
+        if ('focus' in client) {
+          client.focus();
+          client.postMessage({
+            type: 'AETHERIA_NOTIFICATION_ACTION',
+            action
+          });
+          return;
+        }
+      }
+      if (self.clients.openWindow) {
+        const targetUrl = action === 'open_bubble' ? '/?mode=bubble' : `/?mode=bubble&care=${encodeURIComponent(action)}`;
+        return self.clients.openWindow(targetUrl);
+      }
     })
   );
 });

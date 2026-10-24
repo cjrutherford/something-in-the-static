@@ -15,6 +15,19 @@
     "StatusBar": {
       "style": "DARK",
       "backgroundColor": "#07090e"
+    },
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_aetheria_digivice",
+      "iconColor": "#00f2fe",
+      "sound": "digivice_beep.wav"
+    },
+    "AetheriaBubble": {
+      "enabled": true,
+      "channelId": "aetheria_companion_bubble",
+      "channelName": "Aetheria Companion Bubble",
+      "desiredHeightDp": 420,
+      "autoExpandOnCriticalCare": true,
+      "launchRoute": "/?mode=bubble"
     }
   },
   "server": {

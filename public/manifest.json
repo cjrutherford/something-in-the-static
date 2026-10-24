@@ -1,10 +1,15 @@
 {
   "name": "Aetheria: Monster V-Pet Neo",
   "short_name": "Aetheria",
-  "description": "Authentic Retro Cyber Virtual Pet with 113 Multi-Branching Evolutions, Dual-Typing Combat & Rogue-lite Expeditions.",
+  "description": "Authentic Retro Cyber Virtual Pet with Konfabulator Hardware Desklet, Borderless Desktop Overlay & Android Floating Bubble.",
   "start_url": "/",
   "display": "standalone",
-  "orientation": "portrait-primary",
+  "display_override": [
+    "window-controls-overlay",
+    "minimal-ui",
+    "standalone"
+  ],
+  "orientation": "any",
   "background_color": "#07090e",
   "theme_color": "#00f2fe",
   "categories": [
@@ -24,6 +29,32 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Launch Konfabulator Widget",
+      "short_name": "Konfab Widget",
+      "description": "Open Aetheria directly in the compact Konfabulator hardware desklet",
+      "url": "/?mode=konfab",
+      "icons": [
+        {
+          "src": "/pwa-192x192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Launch Mobile Bubble Orb",
+      "short_name": "Bubble Mode",
+      "description": "Open Aetheria as a magnetic floating chat-head companion bubble",
+      "url": "/?mode=bubble",
+      "icons": [
+        {
+          "src": "/pwa-192x192.png",
+          "sizes": "192x192"
+        }
+      ]
     }
   ]
 }
