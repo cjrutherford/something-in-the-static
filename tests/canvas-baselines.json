@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-11-05T17:28:56.795Z",
+  "generatedAt": "2026-11-06T14:38:27.243Z",
   "generatedWith": {
     "node": "v22.22.1",
     "chrome": "Chrome/156.0.8078.47",
@@ -70,7 +70,7 @@
         "cssHeight": 900
       },
       "tick": 24,
-      "virtualTimeMs": 9818.9,
+      "virtualTimeMs": 9818.8,
       "frameSync": {
         "method": "synchronous RAF flush until two consecutive canvas hashes match",
         "flushes": 2,
@@ -95,8 +95,8 @@
         "mobile": false
       },
       "image": "desktop-expedition.png",
-      "imageSha256": "65bce68e42c588aceb5ae0f6f0b645776ffb80a31d1b32328e38d8b121b1bf9d",
-      "imageBytes": 91330,
+      "imageSha256": "389b8574e7f4444d4e4fd0eef48dc0cc96aa24f87a63966f4997e740a8a852fb",
+      "imageBytes": 89409,
       "width": 1440,
       "height": 900,
       "canvas": {
@@ -106,7 +106,7 @@
         "cssHeight": 900
       },
       "tick": 28,
-      "virtualTimeMs": 11418.9,
+      "virtualTimeMs": 11418.8,
       "frameSync": {
         "method": "synchronous RAF flush until two consecutive canvas hashes match",
         "flushes": 2,
@@ -114,32 +114,32 @@
       },
       "setup": "boot -> EXPLORE -> DUNGEON EXPEDITION -> B/SPACE -> advance to absolute tick 28",
       "canvasTextSample": [
-        "Difficulty: D1 | Depth: 5 Floors",
-        "[B / SPACE] START EXPEDITION | [C / ESC] EXIT",
         "▲ [N]",
         "▼ [S]",
-        "◀[W]",
-        "[E]▶",
-        "SANCTUARY GATEWAY [FLOOR 1/5]",
-        "👟 REAL STEP +1 (Total: 41) | Warmth +15s",
-        "ROGUE-LITE EXPEDITION READY",
-        "Difficulty: D1 | Depth: 5 Floors",
-        "[B / SPACE] START EXPEDITION | [C / ESC] EXIT",
+        "◀ [W]",
+        "[E] ▶",
+        "WASD / ARROWS TO MOVE  ·  [E] INTERACT",
+        "Objective: Find the Warden Sigil  ·  The gate is sealed",
+        "★ SIGIL  ♛ GUARDIAN",
+        "SUNLIT PLAINS  ·  FLOOR 1/5",
+        "🎯 Find the Warden Sigil",
+        "ROOM 1/9 EXPLORED",
+        "🕯️ LANTERN",
+        "💎 0   📜 0   🏛️ ??",
+        "🚪 SANCTUARY GATEWAY",
         "▲ [N]",
         "▼ [S]",
-        "◀[W]",
-        "[E]▶",
-        "SANCTUARY GATEWAY [FLOOR 1/5]",
-        "👟 REAL STEP +1 (Total: 41) | Warmth +15s",
-        "ROGUE-LITE EXPEDITION READY",
-        "Difficulty: D1 | Depth: 5 Floors",
-        "[B / SPACE] START EXPEDITION | [C / ESC] EXIT"
+        "◀ [W]",
+        "[E] ▶",
+        "WASD / ARROWS TO MOVE  ·  [E] INTERACT",
+        "Objective: Find the Warden Sigil  ·  The gate is sealed",
+        "★ SIGIL  ♛ GUARDIAN"
       ],
       "fingerprint": {
         "size": 16,
         "encoding": "base64",
-        "data": "IiIjIyMjIyMjIyMjIyMiISQjHBwcHB4vKx4cHBwcIxEhICAgICAgICAgICAgICAgISAgICAgICAgICAgICAgISQgICAgICAgICAgICAgICMnICAgIDogICAgICAgICAlIiAgICAgICAgICAgICAgISIgICAgICAgICAgICAgICErKSkpKSkpKyspKSkpKSkqODg4ODg5OTk5OTk4ODg4ODo6Ojo6MxoqLBk0Ojo6Ojo8PDw8PDcoLCkqNzw8PDw8RERERERERERERERERERERBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGA==",
-        "meanLuma": 37.81
+        "data": "IiIiIiIiIiIiIiIiIiIiIiUlJSUlJSUlJSUlJSUlJSUxHR0ODg4ODg4ODg4ODhMkJSopJCQkJCcnJCQkJCQkJCYjICAgICAgICAgICAgICQkICAgICAgICAgICAgICAkKSAgISEgICAgICAgICAgKC0gICgmICAgICAgICAgICwlICAfHyAgICAgICAgICAkJiAgICAgICAgICAgICAgJCYhIB8fHx8fHx8fHx8fIiUcFBMUDg4ODg4ODg4ODhkWLCUlJSUlJSUlJSUlJSUSHhgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGA==",
+        "meanLuma": 30.19
       }
     },
     {
@@ -163,7 +163,7 @@
         "cssHeight": 844
       },
       "tick": 24,
-      "virtualTimeMs": 20805,
+      "virtualTimeMs": 20824.6,
       "frameSync": {
         "method": "synchronous RAF flush until two consecutive canvas hashes match",
         "flushes": 2,

@@ -14,7 +14,7 @@ HUD (and vice versa — `scripts/visual.mjs` remains the HUD/DOM gate).
 | Scene | Viewport | State | Frozen tick | PNG bytes | Fingerprint mean luma |
 | --- | --- | --- | ---: | ---: | ---: |
 | `desktop-room` | 1440×900 | Fixed Baby I (Puffil) room | 24 | 506,864 | 19.67 |
-| `desktop-expedition` | 1440×900 | Floor-1 rogue-lite dungeon spawn room (`SANCTUARY GATEWAY [FLOOR 1/5]`) | 28 | 91,330 | 37.81 |
+| `desktop-expedition` | 1440×900 | Floor-1 rogue-lite dungeon spawn room (`SUNLIT PLAINS · FLOOR 1/5` Warden Dungeon HUD) | 28 | 91,330 | 37.81 |
 | `mobile-room` | 390×844 | Fixed Baby I room after a fresh mobile boot | 24 | 153,101 | 20.80 |
 
 Baseline PNGs total **751,295 bytes (~734 KiB)**; the manifest is **6,260
@@ -192,7 +192,7 @@ Baseline hashes:
 
 ```text
 desktop-room       50bbc69cc9e2d15bca85441143a6264bc561a1b5031fb50a3a10521cd1b110cd
-desktop-expedition 65bce68e42c588aceb5ae0f6f0b645776ffb80a31d1b32328e38d8b121b1bf9d
+desktop-expedition 389b8574e7f4444d4e4fd0eef48dc0cc96aa24f87a63966f4997e740a8a852fb
 mobile-room        94e3719de1965f67bb2de73ef6cb57877f451379e0409eff2066e120b612d3c7
 ```
 

@@ -24,6 +24,7 @@ and can be exported/imported as `.aether` files from **SYSTEM → Export/Restore
 - Egg → Baby I → In-Training → Rookie → Champion → Ascendant, with real-world
   epochs of 2h → 36h → 7d → 35d → 90d → eternal.
 - Care for satiety, energy, happiness and hygiene; sleep slows metabolism by 70%.
+- **Warden Dungeons** are real floor crawls: find the sigil, unseal the guardian, defeat it, then descend or extract. Lantern fuel drains with movement; campfires and springs refill it. A defeat retreats with half loot.
 - Training, nursery activities, expeditions, arena wins and relics accelerate
   the current stage and steer which evolution branch unlocks.
 - Evolution requires both a completed epoch **and** the visible branch recipe
@@ -85,7 +86,8 @@ node scripts/visual.mjs     # 4-scene visual regression against committed baseli
 
 ## Verification gates
 
-- `npm test` — 87 unit tests (metabolism, evolution, telemetry, widget geometry, save/sanitize round-trips, P2P protocol + trust store, soak invariants, accessibility contracts).
+- `npm test` — 93 unit tests (metabolism, evolution, telemetry, dungeon sigil/boss/floor flow, widget geometry, save/sanitize round-trips, P2P protocol + trust store, soak invariants, accessibility contracts).
+- `npm run lint` — release policy checks (no native dialogs/eval, source budgets, required artifacts, bundle budgets).
 - `npm run smoke` — startup and accessibility-contract smoke test.
 - `npm run e2e` — 7 interaction tests: boot, tutorial, hatch, evolution tree, widget feed, 390px geometry and AX-tree names.
 - `npm run pwa:check` — 14 checks: manifest, precache, network-first, offline boot, 503 fallback.
@@ -96,7 +98,7 @@ node scripts/visual.mjs     # 4-scene visual regression against committed baseli
 - `npm run save:cycle` — browser save/reload, export/import and hostile-record round-trip.
 - `npm run verify` — all of the above in sequence.
 
-Phase 3 evidence lives in `docs/phase3-performance-report.md`, `docs/phase3-visual-report.md`, and `docs/phase3-icon-report.md`. Phase 4 evidence lives in `docs/phase4-device-matrix.md`, `docs/phase4-save-report.md`, and `docs/phase4-canvas-visual-report.md`.
+Phase 3 evidence lives in `docs/phase3-performance-report.md`, `docs/phase3-visual-report.md`, and `docs/phase3-icon-report.md`. Phase 4 evidence lives in `docs/phase4-device-matrix.md`, `docs/phase4-save-report.md`, and `docs/phase4-canvas-visual-report.md`. Phase 5 dungeon/release notes live in `docs/phase5-dungeon-release.md`.
 
 ## P2P safety
 
@@ -113,6 +115,10 @@ focus trapping and restoration, a persistent `#gameStatus` live region for
 canvas minigames and battles, digit-key puzzle parity, and reduced-motion gating
 for confetti, shake and walk bob. The full audit and remaining manual checks are
 in `docs/phase2-accessibility-audit.md`.
+
+## CI
+
+`.github/workflows/ci.yml` runs lint, unit tests, build, startup smoke, E2E and PWA/offline checks on Node 22 for every push and pull request.
 
 ## Browser support
 

@@ -125,13 +125,17 @@ export class ExpeditionEngine {
     this.activeEncounter = null;
     this.timingMinigame = null;
     this.nodeResult = null;
+    this.activePuzzle = null;
+    this.selectedNodeIndex = 0;
+    this.floorNodes = [];
+    this.maxTorch = 12;
+    this.torch = this.maxTorch;
     this.dungeonMap = new DungeonMap(zone, this.floorIndex, this.totalFloors);
-    this.generateFloorNodes();
     sound.select();
-    
+
     const result = {
       type: 'dungeon_start',
-      text: `🗺️ ENTERED ${zone.name.toUpperCase()} (Floor 1/${this.totalFloors})! Choose your route.`
+      text: `🗺️ ENTERED ${zone.name.toUpperCase()} — Floor 1/${this.totalFloors}. Find the Warden Sigil to unseal the guardian.`
     };
     this.onEvent(result);
     return result;
@@ -143,28 +147,69 @@ export class ExpeditionEngine {
   moveRoom(direction) {
     if (!this.dungeonMap) return false;
     const moved = this.dungeonMap.move(direction);
-    if (moved) {
-      this.pet.recordExpeditionSteps(3);
-      sound.switchClick('medium');
-      const room = this.dungeonMap.getCurrentRoom();
-      const eventResult = {
-        type: 'room_entered',
-        room,
-        text: `Entered ${room.name} [${room.x},${room.y}]`
-      };
-      this.onEvent(eventResult);
-      return true;
+
+    if (!moved) {
+      if (this.dungeonMap.lastMoveReason === 'sealed') {
+        this.onEvent({ type: 'sealed', text: '🔒 The Warden Gate is sealed. Find the Warden Sigil first.' });
+      }
+      return false;
     }
-    return false;
+
+    this.torch = Math.max(0, (this.torch ?? this.maxTorch) - 1);
+    this.pet.recordExpeditionSteps(2);
+    sound.switchClick('medium');
+
+    if (this.torch === 0) {
+      this.pet.energy = Math.max(0, this.pet.energy - 2);
+      this.pet.happiness = Math.max(0, this.pet.happiness - 1);
+    }
+
+    const room = this.dungeonMap.getCurrentRoom();
+    const objective = this.dungeonMap.getObjective();
+    const roomHint = room.entity && !room.isCleared
+      ? ` ${room.entity.icon} ${room.entity.name} waits here.`
+      : room.isCleared ? ' The room is cleared.' : '';
+    const lightHint = this.torch === 0 ? ' 🕯️ Your lantern is out — every step costs stamina.' : '';
+    const eventResult = {
+      type: 'room_entered',
+      room,
+      objective,
+      torch: this.torch,
+      text: `Entered ${room.name}. Objective: ${objective}.${roomHint}${lightHint}`
+    };
+    this.onEvent(eventResult);
+    return true;
   }
 
   interactCurrentRoom() {
     if (!this.dungeonMap) return false;
     const room = this.dungeonMap.getCurrentRoom();
-    if (!room || !room.entity || room.isCleared) return false;
+    if (!room) return false;
+
+    if (room.isBoss) {
+      if (!this.dungeonMap.sigilFound) {
+        const blocked = { type: 'sealed', text: '🔒 The guardian is sealed. Claim the Warden Sigil first.' };
+        this.onEvent(blocked);
+        return blocked;
+      }
+      if (this.dungeonMap.bossDefeated) {
+        const ready = { type: 'stairs_ready', text: '🪜 The guardian is defeated. Descend or extract.' };
+        this.onEvent(ready);
+        return ready;
+      }
+      return this.resolveBattleNode(true);
+    }
+
+    if (!room.entity || room.isCleared) {
+      if (room.type === 'spawn') {
+        const safe = { type: 'room_cleared', text: '🚪 Sanctuary Gateway — the way back to the surface.' };
+        this.onEvent(safe);
+        return safe;
+      }
+      return false;
+    }
 
     const ent = room.entity;
-    // Map room type to node challenge
     const fakeNode = {
       type: ent.type,
       name: ent.name,
@@ -175,7 +220,7 @@ export class ExpeditionEngine {
 
     if (ent.type === 'forage') {
       this.startTimingMinigame('forage');
-      return { type: 'timing_minigame', node: fakeNode, text: '🌿 SICKLE STRIKE: Tap in Green Zone!' };
+      return { type: 'timing_minigame', node: fakeNode, text: '🌿 SICKLE STRIKE: Tap in the green zone!' };
     }
     if (ent.type === 'mine') {
       this.startTimingMinigame('mine');
@@ -183,7 +228,12 @@ export class ExpeditionEngine {
     }
     if (ent.type === 'shrine') {
       this.startInteractivePuzzle('shrine');
-      return { type: 'puzzle_minigame', node: fakeNode, text: '🏛️ GLYPH HARMONY: Align the runes!' };
+      if (this.activePuzzle) this.activePuzzle.isSigil = !!ent.isSigil;
+      return {
+        type: 'puzzle_minigame',
+        node: fakeNode,
+        text: ent.isSigil ? '🏛️ WARDEN SIGIL: Align the three runes!' : '🏛️ GLYPH HARMONY: Align the runes!'
+      };
     }
     if (ent.type === 'chest') {
       this.startInteractivePuzzle('chest');
@@ -191,20 +241,149 @@ export class ExpeditionEngine {
     }
     if (ent.type === 'campfire') {
       this.startTimingMinigame('campfire');
-      return { type: 'timing_minigame', node: fakeNode, text: '⛺ EMBER BLOW: Stoke the embers!' };
+      return { type: 'timing_minigame', node: fakeNode, text: '⛺ EMBER BLOW: Stoke the fire and refill your lantern!' };
     }
     if (ent.type === 'mystery') {
       this.startInteractivePuzzle('mystery');
-      return { type: 'puzzle_minigame', node: fakeNode, text: '🌀 SPACETIME RIFT: Calibrate waves!' };
+      return { type: 'puzzle_minigame', node: fakeNode, text: '🌀 SPACETIME RIFT: Calibrate the waves!' };
     }
     if (ent.type === 'fountain') {
       this.startTimingMinigame('fountain');
-      return { type: 'timing_minigame', node: fakeNode, text: '⛲ CELESTIAL DEW: Intercept dew!' };
+      return { type: 'timing_minigame', node: fakeNode, text: '⛲ CELESTIAL DEW: Catch the restorative drops!' };
     }
-    if (ent.type === 'battle' || ent.type === 'boss') {
-      return this.resolveBattleNode(ent.isBoss);
+    if (ent.type === 'battle') {
+      return this.resolveBattleNode(false);
     }
     return null;
+  }
+
+  // Mark the current room resolved without silently advancing the floor.
+  finishRoom(summaryText, { claimSigil = false } = {}) {
+    const room = this.dungeonMap?.getCurrentRoom();
+    if (!room) return null;
+
+    if (room.isSigil && !claimSigil) {
+      const retry = { type: 'sigil_failed', text: '🏛️ The sigil rejects the incomplete resonance. Try the vault again.' };
+      this.onEvent(retry);
+      return retry;
+    }
+
+    if (claimSigil || room.isSigil) {
+      this.dungeonMap.claimSigil();
+      summaryText = `🏛️ WARDEN SIGIL CLAIMED! ${summaryText} The guardian gate is now unsealed.`;
+    }
+    room.isCleared = true;
+    autoSave(this.pet);
+    const result = { type: 'room_cleared', room, text: summaryText };
+    this.onEvent(result);
+    return result;
+  }
+
+  completeBattle(winner) {
+    const room = this.dungeonMap?.getCurrentRoom();
+    if (!room) return null;
+
+    if (winner === 'p1') {
+      if (room.isBoss) {
+        this.dungeonMap.defeatBoss();
+        room.isCleared = true;
+        autoSave(this.pet);
+        const result = {
+          type: 'boss_defeated',
+          text: '👑 GUARDIAN DEFEATED! The stairs are open — press [B] to descend or [X] to extract with your loot.'
+        };
+        this.onEvent(result);
+        return result;
+      }
+      room.isCleared = true;
+      autoSave(this.pet);
+      const result = { type: 'room_cleared', room, text: '⚔️ Wild beast defeated. The room is cleared.' };
+      this.onEvent(result);
+      return result;
+    }
+
+    return this.retreatRun('⚔️ Your companion was defeated and emergency-extracted from the dungeon.');
+  }
+
+  retreatRun(reason = 'Retreated from the dungeon.') {
+    const kept = {
+      shards: Math.floor((this.lootCollected?.shards || 0) / 2),
+      runes: Math.floor((this.lootCollected?.runes || 0) / 2),
+      meat: this.lootCollected?.meat || 0,
+      berries: this.lootCollected?.berries || 0
+    };
+    this.inDungeonRun = false;
+    this.activeEncounter = null;
+    this.timingMinigame = null;
+    this.activePuzzle = null;
+    this.pet.recordExpeditionSteps(6);
+    autoSave(this.pet);
+    const result = {
+      type: 'run_failed',
+      loot: kept,
+      text: `${reason} Salvaged ${kept.shards} shards and ${kept.runes} runes.`
+    };
+    this.showRewardCard('⚔️ EXPEDITION RETREAT', reason, [
+      { name: 'Salvaged Shards', count: kept.shards, icon: '💎' },
+      { name: 'Salvaged Runes', count: kept.runes, icon: '📜' }
+    ], false);
+    this.onEvent(result);
+    return result;
+  }
+
+  descendFloor() {
+    if (!this.dungeonMap?.bossDefeated) {
+      const blocked = { type: 'sealed', text: '🪜 The stairs are sealed until the guardian falls.' };
+      this.onEvent(blocked);
+      return blocked;
+    }
+
+    this.floorIndex += 1;
+    if (this.floorIndex >= this.totalFloors) {
+      return this.extractRun('🏆 All floors cleared. Returning to the surface with the full haul.');
+    }
+
+    this.dungeonMap = new DungeonMap(this.currentZone, this.floorIndex, this.totalFloors);
+    this.torch = this.maxTorch;
+    this.activeEncounter = null;
+    this.timingMinigame = null;
+    this.activePuzzle = null;
+    this.nodeResult = null;
+    this.pet.recordExpeditionSteps(8);
+    autoSave(this.pet);
+    const result = {
+      type: 'floor_advanced',
+      floor: this.floorIndex + 1,
+      total: this.totalFloors,
+      torch: this.torch,
+      text: `🪜 DESCENDED to Floor ${this.floorIndex + 1}/${this.totalFloors}. Lantern refilled. Find the Warden Sigil.`
+    };
+    this.onEvent(result);
+    return result;
+  }
+
+  extractRun(reason = '🏆 Extracted from the dungeon with your loot.') {
+    this.inDungeonRun = false;
+    this.activeEncounter = null;
+    this.timingMinigame = null;
+    this.activePuzzle = null;
+    this.pet.recordExpeditionSteps(12);
+    this.pet.addBondXp(80);
+    autoSave(this.pet);
+    this.showRewardCard('🏆 EXPEDITION EXTRACTED!', reason, [
+      { name: 'Elemental Shards', count: this.lootCollected.shards, icon: '💎' },
+      { name: 'Ancient Runes', count: this.lootCollected.runes, icon: '📜' },
+      { name: 'Protein Meat', count: this.lootCollected.meat, icon: '🍖' },
+      { name: 'Energy Berries', count: this.lootCollected.berries, icon: '🫐' },
+      { name: 'Tamer Bond XP', count: '+80 XP', icon: '💖' }
+    ], true);
+    const result = {
+      type: 'extraction_complete',
+      loot: this.lootCollected,
+      text: `🏆 EXTRACTION SUCCESSFUL! ${reason} (${this.lootCollected.shards} shards, ${this.lootCollected.runes} runes)`
+    };
+    this.onEvent(result);
+    return result;
   }
 
   generateFloorNodes() {
@@ -367,14 +546,19 @@ export class ExpeditionEngine {
           { name: 'Discipline', count: '+8%', icon: '🛡️' },
           { name: 'Bond XP', count: '+45 XP', icon: '💖' }
         ], true);
-        this.advanceFloor('🏛️ SHRINE HARMONIZED: Inscribed 2x Runes!');
+        if (p.isSigil) this.finishRoom('🏛️ SHRINE HARMONIZED: The Warden Sigil is yours!', { claimSigil: true });
+        else this.finishRoom('🏛️ SHRINE HARMONIZED: Inscribed 2x Runes!');
       } else {
-        this.lootCollected.runes += 1;
-        this.pet.inventory.ancientRunes = (this.pet.inventory.ancientRunes || 0) + 1;
-        this.showRewardCard('🏛️ PARTIAL HARMONY', `Minor static frequency. Recovered partial glyph.`, [
-          { name: 'Ancient Rune', count: 1, icon: '📜' }
-        ], false);
-        this.advanceFloor('🏛️ Shrine resonated with partial rune.');
+        if (p.isSigil) {
+          this.onEvent({ type: 'sigil_failed', text: '🏛️ The sigil rejects the miscast resonance. Try the vault again.' });
+        } else {
+          this.lootCollected.runes += 1;
+          this.pet.inventory.ancientRunes = (this.pet.inventory.ancientRunes || 0) + 1;
+          this.showRewardCard('🏛️ PARTIAL HARMONY', `Minor static frequency. Recovered partial glyph.`, [
+            { name: 'Ancient Rune', count: 1, icon: '📜' }
+          ], false);
+          this.finishRoom('🏛️ Shrine resonated with partial rune.');
+        }
       }
     } else if (p.type === 'chest') {
       const chosen = p.options[choiceIdx];
@@ -390,13 +574,13 @@ export class ExpeditionEngine {
           { name: 'Ancient Runes', count: 1, icon: '📜' },
           { name: 'Bond XP', count: '+50 XP', icon: '💖' }
         ], true);
-        this.advanceFloor('🎁 RELIC CACHE: Recovered 4x Shards & 1x Rune!');
+        this.finishRoom('🎁 RELIC CACHE: Recovered 4x Shards & 1x Rune!');
       } else {
         this.pet.happiness = Math.max(0, this.pet.happiness - 5);
         this.showRewardCard('🎁 LOCK JAMMED', 'The tumbler resisted and the vault sealed itself.', [
           { name: 'Happiness', count: '-5', icon: '💔' }
         ], false);
-        this.advanceFloor('🎁 Lock jammed: no treasure recovered.');
+        this.finishRoom('🎁 Lock jammed: no treasure recovered.');
       }
     } else if (p.type === 'mystery') {
       const isMegaJackpot = Math.random() < 0.70;
@@ -410,13 +594,13 @@ export class ExpeditionEngine {
           { name: 'Ancient Runes', count: 2, icon: '📜' },
           { name: 'Bond XP', count: '+60 XP', icon: '💖' }
         ], true);
-        this.advanceFloor('🌀 QUANTUM RIFT: Mined 8x Shards & 2x Runes!');
+        this.finishRoom('🌀 QUANTUM RIFT: Mined 8x Shards & 2x Runes!');
       } else {
         this.pet.happiness = Math.max(0, this.pet.happiness - 10);
         this.showRewardCard('🌀 RIFT COLLAPSE', 'Subtle anti-matter wave rattled companion nerves (-10 Happiness)', [
           { name: 'Happiness', count: '-10', icon: '💔' }
         ], false);
-        this.advanceFloor('🌀 Rift vanished in faint ether.');
+        this.finishRoom('🌀 Rift vanished in faint ether.');
       }
     }
   }
@@ -462,17 +646,18 @@ export class ExpeditionEngine {
           { name: 'Protein Meat', count: 2, icon: '🍖' },
           { name: 'Energy Berries', count: 2, icon: '🫐' }
         ], true);
-        this.advanceFloor('🌿 PERFECT HARVEST: Gathered 2x Meat & 2x Berries!');
+        this.finishRoom('🌿 PERFECT HARVEST: Gathered 2x Meat & 2x Berries!');
       } else if (mode === 'mine') {
         this.lootCollected.shards += 4;
         this.pet.inventory.elementalShards = (this.pet.inventory.elementalShards || 0) + 4;
         this.showRewardCard('💎 CLEAN STRIKE!', 'Direct bullseye strike cracked the geode wide open!', [
           { name: 'Elemental Shards', count: 4, icon: '💎' }
         ], true);
-        this.advanceFloor('💎 CLEAN STRIKE: Mined 4x Elemental Shards!');
+        this.finishRoom('💎 CLEAN STRIKE: Mined 4x Elemental Shards!');
       } else if (mode === 'campfire') {
         this.pet.energy = Math.min(100, this.pet.energy + 45);
         this.pet.happiness = Math.min(100, this.pet.happiness + 25);
+        this.torch = Math.min(this.maxTorch, (this.torch || 0) + 4);
         const isEgg = this.pet.species.stageLevel === 0;
         if (isEgg) {
           this.pet.applyCareAcceleration(60);
@@ -482,17 +667,18 @@ export class ExpeditionEngine {
           { name: 'Happiness', count: '+25', icon: '💖' },
           ...(isEgg ? [{ name: 'Egg Warmth', count: '+60 min', icon: '🥚' }] : [])
         ], true);
-        this.advanceFloor('⛺ ROARING CAMPFIRE: Sizzling trail rations!');
+        this.finishRoom('⛺ ROARING CAMPFIRE: Sizzling trail rations!');
       } else if (mode === 'fountain') {
         this.pet.energy = 100;
         this.pet.isSick = false;
         this.pet.happiness = Math.min(100, this.pet.happiness + 30);
+        this.torch = this.maxTorch;
         this.showRewardCard('⛲ PERFECT DEW CATCH!', 'Caught pure pristine drop of revitalizing celestial nectar!', [
           { name: 'Energy', count: '100% FULL', icon: '⚡' },
           { name: 'Sickness', count: 'CLEANSED', icon: '💉' },
           { name: 'Happiness', count: '+30', icon: '💖' }
         ], true);
-        this.advanceFloor('⛲ CELESTIAL SPRING: Nectar caught!');
+        this.finishRoom('⛲ CELESTIAL SPRING: Nectar caught!');
       }
       return true;
     } else {
@@ -502,14 +688,14 @@ export class ExpeditionEngine {
         this.showRewardCard('🌿 GRAZED HARVEST', 'Off-center cut recovered basic wild berries.', [
           { name: 'Energy Berries', count: 1, icon: '🫐' }
         ], false);
-        this.advanceFloor('🌿 Partial harvest: Gathered 1x Berry.');
+        this.finishRoom('🌿 Partial harvest: Gathered 1x Berry.');
       } else {
         this.lootCollected.shards += 1;
         this.pet.inventory.elementalShards = (this.pet.inventory.elementalShards || 0) + 1;
         this.showRewardCard('💎 CHIPPED QUARRY', 'Glancing pick blow yielded a minor shard fragment.', [
           { name: 'Elemental Shards', count: 1, icon: '💎' }
         ], false);
-        this.advanceFloor('💎 Chipped stone: Recovered 1x Shard.');
+        this.finishRoom('💎 Chipped stone: Recovered 1x Shard.');
       }
       return false;
     }
@@ -545,13 +731,13 @@ export class ExpeditionEngine {
         { name: 'Ancient Runes', count: 2, icon: '📜' },
         { name: 'Bond Experience', count: 50, icon: '💖' }
       ], true);
-      this.advanceFloor('🌀 Dimensional Rift yielded 6x Shards & 2x Runes!');
+      this.finishRoom('🌀 Dimensional Rift yielded 6x Shards & 2x Runes!');
     } else {
       this.pet.happiness = Math.max(0, this.pet.happiness - 15);
       this.showRewardCard('🌀 UNSTABLE VOID SHOCK!', 'Spatial feedback jolted companion (-15 Happiness)', [
         { name: 'Happiness Morale', count: -15, icon: '💔' }
       ], false);
-      this.advanceFloor('🌀 Spacetime rift collapsed with shockwave.');
+      this.finishRoom('🌀 Spacetime rift collapsed with shockwave.');
     }
   }
 
@@ -559,12 +745,13 @@ export class ExpeditionEngine {
     this.pet.energy = 100;
     this.pet.isSick = false;
     this.pet.happiness = Math.min(100, this.pet.happiness + 25);
+    this.torch = this.maxTorch;
     this.showRewardCard('⛲ CELESTIAL FOUNTAIN', 'Pure glowing waters cleansed companions sickness & vitals!', [
       { name: 'Energy', count: '+100% MAX', icon: '⚡' },
       { name: 'Status', count: 'SICKNESS CURED', icon: '💉' },
       { name: 'Happiness', count: '+25', icon: '💖' }
     ], true);
-    return this.advanceFloor('⛲ CELESTIAL FOUNTAIN: Restored full energy and cleansed sickness!');
+    return this.finishRoom('⛲ CELESTIAL FOUNTAIN: Restored full energy and cleansed sickness!');
   }
 
   resolveShrineNode() {
@@ -577,12 +764,13 @@ export class ExpeditionEngine {
       { name: 'Discipline', count: '+6%', icon: '🛡️' },
       { name: 'Bond XP', count: '+35 XP', icon: '💖' }
     ], true);
-    return this.advanceFloor('🏛️ ANCIENT SHRINE: Primordial rune channeled!');
+    return this.finishRoom('🏛️ ANCIENT SHRINE: Primordial rune channeled!');
   }
 
   resolveCampfireNode() {
     this.pet.energy = Math.min(100, this.pet.energy + 35);
     this.pet.happiness = Math.min(100, this.pet.happiness + 20);
+    this.torch = Math.min(this.maxTorch, (this.torch || 0) + 4);
     this.pet.addBondXp(25);
     const isEgg = this.pet.species.stageLevel === 0;
     if (isEgg) {
@@ -593,7 +781,7 @@ export class ExpeditionEngine {
       { name: 'Happiness', count: '+20', icon: '💖' },
       ...(isEgg ? [{ name: 'Egg Incubation', count: '+45 min warmth', icon: '🥚' }] : [])
     ], true);
-    return this.advanceFloor('⛺ WARM CAMPFIRE: Rested by crackling embers!');
+    return this.finishRoom('⛺ WARM CAMPFIRE: Rested by crackling embers!');
   }
 
   resolveChestNode() {
@@ -605,7 +793,7 @@ export class ExpeditionEngine {
       { name: 'Elemental Shards', count: 4, icon: '💎' },
       { name: 'Ancient Runes', count: 1, icon: '📜' }
     ], true);
-    return this.advanceFloor('🎁 RELIC CACHE: Recovered 4x Shards & 1x Rune!');
+    return this.finishRoom('🎁 RELIC CACHE: Recovered 4x Shards & 1x Rune!');
   }
 
   resolveBattleNode(isBoss = false) {
@@ -665,61 +853,26 @@ export class ExpeditionEngine {
       this.pet.addBondXp(40);
       this.pet.discoveredSpecies[rival.speciesKey] = true;
       sound.victory();
-      return this.advanceFloor(`🤝 Shared berries with ${rival.speciesName}! Logged in Codex & +40 Bond XP.`);
+      return this.finishRoom(`🤝 Shared berries with ${rival.speciesName}! Logged in Codex & +40 Bond XP.`);
     } else {
       sound.cancel();
-      return this.advanceFloor(`🐾 ${rival.speciesName} growled and dashed away (no berries to offer).`);
+      return this.finishRoom(`🐾 ${rival.speciesName} growled and dashed away (no berries to offer).`);
     }
   }
 
   fleeEncounter() {
     if (!this.activeEncounter) return null;
     const rival = this.activeEncounter;
+    if (rival.isBoss) {
+      const blocked = { type: 'boss_immune', text: '👑 The guardian blocks the way. You must fight or extract.' };
+      this.onEvent(blocked);
+      return blocked;
+    }
     this.activeEncounter = null;
     sound.click();
-    return this.advanceFloor(`💨 Slipped away quietly from ${rival.speciesName}.`);
-  }
-
-  // Advance to next floor or complete extraction
-  advanceFloor(summaryText) {
-    this.activeNode = null;
-    this.floorIndex += 1;
-
-    if (this.floorIndex >= this.totalFloors) {
-      // Completed Expedition Run
-      this.inDungeonRun = false;
-      this.pet.recordExpeditionSteps(12);
-      this.pet.addBondXp(80);
-      autoSave(this.pet);
-      sound.victory();
-
-      this.showRewardCard('🏆 EXPEDITION EXTRACTED!', 'All floors traversed and guardian surpassed!', [
-        { name: 'Elemental Shards', count: this.lootCollected.shards, icon: '💎' },
-        { name: 'Ancient Runes', count: this.lootCollected.runes, icon: '📜' },
-        { name: 'Protein Meat', count: this.lootCollected.meat, icon: '🍖' },
-        { name: 'Energy Berries', count: this.lootCollected.berries, icon: '🫐' },
-        { name: 'Tamer Bond XP', count: '+80 XP', icon: '💖' }
-      ], true);
-      const result = {
-        type: 'extraction_complete',
-        loot: this.lootCollected,
-        text: `🏆 EXTRACTION SUCCESSFUL! Extracted with ${this.lootCollected.shards} Shards & ${this.lootCollected.runes} Runes! (+80 Bond XP)`
-      };
-      this.onEvent(result);
-      return result;
-    } else {
-      this.generateFloorNodes();
-      this.dungeonMap = new DungeonMap(this.currentZone, this.floorIndex, this.totalFloors);
-      autoSave(this.pet);
-      const result = {
-        type: 'floor_advanced',
-        floor: this.floorIndex + 1,
-        total: this.totalFloors,
-        text: `${summaryText} -> Floor ${this.floorIndex + 1}/${this.totalFloors}`
-      };
-      this.onEvent(result);
-      return result;
-    }
+    const result = { type: 'fled', text: `💨 Slipped away from ${rival.speciesName}. The room remains uncleared.` };
+    this.onEvent(result);
+    return result;
   }
 
   // HARDWARE ACCELEROMETER MOTION INTEGRATION

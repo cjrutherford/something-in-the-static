@@ -514,7 +514,11 @@ function setScreenMode(mode) {
   updateCompanionCard();
   renderDOMDrawer();
   announce(describeScreen());
-  if (wasDrawer && !willDrawer) {
+  const isGameCanvasMode = ['expedition', 'battle', 'nursery', 'target_toss', 'meditation', 'training', 'evolution_ceremony'].includes(mode);
+  if (isGameCanvasMode) {
+    lastFocusedBeforeDrawer = null;
+    canvas.focus({ preventScroll: true });
+  } else if (wasDrawer && !willDrawer) {
     const returnTarget = lastFocusedBeforeDrawer;
     lastFocusedBeforeDrawer = null;
     requestAnimationFrame(() => returnTarget?.focus?.({ preventScroll: true }));
@@ -1466,6 +1470,14 @@ const expedition = new ExpeditionEngine(pet, (event) => {
 });
 expedition.initAccelerometer();
 
+// Optional read-only debug handle for automated visual/E2E inspection.
+if (urlParams.get('debug') === '1') {
+  window.__AETHERIA_DEBUG__ = {
+    get expedition() { return expedition; },
+    get pet() { return pet; }
+  };
+}
+
 let soundEnabled = true;
 const soundToggle = document.getElementById('soundToggle');
 soundToggle.addEventListener('click', () => {
@@ -1544,29 +1556,27 @@ const battleEngine = new BattleEngine(
         setScreenMode('expedition');
         returnToScreenMode = 'room';
         if (winner === 'p1') {
-          expedition.lootCollected.shards += 5;
-          expedition.lootCollected.runes += 1;
-          pet.inventory.elementalShards = (pet.inventory.elementalShards || 0) + 5;
-          pet.inventory.ancientRunes = (pet.inventory.ancientRunes || 0) + 1;
-          expedition.showRewardCard('⚔️ VICTORY IN COMBAT!', 'Wild opponent vanquished in honourable duel!', [
-            { name: 'Elemental Shards', count: 5, icon: '💎' },
-            { name: 'Ancient Runes', count: 1, icon: '📜' },
-            { name: 'Epoch Acceleration', count: '-1.0h', icon: '⚡' }
-          ], true);
-          if (expedition.dungeonMap) {
-            const r = expedition.dungeonMap.getCurrentRoom();
-            if (r) r.isCleared = true;
-            if (r?.type === 'boss') {
-              expedition.advanceFloor('👑 Guardian defeated! Descending to next floor.');
-            }
-          } else {
-            expedition.advanceFloor('⚔️ Won duel! +5 Shards & +1 Rune.');
-          }
+          const currentRoom = expedition.dungeonMap?.getCurrentRoom();
+          const isBoss = Boolean(currentRoom?.isBoss);
+          const shards = isBoss ? 10 : 5;
+          const runes = isBoss ? 2 : 1;
+          expedition.lootCollected.shards += shards;
+          expedition.lootCollected.runes += runes;
+          pet.inventory.elementalShards = (pet.inventory.elementalShards || 0) + shards;
+          pet.inventory.ancientRunes = (pet.inventory.ancientRunes || 0) + runes;
+          expedition.showRewardCard(
+            isBoss ? '👑 GUARDIAN DEFEATED!' : '⚔️ VICTORY IN COMBAT!',
+            isBoss ? 'The Warden Gate falls. Descend or extract with your haul.' : 'Wild opponent vanquished in honourable duel!',
+            [
+              { name: 'Elemental Shards', count: shards, icon: '💎' },
+              { name: 'Ancient Runes', count: runes, icon: '📜' },
+              { name: 'Epoch Acceleration', count: '-1.0h', icon: '⚡' }
+            ],
+            true
+          );
+          expedition.completeBattle('p1');
         } else {
-          expedition.showRewardCard('⚔️ COMBAT RETREAT', 'Companion was battered in combat. Recovered on next floor.', [
-            { name: 'Discipline', count: '-5%', icon: '🛡️' }
-          ], false);
-          expedition.advanceFloor('⚔️ Duel lost: retreated to next floor.');
+          expedition.completeBattle('p2');
         }
       } else {
         setScreenMode('room');
@@ -1760,6 +1770,7 @@ function openMenu(type) {
       { text: '📟 Konfabulator & Bubble Modes', subtext: 'Switch between Full Sanctuary, Draggable Hardware Desklet, Document PiP, or Magnetic Bubble!' },
       { text: '⚡ Host Battery & Circadian Symbiosis', subtext: 'Your pet reacts to your real device battery, AC charging, and time of day with elemental buffs.' },
       { text: '🧬 Interactive Evolution Tree', subtext: 'Inspect every species recipe and live trajectory inside the [EVOLVE] dock.' },
+      { text: '🗺️ Warden Dungeon Loop', subtext: 'Find the Warden Sigil → unseal the guardian → defeat it → descend deeper or extract with your loot. Each move burns lantern fuel; campfires and springs refill it.' },
       { text: '🌙 Sleep Mode Protection', subtext: 'Turning off the lights in [CARE] slows satiety decay by 70% while you are away.' },
       { text: '🔄 Stage Checkpoints', subtext: 'If neglect triggers a penalty mutation, you can rewind and retry the stage!' },
       { text: '🏠 Return to Habitat', subtext: 'Close manual and return to your companion', action: () => setScreenMode('room') }
@@ -2232,6 +2243,14 @@ function handleCanvasClickCoords(mx, my) {
       const boxW = Math.min(480, renderer.width * 0.86);
       const bx = (renderer.width - boxW) / 2;
       const by = renderer.height * 0.60;
+      if (expedition.activeEncounter.isBoss) {
+        const rival = expedition.activeEncounter;
+        expedition.activeEncounter = null;
+        returnToScreenMode = 'expedition';
+        setScreenMode('battle');
+        battleEngine.startBattle(pet.getBattleStats(), rival, false);
+        return;
+      }
       if (mx >= bx && mx <= bx + boxW * 0.33 && my >= by + 75 && my <= by + 120) {
         expedition.befriendEncounter();
         return;
@@ -2256,6 +2275,14 @@ function handleCanvasClickCoords(mx, my) {
       return;
     }
     if (expedition.inDungeonRun && expedition.dungeonMap) {
+      if (renderer.hitboxes.dungeonExit && pointInRect(mx, my, renderer.hitboxes.dungeonExit)) {
+        expedition.descendFloor();
+        return;
+      }
+      if (renderer.hitboxes.dungeonExtract && pointInRect(mx, my, renderer.hitboxes.dungeonExtract)) {
+        expedition.extractRun('🏆 Extracted early with your current haul.');
+        return;
+      }
       if (renderer.hitboxes.dungeonDoors) {
         for (const door of renderer.hitboxes.dungeonDoors) {
           if (pointInRect(mx, my, door)) {
@@ -2265,8 +2292,6 @@ function handleCanvasClickCoords(mx, my) {
         }
       }
       if (renderer.hitboxes.dungeonEntity && pointInRect(mx, my, renderer.hitboxes.dungeonEntity)) {
-        const currentRoom = expedition.dungeonMap.getCurrentRoom();
-        if (currentRoom) currentRoom.isCleared = true;
         expedition.interactCurrentRoom();
         return;
       }
@@ -2356,14 +2381,10 @@ function handleButtonA() {
       expedition.befriendEncounter();
     } else if (expedition.inDungeonRun && expedition.dungeonMap) {
       const currentRoom = expedition.dungeonMap.getCurrentRoom();
-      if (currentRoom && !currentRoom.isCleared) {
-        currentRoom.isCleared = true;
+      if (currentRoom && !currentRoom.isCleared && currentRoom.entity) {
         expedition.interactCurrentRoom();
-      } else {
-        if (currentRoom?.doors.N) expedition.moveRoom('N');
-        else if (currentRoom?.doors.E) expedition.moveRoom('E');
-        else if (currentRoom?.doors.S) expedition.moveRoom('S');
-        else if (currentRoom?.doors.W) expedition.moveRoom('W');
+      } else if (expedition.dungeonMap.bossDefeated) {
+        expedition.descendFloor();
       }
     } else if (expedition.inDungeonRun && expedition.floorNodes.length > 0) {
       expedition.chooseNode(0);
@@ -2460,8 +2481,15 @@ function handleButtonB() {
     }
     if (expedition.inDungeonRun && expedition.dungeonMap) {
       const currentRoom = expedition.dungeonMap.getCurrentRoom();
-      if (currentRoom?.doors.E) { expedition.moveRoom('E'); return; }
-      if (currentRoom?.doors.S) { expedition.moveRoom('S'); return; }
+      if (expedition.dungeonMap.bossDefeated && currentRoom?.isBoss) {
+        expedition.descendFloor();
+        return;
+      }
+      if (currentRoom && !currentRoom.isCleared && currentRoom.entity) {
+        expedition.interactCurrentRoom();
+        return;
+      }
+      showToast('🧭 Use WASD/arrow keys or tap a door to move. Find the Warden Sigil.');
       return;
     }
     if (expedition.floorNodes.length > 1) {
@@ -2506,14 +2534,28 @@ function handleButtonC() {
       return;
     }
     if (expedition.activeEncounter) {
-      expedition.fleeEncounter();
+      if (expedition.activeEncounter.isBoss) {
+        expedition.activeEncounter = null;
+        expedition.retreatRun('🏳️ You retreated from the guardian with half of your loot.');
+        setScreenMode('expedition');
+      } else {
+        expedition.fleeEncounter();
+      }
       return;
     }
-    if (expedition.inDungeonRun && expedition.floorNodes.length > 2) {
-      expedition.chooseNode(2);
+    if (expedition.inDungeonRun) {
+      showConfirmModal(
+        'RETREAT FROM DUNGEON',
+        'Leave now and salvage half of your current shards and runes? The floor objective will be lost.',
+        () => {
+          expedition.retreatRun('💨 You retreated from the dungeon.');
+          setScreenMode('expedition');
+        },
+        'RETREAT',
+        'STAY'
+      );
       return;
     }
-    expedition.inDungeonRun = false;
     setScreenMode('room');
     return;
   }
@@ -2572,10 +2614,15 @@ window.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowRight' || k === 'd') { expedition.moveRoom('E'); return; }
     if (k === 'e' || e.key === 'Enter') {
       const currentRoom = expedition.dungeonMap.getCurrentRoom();
-      if (currentRoom && !currentRoom.isCleared) {
-        currentRoom.isCleared = true;
+      if (expedition.dungeonMap.bossDefeated && currentRoom?.isBoss) {
+        expedition.descendFloor();
+      } else if (currentRoom && !currentRoom.isCleared) {
         expedition.interactCurrentRoom();
       }
+      return;
+    }
+    if (k === 'x' && expedition.dungeonMap.bossDefeated && !expedition.nodeResult) {
+      expedition.extractRun('🏆 Extracted early with your current haul.');
       return;
     }
   }
@@ -2601,14 +2648,11 @@ window.addEventListener('keydown', (e) => {
   }
 
   if (k === userKeyMap.btnA.toLowerCase() || (userKeyMap.btnA === 'ArrowUp' && e.key === 'ArrowUp')) {
-    if (e.key !== 'Escape' && target?.closest?.('button, a, [role="button"], input, select, textarea')) return;
     handleButtonA();
   } else if (k === userKeyMap.btnB.toLowerCase() || (userKeyMap.btnB === ' ' && e.key === ' ') || e.key === 'Enter') {
-    if (e.key !== 'Escape' && target?.closest?.('button, a, [role="button"], input, select, textarea')) return;
     e.preventDefault();
     handleButtonB();
   } else if (k === userKeyMap.btnC.toLowerCase() || (userKeyMap.btnC === 'Escape' && e.key === 'Escape')) {
-    if (e.key !== 'Escape' && target?.closest?.('button, a, [role="button"], input, select, textarea')) return;
     handleButtonC();
   }
 });

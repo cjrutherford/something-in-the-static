@@ -318,201 +318,310 @@ export class LCDRenderer {
 
 
   // TOP-DOWN PROCEDURAL DUNGEON ROOM & MINIMAP RENDERER
-  renderTopDownDungeon(pet, map, zone, animFrame = 0) {
+  renderTopDownDungeon(pet, map, zone, animFrame = 0, engine = null) {
+    const ctx = this.ctx;
+    const w = this.width;
+    const h = this.height;
     const room = map.getCurrentRoom();
     if (!room) return;
 
-    const w = this.width;
-    const h = this.height;
-
-    // 1. Room Floor & Wall Boundaries (8-Bit Dungeon Chamber)
-    const marginX = Math.min(30, w * 0.08);
-    const marginY = 88;
-    const arenaW = w - marginX * 2;
-    const arenaH = h * 0.44;
-
-    // Floor base tile
+    const compact = w < 620;
     const elem = zone.element || 'EARTH';
-    let floorColor = '#0f172a';
-    let wallColor = '#1e293b';
-    let doorColor = '#38bdf8';
+    const palette = {
+      FIRE: { floor: '#1c0a0a', wall: '#450a0a', door: '#f97316', glow: '#fb923c' },
+      WATER: { floor: '#051923', wall: '#003554', door: '#00a6fb', glow: '#38bdf8' },
+      CYBER: { floor: '#050b14', wall: '#082f49', door: '#00f2fe', glow: '#facc15' },
+      VOID: { floor: '#180a29', wall: '#3b0764', door: '#c084fc', glow: '#a78bfa' },
+      EARTH: { floor: '#06281e', wall: '#064e3b', door: '#10b981', glow: '#34d399' },
+      ASTRAL: { floor: '#1e1033', wall: '#4c1d95', door: '#f472b6', glow: '#c084fc' },
+      POISON: { floor: '#101a06', wall: '#365314', door: '#84cc16', glow: '#a3e635' }
+    }[elem] || { floor: '#0f172a', wall: '#1e293b', door: '#38bdf8', glow: '#38bdf8' };
 
-    if (elem === 'FIRE') { floorColor = '#1c0a0a'; wallColor = '#450a0a'; doorColor = '#f97316'; }
-    if (elem === 'WATER') { floorColor = '#051923'; wallColor = '#003554'; doorColor = '#00a6fb'; }
-    if (elem === 'CYBER') { floorColor = '#050b14'; wallColor = '#082f49'; doorColor = '#00f2fe'; }
-    if (elem === 'VOID') { floorColor = '#180a29'; wallColor = '#3b0764'; doorColor = '#c084fc'; }
-    if (elem === 'EARTH') { floorColor = '#06281e'; wallColor = '#064e3b'; doorColor = '#10b981'; }
+    const objective = map.getObjective ? map.getObjective() : 'Find the Warden Sigil';
+    const torch = Math.max(0, Math.round(engine?.torch ?? 0));
+    const maxTorch = engine?.maxTorch || 12;
 
-    this.ctx.fillStyle = floorColor;
-    this.ctx.fillRect(marginX, marginY, arenaW, arenaH);
-    this.ctx.strokeStyle = wallColor;
-    this.ctx.lineWidth = 4;
-    this.ctx.strokeRect(marginX, marginY, arenaW, arenaH);
-
-    // Subtle grid flagstones
-    this.ctx.strokeStyle = 'rgba(255, 255, 255, 0.04)';
-    this.ctx.lineWidth = 1;
-    const tileSize = 28;
-    for (let gx = marginX; gx < marginX + arenaW; gx += tileSize) {
-      this.ctx.beginPath();
-      this.ctx.moveTo(gx, marginY);
-      this.ctx.lineTo(gx, marginY + arenaH);
-      this.ctx.stroke();
-    }
-    for (let gy = marginY; gy < marginY + arenaH; gy += tileSize) {
-      this.ctx.beginPath();
-      this.ctx.moveTo(marginX, gy);
-      this.ctx.lineTo(marginX + arenaW, gy);
-      this.ctx.stroke();
-    }
-
-    // 2. Doorways (North, South, East, West)
     this.hitboxes.dungeonDoors = [];
-    const doorSize = 44;
-
-    // North Door
-    if (room.doors.N) {
-      const dx = marginX + arenaW * 0.5 - doorSize * 0.5;
-      const dy = marginY - 4;
-      this.ctx.fillStyle = doorColor;
-      this.ctx.fillRect(dx, dy, doorSize, 8);
-      this.ctx.fillStyle = '#ffffff';
-      this.ctx.font = 'bold 11px Courier New, monospace';
-      this.ctx.textAlign = 'center';
-      this.ctx.fillText('\u25b2 [N]', dx + doorSize * 0.5, dy - 4);
-      this.hitboxes.dungeonDoors.push({ dir: 'N', x: dx - 10, y: dy - 18, width: doorSize + 20, height: 32 });
-    }
-
-    // South Door
-    if (room.doors.S) {
-      const dx = marginX + arenaW * 0.5 - doorSize * 0.5;
-      const dy = marginY + arenaH - 4;
-      this.ctx.fillStyle = doorColor;
-      this.ctx.fillRect(dx, dy, doorSize, 8);
-      this.ctx.fillStyle = '#ffffff';
-      this.ctx.font = 'bold 11px Courier New, monospace';
-      this.ctx.textAlign = 'center';
-      this.ctx.fillText('\u25bc [S]', dx + doorSize * 0.5, dy + 20);
-      this.hitboxes.dungeonDoors.push({ dir: 'S', x: dx - 10, y: dy - 8, width: doorSize + 20, height: 32 });
-    }
-
-    // West Door
-    if (room.doors.W) {
-      const dx = marginX - 4;
-      const dy = marginY + arenaH * 0.5 - doorSize * 0.5;
-      this.ctx.fillStyle = doorColor;
-      this.ctx.fillRect(dx, dy, 8, doorSize);
-      this.ctx.fillStyle = '#ffffff';
-      this.ctx.font = 'bold 11px Courier New, monospace';
-      this.ctx.textAlign = 'right';
-      this.ctx.fillText('\u25c0[W]', dx - 6, dy + doorSize * 0.5 + 4);
-      this.hitboxes.dungeonDoors.push({ dir: 'W', x: dx - 30, y: dy - 10, width: 44, height: doorSize + 20 });
-    }
-
-    // East Door
-    if (room.doors.E) {
-      const dx = marginX + arenaW - 4;
-      const dy = marginY + arenaH * 0.5 - doorSize * 0.5;
-      this.ctx.fillStyle = doorColor;
-      this.ctx.fillRect(dx, dy, 8, doorSize);
-      this.ctx.fillStyle = '#ffffff';
-      this.ctx.font = 'bold 11px Courier New, monospace';
-      this.ctx.textAlign = 'left';
-      this.ctx.fillText('[E]\u25b6', dx + 12, dy + doorSize * 0.5 + 4);
-      this.hitboxes.dungeonDoors.push({ dir: 'E', x: dx - 4, y: dy - 10, width: 44, height: doorSize + 20 });
-    }
-
-    // 3. Companion Position in Room
-    const petSize = Math.min(84, Math.floor(arenaH * 0.52));
-    const petX = marginX + arenaW * 0.32 - petSize * 0.5;
-    const petY = marginY + arenaH * 0.55 - petSize * 0.5;
-    const spriteCanvas = spriteEngine.getSprite(pet.speciesId, animFrame, elem);
-    this.ctx.drawImage(spriteCanvas, 0, 0, 32, 32, petX, petY, petSize, petSize);
-
-    // 4. Interactive Room Entity / Challenge Prop
     this.hitboxes.dungeonEntity = null;
+    this.hitboxes.dungeonExit = null;
+    this.hitboxes.dungeonExtract = null;
+
+    // Header: zone, floor, objective. Start below the DOM status bar.
+    const headerY = 128;
+    ctx.fillStyle = 'rgba(7, 10, 18, 0.94)';
+    ctx.fillRect(12, headerY, w - 24, 40);
+    ctx.strokeStyle = palette.door;
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(12, headerY, w - 24, 40);
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = palette.glow;
+    ctx.font = 'bold 13px Courier New, monospace';
+    ctx.fillText(`${zone.name.toUpperCase()}  ·  FLOOR ${map.floorIndex + 1}/${map.totalFloors}`, 26, headerY + 17);
+
+    ctx.fillStyle = '#e2e8f0';
+    ctx.font = '11px Courier New, monospace';
+    ctx.fillText(`🎯 ${objective}`, 26, headerY + 32);
+
+    ctx.textAlign = 'right';
+    ctx.fillStyle = room.isBoss && !map.sigilFound ? '#f87171' : '#94a3b8';
+    ctx.font = 'bold 10px Courier New, monospace';
+    ctx.fillText(room.isBoss && !map.sigilFound ? '🔒 WARDEN GATE SEALED' : 'ROOM ' + (map.getExploredCount?.() || 0) + '/' + map.rooms.size + ' EXPLORED', w - 26, headerY + 17);
+
+    // Resource strip: torch pips, loot, explored.
+    const resY = headerY + 46;
+    ctx.fillStyle = 'rgba(7, 10, 18, 0.82)';
+    ctx.fillRect(12, resY, w - 24, 26);
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(12, resY, w - 24, 26);
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = 'bold 9px Courier New, monospace';
+    ctx.fillText('🕯️ LANTERN', 24, resY + 16);
+    const pipX = 96;
+    const pipW = compact ? 6 : 11;
+    for (let i = 0; i < maxTorch; i++) {
+      const lit = i < torch;
+      ctx.fillStyle = lit ? (torch <= 3 ? '#f87171' : '#fbbf24') : 'rgba(148, 163, 184, 0.22)';
+      ctx.fillRect(pipX + i * (pipW + (compact ? 1 : 2)), resY + 7, pipW, 12);
+    }
+    const lootX = compact ? 200 : 250;
+    ctx.fillStyle = '#38bdf8';
+    ctx.font = 'bold 10px Courier New, monospace';
+    ctx.fillText(`💎 ${engine?.lootCollected?.shards ?? 0}   📜 ${engine?.lootCollected?.runes ?? 0}   ${map.sigilFound ? '🏛️ SIGIL' : '🏛️ ??'}`, Math.min(lootX, w - 130), resY + 16);
+
+    // Arena.
+    const marginX = compact ? 14 : Math.min(34, w * 0.04);
+    const arenaY = resY + 34;
+    const arenaW = w - marginX * 2;
+    const arenaH = Math.max(120, Math.min(h * 0.42, compact ? 320 : 390, (h - arenaY - 24) * 0.62));
+    const arenaBottom = arenaY + arenaH;
+
+    ctx.fillStyle = palette.floor;
+    ctx.fillRect(marginX, arenaY, arenaW, arenaH);
+    ctx.strokeStyle = palette.wall;
+    ctx.lineWidth = 4;
+    ctx.strokeRect(marginX, arenaY, arenaW, arenaH);
+
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.045)';
+    ctx.lineWidth = 1;
+    const tile = 30;
+    for (let gx = marginX; gx < marginX + arenaW; gx += tile) {
+      ctx.beginPath(); ctx.moveTo(gx, arenaY); ctx.lineTo(gx, arenaBottom); ctx.stroke();
+    }
+    for (let gy = arenaY; gy < arenaBottom; gy += tile) {
+      ctx.beginPath(); ctx.moveTo(marginX, gy); ctx.lineTo(marginX + arenaW, gy); ctx.stroke();
+    }
+
+    // Room label.
+    ctx.textAlign = 'left';
+    ctx.fillStyle = room.color || palette.glow;
+    ctx.font = 'bold 11px Courier New, monospace';
+    ctx.fillText(`${room.icon || '🏛️'} ${room.name.toUpperCase()}`, marginX + 14, arenaY + 20);
+
+    // Doors.
+    const doorSize = compact ? 38 : 46;
+    const addDoor = (dir, x, y, width, height, label, align) => {
+      ctx.fillStyle = palette.door;
+      ctx.fillRect(x, y, width, height);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 11px Courier New, monospace';
+      ctx.textAlign = align;
+      if (dir === 'N') ctx.fillText('▲ [N]', x + width / 2, y - 5);
+      if (dir === 'S') ctx.fillText('▼ [S]', x + width / 2, y + height + 16);
+      if (dir === 'W') ctx.fillText('◀ [W]', x - 5, y + height / 2 + 4);
+      if (dir === 'E') ctx.fillText('[E] ▶', x + width + 5, y + height / 2 + 4);
+      this.hitboxes.dungeonDoors.push({ dir, x: x - 12, y: y - 14, width: width + 24, height: height + 28 });
+    };
+    if (room.doors.N) addDoor('N', marginX + arenaW * 0.5 - doorSize / 2, arenaY - 4, doorSize, 8, 'N', 'center');
+    if (room.doors.S) addDoor('S', marginX + arenaW * 0.5 - doorSize / 2, arenaBottom - 4, doorSize, 8, 'S', 'center');
+    if (room.doors.W) addDoor('W', marginX - 4, arenaY + arenaH * 0.5 - doorSize / 2, 8, doorSize, 'W', 'right');
+    if (room.doors.E) addDoor('E', marginX + arenaW - 4, arenaY + arenaH * 0.5 - doorSize / 2, 8, doorSize, 'E', 'left');
+
+    // Companion and interactable prop.
+    const petSize = Math.min(compact ? 66 : 92, Math.floor(arenaH * 0.42));
+    const petX = marginX + arenaW * 0.24 - petSize / 2;
+    const petY = arenaY + arenaH * 0.52 - petSize / 2;
+    const sprite = spriteEngine.getSprite(pet.speciesId, animFrame, elem);
+    ctx.drawImage(sprite, 0, 0, 32, 32, petX, petY, petSize, petSize);
+
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+    ctx.beginPath();
+    ctx.ellipse(petX + petSize / 2, petY + petSize - 2, petSize * 0.35, 8, 0, 0, Math.PI * 2);
+    ctx.fill();
+
     if (room.entity && !room.isCleared) {
       const ent = room.entity;
-      const entSize = Math.min(88, Math.floor(arenaH * 0.54));
-      const entX = marginX + arenaW * 0.72 - entSize * 0.5;
-      const entY = marginY + arenaH * 0.55 - entSize * 0.5;
-
-      this.ctx.fillStyle = 'rgba(0, 0, 0, 0.4)';
-      this.ctx.beginPath();
-      this.ctx.ellipse(entX + entSize * 0.5, entY + entSize - 4, entSize * 0.35, 10, 0, 0, Math.PI * 2);
-      this.ctx.fill();
+      const entSize = Math.min(compact ? 70 : 96, Math.floor(arenaH * 0.44));
+      const entX = marginX + arenaW * 0.70 - entSize / 2;
+      const entY = arenaY + arenaH * 0.52 - entSize / 2;
 
       if (ent.type === 'battle' || ent.type === 'boss') {
-        const rivalCanvas = spriteEngine.getSprite(ent.speciesKey || 'pyrodrake', animFrame, elem);
-        this.ctx.drawImage(rivalCanvas, 0, 0, 32, 32, entX, entY, entSize, entSize);
+        const rival = spriteEngine.getSprite(ent.speciesKey || 'pyrodrake', animFrame, elem);
+        ctx.drawImage(rival, 0, 0, 32, 32, entX, entY, entSize, entSize);
       } else {
-        // Draw cyber prop icon
-        this.ctx.font = 'bold 36px Courier New, monospace';
-        this.ctx.textAlign = 'center';
-        this.ctx.fillText(ent.icon, entX + entSize * 0.5, entY + entSize * 0.65);
+        ctx.font = `bold ${Math.floor(entSize * 0.55)}px Courier New, monospace`;
+        ctx.textAlign = 'center';
+        ctx.fillText(ent.icon, entX + entSize / 2, entY + entSize * 0.72);
       }
 
-      // Floating interactive badge
-      this.ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
-      this.ctx.fillRect(entX - 10, entY - 24, entSize + 20, 20);
-      this.ctx.strokeStyle = '#fde047';
-      this.ctx.lineWidth = 1;
-      this.ctx.strokeRect(entX - 10, entY - 24, entSize + 20, 20);
+      const locked = ent.type === 'boss' && !map.sigilFound;
+      const badgeText = locked ? '🔒 SEALED — SIGIL REQUIRED' : 'TAP TO ENGAGE';
+      const badgeW = locked ? Math.min(arenaW * 0.7, 230) : Math.min(arenaW * 0.58, 170);
+      const badgeX = entX + entSize / 2 - badgeW / 2;
+      const badgeY = entY - 30;
+      ctx.fillStyle = locked ? 'rgba(127, 29, 29, 0.92)' : 'rgba(15, 23, 42, 0.92)';
+      ctx.fillRect(badgeX, badgeY, badgeW, 22);
+      ctx.strokeStyle = locked ? '#f87171' : '#fde047';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(badgeX, badgeY, badgeW, 22);
+      ctx.fillStyle = locked ? '#fecdd3' : '#fde047';
+      ctx.font = 'bold 9px Courier New, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(badgeText, badgeX + badgeW / 2, badgeY + 15);
 
-      this.ctx.fillStyle = '#fde047';
-      this.ctx.font = 'bold 10px Courier New, monospace';
-      this.ctx.textAlign = 'center';
-      this.ctx.fillText(`TAP TO ENGAGE`, entX + entSize * 0.5, entY - 10);
-
-      this.hitboxes.dungeonEntity = { x: entX - 15, y: entY - 28, width: entSize + 30, height: entSize + 35, entity: ent };
+      this.hitboxes.dungeonEntity = { x: entX - 16, y: entY - 34, width: entSize + 32, height: entSize + 42, entity: ent };
+    } else if (room.isBoss && map.bossDefeated) {
+      const portalX = marginX + arenaW * 0.66;
+      const portalY = arenaY + arenaH * 0.32;
+      const portalSize = Math.min(compact ? 100 : 150, arenaH * 0.45);
+      const pulse = 0.55 + 0.25 * Math.sin((this.animationTick || 0) * 0.08);
+      ctx.save();
+      ctx.globalAlpha = pulse;
+      ctx.strokeStyle = '#4ade80';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(portalX + portalSize / 2, portalY + portalSize / 2, portalSize * 0.42, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.globalAlpha = 0.25;
+      ctx.fillStyle = '#4ade80';
+      ctx.beginPath();
+      ctx.arc(portalX + portalSize / 2, portalY + portalSize / 2, portalSize * 0.38, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      ctx.fillStyle = '#4ade80';
+      ctx.font = 'bold 12px Courier New, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('🪜 DESCENT OPEN', portalX + portalSize / 2, portalY + portalSize / 2 + 4);
     } else if (room.isCleared && room.type !== 'spawn') {
-      this.ctx.fillStyle = '#4ade80';
-      this.ctx.font = 'bold 12px Courier New, monospace';
-      this.ctx.textAlign = 'center';
-      this.ctx.fillText('\u2728 ROOM CLEARED \u2728', marginX + arenaW * 0.72, marginY + arenaH * 0.55);
+      ctx.fillStyle = '#4ade80';
+      ctx.font = 'bold 12px Courier New, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('✨ ROOM CLEARED', marginX + arenaW * 0.70, arenaY + arenaH * 0.52);
     }
 
-    // 5. Radar Mini-Map HUD (Top Right)
-    const mapW = 68;
-    const mapH = 68;
-    const mx = w - mapW - marginX;
-    const my = 50;
+    // Bottom command panel.
+    const panelY = arenaBottom + 12;
+    const panelH = Math.max(56, Math.min(104, h - panelY - 110));
+    const panelX = marginX;
+    const panelW = arenaW;
+    ctx.fillStyle = 'rgba(7, 10, 18, 0.92)';
+    ctx.fillRect(panelX, panelY, panelW, panelH);
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(panelX, panelY, panelW, panelH);
 
-    this.ctx.fillStyle = 'rgba(7, 10, 18, 0.92)';
-    this.ctx.fillRect(mx, my, mapW, mapH);
-    this.ctx.strokeStyle = 'rgba(56, 189, 248, 0.5)';
-    this.ctx.lineWidth = 1.5;
-    this.ctx.strokeRect(mx, my, mapW, mapH);
+    const mapW = compact ? 74 : 108;
+    const mapX = panelX + panelW - mapW - 12;
+    const mapY = panelY + 10;
+    const textW = panelW - mapW - 34;
 
+    let prompt = 'WASD / ARROWS TO MOVE  ·  [E] INTERACT';
+    let promptColor = '#e2e8f0';
+    if (room.isBoss && !map.sigilFound) {
+      prompt = '🔒 WARDEN GATE SEALED — FIND THE WARDEN SIGIL';
+      promptColor = '#f87171';
+    } else if (room.isBoss && map.bossDefeated) {
+      prompt = 'GUARDIAN DEFEATED — CHOOSE YOUR EXIT';
+      promptColor = '#4ade80';
+    } else if (room.entity && !room.isCleared) {
+      prompt = `TAP ${room.entity.name.toUpperCase()} OR [E] TO INTERACT`;
+      promptColor = '#fde047';
+    } else if (room.isCleared && room.type !== 'spawn') {
+      prompt = map.sigilFound
+        ? 'ROOM CLEARED — HEAD TO THE WARDEN GATE'
+        : 'ROOM CLEARED — MOVE ON TO FIND THE SIGIL';
+      promptColor = '#4ade80';
+    }
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = promptColor;
+    ctx.font = 'bold 11px Courier New, monospace';
+    ctx.fillText(prompt, panelX + 14, panelY + 24, textW);
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '9px Courier New, monospace';
+    const subline = room.isBoss && map.bossDefeated
+      ? 'Descend deeper for more loot, or extract now with everything you have.'
+      : 'Objective: ' + objective + (map.sigilFound ? '  ·  Gate unsealed' : '  ·  The gate is sealed');
+    ctx.fillText(subline, panelX + 14, panelY + 42, textW);
+
+    if (room.isBoss && map.bossDefeated) {
+      const btnW = Math.min(132, (textW - 10) / 2);
+      const btnH = 28;
+      const by = panelY + 54;
+      ctx.fillStyle = 'rgba(16, 185, 129, 0.22)';
+      ctx.fillRect(panelX + 14, by, btnW, btnH);
+      ctx.strokeStyle = '#4ade80';
+      ctx.strokeRect(panelX + 14, by, btnW, btnH);
+      ctx.fillStyle = '#a7f3d0';
+      ctx.font = 'bold 10px Courier New, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('🪜 DESCEND [B]', panelX + 14 + btnW / 2, by + 18);
+      this.hitboxes.dungeonExit = { x: panelX + 14, y: by, width: btnW, height: btnH };
+
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.18)';
+      ctx.fillRect(panelX + 24 + btnW, by, btnW, btnH);
+      ctx.strokeStyle = '#38bdf8';
+      ctx.strokeRect(panelX + 24 + btnW, by, btnW, btnH);
+      ctx.fillStyle = '#bae6fd';
+      ctx.fillText('🏆 EXTRACT [X]', panelX + 24 + btnW + btnW / 2, by + 18);
+      this.hitboxes.dungeonExtract = { x: panelX + 24 + btnW, y: by, width: btnW, height: btnH };
+    }
+
+    // Minimap with fog, sigil and guardian markers.
+    ctx.fillStyle = 'rgba(2, 6, 23, 0.9)';
+    ctx.fillRect(mapX, mapY, mapW, mapW);
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.5)';
+    ctx.strokeRect(mapX, mapY, mapW, mapW);
     const cellW = mapW / map.gridWidth;
-    const cellH = mapH / map.gridHeight;
-
+    const cellH = mapW / map.gridHeight;
     for (let gy = 0; gy < map.gridHeight; gy++) {
       for (let gx = 0; gx < map.gridWidth; gx++) {
         const r = map.getRoom(gx, gy);
         if (!r) continue;
-
-        const rx = mx + gx * cellW + 1;
-        const ry = my + gy * cellH + 1;
-
-        if (gx === map.playerX && gy === map.playerY) {
-          // Current room player blip
-          this.ctx.fillStyle = '#00f2fe';
-          this.ctx.fillRect(rx, ry, cellW - 2, cellH - 2);
-        } else if (r.isExplored) {
-          this.ctx.fillStyle = r.isCleared ? 'rgba(34, 197, 94, 0.5)' : 'rgba(56, 189, 248, 0.4)';
-          this.ctx.fillRect(rx, ry, cellW - 2, cellH - 2);
-          if (r.type === 'boss') {
-            this.ctx.fillStyle = '#fbbf24';
-            this.ctx.fillRect(rx + 2, ry + 2, cellW - 6, cellH - 6);
-          }
+        const rx = mapX + gx * cellW + 2;
+        const ry = mapY + gy * cellH + 2;
+        if (!r.isExplored) {
+          ctx.fillStyle = 'rgba(148, 163, 184, 0.10)';
+        } else if (gx === map.playerX && gy === map.playerY) {
+          ctx.fillStyle = '#00f2fe';
+        } else if (r.isCleared) {
+          ctx.fillStyle = 'rgba(52, 211, 153, 0.55)';
         } else {
-          // Unexplored fog
-          this.ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
-          this.ctx.fillRect(rx, ry, cellW - 2, cellH - 2);
+          ctx.fillStyle = 'rgba(56, 189, 248, 0.42)';
+        }
+        ctx.fillRect(rx, ry, cellW - 4, cellH - 4);
+        if (r.isSigil && r.isExplored) {
+          ctx.fillStyle = '#fbbf24';
+          ctx.font = `bold ${Math.max(8, cellW * 0.5)}px Courier New, monospace`;
+          ctx.textAlign = 'center';
+          ctx.fillText('★', rx + cellW / 2 - 1, ry + cellH / 2 + 3);
+        }
+        if (r.isBoss && r.isExplored) {
+          ctx.fillStyle = '#f87171';
+          ctx.font = `bold ${Math.max(8, cellW * 0.5)}px Courier New, monospace`;
+          ctx.textAlign = 'center';
+          ctx.fillText('♛', rx + cellW / 2 - 1, ry + cellH / 2 + 3);
         }
       }
     }
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#64748b';
+    ctx.font = '8px Courier New, monospace';
+    ctx.fillText('★ SIGIL  ♛ GUARDIAN', mapX, mapY + mapW + 12);
   }
 
   // FULLSCREEN ROGUE-LITE EXPEDITION (FLOOR PROGRESSION, TIMING BAR & NODE CHOICES)
@@ -521,10 +630,11 @@ export class LCDRenderer {
     this.renderElementBackground(zone?.element || 'EARTH');
 
     const isEgg = pet.species.stageLevel === 0;
+    const inDungeon = Boolean(expeditionEngine?.inDungeonRun && expeditionEngine.dungeonMap);
 
     // Check if Top-Down Procedural Dungeon Map is active
-    if (expeditionEngine?.inDungeonRun && expeditionEngine.dungeonMap) {
-      this.renderTopDownDungeon(pet, expeditionEngine.dungeonMap, zone, animFrame);
+    if (inDungeon) {
+      this.renderTopDownDungeon(pet, expeditionEngine.dungeonMap, zone, animFrame, expeditionEngine);
     } else {
       const size = Math.min(130, Math.floor(this.height * 0.28));
       const x = Math.floor(this.width * 0.5) - Math.floor(size / 2);
@@ -533,30 +643,33 @@ export class LCDRenderer {
       this.ctx.drawImage(spriteCanvas, 0, 0, 32, 32, x, y, size, size);
     }
 
-    // 1. Zone & Floor Navigation Header
-    const floorText = expeditionEngine?.inDungeonRun
-      ? `FLOOR ${expeditionEngine.floorIndex + 1}/${expeditionEngine.totalFloors}`
-      : 'EXPEDITION GATEWAY';
+    if (!inDungeon) {
+      // 1. Zone & Floor Navigation Header
+      const floorText = expeditionEngine?.inDungeonRun
+        ? `FLOOR ${expeditionEngine.floorIndex + 1}/${expeditionEngine.totalFloors}`
+        : 'EXPEDITION GATEWAY';
     
-    this.ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
-    this.ctx.fillRect(this.width * 0.12, 54, this.width * 0.76, 36);
-    this.ctx.strokeStyle = '#38bdf8';
-    this.ctx.lineWidth = 1.5;
-    this.ctx.strokeRect(this.width * 0.12, 54, this.width * 0.76, 36);
+      this.ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+      this.ctx.fillRect(this.width * 0.12, 54, this.width * 0.76, 36);
+      this.ctx.strokeStyle = '#38bdf8';
+      this.ctx.lineWidth = 1.5;
+      this.ctx.strokeRect(this.width * 0.12, 54, this.width * 0.76, 36);
 
-    this.ctx.fillStyle = '#38bdf8';
-    this.ctx.font = 'bold 13px Courier New, monospace';
-    this.ctx.textAlign = 'center';
-    const roomTitle = (expeditionEngine?.dungeonMap?.getCurrentRoom()?.name) || zone.name;
-    this.ctx.fillText(`${roomTitle.toUpperCase()} [${floorText}]`, this.width * 0.5, 76);
+      this.ctx.fillStyle = '#38bdf8';
+      this.ctx.font = 'bold 13px Courier New, monospace';
+      this.ctx.textAlign = 'center';
+      const roomTitle = (expeditionEngine?.dungeonMap?.getCurrentRoom()?.name) || zone.name;
+      this.ctx.fillText(`${roomTitle.toUpperCase()} [${floorText}]`, this.width * 0.5, 76);
 
-    // 2. Status Banner (Loot & Steps)
-    if (logText) {
-      this.ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
-      this.ctx.fillRect(this.width * 0.08, 96, this.width * 0.84, 26);
-      this.ctx.fillStyle = isEgg ? '#f97316' : '#fde047';
-      this.ctx.font = '12px Courier New, monospace';
-      this.ctx.fillText(logText, this.width * 0.5, 114);
+      // 2. Status Banner (Loot & Steps)
+      if (logText) {
+        this.ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+        this.ctx.fillRect(this.width * 0.08, 96, this.width * 0.84, 26);
+        this.ctx.fillStyle = isEgg ? '#f97316' : '#fde047';
+        this.ctx.font = '12px Courier New, monospace';
+        this.ctx.fillText(logText, this.width * 0.5, 114);
+      }
+
     }
 
     // 2.5. TACTILE NODE REWARD & LOOT SPLASH CARD
@@ -732,11 +845,19 @@ export class LCDRenderer {
       this.ctx.font = '12px Courier New, monospace';
       this.ctx.fillText(`Element: ${rival.element} | HP: ${rival.hp}/${rival.maxHp}`, this.width * 0.5, by + 56);
 
-      this.ctx.fillStyle = '#38bdf8';
-      this.ctx.fillText('[A] \ud83e\udd1d BEFRIEND | [B] \u2694\ufe0f DUEL | [C] \ud83d\udca8 ESCAPE', this.width * 0.5, by + 90);
-      this.ctx.fillStyle = '#94a3b8';
-      this.ctx.font = '11px Courier New, monospace';
-      this.ctx.fillText('Choose strategy via controller buttons', this.width * 0.5, by + 118);
+      if (rival.isBoss) {
+        this.ctx.fillStyle = '#fbbf24';
+        this.ctx.fillText('[B] \u2694\ufe0f DUEL THE GUARDIAN | [C] \ud83c\udff3\ufe0f RETREAT WITH HALF LOOT', this.width * 0.5, by + 90);
+        this.ctx.fillStyle = '#f87171';
+        this.ctx.font = '11px Courier New, monospace';
+        this.ctx.fillText('The guardian blocks extraction. You must fight to open the stairs.', this.width * 0.5, by + 118);
+      } else {
+        this.ctx.fillStyle = '#38bdf8';
+        this.ctx.fillText('[A] \ud83e\udd1d BEFRIEND | [B] \u2694\ufe0f DUEL | [C] \ud83d\udca8 ESCAPE', this.width * 0.5, by + 90);
+        this.ctx.fillStyle = '#94a3b8';
+        this.ctx.font = '11px Courier New, monospace';
+        this.ctx.fillText('Choose strategy via controller buttons', this.width * 0.5, by + 118);
+      }
       return;
     }
 
@@ -778,28 +899,35 @@ export class LCDRenderer {
       return;
     }
 
-    // 6. Dungeon Start Gateway (If not inside a run)
-    const cardW = Math.min(440, this.width * 0.84);
-    const by = this.height * 0.62;
-    const bx = (this.width - cardW) / 2;
+    if (!inDungeon) {
+      // 6. Dungeon Start Gateway (If not inside a run)
+      const cardW = Math.min(440, this.width * 0.84);
+      const by = this.height * 0.62;
+      const bx = (this.width - cardW) / 2;
 
-    this.ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
-    this.ctx.fillRect(bx, by, cardW, 110);
-    this.ctx.strokeStyle = '#38bdf8';
-    this.ctx.lineWidth = 1.5;
-    this.ctx.strokeRect(bx, by, cardW, 110);
+      this.ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+      this.ctx.fillRect(bx, by, cardW, 110);
+      this.ctx.strokeStyle = '#38bdf8';
+      this.ctx.lineWidth = 1.5;
+      this.ctx.strokeRect(bx, by, cardW, 110);
 
-    this.ctx.fillStyle = '#38bdf8';
-    this.ctx.font = 'bold 14px Courier New, monospace';
-    this.ctx.textAlign = 'center';
-    this.ctx.fillText('ROGUE-LITE EXPEDITION READY', this.width * 0.5, by + 26);
+      this.ctx.fillStyle = '#38bdf8';
+      this.ctx.font = 'bold 14px Courier New, monospace';
+      this.ctx.textAlign = 'center';
+      this.ctx.fillText('WARDEN DUNGEON READY', this.width * 0.5, by + 24);
 
-    this.ctx.fillStyle = '#e2e8f0';
-    this.ctx.font = '12px Courier New, monospace';
-    this.ctx.fillText(`Difficulty: D${zone.difficulty} | Depth: ${zone.floorCount || 5} Floors`, this.width * 0.5, by + 50);
+      this.ctx.fillStyle = '#e2e8f0';
+      this.ctx.font = '11px Courier New, monospace';
+      this.ctx.fillText('Find the Warden Sigil → unseal the guardian → descend or extract.', this.width * 0.5, by + 48);
 
-    this.ctx.fillStyle = '#22c55e';
-    this.ctx.fillText('[B / SPACE] START EXPEDITION | [C / ESC] EXIT', this.width * 0.5, by + 82);
+      this.ctx.fillStyle = '#94a3b8';
+      this.ctx.font = '10px Courier New, monospace';
+      this.ctx.fillText(`Difficulty D${zone.difficulty}  ·  ${zone.floorCount || 5} floors  ·  12 lantern fuel per floor`, this.width * 0.5, by + 68);
+
+      this.ctx.fillStyle = '#22c55e';
+      this.ctx.font = 'bold 11px Courier New, monospace';
+      this.ctx.fillText('[B / SPACE] START DUNGEON  ·  [C / ESC] EXIT', this.width * 0.5, by + 94);
+    }
   }
 
   renderCodexDetail(species, isDiscovered) {

@@ -1208,7 +1208,7 @@ async function captureDesktopExpedition(cdp, viewport) {
   const texts = await readCanvasTexts(cdp, 120);
   // The dungeon header is painted as "SANCTUARY GATEWAY [FLOOR 1/5]" and is
   // distinct from the gateway log line "(Floor 1/5)!".
-  const dungeonHeaders = texts.filter((text) => /\[\s*FLOOR\s+\d+\s*\/\s*\d+\s*\]/i.test(text));
+  const dungeonHeaders = texts.filter((text) => /(?:\[\s*)?FLOOR\s+\d+\s*\/\s*\d+/i.test(text));
   if (dungeonHeaders.length === 0) {
     throw new Error(`desktop-expedition: canvas did not paint a dungeon floor banner; recent text: ${JSON.stringify(texts.slice(-12))}`);
   }

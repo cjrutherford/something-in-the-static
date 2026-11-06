@@ -142,7 +142,7 @@ test('chest rooms expose an answerable tumbler puzzle and resolve rewards', () =
   const correctIdx = engine.activePuzzle.options.indexOf(engine.activePuzzle.target);
   engine.solvePuzzleChoice(correctIdx);
   assert.equal(engine.activePuzzle, null);
-  assert.equal(engine.floorIndex, 1);
+  assert.equal(engine.floorIndex, 0, 'resolving a room must not silently advance the floor');
   assert.equal(pet.inventory.elementalShards, 4);
   assert.equal(pet.inventory.ancientRunes, 1);
 });

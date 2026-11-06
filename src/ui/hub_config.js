@@ -201,8 +201,8 @@ export function getHubConfig(mode, ctx) {
         {
           icon: '🗺️',
           title: 'DUNGEON EXPEDITION',
-          subtitle: `Explore ${expedition.currentZone.name} for Shards & Runes`,
-          badge: '-2h / FLOOR',
+          subtitle: `Find the Warden Sigil, defeat the guardian, then descend or extract`,
+          badge: '12 🕯️',
           badgeColor: '#4ade80',
           action: () => {
             if (pet.isDead) {

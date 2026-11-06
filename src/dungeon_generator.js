@@ -29,6 +29,10 @@ export class DungeonMap {
     this.spawnY = 1;
     this.playerX = 1;
     this.playerY = 1;
+    this.sigilFound = false;
+    this.bossDefeated = false;
+    this.stairsOpen = false;
+    this.lastMoveReason = '';
 
     this.generate();
   }
@@ -83,25 +87,40 @@ export class DungeonMap {
       }
     }
 
-    // 3. Assign room types
-    const availableTypes = ['forage', 'mine', 'shrine', 'chest', 'campfire', 'fountain', 'mystery', 'battle'];
-    const shuffledTypes = [...availableTypes].sort(() => 0.5 - Math.random());
+    // 3. Pick a sigil room and assign meaningful room types.
+    const candidates = coords.filter(c =>
+      !(c.x === this.spawnX && c.y === this.spawnY) &&
+      !(c.x === bossCoord.x && c.y === bossCoord.y)
+    );
+    const sigilCoord = candidates.reduce((best, c) => {
+      const dist = Math.abs(c.x - this.spawnX) + Math.abs(c.y - this.spawnY);
+      return !best || dist > best.dist ? { ...c, dist } : best;
+    }, null) || { x: bossCoord.x, y: bossCoord.y };
+
+    this.bossRoomKey = this.getRoomKey(bossCoord.x, bossCoord.y);
+    this.sigilRoomKey = this.getRoomKey(sigilCoord.x, sigilCoord.y);
+
+    const shuffledTypes = ['forage', 'mine', 'battle', 'chest', 'campfire', 'fountain', 'mystery']
+      .sort(() => 0.5 - Math.random());
     let typeIdx = 0;
+    const assigned = [];
 
     for (const c of coords) {
       const isSpawn = c.x === this.spawnX && c.y === this.spawnY;
       const isBoss = c.x === bossCoord.x && c.y === bossCoord.y;
+      const isSigil = c.x === sigilCoord.x && c.y === sigilCoord.y;
 
       let roomType = 'spawn';
       if (isBoss) {
-        roomType = this.isFinalFloor ? 'boss' : 'battle';
+        roomType = 'boss';
+      } else if (isSigil) {
+        roomType = 'shrine';
       } else if (!isSpawn) {
         roomType = shuffledTypes[typeIdx % shuffledTypes.length];
         typeIdx++;
       }
 
       const roomConfig = ROOM_TYPES[roomType.toUpperCase()] || ROOM_TYPES.SPAWN;
-
       const room = {
         x: c.x,
         y: c.y,
@@ -110,18 +129,22 @@ export class DungeonMap {
         icon: roomConfig.icon,
         color: roomConfig.color,
         isExplored: isSpawn,
-        isCleared: isSpawn, // Spawn starts cleared
+        isCleared: isSpawn,
+        isSigil,
+        isBoss,
         doors: { N: false, S: false, E: false, W: false },
         entity: null
       };
 
-      // Create interactive challenge entity
       if (roomType === 'forage') {
         room.entity = { id: 'ent_forage', type: 'forage', name: 'Lush Berry Bush', icon: '🌿' };
       } else if (roomType === 'mine') {
         room.entity = { id: 'ent_mine', type: 'mine', name: 'Prismatic Geode', icon: '💎' };
       } else if (roomType === 'shrine') {
-        room.entity = { id: 'ent_shrine', type: 'shrine', name: 'Ancient Monolith', icon: '🏛️' };
+        room.entity = isSigil
+          ? { id: 'ent_sigil', type: 'shrine', name: 'Warden Sigil Vault', icon: '🏛️', isSigil: true }
+          : { id: 'ent_shrine', type: 'shrine', name: 'Ancient Monolith', icon: '🏛️' };
+        if (isSigil) room.name = 'Warden Sigil Vault';
       } else if (roomType === 'chest') {
         room.entity = { id: 'ent_chest', type: 'chest', name: 'Gilded Lockbox', icon: '🎁' };
       } else if (roomType === 'campfire') {
@@ -130,22 +153,58 @@ export class DungeonMap {
         room.entity = { id: 'ent_fount', type: 'fountain', name: 'Celestial Spring', icon: '⛲' };
       } else if (roomType === 'mystery') {
         room.entity = { id: 'ent_rift', type: 'mystery', name: 'Spacetime Rift', icon: '🌀' };
-      } else if (roomType === 'battle' || roomType === 'boss') {
-        const isBossEncounter = roomType === 'boss';
-        const rivalSpecies = isBossEncounter
-          ? (this.zone.bossId || 'ignisrex')
-          : (this.zone.wildEncounters ? this.zone.wildEncounters[Math.floor(Math.random() * this.zone.wildEncounters.length)] : 'pyrodrake');
+      } else if (roomType === 'battle') {
+        const pool = this.zone.wildEncounters || ['pyrodrake'];
+        const rivalSpecies = pool[Math.floor(Math.random() * pool.length)];
         room.entity = {
           id: 'ent_monster',
-          type: roomType,
+          type: 'battle',
           speciesKey: rivalSpecies,
-          isBoss: isBossEncounter,
-          name: isBossEncounter ? `${this.zone.name} Guardian` : 'Territorial Beast',
-          icon: isBossEncounter ? '👑' : '⚔️'
+          isBoss: false,
+          name: 'Territorial Beast',
+          icon: '⚔️'
         };
+      } else if (roomType === 'boss') {
+        room.entity = {
+          id: 'ent_boss',
+          type: 'boss',
+          speciesKey: this.zone.bossId || 'ignisrex',
+          isBoss: true,
+          isFloorWarden: !this.isFinalFloor,
+          name: this.isFinalFloor ? `${this.zone.name} Guardian` : 'Floor Warden',
+          icon: '👑'
+        };
+        room.locked = true;
+        room.name = this.isFinalFloor ? 'Guardian Lair' : 'Warden Gate';
       }
 
+      assigned.push({ room, isSigil, isBoss, isSpawn });
       this.rooms.set(this.getRoomKey(c.x, c.y), room);
+    }
+
+    // Guarantee a campfire and a battle room so a floor always has recovery
+    // and risk, even if the shuffle skipped them.
+    const regular = assigned.filter(a => !a.isSigil && !a.isBoss && !a.isSpawn);
+    const hasCamp = regular.some(a => a.room.type === 'campfire');
+    const hasBattle = regular.some(a => a.room.type === 'battle');
+    if (!hasCamp && regular.length > 0) {
+      const target = regular[regular.length - 1].room;
+      target.type = 'campfire';
+      target.name = 'Warm Campfire';
+      target.icon = '⛺';
+      target.entity = { id: 'ent_camp', type: 'campfire', name: 'Roaring Hearth', icon: '⛺' };
+    }
+    if (!hasBattle && regular.length > 1) {
+      const target = regular[0].room;
+      const pool = this.zone.wildEncounters || ['pyrodrake'];
+      target.type = 'battle';
+      target.name = 'Combat Arena';
+      target.icon = '⚔️';
+      target.entity = {
+        id: 'ent_monster', type: 'battle',
+        speciesKey: pool[Math.floor(Math.random() * pool.length)],
+        isBoss: false, name: 'Territorial Beast', icon: '⚔️'
+      };
     }
 
     // 4. Calculate Doors between adjacent rooms
@@ -160,22 +219,62 @@ export class DungeonMap {
   // Move companion in direction 'N', 'S', 'E', 'W'
   move(dir) {
     const current = this.getCurrentRoom();
-    if (!current || !current.doors[dir]) return false;
+    if (!current || !current.doors[dir]) {
+      this.lastMoveReason = 'wall';
+      return false;
+    }
 
     let nx = this.playerX;
     let ny = this.playerY;
-
     if (dir === 'N') ny -= 1;
     if (dir === 'S') ny += 1;
     if (dir === 'E') nx += 1;
     if (dir === 'W') nx -= 1;
 
     const nextRoom = this.getRoom(nx, ny);
-    if (!nextRoom) return false;
+    if (!nextRoom) {
+      this.lastMoveReason = 'wall';
+      return false;
+    }
+
+    if (nextRoom.isBoss && !this.sigilFound) {
+      this.lastMoveReason = 'sealed';
+      return false;
+    }
 
     this.playerX = nx;
     this.playerY = ny;
     nextRoom.isExplored = true;
+    this.lastMoveReason = nextRoom.isBoss ? 'boss' : 'moved';
     return true;
+  }
+
+  getBossRoom() {
+    return this.rooms.get(this.bossRoomKey) || null;
+  }
+
+  getSigilRoom() {
+    return this.rooms.get(this.sigilRoomKey) || null;
+  }
+
+  getExploredCount() {
+    return [...this.rooms.values()].filter(room => room.isExplored).length;
+  }
+
+  getObjective() {
+    if (!this.sigilFound) return 'Find the Warden Sigil';
+    if (!this.bossDefeated) return 'Defeat the Guardian';
+    return 'Descend or Extract';
+  }
+
+  claimSigil() {
+    this.sigilFound = true;
+    const boss = this.getBossRoom();
+    if (boss) boss.locked = false;
+  }
+
+  defeatBoss() {
+    this.bossDefeated = true;
+    this.stairsOpen = true;
   }
 }
