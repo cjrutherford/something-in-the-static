@@ -102,19 +102,109 @@ test('defeating the guardian opens the stairs and descends only on demand', () =
   assert.equal(engine.torch, engine.maxTorch);
 });
 
-test('a lost guardian fight retreats with half loot instead of advancing the floor', () => {
+test('the loot ledger keeps run totals and carried inventory in sync', () => {
   const pet = makePet();
+  pet.inventory = { meat: 1, energyBerries: 2, ancientRunes: 3, elementalShards: 4 };
+  const engine = new ExpeditionEngine(pet);
+  engine.startDungeonRun();
+
+  engine.addLoot('shards', 4);
+  engine.addLoot('runes', 2);
+  engine.addLoot('meat', 3);
+  engine.addLoot('berries', 1);
+
+  assert.deepEqual(engine.lootCollected, { meat: 3, berries: 1, shards: 4, runes: 2, relics: 0 });
+  assert.deepEqual(pet.inventory, { meat: 4, energyBerries: 3, ancientRunes: 5, elementalShards: 8 });
+});
+
+test('the loot ledger ignores unknown kinds and non-positive amounts', () => {
+  const pet = makePet();
+  const engine = new ExpeditionEngine(pet);
+  engine.startDungeonRun();
+
+  assert.equal(engine.addLoot('relics', 5), 0, 'relics are not a stackable inventory item');
+  assert.equal(engine.addLoot('shards', 0), 0);
+  assert.equal(engine.addLoot('shards', -3), 0);
+  assert.equal(engine.addLoot('nonsense', 2), 0);
+  assert.deepEqual(engine.lootCollected, { meat: 0, berries: 0, shards: 0, runes: 0, relics: 0 });
+  assert.deepEqual(pet.inventory, { meat: 6, energyBerries: 6, ancientRunes: 0, elementalShards: 0 });
+});
+
+test('retreat keeps half the run haul and actually removes the lost half', () => {
+  const pet = makePet();
+  pet.inventory = { meat: 6, energyBerries: 6, ancientRunes: 10, elementalShards: 20 };
+  const engine = new ExpeditionEngine(pet);
+  engine.startDungeonRun();
+
+  engine.addLoot('shards', 10);
+  engine.addLoot('runes', 4);
+  engine.addLoot('meat', 2);
+  engine.addLoot('berries', 2);
+
+  // Before retreat: 30 shards / 14 runes / 8 meat / 8 berries.
+  engine.retreatRun('unit test retreat');
+
+  assert.equal(engine.inDungeonRun, false);
+  assert.equal(engine.floorIndex, 0);
+  assert.deepEqual(engine.lootCollected, { meat: 2, berries: 2, shards: 5, runes: 2, relics: 0 });
+  assert.equal(pet.inventory.elementalShards, 25, '5 unbanked shards were lost, not 10');
+  assert.equal(pet.inventory.ancientRunes, 12, '2 unbanked runes were lost, not 4');
+  assert.equal(pet.inventory.meat, 8, 'provisions are kept on retreat');
+  assert.equal(pet.inventory.energyBerries, 8, 'provisions are kept on retreat');
+});
+
+test('a lost guardian fight deducts the unbanked half and never eats carried stock', () => {
+  const pet = makePet();
+  pet.inventory = { meat: 6, energyBerries: 6, ancientRunes: 1, elementalShards: 2 };
   const engine = new ExpeditionEngine(pet);
   engine.startDungeonRun();
   engine.dungeonMap.claimSigil();
   engine.dungeonMap.playerX = engine.dungeonMap.getBossRoom().x;
   engine.dungeonMap.playerY = engine.dungeonMap.getBossRoom().y;
-  engine.lootCollected.shards = 10;
-  engine.lootCollected.runes = 4;
+
+  engine.addLoot('shards', 9);
+  engine.addLoot('runes', 4);
 
   engine.completeBattle('p2');
   assert.equal(engine.inDungeonRun, false);
   assert.equal(engine.floorIndex, 0);
+  assert.equal(engine.lootCollected.shards, 4);
+  assert.equal(engine.lootCollected.runes, 2);
+  assert.equal(pet.inventory.elementalShards, 6, '2 carried + 9 looted - 5 lost');
+  assert.equal(pet.inventory.ancientRunes, 3, '1 carried + 4 looted - 2 lost');
+});
+
+test('a zero-loot retreat cannot drive inventory negative', () => {
+  const pet = makePet();
+  const engine = new ExpeditionEngine(pet);
+  engine.startDungeonRun();
+
+  engine.retreatRun('empty retreat');
+  assert.deepEqual(pet.inventory, { meat: 6, energyBerries: 6, ancientRunes: 0, elementalShards: 0 });
+  assert.equal(engine.lootCollected.shards, 0);
+  assert.equal(engine.lootCollected.runes, 0);
+});
+
+test('extraction keeps the full haul in both the ledger and inventory', () => {
+  const pet = makePet();
+  pet.inventory = { meat: 6, energyBerries: 6, ancientRunes: 1, elementalShards: 2 };
+  const engine = new ExpeditionEngine(pet);
+  engine.startDungeonRun();
+
+  engine.addLoot('shards', 7);
+  engine.addLoot('runes', 3);
+  engine.addLoot('meat', 2);
+  engine.addLoot('berries', 2);
+
+  engine.extractRun('unit test extraction');
+
+  assert.equal(engine.inDungeonRun, false);
+  assert.equal(engine.lootCollected.shards, 7);
+  assert.equal(engine.lootCollected.runes, 3);
+  assert.equal(pet.inventory.elementalShards, 9);
+  assert.equal(pet.inventory.ancientRunes, 4);
+  assert.equal(pet.inventory.meat, 8);
+  assert.equal(pet.inventory.energyBerries, 8);
 });
 
 test('final-floor descent extracts with the run loot', () => {

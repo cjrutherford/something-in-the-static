@@ -3,6 +3,16 @@ import { sound } from './sound.js';
 import { autoSave } from './storage.js';
 import { ALL_SPECIES } from './creatures.js';
 
+// One inventory key per ledger kind. `relics` is ledger-only because relics are
+// forged, not stacked. Keeping this in one place stops the run summary and the
+// carried inventory from drifting apart.
+export const LOOT_INVENTORY_KEYS = {
+  shards: 'elementalShards',
+  runes: 'ancientRunes',
+  meat: 'meat',
+  berries: 'energyBerries'
+};
+
 // 5 Thematic Exploration Zones with Distinct Hazard Levels & Visual Themes
 export const EXPEDITION_ZONES = [
   {
@@ -93,6 +103,38 @@ export class ExpeditionEngine {
     this.accelerometerActive = false;
     this.lastAccelMagnitude = 9.8;
     this.lastStepTimestamp = 0;
+  }
+
+  // The single loot ledger. Every run reward and every loss goes through here,
+  // so `lootCollected` and `pet.inventory` can never disagree.
+  addLoot(kind, amount = 1) {
+    const n = Math.max(0, Math.floor(Number(amount) || 0));
+    if (n <= 0 || !LOOT_INVENTORY_KEYS[kind]) return 0;
+
+    this.lootCollected = this.lootCollected || { meat: 0, berries: 0, shards: 0, runes: 0, relics: 0 };
+    this.lootCollected[kind] = (this.lootCollected[kind] || 0) + n;
+
+    const key = LOOT_INVENTORY_KEYS[kind];
+    this.pet.inventory = this.pet.inventory || {};
+    this.pet.inventory[key] = (this.pet.inventory[key] || 0) + n;
+    return n;
+  }
+
+  // Removes at most what this run actually collected, so a retreat can never
+  // eat inventory the player carried in from a previous run.
+  removeLoot(kind, amount = 1) {
+    const n = Math.max(0, Math.floor(Number(amount) || 0));
+    if (n <= 0 || !LOOT_INVENTORY_KEYS[kind] || !this.lootCollected) return 0;
+
+    const collected = this.lootCollected[kind] || 0;
+    const removed = Math.min(n, collected);
+    if (removed <= 0) return 0;
+
+    this.lootCollected[kind] = collected - removed;
+    const key = LOOT_INVENTORY_KEYS[kind];
+    this.pet.inventory = this.pet.inventory || {};
+    this.pet.inventory[key] = Math.max(0, (this.pet.inventory[key] || 0) - removed);
+    return removed;
   }
 
   get currentZone() {
@@ -306,27 +348,49 @@ export class ExpeditionEngine {
   }
 
   retreatRun(reason = 'Retreated from the dungeon.') {
+    const collected = this.lootCollected || { meat: 0, berries: 0, shards: 0, runes: 0, relics: 0 };
+
+    // Valuable loot is unbanked until extraction: keep half, lose half.
+    // Food already in the pack is kept, so a retreat never starves the pet.
     const kept = {
-      shards: Math.floor((this.lootCollected?.shards || 0) / 2),
-      runes: Math.floor((this.lootCollected?.runes || 0) / 2),
-      meat: this.lootCollected?.meat || 0,
-      berries: this.lootCollected?.berries || 0
+      shards: Math.floor((collected.shards || 0) / 2),
+      runes: Math.floor((collected.runes || 0) / 2),
+      meat: collected.meat || 0,
+      berries: collected.berries || 0,
+      relics: collected.relics || 0
     };
+    const lost = {
+      shards: (collected.shards || 0) - kept.shards,
+      runes: (collected.runes || 0) - kept.runes
+    };
+
+    this.removeLoot('shards', lost.shards);
+    this.removeLoot('runes', lost.runes);
+    this.lootCollected = kept;
+
     this.inDungeonRun = false;
     this.activeEncounter = null;
     this.timingMinigame = null;
     this.activePuzzle = null;
+    this.dungeonMap = null;
     this.pet.recordExpeditionSteps(6);
     autoSave(this.pet);
+
+    const items = [
+      { name: 'Salvaged Shards', count: kept.shards, icon: '💎' },
+      { name: 'Salvaged Runes', count: kept.runes, icon: '📜' },
+      { name: 'Kept Provisions', count: kept.meat + kept.berries, icon: '🎒' }
+    ];
+    if (lost.shards > 0) items.push({ name: 'Shards Lost', count: -lost.shards, icon: '💥' });
+    if (lost.runes > 0) items.push({ name: 'Runes Lost', count: -lost.runes, icon: '💥' });
+
     const result = {
       type: 'run_failed',
       loot: kept,
-      text: `${reason} Salvaged ${kept.shards} shards and ${kept.runes} runes.`
+      lost,
+      text: `${reason} Salvaged ${kept.shards} shards and ${kept.runes} runes; lost ${lost.shards} shards and ${lost.runes} runes.`
     };
-    this.showRewardCard('⚔️ EXPEDITION RETREAT', reason, [
-      { name: 'Salvaged Shards', count: kept.shards, icon: '💎' },
-      { name: 'Salvaged Runes', count: kept.runes, icon: '📜' }
-    ], false);
+    this.showRewardCard('⚔️ EXPEDITION RETREAT', reason, items, false);
     this.onEvent(result);
     return result;
   }
@@ -534,10 +598,8 @@ export class ExpeditionEngine {
       const chosen = p.options[choiceIdx];
       const isSuccess = chosen === p.target;
       if (isSuccess) {
-        this.lootCollected.runes += 2;
-        this.lootCollected.shards += 3;
-        this.pet.inventory.ancientRunes = (this.pet.inventory.ancientRunes || 0) + 2;
-        this.pet.inventory.elementalShards = (this.pet.inventory.elementalShards || 0) + 3;
+        this.addLoot('runes', 2);
+        this.addLoot('shards', 3);
         this.pet.discipline = Math.min(100, this.pet.discipline + 8);
         this.pet.addBondXp(45);
         this.showRewardCard('🏛️ PERFECT RUNE HARMONY!', `Resonance tuned to ${chosen} flawlessly!`, [
@@ -552,8 +614,7 @@ export class ExpeditionEngine {
         if (p.isSigil) {
           this.onEvent({ type: 'sigil_failed', text: '🏛️ The sigil rejects the miscast resonance. Try the vault again.' });
         } else {
-          this.lootCollected.runes += 1;
-          this.pet.inventory.ancientRunes = (this.pet.inventory.ancientRunes || 0) + 1;
+          this.addLoot('runes', 1);
           this.showRewardCard('🏛️ PARTIAL HARMONY', `Minor static frequency. Recovered partial glyph.`, [
             { name: 'Ancient Rune', count: 1, icon: '📜' }
           ], false);
@@ -564,10 +625,8 @@ export class ExpeditionEngine {
       const chosen = p.options[choiceIdx];
       const isSuccess = chosen === p.target;
       if (isSuccess) {
-        this.lootCollected.shards += 4;
-        this.lootCollected.runes += 1;
-        this.pet.inventory.elementalShards = (this.pet.inventory.elementalShards || 0) + 4;
-        this.pet.inventory.ancientRunes = (this.pet.inventory.ancientRunes || 0) + 1;
+        this.addLoot('shards', 4);
+        this.addLoot('runes', 1);
         this.pet.addBondXp(50);
         this.showRewardCard('🎁 RELIC LOCKBOX OPENED!', 'The tumbler clicked and the vault surrendered its hoard!', [
           { name: 'Elemental Shards', count: 4, icon: '💎' },
@@ -585,10 +644,8 @@ export class ExpeditionEngine {
     } else if (p.type === 'mystery') {
       const isMegaJackpot = Math.random() < 0.70;
       if (isMegaJackpot) {
-        this.lootCollected.shards += 8;
-        this.lootCollected.runes += 2;
-        this.pet.inventory.elementalShards = (this.pet.inventory.elementalShards || 0) + 8;
-        this.pet.inventory.ancientRunes = (this.pet.inventory.ancientRunes || 0) + 2;
+        this.addLoot('shards', 8);
+        this.addLoot('runes', 2);
         this.showRewardCard('🌀 QUANTUM STABILIZATION!', 'Rift collapsed into crystallized cosmic wealth!', [
           { name: 'Elemental Shards', count: 8, icon: '💎' },
           { name: 'Ancient Runes', count: 2, icon: '📜' },
@@ -638,18 +695,15 @@ export class ExpeditionEngine {
 
     if (isSuccess) {
       if (mode === 'forage') {
-        this.lootCollected.meat += 2;
-        this.lootCollected.berries += 2;
-        this.pet.inventory.meat = (this.pet.inventory.meat || 0) + 2;
-        this.pet.inventory.energyBerries = (this.pet.inventory.energyBerries || 0) + 2;
+        this.addLoot('meat', 2);
+        this.addLoot('berries', 2);
         this.showRewardCard('🌿 PERFECT HARVEST!', 'Flawless sickle cut yielded pristine provisions!', [
           { name: 'Protein Meat', count: 2, icon: '🍖' },
           { name: 'Energy Berries', count: 2, icon: '🫐' }
         ], true);
         this.finishRoom('🌿 PERFECT HARVEST: Gathered 2x Meat & 2x Berries!');
       } else if (mode === 'mine') {
-        this.lootCollected.shards += 4;
-        this.pet.inventory.elementalShards = (this.pet.inventory.elementalShards || 0) + 4;
+        this.addLoot('shards', 4);
         this.showRewardCard('💎 CLEAN STRIKE!', 'Direct bullseye strike cracked the geode wide open!', [
           { name: 'Elemental Shards', count: 4, icon: '💎' }
         ], true);
@@ -683,15 +737,13 @@ export class ExpeditionEngine {
       return true;
     } else {
       if (mode === 'forage') {
-        this.lootCollected.berries += 1;
-        this.pet.inventory.energyBerries = (this.pet.inventory.energyBerries || 0) + 1;
+        this.addLoot('berries', 1);
         this.showRewardCard('🌿 GRAZED HARVEST', 'Off-center cut recovered basic wild berries.', [
           { name: 'Energy Berries', count: 1, icon: '🫐' }
         ], false);
         this.finishRoom('🌿 Partial harvest: Gathered 1x Berry.');
       } else {
-        this.lootCollected.shards += 1;
-        this.pet.inventory.elementalShards = (this.pet.inventory.elementalShards || 0) + 1;
+        this.addLoot('shards', 1);
         this.showRewardCard('💎 CHIPPED QUARRY', 'Glancing pick blow yielded a minor shard fragment.', [
           { name: 'Elemental Shards', count: 1, icon: '💎' }
         ], false);
@@ -722,10 +774,8 @@ export class ExpeditionEngine {
   resolveMysteryNode() {
     const isLucky = Math.random() < 0.65;
     if (isLucky) {
-      this.lootCollected.shards += 6;
-      this.lootCollected.runes += 2;
-      this.pet.inventory.elementalShards = (this.pet.inventory.elementalShards || 0) + 6;
-      this.pet.inventory.ancientRunes = (this.pet.inventory.ancientRunes || 0) + 2;
+      this.addLoot('shards', 6);
+      this.addLoot('runes', 2);
       this.showRewardCard('🌀 ANCIENT RIFT LOOTED!', 'Dimensional fracture surrendered lost treasures!', [
         { name: 'Elemental Shards', count: 6, icon: '💎' },
         { name: 'Ancient Runes', count: 2, icon: '📜' },
@@ -755,8 +805,7 @@ export class ExpeditionEngine {
   }
 
   resolveShrineNode() {
-    this.lootCollected.runes += 1;
-    this.pet.inventory.ancientRunes = (this.pet.inventory.ancientRunes || 0) + 1;
+    this.addLoot('runes', 1);
     this.pet.discipline = Math.min(100, this.pet.discipline + 6);
     this.pet.addBondXp(35);
     this.showRewardCard('🏛️ SHRINE BLESSING', 'Primordial altar channeled ancient knowledge!', [
@@ -785,10 +834,8 @@ export class ExpeditionEngine {
   }
 
   resolveChestNode() {
-    this.lootCollected.shards += 4;
-    this.lootCollected.runes += 1;
-    this.pet.inventory.elementalShards = (this.pet.inventory.elementalShards || 0) + 4;
-    this.pet.inventory.ancientRunes = (this.pet.inventory.ancientRunes || 0) + 1;
+    this.addLoot('shards', 4);
+    this.addLoot('runes', 1);
     this.showRewardCard('🎁 RELIC LOCKBOX', 'Cracked open an ancient stone-bound chest!', [
       { name: 'Elemental Shards', count: 4, icon: '💎' },
       { name: 'Ancient Runes', count: 1, icon: '📜' }

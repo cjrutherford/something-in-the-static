@@ -1566,10 +1566,8 @@ const battleEngine = new BattleEngine(
           const isBoss = Boolean(currentRoom?.isBoss);
           const shards = isBoss ? 10 : 5;
           const runes = isBoss ? 2 : 1;
-          expedition.lootCollected.shards += shards;
-          expedition.lootCollected.runes += runes;
-          pet.inventory.elementalShards = (pet.inventory.elementalShards || 0) + shards;
-          pet.inventory.ancientRunes = (pet.inventory.ancientRunes || 0) + runes;
+          expedition.addLoot('shards', shards);
+          expedition.addLoot('runes', runes);
           expedition.showRewardCard(
             isBoss ? '👑 GUARDIAN DEFEATED!' : '⚔️ VICTORY IN COMBAT!',
             isBoss ? 'The Warden Gate falls. Descend or extract with your haul.' : 'Wild opponent vanquished in honourable duel!',

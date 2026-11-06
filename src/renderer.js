@@ -676,9 +676,11 @@ export class LCDRenderer {
     if (expeditionEngine?.nodeResult) {
       const res = expeditionEngine.nodeResult;
       const cardW = Math.min(480, this.width * 0.88);
-      const cardH = 190;
+      // Grow the card when a summary has more than three rows so reward and
+      // loss entries never collide with the dismiss button.
+      const cardH = 190 + Math.max(0, (res.items?.length || 0) - 3) * 24;
       const bx = (this.width - cardW) / 2;
-      const by = this.height * 0.52;
+      const by = this.height * 0.52 - Math.max(0, (cardH - 190) / 2);
 
       this.ctx.fillStyle = 'rgba(7, 10, 18, 0.98)';
       this.ctx.fillRect(bx, by, cardW, cardH);
@@ -705,10 +707,12 @@ export class LCDRenderer {
         this.ctx.font = 'bold 12px Courier New, monospace';
         this.ctx.fillText(`${item.icon} ${item.name}:`, bx + 24, iy);
 
-        this.ctx.fillStyle = '#4ade80';
+        const rawCount = String(item.count);
+        const isNegative = rawCount.startsWith('-');
+        this.ctx.fillStyle = isNegative ? '#f87171' : '#4ade80';
         this.ctx.font = 'bold 13px Courier New, monospace';
         this.ctx.textAlign = 'right';
-        this.ctx.fillText(`+${item.count}`, bx + cardW - 24, iy);
+        this.ctx.fillText(isNegative ? rawCount : `+${rawCount}`, bx + cardW - 24, iy);
         this.ctx.textAlign = 'left';
       });
 
