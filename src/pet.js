@@ -110,6 +110,7 @@ export class Pet {
 
       this.lastDailyReset = initialData.lastDailyReset || now;
       this.dailyQuests = initialData.dailyQuests || this.generateDailyQuests();
+      this.supplyDropPending = false;
       this.lastEvolutionCeremony = null;
 
       this.simulateCatchUp(now - this.lastSimTimestamp);
@@ -191,6 +192,7 @@ export class Pet {
 
     this.lastDailyReset = now;
     this.dailyQuests = this.generateDailyQuests();
+    this.supplyDropPending = false;
     this.lastEvolutionCeremony = null;
 
     autoSave(this);
@@ -537,6 +539,10 @@ export class Pet {
     if (Date.now() - this.lastDailyReset > MS_PER_DAY) {
       this.dailyQuests = this.generateDailyQuests();
       this.lastDailyReset = Date.now();
+      this.inventory = this.inventory || { meat: 0, energyBerries: 0, ancientRunes: 0, elementalShards: 0 };
+      this.inventory.meat = Math.min(99, (this.inventory.meat || 0) + 4);
+      this.inventory.energyBerries = Math.min(99, (this.inventory.energyBerries || 0) + 4);
+      this.supplyDropPending = true;
     }
 
     this.lastSimTimestamp = Date.now();
@@ -612,7 +618,9 @@ export class Pet {
 
   feedMeat() {
     if (this.isDead || this.species.stageLevel === 0 || this.isSleeping) return false;
+    if (!this.inventory || (this.inventory.meat || 0) <= 0) return false;
     if (this.satiety < this.maxSatiety) {
+      this.inventory.meat -= 1;
       this.satiety = Math.min(this.maxSatiety, this.satiety + 30);
       this.starvationAccumMs = 0;
       const weightGain = this.personality === 'Glutton' ? 3 : 2;
@@ -635,7 +643,9 @@ export class Pet {
 
   feedSnack() {
     if (this.isDead || this.species.stageLevel === 0 || this.isSleeping) return false;
+    if (!this.inventory || (this.inventory.energyBerries || 0) <= 0) return false;
     if (this.energy < this.maxEnergy || this.happiness < this.maxHappiness || this.satiety < this.maxSatiety) {
+      this.inventory.energyBerries -= 1;
       this.satiety = Math.min(this.maxSatiety, this.satiety + 15);
       this.energy = Math.min(this.maxEnergy, this.energy + 20);
       this.happiness = Math.min(this.maxHappiness, this.happiness + 25);

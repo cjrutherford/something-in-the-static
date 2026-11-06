@@ -258,3 +258,38 @@ test('sanitizePetRecord hardens accumulators, timestamps and booleans', () => {
     assert.ok(cleaned[key] > 0);
   }
 });
+
+test('feeding consumes inventory and stops at zero', () => {
+  const pet = new Pet({ speciesId: 'puffil', satiety: 20, energy: 20, happiness: 20 });
+  pet.inventory.meat = 2;
+  pet.inventory.energyBerries = 1;
+
+  assert.equal(pet.feedMeat(), true);
+  assert.equal(pet.inventory.meat, 1);
+  assert.equal(pet.feedMeat(), true);
+  assert.equal(pet.inventory.meat, 0);
+  pet.satiety = 0;
+  assert.equal(pet.feedMeat(), false);
+  assert.equal(pet.inventory.meat, 0);
+
+  assert.equal(pet.feedSnack(), true);
+  assert.equal(pet.inventory.energyBerries, 0);
+  pet.energy = 0;
+  pet.happiness = 0;
+  pet.satiety = 0;
+  assert.equal(pet.feedSnack(), false);
+});
+
+test('daily reset grants a supply drop and marks it pending', () => {
+  const pet = new Pet({ speciesId: 'puffil' });
+  pet.inventory.meat = 0;
+  pet.inventory.energyBerries = 0;
+  pet.lastDailyReset = Date.now() - (2 * 24 * 60 * 60 * 1000);
+  pet.advanceSimulation(1000);
+  assert.equal(pet.inventory.meat, 4);
+  assert.equal(pet.inventory.energyBerries, 4);
+  assert.equal(pet.supplyDropPending, true);
+  pet.supplyDropPending = false;
+  pet.advanceSimulation(1000);
+  assert.equal(pet.inventory.meat, 4, 'the drop must not repeat on every tick');
+});

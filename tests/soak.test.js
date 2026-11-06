@@ -91,6 +91,7 @@ test('30 simulated days of hourly care plus catch-up jumps stays finite and in r
   pet.trainingsCount = 0;
   pet.battlesWon = 0;
   pet.stepsWalked = 0;
+  pet.inventory.meat = 999; // isolate the lifecycle soak from supply economics
 
   let sawDeathEvent = false;
   let catchUpJumps = 0;

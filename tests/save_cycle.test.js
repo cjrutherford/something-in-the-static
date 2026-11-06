@@ -458,6 +458,7 @@ test('7 simulated days survive save/reload and the next day stays finite', () =>
   pet.energy = 80;
   pet.happiness = 80;
   pet.weight = 20;
+  pet.inventory.meat = 999; // isolate the lifecycle test from the food economy
 
   // Seven days of hourly simulation with basic care, mirroring the soak test's
   // open-tab path. Keep it deterministic: never let satiety reach zero, and

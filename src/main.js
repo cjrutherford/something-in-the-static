@@ -390,9 +390,12 @@ function handleWidgetCareAction(actionId) {
       pet.warmEgg();
       sound.victory();
       showToast('🔥 Warmed DigiEgg shell! (-30s Incubation Epoch)');
+    } else if ((pet.inventory?.meat || 0) <= 0) {
+      sound.cancel();
+      showToast('❌ Out of Protein Meat! Forage in a dungeon or wait for the daily supply drop.');
     } else if (pet.feedMeat()) {
       sound.eat();
-      showToast('🍖 Fed Protein Meat! (+30% Satiety, -10m Epoch)');
+      showToast(`🍖 Fed Protein Meat! (${pet.inventory.meat} left, -10m Epoch)`);
     } else {
       sound.cancel();
       showToast('❌ Companion is asleep or already full!');
@@ -402,9 +405,12 @@ function handleWidgetCareAction(actionId) {
       pet.warmEgg();
       sound.victory();
       showToast('🔥 Warmed DigiEgg shell! (-30s Incubation Epoch)');
+    } else if ((pet.inventory?.energyBerries || 0) <= 0) {
+      sound.cancel();
+      showToast('❌ Out of Agility Berries! Forage in a dungeon or wait for the daily supply drop.');
     } else if (pet.feedSnack()) {
       sound.eat();
-      showToast('🍒 Fed Agility Berry! (+15% Satiety, +Energy & Happiness)');
+      showToast(`🍒 Fed Agility Berry! (${pet.inventory.energyBerries} left, +Energy & Happiness)`);
     } else {
       sound.cancel();
       showToast('❌ Companion is asleep or already full!');
@@ -2676,6 +2682,11 @@ setInterval(() => {
 let notifiedEvoReady = false;
 setInterval(() => {
   const res = pet.tick();
+  if (pet.supplyDropPending) {
+    pet.supplyDropPending = false;
+    autoSave(pet);
+    showToast('📦 Daily supply drop: +4 Protein Meat, +4 Agility Berries.');
+  }
   telemetry.applySymbiosisTick(pet);
   telemetry.notifyTamerIfNeeded(pet, false);
   updateStageActivityUI();

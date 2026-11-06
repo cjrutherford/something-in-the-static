@@ -21,10 +21,16 @@ export function getHubConfig(mode, ctx) {
               showToast('🥚 Eggs absorb warmth! Tap shell or use TRAIN to incubate.');
               return;
             }
+            if (meatCount <= 0) {
+              showToast('❌ Out of Protein Meat! Forage in a dungeon or wait for the daily supply drop.');
+              return;
+            }
             if (pet.feedMeat()) {
-              showToast('🍖 Fed Protein Meat! (+30% Satiety, -10m Epoch Boost)');
+              showToast(`🍖 Fed Protein Meat! (${pet.inventory.meat} left, +30% Satiety)`);
               updateStageActivityUI();
               setScreenMode('room');
+            } else {
+              showToast('🍖 Companion is already full or asleep.');
             }
           }
         },
@@ -39,10 +45,16 @@ export function getHubConfig(mode, ctx) {
               showToast('🥚 Eggs absorb warmth! Tap shell or use TRAIN to incubate.');
               return;
             }
+            if (berryCount <= 0) {
+              showToast('❌ Out of Agility Berries! Forage in a dungeon or wait for the daily supply drop.');
+              return;
+            }
             if (pet.feedSnack()) {
-              showToast('🍒 Fed Agility Berry! (+Energy & Happiness)');
+              showToast(`🍒 Fed Agility Berry! (${pet.inventory.energyBerries} left, +Energy & Happiness)`);
               updateStageActivityUI();
               setScreenMode('room');
+            } else {
+              showToast('🍒 Companion is already full or asleep.');
             }
           }
         },

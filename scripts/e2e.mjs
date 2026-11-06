@@ -681,7 +681,9 @@ async function testWidgetFeed(h) {
   );
 
   const before = await h.evaluate(`Number(window.pet.satiety)`);
+  const beforeMeat = await h.evaluate(`Number(window.pet.inventory?.meat || 0)`);
   assert.ok(Number.isFinite(before), 'pet satiety should be readable before feeding');
+  assert.ok(beforeMeat > 0, 'the companion should start with at least one Protein Meat');
 
   await h.click('#konfabWidgetRoot [data-widget-act="feed"]', 'Konfabulator FEED button');
 
@@ -693,9 +695,11 @@ async function testWidgetFeed(h) {
   assert.equal(increased, true, `satiety should increase after Konfabulator FEED (before: ${before})`);
 
   const after = await h.evaluate(`Number(window.pet.satiety)`);
+  const afterMeat = await h.evaluate(`Number(window.pet.inventory?.meat || 0)`);
   assert.ok(after > before, `satiety should increase after feeding; before=${before}, after=${after}`);
+  assert.equal(afterMeat, beforeMeat - 1, `feeding must consume one Protein Meat (before=${beforeMeat}, after=${afterMeat})`);
 
-  return { before, after, delta: after - before };
+  return { before, after, delta: after - before, beforeMeat, afterMeat };
 }
 
 async function testMobileGeometry(h) {

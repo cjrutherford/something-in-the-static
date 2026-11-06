@@ -25,6 +25,7 @@ and can be exported/imported as `.aether` files from **SYSTEM → Export/Restore
   epochs of 2h → 36h → 7d → 35d → 90d → eternal.
 - Care for satiety, energy, happiness and hygiene; sleep slows metabolism by 70%.
 - **Warden Dungeons** are real floor crawls: find the sigil, unseal the guardian, defeat it, then descend or extract. Lantern fuel drains with movement; campfires and springs refill it. A defeat retreats with half loot.
+- **Food is consumable.** Protein Meat and Agility Berries decrement on each feed; a daily supply drop (+4 each) and dungeon forage prevent soft-lock.
 - Training, nursery activities, expeditions, arena wins and relics accelerate
   the current stage and steer which evolution branch unlocks.
 - Evolution requires both a completed epoch **and** the visible branch recipe
@@ -86,7 +87,7 @@ node scripts/visual.mjs     # 4-scene visual regression against committed baseli
 
 ## Verification gates
 
-- `npm test` — 93 unit tests (metabolism, evolution, telemetry, dungeon sigil/boss/floor flow, widget geometry, save/sanitize round-trips, P2P protocol + trust store, soak invariants, accessibility contracts).
+- `npm test` — 95 unit tests (metabolism, evolution, telemetry, dungeon sigil/boss/floor flow, widget geometry, save/sanitize round-trips, P2P protocol + trust store, soak invariants, accessibility contracts).
 - `npm run lint` — release policy checks (no native dialogs/eval, source budgets, required artifacts, bundle budgets).
 - `npm run smoke` — startup and accessibility-contract smoke test.
 - `npm run e2e` — 7 interaction tests: boot, tutorial, hatch, evolution tree, widget feed, 390px geometry and AX-tree names.
@@ -98,7 +99,7 @@ node scripts/visual.mjs     # 4-scene visual regression against committed baseli
 - `npm run save:cycle` — browser save/reload, export/import and hostile-record round-trip.
 - `npm run verify` — all of the above in sequence.
 
-Phase 3 evidence lives in `docs/phase3-performance-report.md`, `docs/phase3-visual-report.md`, and `docs/phase3-icon-report.md`. Phase 4 evidence lives in `docs/phase4-device-matrix.md`, `docs/phase4-save-report.md`, and `docs/phase4-canvas-visual-report.md`. Phase 5 dungeon/release notes live in `docs/phase5-dungeon-release.md`.
+Phase 3 evidence lives in `docs/phase3-performance-report.md`, `docs/phase3-visual-report.md`, and `docs/phase3-icon-report.md`. Phase 4 evidence lives in `docs/phase4-device-matrix.md`, `docs/phase4-save-report.md`, and `docs/phase4-canvas-visual-report.md`. Phase 5 dungeon/release notes live in `docs/phase5-dungeon-release.md`; the consumable-food objective is in `docs/phase6-food-economy.md`.
 
 ## P2P safety
 
