@@ -1,0 +1,128 @@
+# Aetheria: Monster V-Pet Neo
+
+Aetheria is a long-running virtual pet and monster-raising companion built as a
+vanilla ES-module web app with an HTML5 canvas habitat, a deep conditional
+evolution web across 113 species, rogue-lite expeditions, arena battles, and
+desktop/mobile companion modes.
+
+## Quick start
+
+```bash
+npm install
+npm run dev      # http://localhost:5173
+npm run build    # production build in dist/
+npm test         # node --test tests/*.test.js
+npm run smoke    # headless Chrome startup smoke test (uses dist/)
+npm run preview  # preview the production build
+```
+
+Node.js 20+ is required. The app has no backend; saves live in `localStorage`
+and can be exported/imported as `.aether` files from **SYSTEM → Export/Restore**.
+
+## Game loop
+
+- Egg → Baby I → In-Training → Rookie → Champion → Ascendant, with real-world
+  epochs of 2h → 36h → 7d → 35d → 90d → eternal.
+- Care for satiety, energy, happiness and hygiene; sleep slows metabolism by 70%.
+- Training, nursery activities, expeditions, arena wins and relics accelerate
+  the current stage and steer which evolution branch unlocks.
+- Evolution requires both a completed epoch **and** the visible branch recipe
+  (diet, stats, care, training, exploration, bond). Neglect can trigger penalty
+  mutations; failed forms can rewind to the previous checkpoint.
+- On wide screens a live habitat cockpit adds an elemental holo-pedestal,
+  HABITAT READINGS telemetry rail, and a persistent SANCTUARY LOG of recent
+  care, training and expedition events.
+
+## Architecture
+
+| Module | Responsibility |
+| --- | --- |
+| `src/main.js` | App shell, HUD, pointer/keyboard input, screen routing, orchestration |
+| `src/pet.js` | Deterministic metabolism, care actions, quests, evolution execution |
+| `src/evolution.js` | Declarative evolution branches + live forecast for all species |
+| `src/creatures.js` | 113 species definitions and the six starter eggs |
+| `src/renderer.js` | Canvas habitat, minigames, battle, ceremony and dashboard renderers |
+| `src/highres_sprites.js` | Procedural 32×32 pixel-art sprite engine |
+| `src/adventure.js`, `src/dungeon_generator.js` | Expeditions and procedural dungeon rooms |
+| `src/battle.js` | Turn-based combat engine and NPC challengers |
+| `src/telemetry.js` | Battery/network/circadian telemetry, speech and ambient buffs |
+| `src/widget.js` | Konfabulator desklet, Document PiP and mobile bubble modes |
+| `src/widget_actions.js` | Shared action vocabulary for desklet, bubble and notification controls |
+| `src/a11y.js` | Focus trapping, focusable-element discovery and reduced-motion helpers |
+| `src/ui/overlays.js` | Safe HTML escaping, modal focus trap/initial focus |
+| `src/ui/toast.js` | Visual toast + isolated screen-reader live region |
+| `src/ui/habitat_rails.js` | Desktop telemetry rail + persistent sanctuary log |
+| `src/ui/hub_config.js` | Data-driven CARE / TRAIN / EXPLORE hub cards |
+| `src/ui/widget_hub.js` | Desktop widget / Android bubble launcher modal |
+| `src/ui/status_view.js` | Status, vitals, bounty and lineage dashboard markup |
+| `src/ui/evolution_view.js` | Evolution-tree branch/recipe markup |
+| `src/ui/codex_view.js` | Codex species-detail markup |
+| `src/ui/tutorial.js` | Four-step tamer tutorial flow |
+| `src/ui/p2p_panel.js` | Prong communicator and incoming-challenge modals |
+| `src/p2p_trust.js` | Bounded 90-day trusted-peer allowlist |
+| `src/render/habitat.js` | Elemental backgrounds, holo-pedestal, foreground and vignette |
+| `src/p2p_protocol.js` | Versioned P2P envelopes, type allowlist, size/rate validation |
+| `src/storage.js` | Save schema, checksums, sanitisation and backup import/export |
+| `src/sound.js` | Web Audio chiptune SFX and ambient BGM |
+| `src/style.css` | Glass HUD, responsive layout, accessibility/reduced-motion rules |
+| `public/sw.js` | PWA service worker: network-first navigation, stale-while-revalidate assets |
+
+## Testing
+
+The test suite covers deterministic metabolism, the evolution graph and
+forecast, renderer view contracts, telemetry speech/environment data, widget
+geometry, dungeon movement, save sanitisation and evolution-branch immutability.
+
+```bash
+node --test tests/*.test.js
+node scripts/smoke.mjs      # headless Chrome startup + a11y contract
+node scripts/e2e.mjs        # dependency-free CDP interaction suite
+node scripts/pwa-check.mjs  # manifest, cache, offline boot and 503 fallback
+node scripts/soak.mjs       # browser heap + heartbeat + branch-growth soak
+node scripts/visual.mjs     # 4-scene visual regression against committed baselines
+# npm run verify runs the full gate
+```
+
+## Verification gates
+
+- `npm test` — 87 unit tests (metabolism, evolution, telemetry, widget geometry, save/sanitize round-trips, P2P protocol + trust store, soak invariants, accessibility contracts).
+- `npm run smoke` — startup and accessibility-contract smoke test.
+- `npm run e2e` — 7 interaction tests: boot, tutorial, hatch, evolution tree, widget feed, 390px geometry and AX-tree names.
+- `npm run pwa:check` — 14 checks: manifest, precache, network-first, offline boot, 503 fallback.
+- `npm run soak` — 25s browser soak; heap budget 12 MiB, branch growth and heartbeat checks.
+- `npm run visual` — 4-scene HUD/DOM visual regression against committed baselines.
+- `npm run canvas:visual` — 3-scene deterministic canvas regression (virtual-time frozen).
+- `npm run device:matrix` — 9-viewport / 89-check mobile, touch, forced-colors, reduced-motion and installability matrix.
+- `npm run save:cycle` — browser save/reload, export/import and hostile-record round-trip.
+- `npm run verify` — all of the above in sequence.
+
+Phase 3 evidence lives in `docs/phase3-performance-report.md`, `docs/phase3-visual-report.md`, and `docs/phase3-icon-report.md`. Phase 4 evidence lives in `docs/phase4-device-matrix.md`, `docs/phase4-save-report.md`, and `docs/phase4-canvas-visual-report.md`.
+
+## P2P safety
+
+Prong links use versioned envelopes, an allowlisted message vocabulary, a 4 KB
+payload cap and a token-bucket rate limiter. Incoming connections require an
+in-game approval card before the link is accepted; declining or pressing Escape
+closes the pending connection.
+
+## Accessibility
+
+Phase 2 hardening covers browser zoom/reflow, a 24px+ target-size floor,
+WCAG-checked controller/badge contrast, dialog `role`/`aria-modal` semantics,
+focus trapping and restoration, a persistent `#gameStatus` live region for
+canvas minigames and battles, digit-key puzzle parity, and reduced-motion gating
+for confetti, shake and walk bob. The full audit and remaining manual checks are
+in `docs/phase2-accessibility-audit.md`.
+
+## Browser support
+
+Modern Chromium, Firefox and Safari. PWA install, Document Picture-in-Picture,
+Battery Status API, device motion and notifications degrade gracefully when the
+browser does not expose them.
+
+## Save integrity
+
+`.aether` backups include a fast local checksum. It detects accidental
+corruption and casual edits, but it is **not** cryptographic and should not be
+treated as a security boundary. Imported records are sanitised and clamped
+before use.

@@ -144,6 +144,7 @@ export class ExpeditionEngine {
     if (!this.dungeonMap) return false;
     const moved = this.dungeonMap.move(direction);
     if (moved) {
+      this.pet.recordExpeditionSteps(3);
       sound.switchClick('medium');
       const room = this.dungeonMap.getCurrentRoom();
       const eventResult = {
@@ -253,6 +254,7 @@ export class ExpeditionEngine {
     this.selectedNodeIndex = index;
     const node = this.floorNodes[index];
     this.activeNode = node;
+    this.pet.recordExpeditionSteps(2);
     sound.click();
 
     if (node.type === 'forage') {
@@ -321,17 +323,17 @@ export class ExpeditionEngine {
         rewardMsg: 'Aligned sacred frequency!'
       };
     } else if (type === 'chest') {
-      // 3-Pin Tumbler Lock
-      const sweetSpot = 0.35 + Math.random() * 0.30;
+      // Runic tumbler lock: pick the resonant tumbler instead of an
+      // unresolvable moving dial (the chest previously had no accepted input).
+      const tumblers = ['🔑 BRASS TUMBLER', '🔑 IRON TUMBLER', '🔑 RUNIC TUMBLER'];
+      const target = tumblers[Math.floor(Math.random() * tumblers.length)];
       this.activePuzzle = {
         type: 'chest',
-        title: '🎁 RUNIC LOCKPICKING',
-        prompt: 'Tap to stop the tension dial inside the golden tumbler zone!',
-        position: 0.0,
-        direction: 1,
-        speed: 0.042,
-        targetMin: sweetSpot,
-        targetMax: sweetSpot + 0.18
+        title: '🎁 RUNIC TUMBLER LOCK',
+        prompt: `Pick the tumbler humming with: ${target}`,
+        target,
+        options: [...tumblers].sort(() => 0.5 - Math.random()),
+        rewardMsg: 'Tumbler clicked open!'
       };
     } else if (type === 'mystery') {
       // Quantum Rift Stabilizer
@@ -373,6 +375,28 @@ export class ExpeditionEngine {
           { name: 'Ancient Rune', count: 1, icon: '📜' }
         ], false);
         this.advanceFloor('🏛️ Shrine resonated with partial rune.');
+      }
+    } else if (p.type === 'chest') {
+      const chosen = p.options[choiceIdx];
+      const isSuccess = chosen === p.target;
+      if (isSuccess) {
+        this.lootCollected.shards += 4;
+        this.lootCollected.runes += 1;
+        this.pet.inventory.elementalShards = (this.pet.inventory.elementalShards || 0) + 4;
+        this.pet.inventory.ancientRunes = (this.pet.inventory.ancientRunes || 0) + 1;
+        this.pet.addBondXp(50);
+        this.showRewardCard('🎁 RELIC LOCKBOX OPENED!', 'The tumbler clicked and the vault surrendered its hoard!', [
+          { name: 'Elemental Shards', count: 4, icon: '💎' },
+          { name: 'Ancient Runes', count: 1, icon: '📜' },
+          { name: 'Bond XP', count: '+50 XP', icon: '💖' }
+        ], true);
+        this.advanceFloor('🎁 RELIC CACHE: Recovered 4x Shards & 1x Rune!');
+      } else {
+        this.pet.happiness = Math.max(0, this.pet.happiness - 5);
+        this.showRewardCard('🎁 LOCK JAMMED', 'The tumbler resisted and the vault sealed itself.', [
+          { name: 'Happiness', count: '-5', icon: '💔' }
+        ], false);
+        this.advanceFloor('🎁 Lock jammed: no treasure recovered.');
       }
     } else if (p.type === 'mystery') {
       const isMegaJackpot = Math.random() < 0.70;
@@ -451,7 +475,7 @@ export class ExpeditionEngine {
         this.pet.happiness = Math.min(100, this.pet.happiness + 25);
         const isEgg = this.pet.species.stageLevel === 0;
         if (isEgg) {
-          this.pet.stageStartedTimestamp = Math.max(0, this.pet.stageStartedTimestamp - (60 * 60 * 1000));
+          this.pet.applyCareAcceleration(60);
         }
         this.showRewardCard('⛺ ROARING ROAST!', 'Perfect breath stoking ignited a warm hearth!', [
           { name: 'Energy', count: '+45', icon: '⚡' },
@@ -562,7 +586,7 @@ export class ExpeditionEngine {
     this.pet.addBondXp(25);
     const isEgg = this.pet.species.stageLevel === 0;
     if (isEgg) {
-      this.pet.stageStartedTimestamp = Math.max(0, this.pet.stageStartedTimestamp - (45 * 60 * 1000));
+      this.pet.applyCareAcceleration(45);
     }
     this.showRewardCard('⛺ WARM CAMPFIRE', 'Sheltered campsite warmed companion and roasted trail snacks!', [
       { name: 'Energy Restored', count: '+35', icon: '⚡' },
@@ -664,7 +688,7 @@ export class ExpeditionEngine {
     if (this.floorIndex >= this.totalFloors) {
       // Completed Expedition Run
       this.inDungeonRun = false;
-      this.pet.stepsWalked = (this.pet.stepsWalked || 0) + 12;
+      this.pet.recordExpeditionSteps(12);
       this.pet.addBondXp(80);
       autoSave(this.pet);
       sound.victory();
@@ -731,12 +755,11 @@ export class ExpeditionEngine {
   }
 
   registerHardwareStep() {
-    this.pet.stepsWalked = (this.pet.stepsWalked || 0) + 1;
-    this.pet.eggCarrierSteps = (this.pet.eggCarrierSteps || 0) + 1;
+    this.pet.recordExpeditionSteps(1);
 
     // Egg warmth acceleration
     if (this.pet.species.stageLevel === 0) {
-      this.pet.stageStartedTimestamp = Math.max(0, this.pet.stageStartedTimestamp - (15 * 1000));
+      this.pet.applyCareAcceleration(0.25);
     }
 
     sound.click();

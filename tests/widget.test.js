@@ -6,6 +6,7 @@ import {
   KONFAB_SKINS,
   WidgetController
 } from '../src/widget.js';
+import { normalizeWidgetAction } from '../src/widget_actions.js';
 
 test('computeMagneticEdgeSnap snaps bubble to nearest left or right screen edge within bounds', () => {
   const leftSnap = computeMagneticEdgeSnap(80, 220, 390, 844, 68, 12);
@@ -35,7 +36,6 @@ test('WidgetController switches between sanctuary, konfab, and bubble modes and 
   const ctrl = new WidgetController({
     onQuickAction: (act) => actionsTriggered.push(act)
   });
-
   assert.equal(ctrl.mode, 'sanctuary');
   ctrl.setMode('konfab');
   assert.equal(ctrl.mode, 'konfab');
@@ -56,3 +56,22 @@ test('WidgetController switches between sanctuary, konfab, and bubble modes and 
   ctrl.triggerAction('feed');
   assert.deepEqual(actionsTriggered, ['feed']);
 });
+
+test('WidgetController accepts the legacy onAction alias', () => {
+  const actionsTriggered = [];
+  const ctrl = new WidgetController({ onAction: (act) => actionsTriggered.push(act) });
+  ctrl.triggerAction('clean');
+  assert.deepEqual(actionsTriggered, ['clean']);
+});
+
+test('widget action vocabulary maps desklet, bubble and hardware IDs', () => {
+  assert.equal(normalizeWidgetAction('feed'), 'feed_meat');
+  assert.equal(normalizeWidgetAction('feed_meat'), 'feed_meat');
+  assert.equal(normalizeWidgetAction('hw_b'), 'evolve');
+  assert.equal(normalizeWidgetAction('hw_c'), 'system');
+  assert.equal(normalizeWidgetAction('pet_tap'), 'pet_tap');
+  assert.equal(normalizeWidgetAction('unknown_action'), 'unknown_action');
+  assert.equal(normalizeWidgetAction(null), '');
+});
+
+

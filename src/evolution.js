@@ -296,9 +296,19 @@ const STAGE_1_RECIPES = {
   ]
 };
 
+function cloneBranches(branches) {
+  return branches.map(b => ({
+    ...b,
+    requirements: b.requirements.map(r => ({ ...r }))
+  }));
+}
+
 function buildGenericStage1Branches(sp) {
   if (STAGE_1_RECIPES[sp.id]) {
-    return STAGE_1_RECIPES[sp.id];
+    // Return a fresh copy: callers append the penalty branch. Returning the
+    // module-level recipe array directly caused duplicate branches to pile up
+    // on every forecast render (a 300+ branch UI and a memory leak).
+    return cloneBranches(STAGE_1_RECIPES[sp.id]);
   }
   const normalTargets = (sp.evolvesTo || []).filter(id => id !== 'slimesludge');
   const [t0, t1, t2] = normalTargets;
@@ -924,11 +934,14 @@ export function getSpeciesBranches(speciesId) {
         requirements: [
           {
             id: 'egg_steps',
-            label: 'Egg Carrier Steps',
-            currentFn: (p) => p.stepsWalked || 0,
+            label: 'Egg Carrier Steps / Shell Warmth',
+            currentFn: (p) => Math.max(p.stepsWalked || 0, Math.round((p.eggWarmthTaps || 0) * 3.2)),
             target: 25,
             comparator: 'gte',
-            formatFn: (cur, tgt) => `${cur} / ${tgt} steps`
+            formatFn: (cur, tgt, p) => {
+              const taps = p.eggWarmthTaps || 0;
+              return `${cur} / ${tgt} (${p.stepsWalked || 0} steps, ${taps} warmth taps)`;
+            }
           }
         ]
       }
@@ -937,7 +950,7 @@ export function getSpeciesBranches(speciesId) {
 
   let branches = [];
   if (stage === 1) {
-    branches = buildGenericStage1Branches(sp);
+    branches = buildGenericStage1Branches(sp).filter(b => b.targetId !== 'slimesludge');
     branches.push({
       targetId: 'slimesludge',
       archetype: 'Corrupted Mutant (Penalty)',
@@ -956,7 +969,7 @@ export function getSpeciesBranches(speciesId) {
       ]
     });
   } else if (stage === 2) {
-    branches = buildStage2Branches(sp);
+    branches = buildStage2Branches(sp).filter(b => b.targetId !== 'toxicgunk');
     if (sp.id !== 'slimesludge') {
       branches.push({
         targetId: 'toxicgunk',
@@ -977,7 +990,7 @@ export function getSpeciesBranches(speciesId) {
       });
     }
   } else if (stage === 3) {
-    branches = buildStage3Branches(sp);
+    branches = buildStage3Branches(sp).filter(b => b.targetId !== 'bioabomination');
     if (!['toxicgunk', 'corrosivejaw', 'biohazardbyte'].includes(sp.id)) {
       branches.push({
         targetId: 'bioabomination',
@@ -1194,24 +1207,13 @@ export function getEvolutionForecast(pet) {
     }
   }
 
-  // If epoch is complete on Stages 1-3 and NO noble branch is met (and matchPercent < 65), degrade to penalty if penalty exists
-  if (isEpochComplete && stage >= 1 && stage <= 3 && penaltyBranches.length > 0) {
-    const anyNobleMet = nobleBranches.some(b => b.met);
-    const bestNobleMatch = nobleBranches.reduce((max, b) => Math.max(max, b.matchPercent), 0);
-    if (!anyNobleMet && bestNobleMatch < 65) {
-      projectedBranch = penaltyBranches[0];
-    }
-  }
-
+  // Evolution is only ready when the epoch has completed AND the projected
+  // branch's own requirements are actually met (penalty branches count as met
+  // when their neglect conditions trigger). Time alone must not bypass the
+  // diet/training/care recipe the player sees in the Evolution Tree.
   let canEvolveNow = false;
   if (isEpochComplete && projectedBranch) {
-    if (stage === 0) {
-      canEvolveNow = true;
-    } else if (stage >= 1 && stage <= 3) {
-      canEvolveNow = true;
-    } else if (stage === 4) {
-      canEvolveNow = projectedBranch.met || projectedBranch.isPenalty;
-    }
+    canEvolveNow = projectedBranch.met || projectedBranch.isPenalty;
   }
 
   return {

@@ -9,27 +9,37 @@
   --emerald-core: #10b981;
   --text-bright: #f8fafc;
   --text-dim: #94a3b8;
-  --text-ghost: #475569;
+  --text-ghost: #7c8ba1;
 }
 
 * {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
-  user-select: none;
   -webkit-tap-highlight-color: transparent;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Courier New", monospace;
+}
+
+/* Text inside drawers, logs and guides should be selectable/copyable. */
+button,
+.dock-btn,
+.action-pill-btn,
+.sfx-toggle-btn,
+.controller-triad,
+canvas#lcdCanvas,
+.pet-slot-tab {
+  user-select: none;
 }
 
 html, body {
   width: 100%;
   height: 100%;
   height: 100dvh;
-  min-height: -webkit-fill-available;
+  min-height: 100dvh;
   margin: 0;
   padding: 0;
   overflow: hidden;
-  position: fixed;
+  position: relative;
   background-color: var(--bg-abyss);
   color: var(--text-bright);
 }
@@ -213,11 +223,11 @@ canvas#lcdCanvas {
   flex-wrap: wrap;
   gap: 10px;
   width: 100%;
-  max-width: 720px;
+  max-width: 880px;
   background: rgba(10, 15, 26, 0.86);
   border: 1px solid rgba(56, 189, 248, 0.28);
   border-radius: 14px;
-  padding: 6px 14px;
+  padding: 7px 16px;
   backdrop-filter: blur(12px);
 }
 
@@ -231,8 +241,8 @@ canvas#lcdCanvas {
 }
 
 .vital-meter-track {
-  width: 52px;
-  height: 6px;
+  width: 64px;
+  height: 7px;
   background: rgba(255, 255, 255, 0.14);
   border-radius: 4px;
   overflow: hidden;
@@ -304,7 +314,7 @@ canvas#lcdCanvas {
   border: 1px solid var(--panel-glass-border);
   border-radius: 24px;
   padding: 6px 10px;
-  width: min(560px, 96vw);
+  width: min(680px, 96vw);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65), inset 0 1px 1px rgba(255, 255, 255, 0.15);
 }
 
@@ -384,10 +394,11 @@ canvas#lcdCanvas {
   align-items: center;
   justify-content: center;
   gap: 14px;
-  width: min(560px, 96vw);
+  width: min(680px, 96vw);
 }
 
 .prompt-hint {
+  appearance: none;
   background: var(--panel-glass);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
@@ -395,11 +406,13 @@ canvas#lcdCanvas {
   border-radius: 12px;
   padding: 4px 12px;
   font-size: clamp(0.64rem, 1.8vw, 0.72rem);
+  font-family: inherit;
   color: var(--text-dim);
   text-align: center;
   flex: 1;
   line-height: 1.3;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+  cursor: pointer;
 }
 
 /* PERFECTLY CENTERED TRIAD CONTROLS */
@@ -462,7 +475,8 @@ canvas#lcdCanvas {
 .hud-panel-drawer {
   position: fixed;
   top: 78px;
-  bottom: 118px;
+  bottom: auto;
+  max-height: calc(100dvh - 246px);
   left: 50%;
   transform: translateX(-50%);
   width: min(840px, 95vw);
@@ -541,6 +555,7 @@ canvas#lcdCanvas {
 
 .drawer-body {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
   padding: 16px 20px;
   display: flex;
@@ -1569,7 +1584,7 @@ body.mode-konfab-widget .hud-bottom-controls {
   align-items: center;
   justify-content: center;
   pointer-events: none;
-  z-index: 1;
+  z-index: 3;
 }
 
 .konfab-petal-btn {
@@ -1770,5 +1785,495 @@ body.mode-mobile-bubble .hud-bottom-controls {
   .hud-top-bar .pet-slot-tab,
   .hud-top-bar .trajectory-pill {
     -webkit-app-region: no-drag;
+  }
+}
+
+/* ==========================================================================
+   ACCESSIBILITY & RESPONSIVE READABILITY OVERRIDES
+   ========================================================================== */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+button:focus-visible,
+[role="button"]:focus-visible,
+input:focus-visible,
+canvas:focus-visible {
+  outline: 2px solid var(--cyan-core);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Slightly larger telemetry text on large desktop canvases. */
+@media (min-width: 1100px) {
+  .vital-meter { font-size: 0.76rem; }
+  .trajectory-pill { font-size: 0.72rem; }
+  .dock-btn .label { font-size: 0.68rem; }
+  .dock-btn .icon { font-size: 1.28rem; }
+}
+
+@media (max-width: 600px) {
+  .hud-top-bar {
+    padding: 4px 6px 6px;
+    border-radius: 0 0 14px 14px;
+  }
+
+  .top-bar-meta-row {
+    justify-content: center;
+    gap: 5px;
+  }
+
+  .brand-badge {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .top-right-deck {
+    flex-wrap: wrap;
+    justify-content: center;
+    width: 100%;
+    gap: 4px;
+  }
+
+  .top-right-deck .action-pill-btn,
+  .top-right-deck .sfx-toggle-btn {
+    font-size: 0.6rem;
+    padding: 3px 7px;
+  }
+
+  .live-vitals-strip {
+    padding: 5px 8px;
+    gap: 7px;
+    border-radius: 12px;
+  }
+
+  .vital-meter {
+    font-size: 0.62rem;
+  }
+
+  .vital-meter-track {
+    width: 38px;
+  }
+
+  /* Keep the companion nameplate below the wrapped top bar instead of
+     overlapping the vitals strip. */
+  .habitat-companion-card {
+    top: 240px;
+    max-width: 94vw;
+  }
+
+  .companion-nameplate-pill {
+    padding: 3px 10px;
+  }
+
+  .companion-speech-bubble {
+    font-size: 0.7rem;
+    padding: 5px 10px;
+  }
+
+  .hud-panel-drawer {
+    top: 170px;
+    bottom: auto;
+    max-height: calc(100dvh - 406px);
+    width: 96vw;
+    border-radius: 16px;
+  }
+
+  .drawer-header {
+    padding: 10px 12px;
+  }
+
+  .drawer-title {
+    font-size: 0.86rem;
+  }
+
+  .drawer-subtitle {
+    font-size: 0.62rem;
+  }
+
+  .drawer-body {
+    padding: 10px 10px 16px;
+    gap: 10px;
+  }
+
+  .dom-card-grid {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .dom-action-card {
+    padding: 10px 12px;
+  }
+
+  .hud-toast-banner {
+    bottom: 150px;
+    width: 92vw;
+    text-align: center;
+    font-size: 0.76rem;
+    padding: 8px 12px;
+  }
+}
+
+/* Keep short-height landscape phones usable. */
+@media (max-height: 560px) and (orientation: landscape) {
+  .habitat-companion-card { display: none; }
+  .hud-panel-drawer { top: 58px; bottom: 88px; }
+  .hud-dock { padding: 4px 8px; }
+  .dock-btn { min-height: 38px; }
+  .controller-triad { display: none; }
+}
+
+/* Keep the companion nameplate on one line; long names truncate instead of
+   splitting the stage chip into a second column. */
+.companion-nameplate-pill {
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  max-width: 94vw;
+}
+
+#companionNameText {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 58vw;
+}
+
+.companion-nameplate-pill .stage-chip {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.companion-speech-bubble {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+/* ==========================================================================
+   DESKTOP HABITAT RAILS — telemetry + persistent activity log
+   ========================================================================== */
+.habitat-rail,
+.habitat-log-rail {
+  position: fixed;
+  top: 172px;
+  width: 224px;
+  z-index: 9;
+  display: none;
+  flex-direction: column;
+  gap: 7px;
+  padding: 11px 13px;
+  background: linear-gradient(160deg, rgba(8, 14, 25, 0.72), rgba(5, 9, 16, 0.52));
+  border: 1px solid rgba(56, 189, 248, 0.18);
+  border-radius: 14px;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.06);
+  pointer-events: none;
+  opacity: 0.92;
+}
+
+.habitat-rail-left {
+  left: max(22px, env(safe-area-inset-left, 22px));
+}
+
+.habitat-log-rail {
+  right: max(22px, env(safe-area-inset-right, 22px));
+  top: 180px;
+}
+
+.rail-kicker {
+  font-size: 0.56rem;
+  font-weight: 900;
+  letter-spacing: 1.8px;
+  color: #38bdf8;
+  padding-bottom: 4px;
+  border-bottom: 1px solid rgba(56, 189, 248, 0.16);
+}
+
+.rail-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.rail-row span {
+  color: #7c8ba1;
+}
+
+.rail-row strong {
+  color: #e2e8f0;
+  font-weight: 900;
+  text-align: right;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rail-divider {
+  height: 1px;
+  background: rgba(56, 189, 248, 0.12);
+  margin: 2px 0;
+}
+
+.rail-meter-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.56rem;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  color: #7c8ba1;
+}
+
+.rail-meter-track {
+  height: 5px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.rail-meter-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #10b981, #00f2fe);
+  transition: width 0.35s ease;
+}
+
+.rail-foot {
+  font-size: 0.52rem;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+  color: #64748b;
+  margin-top: 1px;
+}
+
+.rail-log-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-height: 42px;
+}
+
+.rail-log-line {
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  gap: 6px;
+  font-size: 0.57rem;
+  line-height: 1.35;
+  color: #cbd5e1;
+  animation: railLogIn 0.2s ease-out;
+}
+
+.rail-log-time {
+  color: #38bdf8;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes railLogIn {
+  from { opacity: 0; transform: translateY(-3px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 1199px) {
+  .habitat-rail,
+  .habitat-log-rail {
+    display: none !important;
+  }
+}
+
+/* ==========================================================================
+   PHASE 2 ACCESSIBILITY & RESPONSIVE HARDENING
+   ========================================================================== */
+.skip-link {
+  position: fixed;
+  top: -64px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 300;
+  background: #0d1422;
+  color: #00f2fe;
+  border: 1px solid #00f2fe;
+  border-radius: 0 0 12px 12px;
+  padding: 10px 18px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  text-decoration: none;
+  transition: top 0.15s ease;
+}
+
+.skip-link:focus {
+  top: 0;
+}
+
+/* 24px minimum target size for compact controls; 36px on touch layouts. */
+.action-pill-btn,
+.sfx-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+}
+
+.pet-slot-tab { min-height: 30px; }
+.trajectory-pill { min-height: 28px; }
+.konfab-mini-btn { width: 30px; height: 30px; }
+
+.action-pill-btn:active,
+.sfx-toggle-btn:active,
+.pet-slot-tab:active,
+.trajectory-pill:active {
+  transform: scale(0.96);
+  filter: brightness(1.15);
+}
+
+/* Fit six dock actions at 320px without clipping SYSTEM. */
+.hud-dock {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.dock-btn {
+  min-width: 0;
+}
+
+@media (max-width: 600px) {
+  .action-pill-btn,
+  .sfx-toggle-btn {
+    min-height: 36px;
+  }
+
+  .dock-btn {
+    min-height: 44px;
+  }
+
+  .hud-panel-drawer {
+    top: 170px;
+    max-height: calc(100dvh - 390px);
+  }
+}
+
+@media (max-width: 400px) {
+  .hud-dock {
+    gap: 2px;
+    padding: 4px 3px;
+  }
+
+  .dock-btn .label {
+    font-size: 0.5rem;
+    letter-spacing: 0;
+  }
+}
+
+/* Contrast corrections for controller triad, badges, codex and inputs. */
+.control-btn.btn-a { background: linear-gradient(135deg, #be123c, #9f1239); color: #fff; }
+.control-btn.btn-b { background: linear-gradient(135deg, #ffb703, #fb8500); color: #0f172a; }
+.control-btn.btn-c { background: linear-gradient(135deg, #0369a1, #075985); color: #fff; }
+.control-btn .sub-key { opacity: 1; }
+.dock-badge { background: #b91c1c; }
+.codex-card.undiscovered { opacity: 1; border-style: dashed; color: #94a3b8; }
+.link-input-field::placeholder { color: #94a3b8; opacity: 1; }
+
+/* Dialogs must survive mobile keyboards and 100dvh browser chrome. */
+.tutorial-modal-backdrop,
+.confirm-modal-backdrop,
+.link-modal-backdrop {
+  height: 100dvh;
+  min-height: 100dvh;
+  max-height: 100dvh;
+  overflow-y: auto;
+  padding:
+    max(16px, env(safe-area-inset-top))
+    max(16px, env(safe-area-inset-right))
+    max(16px, env(safe-area-inset-bottom))
+    max(16px, env(safe-area-inset-left));
+}
+
+@media (max-height: 520px) {
+  .tutorial-modal-backdrop,
+  .confirm-modal-backdrop,
+  .link-modal-backdrop {
+    align-items: flex-start;
+  }
+}
+
+.companion-speech-bubble { cursor: default; }
+
+/* High-contrast / forced-colors fallback for glass surfaces. */
+@media (forced-colors: active) {
+  .hud-panel-drawer,
+  .dom-action-card,
+  .confirm-modal-card,
+  .link-modal-card,
+  .tutorial-modal-card,
+  .dock-btn,
+  .control-btn,
+  .habitat-rail,
+  .habitat-log-rail {
+    border: 1px solid ButtonText;
+    background: Canvas;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    forced-color-adjust: auto;
+  }
+
+  .dock-btn.active,
+  .control-btn:focus-visible,
+  button:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+}
+
+/* Very narrow phones: the wrapped utility deck leaves little room for the
+   floating nameplate. Keep the habitat readable rather than overlapping it. */
+@media (max-width: 360px) {
+  .habitat-companion-card {
+    display: none !important;
+  }
+}
+
+/* Users requesting more contrast get stronger panel and meter separation. */
+@media (prefers-contrast: more) {
+  :root {
+    --text-dim: #cbd5e1;
+    --text-ghost: #94a3b8;
+    --panel-glass-border: rgba(56, 189, 248, 0.72);
+  }
+
+  .hud-panel-drawer,
+  .dom-action-card,
+  .dock-btn,
+  .control-btn,
+  .habitat-rail,
+  .habitat-log-rail,
+  .confirm-modal-card,
+  .link-modal-card,
+  .tutorial-modal-card {
+    border-width: 2px;
+  }
+
+  .vital-meter-track,
+  .meter-bar-bg {
+    background: #475569;
   }
 }

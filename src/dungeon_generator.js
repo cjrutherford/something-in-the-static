@@ -168,7 +168,7 @@ export class DungeonMap {
     if (dir === 'N') ny -= 1;
     if (dir === 'S') ny += 1;
     if (dir === 'E') nx += 1;
-    if (dir === 'W') nx += 1;
+    if (dir === 'W') nx -= 1;
 
     const nextRoom = this.getRoom(nx, ny);
     if (!nextRoom) return false;

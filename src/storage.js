@@ -1,4 +1,6 @@
 // Storage persistence layer for Aetheria V-Pet (Multi-Pet Sanctuary System)
+import { ALL_SPECIES } from './creatures.js';
+
 export const SAVE_KEY = 'AETHERIA_VPET_SAVE';
 export const SANCTUARY_KEY = 'AETHERIA_SANCTUARY_PETS';
 export const ACTIVE_SLOT_KEY = 'AETHERIA_ACTIVE_SLOT';
@@ -15,6 +17,145 @@ export const DEFAULT_KEYMAP = {
 
 function hasStorage() {
   return typeof localStorage !== 'undefined' && localStorage !== null;
+}
+
+const MAX_SAFE_STAT = 1_000_000;
+const MAX_ACCUM_MS = 7 * 24 * 60 * 60 * 1000;
+const MAX_TIMESTAMP_AGE_MS = 10 * 365 * 24 * 60 * 60 * 1000;
+
+function clampNumber(value, min, max, fallback = 0) {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.min(max, Math.max(min, n));
+}
+
+function clampTimestamp(value, fallback = Date.now()) {
+  const n = Number(value);
+  const now = Date.now();
+  if (!Number.isFinite(n) || n <= 0) return fallback;
+  return Math.min(now + 60 * 60 * 1000, Math.max(now - MAX_TIMESTAMP_AGE_MS, n));
+}
+
+function clampAccumulator(value) {
+  return clampNumber(value, 0, MAX_ACCUM_MS, 0);
+}
+
+function sanitizeText(value, fallback = '', maxLength = 80) {
+  if (typeof value !== 'string') return fallback;
+  // Names, quest labels and imported strings are rendered into innerHTML in
+  // several HUD screens. Strip angle brackets/quotes at the storage boundary.
+  return value
+    .replace(/[<>"'`]/g, '')
+    .replace(/[\u0000-\u001f\u007f]/g, '')
+    .trim()
+    .slice(0, maxLength) || fallback;
+}
+
+export function sanitizePetRecord(data) {
+  if (!data || typeof data !== 'object') return null;
+  const speciesId = ALL_SPECIES[data.speciesId] ? data.speciesId : 'egg_solar';
+  const previousStageSpeciesId = ALL_SPECIES[data.previousStageSpeciesId]
+    ? data.previousStageSpeciesId
+    : null;
+
+  const sanitized = {
+    ...data,
+    speciesId,
+    previousStageSpeciesId,
+    name: sanitizeText(data.name, 'Aetheria', 24),
+    personality: sanitizeText(data.personality, 'Brave', 24),
+    deathReason: sanitizeText(data.deathReason, '', 120),
+    ageDays: clampNumber(data.ageDays, 0, 100000, 0),
+    satiety: clampNumber(data.satiety, 0, 100, 80),
+    maxSatiety: clampNumber(data.maxSatiety, 1, 1000, 100),
+    energy: clampNumber(data.energy, 0, 100, 100),
+    maxEnergy: clampNumber(data.maxEnergy, 1, 1000, 100),
+    happiness: clampNumber(data.happiness, 0, 100, 80),
+    maxHappiness: clampNumber(data.maxHappiness, 1, 1000, 100),
+    discipline: clampNumber(data.discipline, 0, 100, 50),
+    weight: clampNumber(data.weight, 0, 10000, 5),
+    hp: clampNumber(data.hp, 0, MAX_SAFE_STAT, 100),
+    maxHp: clampNumber(data.maxHp, 1, MAX_SAFE_STAT, 100),
+    atk: clampNumber(data.atk, 0, MAX_SAFE_STAT, 15),
+    def: clampNumber(data.def, 0, MAX_SAFE_STAT, 12),
+    spd: clampNumber(data.spd, 0, MAX_SAFE_STAT, 14),
+    spi: clampNumber(data.spi, 0, MAX_SAFE_STAT, 16),
+    careMistakes: clampNumber(data.careMistakes, 0, 1000, 0),
+    poopCount: clampNumber(data.poopCount, 0, 4, 0),
+    stepsWalked: clampNumber(data.stepsWalked, 0, MAX_SAFE_STAT, 0),
+    eggCarrierSteps: clampNumber(data.eggCarrierSteps, 0, MAX_SAFE_STAT, 0),
+    eggWarmthTaps: clampNumber(data.eggWarmthTaps, 0, MAX_SAFE_STAT, 0),
+    nurseryGamesPlayed: clampNumber(data.nurseryGamesPlayed, 0, MAX_SAFE_STAT, 0),
+    lullabiesSung: clampNumber(data.lullabiesSung, 0, MAX_SAFE_STAT, 0),
+    crawlsCompleted: clampNumber(data.crawlsCompleted, 0, MAX_SAFE_STAT, 0),
+    targetDrillsHit: clampNumber(data.targetDrillsHit, 0, MAX_SAFE_STAT, 0),
+    trainingsCount: clampNumber(data.trainingsCount, 0, MAX_SAFE_STAT, 0),
+    battlesWon: clampNumber(data.battlesWon, 0, MAX_SAFE_STAT, 0),
+    battlesLost: clampNumber(data.battlesLost, 0, MAX_SAFE_STAT, 0),
+    tamerBondLevel: clampNumber(data.tamerBondLevel, 1, 1000, 1),
+    tamerBondXp: clampNumber(data.tamerBondXp, 0, MAX_SAFE_STAT, 0),
+    relicsForged: clampNumber(data.relicsForged, 0, MAX_SAFE_STAT, 0),
+    currentZoneIndex: clampNumber(data.currentZoneIndex, 0, 4, 0),
+
+    // Deterministic metabolism accumulators and lifecycle timestamps must be
+    // finite and bounded; otherwise a hostile 1e999 accumulator can drain a
+    // pet to zero on the first tick, or a timestamp can fake a decade of age.
+    satietyAccumMs: clampAccumulator(data.satietyAccumMs),
+    energyAccumMs: clampAccumulator(data.energyAccumMs),
+    poopAccumMs: clampAccumulator(data.poopAccumMs),
+    neglectAccumMs: clampAccumulator(data.neglectAccumMs),
+    sicknessAccumMs: clampAccumulator(data.sicknessAccumMs),
+    starvationAccumMs: clampAccumulator(data.starvationAccumMs),
+    careAccelerationMs: clampNumber(data.careAccelerationMs, 0, MAX_TIMESTAMP_AGE_MS, 0),
+    birthTimestamp: clampTimestamp(data.birthTimestamp),
+    lastSimTimestamp: clampTimestamp(data.lastSimTimestamp),
+    stageStartedTimestamp: clampTimestamp(data.stageStartedTimestamp),
+    lastDailyReset: clampTimestamp(data.lastDailyReset),
+
+    // Booleans imported as the string "false" must not become truthy.
+    isDead: data.isDead === true,
+    isSick: data.isSick === true,
+    isSleeping: data.isSleeping === true
+  };
+
+  const inventory = data.inventory && typeof data.inventory === 'object' ? data.inventory : {};
+  sanitized.inventory = {
+    meat: clampNumber(inventory.meat, 0, 9999, 6),
+    energyBerries: clampNumber(inventory.energyBerries, 0, 9999, 6),
+    ancientRunes: clampNumber(inventory.ancientRunes, 0, 9999, 0),
+    elementalShards: clampNumber(inventory.elementalShards, 0, 9999, 0)
+  };
+
+  sanitized.discoveredSpecies = {};
+  if (data.discoveredSpecies && typeof data.discoveredSpecies === 'object') {
+    Object.keys(data.discoveredSpecies).forEach(id => {
+      const flag = data.discoveredSpecies[id];
+      if (ALL_SPECIES[id] && flag !== false && flag !== 'false') sanitized.discoveredSpecies[id] = true;
+    });
+  }
+  if (!Object.keys(sanitized.discoveredSpecies).length) {
+    sanitized.discoveredSpecies[speciesId] = true;
+  }
+
+  sanitized.dailyQuests = Array.isArray(data.dailyQuests)
+    ? data.dailyQuests
+        .filter(q => q && typeof q === 'object')
+        .slice(0, 8)
+        .map(q => ({
+          id: sanitizeText(q.id, 'quest', 32),
+          text: sanitizeText(q.text, 'Daily Bounty', 100),
+          target: clampNumber(q.target, 1, MAX_SAFE_STAT, 1),
+          current: clampNumber(q.current, 0, MAX_SAFE_STAT, 0),
+          completed: q.completed === true,
+          reward: sanitizeText(q.reward, '', 100)
+        }))
+    : null;
+
+  // Runtime-only fields are never part of the persisted save shape.
+  delete sanitized.lastEvolutionCeremony;
+  delete sanitized.lineageHistory;
+
+  return sanitized;
 }
 
 export function getKeyMap() {
@@ -110,7 +251,8 @@ export function getSanctuaryPets() {
     if (raw) {
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed) && parsed.length > 0) {
-        return parsed;
+        const sanitized = parsed.map(sanitizePetRecord).filter(Boolean);
+        if (sanitized.length > 0) return sanitized;
       }
     }
   } catch (e) {
@@ -199,6 +341,7 @@ export function serializePet(pet) {
     currentZoneIndex: pet.currentZoneIndex || 0,
     inventory: pet.inventory || { meat: 6, energyBerries: 6, ancientRunes: 0, elementalShards: 0 },
     eggCarrierSteps: pet.eggCarrierSteps || 0,
+    eggWarmthTaps: pet.eggWarmthTaps || 0,
     nurseryGamesPlayed: pet.nurseryGamesPlayed || 0,
     lullabiesSung: pet.lullabiesSung || 0,
     crawlsCompleted: pet.crawlsCompleted || 0,
@@ -244,7 +387,8 @@ export function loadSavedPet() {
     const activeSlot = getActiveSlotIndex();
 
     if (sanctuary && sanctuary[activeSlot]) {
-      const data = sanctuary[activeSlot];
+      const data = sanitizePetRecord(sanctuary[activeSlot]);
+      if (!data) return null;
       const codex = getStoredCodex();
       data.discoveredSpecies = Object.assign({}, codex, data.discoveredSpecies || {});
       return data;
@@ -252,7 +396,13 @@ export function loadSavedPet() {
 
     const raw = localStorage.getItem(SAVE_KEY);
     if (raw) {
-      const data = JSON.parse(raw);
+      const signature = localStorage.getItem(SAVE_KEY + '_SIG');
+      if (signature && signature !== computeSaveSignature(raw)) {
+        console.warn('[Storage] Legacy save signature mismatch; refusing the tampered record.');
+        return null;
+      }
+      const data = sanitizePetRecord(JSON.parse(raw));
+      if (!data) return null;
       const codex = getStoredCodex();
       data.discoveredSpecies = Object.assign({}, codex, data.discoveredSpecies || {});
       return data;
@@ -263,7 +413,9 @@ export function loadSavedPet() {
   return null;
 }
 
-// Cryptographic Hash for Local Save Anti-Tampering (HMAC-SHA256 simulation with salt)
+// Lightweight non-cryptographic save checksum (tamper-evident, not tamper-proof).
+// This is deliberately not described as HMAC-SHA256: it is a fast local
+// integrity check for accidental corruption, not a security boundary.
 const SALT = 'AETHERIA_SECRET_SALT_2026_NEO';
 
 export function computeSaveSignature(jsonString) {
@@ -325,13 +477,19 @@ export function importSaveBackup(jsonContent) {
     }
     const payload = JSON.parse(backupObj.aetherData);
     if (payload.sanctuary && Array.isArray(payload.sanctuary)) {
-      saveSanctuaryPets(payload.sanctuary);
+      const sanitized = payload.sanctuary.map(sanitizePetRecord).filter(Boolean).slice(0, 4);
+      if (sanitized.length === 0) {
+        return { success: false, reason: 'Backup contains no valid companion records' };
+      }
+      saveSanctuaryPets(sanitized);
+      payload.sanctuary = sanitized;
     }
     if (payload.codex) {
       updateStoredCodex(payload.codex);
     }
-    if (payload.activeSlot !== undefined) {
-      setActiveSlotIndex(payload.activeSlot);
+    if (payload.activeSlot !== undefined && Array.isArray(payload.sanctuary) && payload.sanctuary.length > 0) {
+      const slot = Math.max(0, Math.min(payload.sanctuary.length - 1, Number(payload.activeSlot) || 0));
+      setActiveSlotIndex(slot);
     }
     return { success: true, count: payload.sanctuary?.length || 0 };
   } catch (err) {

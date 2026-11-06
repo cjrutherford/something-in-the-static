@@ -1,58 +1,257 @@
-// Aetheria PWA Cache-First Service Worker + Android Bubble Notification Actions
-const CACHE_NAME = 'aetheria-vpet-v2';
+// Aetheria PWA Service Worker
+//
+// Strategy:
+//   - navigation: network-first, so a new deploy is visible on the next launch;
+//     falls back to the cached app shell, then to a self-contained offline page.
+//   - static assets: stale-while-revalidate, so scripts/styles/images boot offline.
+//   - cross-origin and non-GET traffic is never intercepted or cached.
+//
+// Bump CACHE_VERSION whenever the routing/precache logic changes. The activate
+// handler deletes older aetheria caches, so a stale shell cannot survive a deploy.
+const CACHE_PREFIX = 'aetheria-vpet-';
+const CACHE_VERSION = 'v5';
+const CACHE_NAME = `${CACHE_PREFIX}${CACHE_VERSION}`;
+
+// The shell is fetched during install. Hashed build assets (Vite's
+// /assets/index-*.js and *.css) are discovered from index.html in
+// precacheBuildAssets(), because those requests happen before this worker
+// controls the page and would otherwise be missing on a first offline launch.
 const STATIC_ASSETS = [
   '/',
   '/index.html',
   '/favicon.svg',
-  '/manifest.json'
+  '/manifest.json',
+  '/pwa-192x192.png',
+  '/pwa-512x512.png',
+  '/pwa-maskable-512x512.png'
 ];
 
-self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(STATIC_ASSETS);
-    }).then(() => self.skipWaiting())
+const PRECACHE_PATHS = new Set(STATIC_ASSETS);
+const MAX_CACHE_ENTRIES = 80;
+
+function isCacheable(response) {
+  // Only complete, same-origin (basic) 200 responses. This deliberately
+  // excludes opaque, CORS and redirected/partial responses.
+  return !!response && response.status === 200 && response.type === 'basic';
+}
+
+function isStaticAsset(url, request) {
+  if (url.pathname.startsWith('/assets/')) return true;
+  if (['script', 'style', 'font', 'image', 'manifest', 'worker'].includes(request.destination)) return true;
+  return /\.(?:js|mjs|css|png|jpe?g|webp|svg|ico|woff2?|json|aether)$/i.test(url.pathname);
+}
+
+async function precacheBuildAssets(cache) {
+  // Fetch the deployed shell directly (bypass the HTTP cache) so the cached
+  // copy and the asset list match the deploy that installed this worker.
+  const indexResponse = await fetch('/index.html', { cache: 'reload' });
+  if (!indexResponse.ok) return;
+
+  const html = await indexResponse.clone().text();
+  await cache.put('/index.html', indexResponse.clone());
+  await cache.put('/', indexResponse.clone());
+
+  const assets = new Set();
+  const assetPattern = /(?:src|href)=["'](\/assets\/[^"'?#]+)["']/g;
+  let match;
+  while ((match = assetPattern.exec(html))) assets.add(match[1]);
+
+  // Best-effort: one missing optional asset must not abort the whole install.
+  await Promise.allSettled(
+    [...assets].map(async (assetUrl) => {
+      const response = await fetch(assetUrl, { cache: 'reload' });
+      if (isCacheable(response)) await cache.put(assetUrl, response);
+    })
   );
+}
+
+async function precache() {
+  const cache = await caches.open(CACHE_NAME);
+
+  // Per-asset so a single 404 (e.g. a host without favicon.svg) cannot block
+  // install and leave the app without any service worker.
+  await Promise.allSettled(
+    STATIC_ASSETS.map(async (url) => {
+      const response = await fetch(url, { cache: 'reload' });
+      if (isCacheable(response)) await cache.put(url, response);
+    })
+  );
+
+  await precacheBuildAssets(cache).catch(() => {
+    // Offline boot still works after the next successful navigation; install
+    // should not fail because asset discovery failed.
+  });
+}
+
+async function trimCache(cache) {
+  const keys = await cache.keys();
+  if (keys.length <= MAX_CACHE_ENTRIES) return;
+
+  const removable = keys.filter((request) => {
+    try {
+      return !PRECACHE_PATHS.has(new URL(request.url).pathname);
+    } catch {
+      return true;
+    }
+  });
+  const excess = keys.length - MAX_CACHE_ENTRIES;
+  await Promise.all(removable.slice(0, excess).map((request) => cache.delete(request)));
+}
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(precache().then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) => {
-      return Promise.all(
-        keys.map((key) => {
-          if (key !== CACHE_NAME) {
-            return caches.delete(key);
-          }
-        })
+    (async () => {
+      const keys = await caches.keys();
+      await Promise.all(
+        keys
+          .filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME)
+          .map((key) => caches.delete(key))
       );
-    }).then(() => self.clients.claim())
+      await self.clients.claim();
+    })()
   );
 });
 
-self.addEventListener('fetch', (event) => {
-  if (event.request.method !== 'GET') return;
+function createOfflineResponse() {
+  const html = `<!doctype html>
+<html lang="en" data-aetheria-offline="true">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07090e">
+<title>Aetheria — Offline</title>
+<style>
+  :root { color-scheme: dark; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    display: grid; place-items: center; padding: 24px;
+    background: #07090e; color: #f8fafc;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  .card {
+    width: min(520px, 100%); box-sizing: border-box; padding: 22px;
+    border: 1px solid #f43f5e; border-radius: 16px; background: #0d1422;
+    box-shadow: 0 0 40px rgba(244, 63, 94, 0.12);
+  }
+  h1 { margin: 0 0 10px; color: #f43f5e; font-size: 1.05rem; letter-spacing: 0.06em; }
+  p { margin: 0 0 14px; color: #cbd5e1; font-size: 0.85rem; line-height: 1.55; }
+  button {
+    padding: 9px 16px; border-radius: 10px; border: 1px solid #38bdf8;
+    background: #0ea5e9; color: #fff; font: inherit; font-weight: 700;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+  <main class="card" role="alert">
+    <h1>AETHERIA // OFFLINE</h1>
+    <p>The sanctuary shell has not been cached on this device yet. Reconnect to the network and reload once; Aetheria will then launch offline.</p>
+    <button type="button" onclick="window.location.reload()">RETRY CONNECTION</button>
+  </main>
+</body>
+</html>`;
+
+  return new Response(html, {
+    status: 503,
+    statusText: 'Service Unavailable',
+    headers: {
+      'Content-Type': 'text/html; charset=utf-8',
+      'Cache-Control': 'no-store'
+    }
+  });
+}
+
+function createOfflineAssetResponse() {
+  return new Response('', {
+    status: 504,
+    statusText: 'Gateway Timeout',
+    headers: { 'Cache-Control': 'no-store' }
+  });
+}
+
+async function networkFirstNavigation(request) {
+  const cache = await caches.open(CACHE_NAME);
+  try {
+    const response = await fetch(request);
+    if (isCacheable(response)) {
+      // Await the write: the worker may be stopped as soon as the response is
+      // returned, so a fire-and-forget put could leave the shell stale.
+      await cache.put('/index.html', response.clone()).catch(() => {});
+    }
+    return response;
+  } catch {
+    const cached = await cache.match('/index.html');
+    if (cached) return cached;
+    return createOfflineResponse();
+  }
+}
+
+function revalidate(request, url) {
+  return fetch(request).then(async (response) => {
+    if (isCacheable(response) && isStaticAsset(url, request)) {
+      try {
+        const cache = await caches.open(CACHE_NAME);
+        await cache.put(request, response.clone());
+        await trimCache(cache);
+      } catch {
+        // A cache write failure must never turn a good network response into
+        // an error for the page.
+      }
+    }
+    return response;
+  });
+}
+
+function handleAsset(event, request, url) {
+  const network = revalidate(request, url);
+  // Registered synchronously with the event so the background refresh is not
+  // killed when the cached response is served immediately.
+  event.waitUntil(network.catch(() => {}));
 
   event.respondWith(
-    caches.match(event.request).then((cachedResponse) => {
-      if (cachedResponse) {
-        return cachedResponse;
+    (async () => {
+      let cached = null;
+      try {
+        cached = await caches.match(request, { cacheName: CACHE_NAME });
+      } catch {
+        // Fall through to the network if CacheStorage is unavailable.
       }
-      return fetch(event.request).then((networkResponse) => {
-        if (!networkResponse || networkResponse.status !== 200 || networkResponse.type !== 'basic') {
-          return networkResponse;
-        }
-        const responseToCache = networkResponse.clone();
-        caches.open(CACHE_NAME).then((cache) => {
-          cache.put(event.request, responseToCache);
-        });
-        return networkResponse;
-      }).catch(() => {
-        if (event.request.headers.get('accept')?.includes('text/html')) {
-          return caches.match('/index.html');
-        }
-      });
-    })
+      if (cached) return cached;
+      try {
+        return await network;
+      } catch {
+        return createOfflineAssetResponse();
+      }
+    })()
   );
+}
+
+self.addEventListener('fetch', (event) => {
+  const request = event.request;
+  if (request.method !== 'GET') return;
+
+  let url;
+  try {
+    url = new URL(request.url);
+  } catch {
+    return;
+  }
+
+  // Never intercept cross-origin (PeerJS, CDNs) or the worker script itself.
+  // Intercepting /sw.js can pin an old worker and delay deploys.
+  if (url.origin !== self.location.origin) return;
+  if (url.pathname === '/sw.js') return;
+
+  if (request.mode === 'navigate') {
+    event.respondWith(networkFirstNavigation(request));
+    return;
+  }
+
+  handleAsset(event, request, url);
 });
 
 // Handle Android / PWA Companion Notification Actions (Feed, Clean, Open Bubble)

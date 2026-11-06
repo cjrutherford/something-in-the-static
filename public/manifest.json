@@ -1,8 +1,12 @@
 {
+  "id": "/",
   "name": "Aetheria: Monster V-Pet Neo",
   "short_name": "Aetheria",
   "description": "Authentic Retro Cyber Virtual Pet with Konfabulator Hardware Desklet, Borderless Desktop Overlay & Android Floating Bubble.",
+  "lang": "en",
+  "dir": "ltr",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "display_override": [
     "window-controls-overlay",
@@ -11,7 +15,7 @@
   ],
   "orientation": "any",
   "background_color": "#07090e",
-  "theme_color": "#00f2fe",
+  "theme_color": "#07090e",
   "categories": [
     "games",
     "entertainment",
@@ -22,13 +26,19 @@
       "src": "/pwa-192x192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
       "src": "/pwa-512x512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ],
   "shortcuts": [
@@ -40,7 +50,9 @@
       "icons": [
         {
           "src": "/pwa-192x192.png",
-          "sizes": "192x192"
+          "sizes": "192x192",
+          "type": "image/png",
+          "purpose": "any"
         }
       ]
     },
@@ -52,7 +64,9 @@
       "icons": [
         {
           "src": "/pwa-192x192.png",
-          "sizes": "192x192"
+          "sizes": "192x192",
+          "type": "image/png",
+          "purpose": "any"
         }
       ]
     }

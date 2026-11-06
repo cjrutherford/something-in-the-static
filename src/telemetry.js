@@ -22,15 +22,30 @@ export function evaluateEnvironment(pet, envSnapshot = {}) {
   const isSupercharged = isCharging && (isCyberOrAstral || batteryLevel >= 0.5);
   const lowBatteryAlert = !isCharging && batteryLevel <= 0.20;
 
+  const circadianMeta = {
+    DAWN: { icon: '🌅', label: 'DAWN' },
+    DAY: { icon: '☀️', label: 'DAY' },
+    DUSK: { icon: '🌇', label: 'DUSK' },
+    NIGHT: { icon: '🌙', label: 'NIGHT' }
+  }[circadianPhase];
+
   let moodTag = 'RESONATING';
   let speechText = '';
   let energyBonusPerTick = 0;
   let accelMinutesBonus = 0;
+  let buffActive = false;
+  let buffLabel = '';
+  let buffDescription = '';
 
   if (isCharging) {
     moodTag = isCyberOrAstral ? 'OVERCLOCKED' : 'CHARGING';
     energyBonusPerTick = isCyberOrAstral ? 4 : 2;
     accelMinutesBonus = isCyberOrAstral ? 2 : 1;
+    buffActive = true;
+    buffLabel = isCyberOrAstral ? '⚡ OVERCLOCKED' : '🔌 CHARGING';
+    buffDescription = isCyberOrAstral
+      ? 'Cyber/Astral core draws AC current for accelerated growth and energy.'
+      : 'Host AC current grants ambient growth and energy recovery.';
     speechText = isCyberOrAstral
       ? `⚡ Feeding on host AC current (${Math.round(batteryLevel * 100)}%)! Cyber-core Energy surging!`
       : `🔌 Host power cable detected (${Math.round(batteryLevel * 100)}%). Warm current flows through the habitat!`;
@@ -63,8 +78,13 @@ export function evaluateEnvironment(pet, envSnapshot = {}) {
     isOnline,
     hourOfDay,
     circadianPhase,
+    circadianIcon: circadianMeta.icon,
+    circadianLabel: circadianMeta.label,
     isSupercharged,
     lowBatteryAlert,
+    buffActive,
+    buffLabel,
+    buffDescription,
     moodTag,
     speechText,
     energyBonusPerTick,
@@ -74,15 +94,27 @@ export function evaluateEnvironment(pet, envSnapshot = {}) {
 
 export function getContextualSpeech(pet, envSnapshot = {}) {
   if (!pet) {
-    return { icon: '✨', text: 'Synchronizing Aetheria...', priority: 'normal', moodTag: 'IDLE' };
+    return {
+      icon: '✨',
+      text: 'Synchronizing Aetheria...',
+      priority: 'normal',
+      moodTag: 'IDLE',
+      env: null
+    };
   }
+
+  // Always expose the ambient environment so the HUD can render a telemetry badge
+  // regardless of which speech branch wins. Urgent states used to omit `env`,
+  // which crashed `updateLiveBars()` and aborted app startup.
+  const env = evaluateEnvironment(pet, envSnapshot);
 
   if (pet.isDead) {
     return {
       icon: '💀',
       text: `In Memoriam: ${pet.deathReason || 'Neglect'}. Tap CARE or STATUS to rebirth a new DigiEgg.`,
       priority: 'urgent',
-      moodTag: 'DECEASED'
+      moodTag: 'DECEASED',
+      env
     };
   }
 
@@ -93,7 +125,8 @@ export function getContextualSpeech(pet, envSnapshot = {}) {
       icon: '🧬',
       text: `✨ Ready to Ascend into ${nextName}! Tap [EVOLVE] to begin the ceremony!`,
       priority: 'evolution',
-      moodTag: 'ASCENSION READY'
+      moodTag: 'ASCENSION READY',
+      env
     };
   }
 
@@ -102,7 +135,8 @@ export function getContextualSpeech(pet, envSnapshot = {}) {
       icon: '💉',
       text: '🤒 Cellular corruption detected! Administer Medical Treatment in [CARE]!',
       priority: 'urgent',
-      moodTag: 'SICK'
+      moodTag: 'SICK',
+      env
     };
   }
 
@@ -111,7 +145,8 @@ export function getContextualSpeech(pet, envSnapshot = {}) {
       icon: '🧹',
       text: `💩 Habitat hygiene critical (${pet.poopCount} droppings)! Flush the habitat before sickness sets in!`,
       priority: 'urgent',
-      moodTag: 'HYGIENE ALERT'
+      moodTag: 'HYGIENE ALERT',
+      env
     };
   }
 
@@ -120,7 +155,8 @@ export function getContextualSpeech(pet, envSnapshot = {}) {
       icon: '🍖',
       text: `🍖 Stomach rumbling (${Math.round(pet.satiety)}% Satiety)... hungry for Protein Meat!`,
       priority: 'urgent',
-      moodTag: 'HUNGRY'
+      moodTag: 'HUNGRY',
+      env
     };
   }
 
@@ -129,26 +165,28 @@ export function getContextualSpeech(pet, envSnapshot = {}) {
       icon: '💤',
       text: '🌙 Resting peacefully in low-metabolism stasis (-70% decay, +Energy recovery)...',
       priority: 'calm',
-      moodTag: 'SLEEPING'
+      moodTag: 'SLEEPING',
+      env
     };
   }
 
   if (pet.species.stageLevel === 0) {
     return {
       icon: '🥚',
-      text: `🔥 Incubating (${forecast?.remainingText || '2h'} left) — Tap shell or walk steps to warm!`,
+      text: `🔥 Incubating — ${forecast?.remainingText || '2h'} — Tap shell or walk steps to warm!`,
       priority: 'normal',
-      moodTag: 'INCUBATING'
+      moodTag: 'INCUBATING',
+      env
     };
   }
 
-  const env = evaluateEnvironment(pet, envSnapshot);
   if (env.isCharging || env.lowBatteryAlert || !env.isOnline) {
     return {
       icon: env.isCharging ? '⚡' : env.lowBatteryAlert ? '🪫' : '📡',
       text: env.speechText,
       priority: 'telemetry',
-      moodTag: env.moodTag
+      moodTag: env.moodTag,
+      env
     };
   }
 
@@ -158,7 +196,8 @@ export function getContextualSpeech(pet, envSnapshot = {}) {
       icon: '🔮',
       text: `${env.speechText} Trajectory locked on ${projName} (${forecast.remainingText} left).`,
       priority: 'normal',
-      moodTag: env.moodTag
+      moodTag: env.moodTag,
+      env
     };
   }
 
@@ -166,13 +205,19 @@ export function getContextualSpeech(pet, envSnapshot = {}) {
     icon: '✨',
     text: env.speechText,
     priority: 'normal',
-    moodTag: env.moodTag
+    moodTag: env.moodTag,
+    env
   };
 }
 
 export class CompanionTelemetry {
-  constructor(onUpdate = null) {
-    this.onUpdate = onUpdate;
+  constructor(options = null) {
+    const onUpdate = typeof options === 'function'
+      ? options
+      : options && typeof options === 'object'
+        ? options.onUpdate
+        : null;
+    this.onUpdate = typeof onUpdate === 'function' ? onUpdate : null;
     this.snapshot = {
       batteryLevel: 1.0,
       isCharging: false,
@@ -232,6 +277,24 @@ export class CompanionTelemetry {
     }
 
     return { buffApplied: false, env };
+  }
+
+  // Heartbeat alias used by the main simulation loop.
+  applySymbiosisTick(pet) {
+    return this.applySymbiosisBuff(pet);
+  }
+
+  async requestNotificationPermission() {
+    if (typeof window === 'undefined' || !('Notification' in window)) {
+      return 'unsupported';
+    }
+    if (Notification.permission === 'granted') return 'granted';
+    if (Notification.permission === 'denied') return 'denied';
+    try {
+      return await Notification.requestPermission();
+    } catch {
+      return 'denied';
+    }
   }
 
   async notifyTamerIfNeeded(pet, forceTest = false) {

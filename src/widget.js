@@ -67,7 +67,7 @@ export function computeRadialPetalPositions(count = 6, radius = 135) {
 
 export class WidgetController {
   constructor(options = {}) {
-    this.onQuickAction = options.onQuickAction || (() => {});
+    this.onQuickAction = options.onQuickAction || options.onAction || (() => {});
     this.onModeChange = options.onModeChange || (() => {});
     this.onToast = options.onToast || (() => {});
     this.mode = options.initialMode || 'sanctuary'; // 'sanctuary' | 'konfab' | 'bubble'
@@ -132,6 +132,13 @@ export class WidgetController {
     this.radialOpen = !this.radialOpen;
     if (this.konfabContainer) {
       this.konfabContainer.classList.toggle('radial-open', this.radialOpen);
+      const ring = this.konfabContainer.querySelector('.konfab-radial-ring');
+      if (ring) {
+        ring.inert = !this.radialOpen;
+        ring.setAttribute('aria-hidden', this.radialOpen ? 'false' : 'true');
+      }
+      const toggle = this.konfabContainer.querySelector('#btnKonfabRadial');
+      if (toggle) toggle.setAttribute('aria-expanded', this.radialOpen ? 'true' : 'false');
     }
     return this.radialOpen;
   }
@@ -140,6 +147,8 @@ export class WidgetController {
     this.bubbleTrayOpen = !this.bubbleTrayOpen;
     if (this.bubbleContainer) {
       this.bubbleContainer.classList.toggle('tray-open', this.bubbleTrayOpen);
+      const orb = this.bubbleContainer.querySelector('#bubbleOrbCore');
+      if (orb) orb.setAttribute('aria-expanded', this.bubbleTrayOpen ? 'true' : 'false');
     }
     return this.bubbleTrayOpen;
   }
@@ -174,7 +183,7 @@ export class WidgetController {
     konfab.id = 'konfabWidgetRoot';
     konfab.style.setProperty('--konfab-scale', String(this.scale));
 
-    const petals = computeRadialPetalPositions(RADIAL_PETAL_ACTIONS.length, 154);
+    const petals = computeRadialPetalPositions(RADIAL_PETAL_ACTIONS.length, 185);
 
     konfab.innerHTML = `
       <div class="konfab-radial-ring">
@@ -184,6 +193,7 @@ export class WidgetController {
             data-widget-act="${act.id}"
             style="--petal-dx: ${petals[i].dx}px; --petal-dy: ${petals[i].dy}px; --petal-color: ${act.color};"
             title="${act.label}"
+            aria-label="${act.label}"
           >
             <span class="petal-icon">${act.icon}</span>
             <span class="petal-label">${act.label}</span>
@@ -195,11 +205,11 @@ export class WidgetController {
         <div class="konfab-top-bezel" id="konfabDragHandle" title="Drag to move Konfabulator Widget">
           <span class="konfab-model-tag">AETHER-DIGIVICE // NEO</span>
           <div class="konfab-micro-controls">
-            <button class="konfab-mini-btn" id="btnKonfabSkin" title="Cycle Hardware Casing Skin">🎨</button>
-            <button class="konfab-mini-btn" id="btnKonfabScale" title="Cycle Desklet Size">🔍</button>
-            <button class="konfab-mini-btn" id="btnKonfabRadial" title="Toggle Radial Action Wheel">💠</button>
-            <button class="konfab-mini-btn" id="btnKonfabPiP" title="Float Always-On-Top Window (Document PiP)">📌</button>
-            <button class="konfab-mini-btn" id="btnKonfabClose" title="Return to Fullscreen Sanctuary">⛶</button>
+            <button class="konfab-mini-btn" id="btnKonfabSkin" aria-label="Cycle hardware casing skin" title="Cycle Hardware Casing Skin"><span aria-hidden="true">🎨</span></button>
+            <button class="konfab-mini-btn" id="btnKonfabScale" aria-label="Cycle desklet size" title="Cycle Desklet Size"><span aria-hidden="true">🔍</span></button>
+            <button class="konfab-mini-btn" id="btnKonfabRadial" aria-label="Toggle radial action wheel" aria-expanded="true" title="Toggle Radial Action Wheel"><span aria-hidden="true">💠</span></button>
+            <button class="konfab-mini-btn" id="btnKonfabPiP" aria-label="Float always-on-top window" title="Float Always-On-Top Window (Document PiP)"><span aria-hidden="true">📌</span></button>
+            <button class="konfab-mini-btn" id="btnKonfabClose" aria-label="Return to fullscreen sanctuary" title="Return to Fullscreen Sanctuary"><span aria-hidden="true">⛶</span></button>
           </div>
         </div>
 
@@ -230,6 +240,12 @@ export class WidgetController {
 
     rootElement.appendChild(konfab);
     this.konfabContainer = konfab;
+    konfab.classList.toggle('radial-open', this.radialOpen);
+    const initialRing = konfab.querySelector('.konfab-radial-ring');
+    if (initialRing) {
+      initialRing.inert = !this.radialOpen;
+      initialRing.setAttribute('aria-hidden', this.radialOpen ? 'false' : 'true');
+    }
     this.applySkinToDOM();
 
     // 2. Create Mobile / Android Floating Bubble Orb DOM
@@ -241,7 +257,7 @@ export class WidgetController {
     bubble.style.top = `${this.bubblePos.y}px`;
 
     bubble.innerHTML = `
-      <div class="bubble-orb-Core" id="bubbleOrbCore" title="Drag to snap to screen edge, tap for quick care">
+      <div class="bubble-orb-Core" id="bubbleOrbCore" role="button" tabindex="0" aria-label="Toggle companion quick care tray" aria-expanded="false" aria-controls="bubbleQuickTray" title="Drag to snap to screen edge, tap for quick care">
         <svg class="bubble-progress-svg" viewBox="0 0 80 80">
           <circle class="bubble-ring-bg" cx="40" cy="40" r="35"></circle>
           <circle class="bubble-ring-evo" id="bubbleRingEvo" cx="40" cy="40" r="35" stroke-dasharray="220" stroke-dashoffset="110"></circle>
@@ -256,12 +272,12 @@ export class WidgetController {
           <span id="bubbleTrayVitals">🍖100% ⚡100%</span>
         </div>
         <div class="bubble-tray-actions">
-          <button class="bubble-act-btn" data-bubble-act="feed" title="Feed Meat">🍖</button>
-          <button class="bubble-act-btn" data-bubble-act="clean" title="Clean Habitat">🧹</button>
-          <button class="bubble-act-btn" data-bubble-act="train" title="Quick Drill">🏋️</button>
-          <button class="bubble-act-btn" data-bubble-act="sleep" title="Toggle Sleep">💡</button>
-          <button class="bubble-act-btn" data-bubble-act="evolve" title="Evolution Tree">🧬</button>
-          <button class="bubble-act-btn expand-btn" data-bubble-act="expand" title="Expand Full Sanctuary">⛶</button>
+          <button class="bubble-act-btn" data-bubble-act="feed" aria-label="Feed meat" title="Feed Meat"><span aria-hidden="true">🍖</span></button>
+          <button class="bubble-act-btn" data-bubble-act="clean" aria-label="Clean habitat" title="Clean Habitat"><span aria-hidden="true">🧹</span></button>
+          <button class="bubble-act-btn" data-bubble-act="train" aria-label="Quick drill" title="Quick Drill"><span aria-hidden="true">🏋️</span></button>
+          <button class="bubble-act-btn" data-bubble-act="sleep" aria-label="Toggle sleep" title="Toggle Sleep"><span aria-hidden="true">💡</span></button>
+          <button class="bubble-act-btn" data-bubble-act="evolve" aria-label="Open evolution tree" title="Evolution Tree"><span aria-hidden="true">🧬</span></button>
+          <button class="bubble-act-btn expand-btn" data-bubble-act="expand" aria-label="Expand full sanctuary" title="Expand Full Sanctuary"><span aria-hidden="true">⛶</span></button>
         </div>
       </div>
     `;
@@ -425,6 +441,12 @@ export class WidgetController {
     };
 
     orbCore?.addEventListener('mousedown', (e) => startBubbleDrag(e.clientX, e.clientY));
+    orbCore?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        this.toggleBubbleTray();
+      }
+    });
     window.addEventListener('mousemove', (e) => moveBubbleDrag(e.clientX, e.clientY));
     window.addEventListener('mouseup', endBubbleDrag);
 
@@ -541,7 +563,7 @@ export class WidgetController {
         if (this.pipWindow) {
           this.pipWindow.close();
           this.pipWindow = null;
-          return false;
+          return { method: 'closed' };
         }
 
         const pipWin = await window.documentPictureInPicture.requestWindow({
@@ -585,7 +607,7 @@ export class WidgetController {
         });
 
         this.onToast('📌 Always-On-Top Borderless Widget active!');
-        return true;
+        return { method: 'document-pip' };
       } catch {
         // Fall through to popup companion window
       }
@@ -603,7 +625,7 @@ export class WidgetController {
       `width=${width},height=${height},left=${left},top=${top},menubar=no,toolbar=no,location=no,status=no,resizable=yes`
     );
     this.onToast('🪟 Launched Floating Konfabulator Widget Window!');
-    return true;
+    return { method: 'popup' };
   }
 
   async promptInstallPWA() {

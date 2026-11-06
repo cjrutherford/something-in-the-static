@@ -35,7 +35,13 @@ test('evaluateEnvironment detects low host battery and night circadian phase', (
 test('getContextualSpeech prioritizes evolution readiness, critical vitals, and ambient telemetry', () => {
   const pet = new Pet({
     speciesId: 'puffil',
-    stageStartedTimestamp: Date.now() - 40 * 3600 * 1000 // > 36h Baby I epoch
+    stageStartedTimestamp: Date.now() - 40 * 3600 * 1000, // > 36h Baby I epoch
+    dietMeat: 6,
+    dietSnack: 1,
+    crawlsCompleted: 2,
+    nurseryGamesPlayed: 3,
+    weight: 14,
+    careMistakes: 0
   });
 
   const evoSpeech = getContextualSpeech(pet, { batteryLevel: 0.9, isCharging: false, isOnline: true, hourOfDay: 12 });

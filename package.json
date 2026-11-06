@@ -7,7 +7,18 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node --test tests/*.test.js"
+    "test": "node --test tests/*.test.js",
+    "smoke": "node scripts/smoke.mjs",
+    "e2e": "node scripts/e2e.mjs",
+    "pwa:check": "node scripts/pwa-check.mjs",
+    "verify": "node --test tests/*.test.js && node scripts/smoke.mjs && node scripts/e2e.mjs && node scripts/pwa-check.mjs && node scripts/soak.mjs && node scripts/visual.mjs && node scripts/canvas-visual.mjs && node scripts/device-matrix.mjs && node scripts/save-cycle.mjs",
+    "visual": "node scripts/visual.mjs",
+    "visual:update": "node scripts/visual.mjs --update",
+    "soak": "node scripts/soak.mjs",
+    "device:matrix": "node scripts/device-matrix.mjs",
+    "save:cycle": "node scripts/save-cycle.mjs",
+    "canvas:visual": "node scripts/canvas-visual.mjs",
+    "canvas:visual:update": "node scripts/canvas-visual.mjs --update"
   },
   "devDependencies": {
     "@types/canvas-confetti": "^1.9.0",

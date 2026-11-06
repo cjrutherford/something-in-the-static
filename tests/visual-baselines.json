@@ -1,0 +1,574 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-11-05T16:29:34.118Z",
+  "generatedWith": {
+    "node": "v22.22.1",
+    "chrome": "Chrome/156.0.8078.47",
+    "platform": "linux-x64",
+    "timezone": "UTC",
+    "fixedClock": "2026-06-15T12:00:00.000Z",
+    "deviceScaleFactor": 1
+  },
+  "fixture": {
+    "species": "puffil",
+    "stageLevel": 1,
+    "name": "Nova",
+    "description": "Fixed Baby I companion seeded into localStorage before boot"
+  },
+  "thresholds": {
+    "pixelDelta": 12,
+    "changedPixelsPct": 2.5,
+    "meanDelta": 8,
+    "layoutShiftPx": 2,
+    "fingerprintMeanDelta": 3
+  },
+  "masking": {
+    "canvas": "canvas#lcdCanvas is hidden with visibility:hidden for the *.hud.png comparison images",
+    "css": "all CSS animations/transitions are disabled with an injected stylesheet",
+    "media": "prefers-reduced-motion: reduce is emulated"
+  },
+  "scenes": [
+    {
+      "scene": "desktop-room",
+      "description": "Desktop room, tutorial dismissed",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "deviceScaleFactor": 1,
+        "mobile": false
+      },
+      "image": "desktop-room.png",
+      "imageSha256": "757559baaccc7db18013f3655e515189f5e92649a321112c2f0ba95d768ec495",
+      "imageBytes": 309146,
+      "maskedImage": "desktop-room.hud.png",
+      "maskedImageSha256": "c346087b609de66bfffc8c3b9c71a9bc52f9fddad9fd5f9b0364fe1fc86b054e",
+      "maskedImageBytes": 135840,
+      "canvasMasked": true,
+      "layout": {
+        ".hud-top-bar": {
+          "display": "flex",
+          "visibility": "visible",
+          "hidden": false,
+          "left": 0,
+          "top": 0,
+          "right": 1440,
+          "bottom": 120,
+          "width": 1440,
+          "height": 120
+        },
+        ".hud-dock": {
+          "display": "grid",
+          "visibility": "visible",
+          "hidden": false,
+          "left": 380,
+          "top": 773,
+          "right": 1060,
+          "bottom": 840,
+          "width": 680,
+          "height": 67
+        },
+        "#hudPanelDrawer": {
+          "display": "none",
+          "visibility": "visible",
+          "hidden": true,
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "width": 0,
+          "height": 0
+        },
+        "#habitatTelemetryRail": {
+          "display": "flex",
+          "visibility": "visible",
+          "hidden": false,
+          "left": 22,
+          "top": 172,
+          "right": 246,
+          "bottom": 360,
+          "width": 224,
+          "height": 188
+        },
+        ".habitat-log-rail": {
+          "display": "flex",
+          "visibility": "visible",
+          "hidden": false,
+          "left": 1194,
+          "top": 180,
+          "right": 1418,
+          "bottom": 285,
+          "width": 224,
+          "height": 105
+        },
+        ".hud-bottom-controls": {
+          "display": "flex",
+          "visibility": "visible",
+          "hidden": false,
+          "left": 0,
+          "top": 773,
+          "right": 1440,
+          "bottom": 890,
+          "width": 1440,
+          "height": 117
+        },
+        "#habitatCompanionCard": {
+          "display": "flex",
+          "visibility": "visible",
+          "hidden": false,
+          "left": 460,
+          "top": 130,
+          "right": 980,
+          "bottom": 206,
+          "width": 520,
+          "height": 76
+        }
+      },
+      "masks": [
+        {
+          "selector": ".hud-top-bar",
+          "x": 0,
+          "y": 0,
+          "width": 1440,
+          "height": 120
+        },
+        {
+          "selector": ".hud-dock",
+          "x": 380,
+          "y": 773,
+          "width": 680,
+          "height": 67
+        },
+        {
+          "selector": "#habitatTelemetryRail",
+          "x": 22,
+          "y": 172,
+          "width": 224,
+          "height": 188
+        },
+        {
+          "selector": ".habitat-log-rail",
+          "x": 1194,
+          "y": 180,
+          "width": 224,
+          "height": 105
+        },
+        {
+          "selector": ".hud-bottom-controls",
+          "x": 0,
+          "y": 773,
+          "width": 1440,
+          "height": 117
+        },
+        {
+          "selector": "#habitatCompanionCard",
+          "x": 460,
+          "y": 130,
+          "width": 520,
+          "height": 76
+        }
+      ],
+      "fingerprint": {
+        "size": 16,
+        "encoding": "base64",
+        "data": "Fw4JDD0bEBElIhsjIBocHgkJCQ4ODg4XGA4ODg4JCQkJCQkJCQgZKygVCAkJCQkJDgoOCQgUFxwdFxYICRAQChYJEwkJCAgICAgICQkPEQgNCgsJCQkJCQkJCQkJBwYHCgoICQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkHBwcHBwcHBwkJCQkJCQkJGRcbLSMgFxsJCQkJCQkJCRMTEhMSEyZCCQkJCQ==",
+        "meanLuma": 12.45
+      }
+    },
+    {
+      "scene": "desktop-care",
+      "description": "Desktop CARE drawer open",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "deviceScaleFactor": 1,
+        "mobile": false
+      },
+      "image": "desktop-care.png",
+      "imageSha256": "f5c2125d6f67625d679af96e560a464afa96ae31466da453a6511351eaaca1e5",
+      "imageBytes": 362947,
+      "maskedImage": "desktop-care.hud.png",
+      "maskedImageSha256": "99758b00cbdacd98ca2b792bf49c1c75adae123f94a3bb215587d3162e0ea03d",
+      "maskedImageBytes": 204407,
+      "canvasMasked": true,
+      "layout": {
+        ".hud-top-bar": {
+          "display": "flex",
+          "visibility": "visible",
+          "hidden": false,
+          "left": 0,
+          "top": 0,
+          "right": 1440,
+          "bottom": 120,
+          "width": 1440,
+          "height": 120
+        },
+        ".hud-dock": {
+          "display": "grid",
+          "visibility": "visible",
+          "hidden": false,
+          "left": 380,
+          "top": 773,
+          "right": 1060,
+          "bottom": 840,
+          "width": 680,
+          "height": 67
+        },
+        "#hudPanelDrawer": {
+          "display": "flex",
+          "visibility": "visible",
+          "hidden": false,
+          "left": 300,
+          "top": 78,
+          "right": 1140,
+          "bottom": 425.19,
+          "width": 840,
+          "height": 347.19
+        },
+        "#habitatTelemetryRail": {
+          "display": "none",
+          "visibility": "visible",
+          "hidden": true,
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "width": 0,
+          "height": 0
+        },
+        ".habitat-log-rail": {
+          "display": "none",
+          "visibility": "visible",
+          "hidden": true,
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "width": 0,
+          "height": 0
+        },
+        ".hud-bottom-controls": {
+          "display": "flex",
+          "visibility": "visible",
+          "hidden": false,
+          "left": 0,
+          "top": 773,
+          "right": 1440,
+          "bottom": 890,
+          "width": 1440,
+          "height": 117
+        },
+        "#habitatCompanionCard": {
+          "display": "none",
+          "visibility": "visible",
+          "hidden": true,
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "width": 0,
+          "height": 0
+        }
+      },
+      "masks": [
+        {
+          "selector": ".hud-top-bar",
+          "x": 0,
+          "y": 0,
+          "width": 1440,
+          "height": 120
+        },
+        {
+          "selector": ".hud-dock",
+          "x": 380,
+          "y": 773,
+          "width": 680,
+          "height": 67
+        },
+        {
+          "selector": "#hudPanelDrawer",
+          "x": 300,
+          "y": 78,
+          "width": 840,
+          "height": 348
+        },
+        {
+          "selector": ".hud-bottom-controls",
+          "x": 0,
+          "y": 773,
+          "width": 1440,
+          "height": 117
+        }
+      ],
+      "fingerprint": {
+        "size": 16,
+        "encoding": "base64",
+        "data": "Fw4JDD0aDxAkIRsjIBocHgkJCBYdHh0bFxYWFxYICQkJCQgUFxcVFRUUFBQTCAkJCQkIHCgmHhYVGBcVEggJCQkJCBsuLB4eGRQgGhAICQkJCQgTFxcUFBgVFBgRCAkJCQkIFScmEywiFighDwgJCQkJCAwPDg0ODQwNDQsICQkJCQgHBgYGBgYGBgYHCAkJCQkJCAgICAgICAgICAkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkICAcHBwcHBwkJCQkJCQkJSDYbLSMgFxsJCQkJCQkJCRQTEhMSEyZCCQkJCQ==",
+        "meanLuma": 15.38
+      }
+    },
+    {
+      "scene": "desktop-evolve",
+      "description": "Desktop EVOLVE tree open",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "deviceScaleFactor": 1,
+        "mobile": false
+      },
+      "image": "desktop-evolve.png",
+      "imageSha256": "5d20f1693e3b9e3b5b4599a8fbfd4ac6e7282c958092048f502d6ff1e7ffdb8e",
+      "imageBytes": 352098,
+      "maskedImage": "desktop-evolve.hud.png",
+      "maskedImageSha256": "bc6afc275e8fdc264bb4d48ed746009ed9a28d959df04a0f6161a5831e877c85",
+      "maskedImageBytes": 222067,
+      "canvasMasked": true,
+      "layout": {
+        ".hud-top-bar": {
+          "display": "flex",
+          "visibility": "visible",
+          "hidden": false,
+          "left": 0,
+          "top": 0,
+          "right": 1440,
+          "bottom": 120,
+          "width": 1440,
+          "height": 120
+        },
+        ".hud-dock": {
+          "display": "grid",
+          "visibility": "visible",
+          "hidden": false,
+          "left": 380,
+          "top": 773,
+          "right": 1060,
+          "bottom": 840,
+          "width": 680,
+          "height": 67
+        },
+        "#hudPanelDrawer": {
+          "display": "flex",
+          "visibility": "visible",
+          "hidden": false,
+          "left": 300,
+          "top": 78,
+          "right": 1140,
+          "bottom": 593,
+          "width": 840,
+          "height": 515
+        },
+        "#habitatTelemetryRail": {
+          "display": "none",
+          "visibility": "visible",
+          "hidden": true,
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "width": 0,
+          "height": 0
+        },
+        ".habitat-log-rail": {
+          "display": "none",
+          "visibility": "visible",
+          "hidden": true,
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "width": 0,
+          "height": 0
+        },
+        ".hud-bottom-controls": {
+          "display": "flex",
+          "visibility": "visible",
+          "hidden": false,
+          "left": 0,
+          "top": 773,
+          "right": 1440,
+          "bottom": 890,
+          "width": 1440,
+          "height": 117
+        },
+        "#habitatCompanionCard": {
+          "display": "none",
+          "visibility": "visible",
+          "hidden": true,
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "width": 0,
+          "height": 0
+        }
+      },
+      "masks": [
+        {
+          "selector": ".hud-top-bar",
+          "x": 0,
+          "y": 0,
+          "width": 1440,
+          "height": 120
+        },
+        {
+          "selector": ".hud-dock",
+          "x": 380,
+          "y": 773,
+          "width": 680,
+          "height": 67
+        },
+        {
+          "selector": "#hudPanelDrawer",
+          "x": 300,
+          "y": 78,
+          "width": 840,
+          "height": 515
+        },
+        {
+          "selector": ".hud-bottom-controls",
+          "x": 0,
+          "y": 773,
+          "width": 1440,
+          "height": 117
+        }
+      ],
+      "fingerprint": {
+        "size": 16,
+        "encoding": "base64",
+        "data": "Fw4JDD0aDxAkIRsjIBocHgkJCBYdHRwdFxYWFxYICQkJCQgUFRUVFRUVFRUTCAkJCQkIFCYnHh8WJzg7FQgJCQkJCBUeHh4fHBcXFhAICQkJCQgaNiofGyEcHB8RCAkJCQkIFzUpGhYbGRceEAgJCQkJCBo7NTIZFRUVOBUICQkJCQgRNDIXKy8ZLB4PCAkJCQkIECoiGRUVFBQUDwgJCQkJCAsPDw4NDQ0NDQsICQkJCQgHBgYGBgYGBgYHCAkJCQkJCQkJCQkJCQkJCQkJCQkJCQkHBwcHCQcHBwkJCQkJCQkJGRcbLVogFxsJCQkJCQkJCRMTEhMTEyZCCQkJCQ==",
+        "meanLuma": 18.42
+      }
+    },
+    {
+      "scene": "mobile-room",
+      "description": "Mobile 390x844 room",
+      "viewport": {
+        "width": 390,
+        "height": 844,
+        "deviceScaleFactor": 1,
+        "mobile": true
+      },
+      "image": "mobile-room.png",
+      "imageSha256": "ace716018768b643d030fddceb2f78e3a331b1a342645c728e6786d9ccd2d08a",
+      "imageBytes": 130057,
+      "maskedImage": "mobile-room.hud.png",
+      "maskedImageSha256": "48b09dc2f6dd1c04deecee6ec2c3464de8d19b4dd47b18cbc23308bd3b0a9983",
+      "maskedImageBytes": 73446,
+      "canvasMasked": true,
+      "layout": {
+        ".hud-top-bar": {
+          "display": "flex",
+          "visibility": "visible",
+          "hidden": false,
+          "left": 0,
+          "top": 0,
+          "right": 390,
+          "bottom": 227,
+          "width": 390,
+          "height": 227
+        },
+        ".hud-dock": {
+          "display": "grid",
+          "visibility": "visible",
+          "hidden": false,
+          "left": 7.8,
+          "top": 690.22,
+          "right": 382.19,
+          "bottom": 744.22,
+          "width": 374.39,
+          "height": 54
+        },
+        "#hudPanelDrawer": {
+          "display": "none",
+          "visibility": "visible",
+          "hidden": true,
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "width": 0,
+          "height": 0
+        },
+        "#habitatTelemetryRail": {
+          "display": "none",
+          "visibility": "visible",
+          "hidden": true,
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "width": 0,
+          "height": 0
+        },
+        ".habitat-log-rail": {
+          "display": "none",
+          "visibility": "visible",
+          "hidden": true,
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "width": 0,
+          "height": 0
+        },
+        ".hud-bottom-controls": {
+          "display": "flex",
+          "visibility": "visible",
+          "hidden": false,
+          "left": 0,
+          "top": 690.22,
+          "right": 390,
+          "bottom": 834,
+          "width": 390,
+          "height": 143.78
+        },
+        "#habitatCompanionCard": {
+          "display": "flex",
+          "visibility": "visible",
+          "hidden": false,
+          "left": 59.98,
+          "top": 240,
+          "right": 330.02,
+          "bottom": 320,
+          "width": 270.05,
+          "height": 80
+        }
+      },
+      "masks": [
+        {
+          "selector": ".hud-top-bar",
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 227
+        },
+        {
+          "selector": ".hud-dock",
+          "x": 7,
+          "y": 690,
+          "width": 376,
+          "height": 55
+        },
+        {
+          "selector": ".hud-bottom-controls",
+          "x": 0,
+          "y": 690,
+          "width": 390,
+          "height": 144
+        },
+        {
+          "selector": "#habitatCompanionCard",
+          "x": 59,
+          "y": 240,
+          "width": 272,
+          "height": 80
+        }
+      ],
+      "fingerprint": {
+        "size": 16,
+        "encoding": "base64",
+        "data": "CQkJCQ8xNTMYFRMKCQkJCQkUJicmJSIrKikgJiIpFQkJEh8iHiAbIBkdIRgmIhYJDw4QEBAQFxobGREPFw8ODwkIDhcUHRsWGhgXDx4NCAkJBw4lQ0IuPTs2PDkrEAcJCQgHBwcHBwcHBwcHBwcICQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCAgICAgICAgICAgICAgICBZMGRglGWklHD0ZYSIaWhYSGBkYGRgbIR0cGRcYFRgRCAgICBQ/LIyHPFwbCAgICA==",
+        "meanLuma": 20.3
+      }
+    }
+  ]
+}

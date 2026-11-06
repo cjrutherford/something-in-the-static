@@ -1,0 +1,182 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-11-05T17:28:56.795Z",
+  "generatedWith": {
+    "node": "v22.22.1",
+    "chrome": "Chrome/156.0.8078.47",
+    "chromeRevision": "@1d17a2e2ee147bb7d6ae2ab6abdb3a2510c17775",
+    "platform": "linux-x64",
+    "timezone": "UTC",
+    "fixedClock": "2026-06-15T12:00:00.000Z",
+    "deviceScaleFactor": 1,
+    "forceColorProfile": "srgb",
+    "gpu": "disabled (software rasterization)"
+  },
+  "thresholds": {
+    "pixelDelta": 8,
+    "changedPixelsPct": 0.5,
+    "meanDelta": 3,
+    "fingerprintMeanDelta": 2
+  },
+  "virtualTime": {
+    "method": "Emulation.setVirtualTimePolicy",
+    "bootPolicy": "pauseIfNetworkFetchesPending",
+    "bootBudgetMs": 3000,
+    "capturePolicy": "advance",
+    "tickIntervalMs": 400,
+    "tickTargets": {
+      "desktop-room": 24,
+      "desktop-expedition": 28,
+      "mobile-room": 24
+    }
+  },
+  "fixture": {
+    "speciesId": "puffil",
+    "species": "Puffil",
+    "stageLevel": 1,
+    "name": "Nova",
+    "fixedClock": "2026-06-15T12:00:00.000Z",
+    "battery": {
+      "level": 1,
+      "charging": false
+    },
+    "peerjs": "blocked (WebSocket proxy + Network.setBlockedURLs)",
+    "tutorialSeen": true
+  },
+  "capture": {
+    "source": "canvas.toDataURL(\"image/png\") on #lcdCanvas",
+    "note": "Canvas bitmap only; no DOM HUD or compositor scaling is included.",
+    "viewportCssPx": true
+  },
+  "scenes": [
+    {
+      "scene": "desktop-room",
+      "description": "Desktop 1440x900 room with the fixed Baby I companion",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "deviceScaleFactor": 1,
+        "mobile": false
+      },
+      "image": "desktop-room.png",
+      "imageSha256": "50bbc69cc9e2d15bca85441143a6264bc561a1b5031fb50a3a10521cd1b110cd",
+      "imageBytes": 506864,
+      "width": 1440,
+      "height": 900,
+      "canvas": {
+        "bitmapWidth": 1440,
+        "bitmapHeight": 900,
+        "cssWidth": 1440,
+        "cssHeight": 900
+      },
+      "tick": 24,
+      "virtualTimeMs": 9818.9,
+      "frameSync": {
+        "method": "synchronous RAF flush until two consecutive canvas hashes match",
+        "flushes": 2,
+        "callbacksPerFlush": 1
+      },
+      "setup": "boot -> advance to absolute tick 24",
+      "canvasTextSample": null,
+      "fingerprint": {
+        "size": 16,
+        "encoding": "base64",
+        "data": "CwwMDAwMDAwMDAwMDAwMCw0NDQ4ODg4ODg4ODg4NDQ0PDw8PDw8QEBAQEA8PDw8PEBAQERERERERERERERAQEBERERISEhITFBMSEhIRERETExMUFBQUISEUFBQUExMTFRUVFRYWF5F6FxYWFRUVFRYXFxcYGBx8ZhwYGBcXFxYXFxcYGBkZRkIZGRkYFxcXGBkZGRoaJSQkJRoaGRkZGBkaGxscHCYoKCccGxsbGhkeHx8gISIhISEhISAgIiAdFw0HBwcHBwcHBwgHBwcGBwcGBwUHBwcHBwcHBwUHBgcGBgUGBgcHBwcHBwYGBQYHBgYGBgYICAgICAgGBgYGBg==",
+        "meanLuma": 19.67
+      }
+    },
+    {
+      "scene": "desktop-expedition",
+      "description": "Desktop 1440x900 expedition dungeon (Floor 1 spawn room)",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "deviceScaleFactor": 1,
+        "mobile": false
+      },
+      "image": "desktop-expedition.png",
+      "imageSha256": "65bce68e42c588aceb5ae0f6f0b645776ffb80a31d1b32328e38d8b121b1bf9d",
+      "imageBytes": 91330,
+      "width": 1440,
+      "height": 900,
+      "canvas": {
+        "bitmapWidth": 1440,
+        "bitmapHeight": 900,
+        "cssWidth": 1440,
+        "cssHeight": 900
+      },
+      "tick": 28,
+      "virtualTimeMs": 11418.9,
+      "frameSync": {
+        "method": "synchronous RAF flush until two consecutive canvas hashes match",
+        "flushes": 2,
+        "callbacksPerFlush": 1
+      },
+      "setup": "boot -> EXPLORE -> DUNGEON EXPEDITION -> B/SPACE -> advance to absolute tick 28",
+      "canvasTextSample": [
+        "Difficulty: D1 | Depth: 5 Floors",
+        "[B / SPACE] START EXPEDITION | [C / ESC] EXIT",
+        "▲ [N]",
+        "▼ [S]",
+        "◀[W]",
+        "[E]▶",
+        "SANCTUARY GATEWAY [FLOOR 1/5]",
+        "👟 REAL STEP +1 (Total: 41) | Warmth +15s",
+        "ROGUE-LITE EXPEDITION READY",
+        "Difficulty: D1 | Depth: 5 Floors",
+        "[B / SPACE] START EXPEDITION | [C / ESC] EXIT",
+        "▲ [N]",
+        "▼ [S]",
+        "◀[W]",
+        "[E]▶",
+        "SANCTUARY GATEWAY [FLOOR 1/5]",
+        "👟 REAL STEP +1 (Total: 41) | Warmth +15s",
+        "ROGUE-LITE EXPEDITION READY",
+        "Difficulty: D1 | Depth: 5 Floors",
+        "[B / SPACE] START EXPEDITION | [C / ESC] EXIT"
+      ],
+      "fingerprint": {
+        "size": 16,
+        "encoding": "base64",
+        "data": "IiIjIyMjIyMjIyMjIyMiISQjHBwcHB4vKx4cHBwcIxEhICAgICAgICAgICAgICAgISAgICAgICAgICAgICAgISQgICAgICAgICAgICAgICMnICAgIDogICAgICAgICAlIiAgICAgICAgICAgICAgISIgICAgICAgICAgICAgICErKSkpKSkpKyspKSkpKSkqODg4ODg5OTk5OTk4ODg4ODo6Ojo6MxoqLBk0Ojo6Ojo8PDw8PDcoLCkqNzw8PDw8RERERERERERERERERERERBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGA==",
+        "meanLuma": 37.81
+      }
+    },
+    {
+      "scene": "mobile-room",
+      "description": "Mobile 390x844 room with the fixed Baby I companion",
+      "viewport": {
+        "width": 390,
+        "height": 844,
+        "deviceScaleFactor": 1,
+        "mobile": true
+      },
+      "image": "mobile-room.png",
+      "imageSha256": "94e3719de1965f67bb2de73ef6cb57877f451379e0409eff2066e120b612d3c7",
+      "imageBytes": 153101,
+      "width": 390,
+      "height": 844,
+      "canvas": {
+        "bitmapWidth": 390,
+        "bitmapHeight": 844,
+        "cssWidth": 390,
+        "cssHeight": 844
+      },
+      "tick": 24,
+      "virtualTimeMs": 20805,
+      "frameSync": {
+        "method": "synchronous RAF flush until two consecutive canvas hashes match",
+        "flushes": 2,
+        "callbacksPerFlush": 1
+      },
+      "setup": "re-navigate at 390x844 -> advance to absolute tick 24",
+      "canvasTextSample": null,
+      "fingerprint": {
+        "size": 16,
+        "encoding": "base64",
+        "data": "DAwMDAwMDAwMDAwMDAwMDA0NDQ0NDQ0ODg0NDQ0NDQ0PDw8PDw8QDw8PDw8PDw8PERERERERERERERERERERERISEhISEhISEhISEhISEhIUFBQUFBQUFhYUFBQUFBQUFRUWFhYcNqGQMh8WFhYVFRcXGBgYMGiAWGEvGBgYFxcYGRomKiciJCMiJykrGRkYGhoaGhobGxsbGxsaGhoaGhscHBwcHBwcHBwcHBwcHBshISEhISEhISEhISEhISEiEAwKBwcHBwgICAkJBwcHCAYFBgUGBwcHBwcHBgUGBQgGBQYGBgcHBwcHBwYGBgUHBQYGBgUHBwcHBwcFBgYGBw==",
+        "meanLuma": 20.8
+      }
+    }
+  ]
+}

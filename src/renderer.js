@@ -1,6 +1,12 @@
 import { spriteEngine } from './highres_sprites.js';
 import { SPRITES } from './sprites.js';
 import { ELEMENTS } from './creatures.js';
+import {
+  renderElementBackground as drawElementBackground,
+  renderHabitatPlatform as drawHabitatPlatform,
+  renderHabitatForeground as drawHabitatForeground,
+  renderVignette as drawVignette
+} from './render/habitat.js';
 
 export class LCDRenderer {
   constructor(canvas) {
@@ -134,153 +140,21 @@ export class LCDRenderer {
   }
 
   renderElementBackground(elementName) {
-    const w = this.width;
-    const h = this.height;
-    const t = this.animationTick;
-
-    if (elementName === 'FIRE') {
-      const bgGrad = this.ctx.createLinearGradient(0, 0, 0, h);
-      bgGrad.addColorStop(0, '#1c0a00');
-      bgGrad.addColorStop(0.65, '#431407');
-      bgGrad.addColorStop(1, '#7c2d12');
-      this.ctx.fillStyle = bgGrad;
-      this.ctx.fillRect(0, 0, w, h);
-
-      for (let i = 0; i < 35; i++) {
-        const ex = (i * 47 + t * 1.5) % w;
-        const ey = (h - ((t * 2 + i * 35) % h));
-        const size = (i % 3) + 1.5;
-        this.ctx.fillStyle = i % 2 === 0 ? 'rgba(249, 115, 22, 0.7)' : 'rgba(239, 68, 68, 0.7)';
-        this.ctx.fillRect(ex, ey, size, size);
-      }
-
-      const floorY = h * 0.75;
-      this.ctx.fillStyle = '#0f0502';
-      this.ctx.beginPath();
-      this.ctx.moveTo(0, floorY + 20);
-      this.ctx.lineTo(w * 0.3, floorY);
-      this.ctx.lineTo(w * 0.7, floorY + 10);
-      this.ctx.lineTo(w, floorY - 15);
-      this.ctx.lineTo(w, h);
-      this.ctx.lineTo(0, h);
-      this.ctx.fill();
-
-      this.ctx.strokeStyle = '#ea580c';
-      this.ctx.lineWidth = 3;
-      this.ctx.stroke();
-
-    } else if (elementName === 'WATER') {
-      const bgGrad = this.ctx.createLinearGradient(0, 0, 0, h);
-      bgGrad.addColorStop(0, '#082f49');
-      bgGrad.addColorStop(0.7, '#0c4a6e');
-      bgGrad.addColorStop(1, '#0284c7');
-      this.ctx.fillStyle = bgGrad;
-      this.ctx.fillRect(0, 0, w, h);
-
-      for (let i = 0; i < 30; i++) {
-        const bx = (i * 59 + Math.sin(t * 0.05 + i) * 15) % w;
-        const by = (h - ((t * 1.5 + i * 38) % h));
-        const r = (i % 4) + 2;
-        this.ctx.fillStyle = 'rgba(186, 230, 253, 0.45)';
-        this.ctx.beginPath();
-        this.ctx.arc(bx, by, r, 0, Math.PI * 2);
-        this.ctx.fill();
-      }
-
-      const floorY = h * 0.78;
-      this.ctx.fillStyle = '#03253a';
-      this.ctx.fillRect(0, floorY, w, h - floorY);
-      this.ctx.fillStyle = '#0284c7';
-      this.ctx.fillRect(0, floorY, w, 3);
-
-    } else if (elementName === 'EARTH') {
-      const bgGrad = this.ctx.createLinearGradient(0, 0, 0, h);
-      bgGrad.addColorStop(0, '#022c22');
-      bgGrad.addColorStop(0.7, '#064e3b');
-      bgGrad.addColorStop(1, '#065f46');
-      this.ctx.fillStyle = bgGrad;
-      this.ctx.fillRect(0, 0, w, h);
-
-      for (let i = 0; i < 28; i++) {
-        const sx = (i * 53 + Math.cos(t * 0.04 + i) * 20) % w;
-        const sy = (i * 39 + t * 0.8) % h;
-        this.ctx.fillStyle = 'rgba(167, 243, 208, 0.55)';
-        this.ctx.fillRect(sx, sy, 2.5, 2.5);
-      }
-
-      const floorY = h * 0.78;
-      this.ctx.fillStyle = '#021e17';
-      this.ctx.fillRect(0, floorY, w, h - floorY);
-      this.ctx.fillStyle = '#10b981';
-      this.ctx.fillRect(0, floorY, w, 4);
-
-    } else if (elementName === 'CYBER') {
-      this.ctx.fillStyle = '#050b14';
-      this.ctx.fillRect(0, 0, w, h);
-
-      const horizon = h * 0.65;
-      this.ctx.strokeStyle = 'rgba(0, 240, 255, 0.22)';
-      this.ctx.lineWidth = 1.5;
-
-      for (let y = horizon; y < h; y += (y - horizon + 10) * 0.4) {
-        this.ctx.beginPath();
-        this.ctx.moveTo(0, y);
-        this.ctx.lineTo(w, y);
-        this.ctx.stroke();
-      }
-
-      for (let x = -w * 0.5; x < w * 1.5; x += 45) {
-        this.ctx.beginPath();
-        this.ctx.moveTo(w * 0.5, horizon);
-        this.ctx.lineTo(x, h);
-        this.ctx.stroke();
-      }
-
-    } else if (elementName === 'VOID') {
-      const bgGrad = this.ctx.createRadialGradient(w * 0.5, h * 0.5, 30, w * 0.5, h * 0.5, Math.max(w, h));
-      bgGrad.addColorStop(0, '#3b0764');
-      bgGrad.addColorStop(0.5, '#1e1b4b');
-      bgGrad.addColorStop(1, '#020617');
-      this.ctx.fillStyle = bgGrad;
-      this.ctx.fillRect(0, 0, w, h);
-
-      for (let i = 0; i < 30; i++) {
-        const vx = (i * 61 + t * 1.2) % w;
-        const vy = (i * 43 + Math.sin(t * 0.08 + i) * 30) % h;
-        this.ctx.fillStyle = 'rgba(192, 132, 252, 0.6)';
-        this.ctx.fillRect(vx, vy, 2, 2);
-      }
-
-    } else {
-      const bgGrad = this.ctx.createLinearGradient(0, 0, 0, h);
-      bgGrad.addColorStop(0, '#180a29');
-      bgGrad.addColorStop(0.6, '#2e1065');
-      bgGrad.addColorStop(1, '#030712');
-      this.ctx.fillStyle = bgGrad;
-      this.ctx.fillRect(0, 0, w, h);
-
-      for (let i = 0; i < 45; i++) {
-        const sx = (i * 67) % w;
-        const sy = (i * 37) % (h * 0.75);
-        const tw = Math.sin(t * 0.1 + i);
-        if (tw > 0) {
-          this.ctx.fillStyle = '#ffffff';
-          this.ctx.fillRect(sx, sy, 2, 2);
-        }
-      }
-    }
+    drawElementBackground(this.ctx, this.width, this.height, this.animationTick, elementName);
   }
 
-  // FULLSCREEN PET ROOM WITH HIGH-RES MONSTER & DYNAMIC AURA
   renderPet(pet, animFrame = 0, offsetX = 0, offsetY = 0) {
     const elemName = pet?.element?.name ? pet.species.element : 'FIRE';
     this.renderElementBackground(elemName);
 
-    const drawSize = Math.min(190, Math.floor(this.height * 0.38));
+    const drawSize = Math.floor(Math.min(320, Math.max(this.width * 0.45, this.height * 0.22)));
     const cx = Math.floor((this.width - drawSize) / 2) + offsetX;
     const cy = Math.floor(this.height * 0.44) - Math.floor(drawSize / 2) + offsetY;
 
     this.hitboxes.pet = { x: cx, y: cy, width: drawSize, height: drawSize };
+
+    // Habitat pedestal / elemental holo-platform under the companion.
+    this.renderHabitatPlatform(cx, cy, drawSize, elemName);
 
     // MORTAL PENALTY DISPLAY: If pet is dead, render Memorial Tombstone
     if (pet.isDead) {
@@ -308,6 +182,8 @@ export class LCDRenderer {
       this.ctx.fillText(`Cause: ${pet.deathReason || 'Neglect & Starvation'}`, this.width * 0.5, cy + drawSize + 22);
       this.ctx.fillStyle = '#38bdf8';
       this.ctx.fillText('Tap [\u2795 NEW EGG] to rebirth in Sanctuary', this.width * 0.5, cy + drawSize + 40);
+      this.renderHabitatForeground(elemName);
+      this.renderVignette();
       return;
     }
 
@@ -340,6 +216,21 @@ export class LCDRenderer {
     }
 
     this.renderPetHearts();
+    this.renderHabitatForeground(elemName);
+    this.renderVignette();
+  }
+
+  // Elemental holo-pedestal: concentric rings, rune ticks and a soft glow.
+  renderHabitatPlatform(cx, cy, drawSize, elemName) {
+    drawHabitatPlatform(this.ctx, this.animationTick, cx, cy, drawSize, elemName);
+  }
+
+  renderHabitatForeground(elemName) {
+    drawHabitatForeground(this.ctx, this.width, this.height, this.animationTick, elemName);
+  }
+
+  renderVignette() {
+    drawVignette(this.ctx, this.width, this.height);
   }
 
   // FULLSCREEN BATTLE ARENA
@@ -805,7 +696,7 @@ export class LCDRenderer {
           this.ctx.fillStyle = '#fde047';
           this.ctx.font = 'bold 12px Courier New, monospace';
           this.ctx.textAlign = 'center';
-          this.ctx.fillText(opt, optX + optW * 0.5, optY + 28);
+          this.ctx.fillText(`[${idx + 1}] ${opt}`, optX + optW * 0.5, optY + 28);
 
           this.hitboxes.puzzleOptions.push({ x: optX, y: optY, width: optW, height: optH, index: idx });
         });

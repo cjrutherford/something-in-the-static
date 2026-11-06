@@ -1,5 +1,6 @@
 import { sound } from './sound.js';
 import { ALL_SPECIES } from './creatures.js';
+import { prefersReducedMotion } from './a11y.js';
 import confetti from 'canvas-confetti';
 
 export class BattleEngine {
@@ -148,7 +149,7 @@ export class BattleEngine {
     } else if (this.p2.hp <= 0) {
       this.inProgress = false;
       sound.victory();
-      confetti({ particleCount: 85, spread: 75, origin: { y: 0.6 } });
+      if (!prefersReducedMotion()) confetti({ particleCount: 85, spread: 75, origin: { y: 0.6 } });
       this.onLog(`🏆 VICTORY! ${this.p1.name} conquered the arena!`);
       this.onFinish('p1');
       return { winner: 'p1', p1Hp: this.p1.hp, p2Hp: 0 };

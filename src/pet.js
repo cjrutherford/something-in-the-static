@@ -99,6 +99,7 @@ export class Pet {
 
       // Stage activity milestone counters
       this.eggCarrierSteps = initialData.eggCarrierSteps || 0;
+      this.eggWarmthTaps = initialData.eggWarmthTaps || 0;
       this.nurseryGamesPlayed = initialData.nurseryGamesPlayed || 0;
       this.lullabiesSung = initialData.lullabiesSung || 0;
       this.crawlsCompleted = initialData.crawlsCompleted || 0;
@@ -179,6 +180,7 @@ export class Pet {
     this.inventory = { meat: 6, energyBerries: 6, ancientRunes: 0, elementalShards: 0 };
 
     this.eggCarrierSteps = 0;
+    this.eggWarmthTaps = 0;
     this.nurseryGamesPlayed = 0;
     this.lullabiesSung = 0;
     this.crawlsCompleted = 0;
@@ -302,6 +304,14 @@ export class Pet {
     return ALL_SPECIES[this.speciesId] || ALL_SPECIES.egg_solar;
   }
 
+  // Stage-appropriate mass ceiling prevents a long-lived pet from ballooning
+  // indefinitely through repeated feeding. It stays above the highest branch
+  // weight requirement while keeping the long save physically plausible.
+  get weightCap() {
+    const caps = { 0: 10, 1: 50, 2: 90, 3: 130, 4: 180, 5: 240 };
+    return caps[this.species.stageLevel] ?? 240;
+  }
+
   get element() {
     return ELEMENTS[this.species.element] || ELEMENTS.FIRE;
   }
@@ -371,18 +381,44 @@ export class Pet {
     const q = this.dailyQuests.find(item => item.id === id);
     if (q && !q.completed) {
       q.current = Math.min(q.target, q.current + amount);
-      if (q.current >= q.target) {
-        q.completed = true;
-        sound.victory();
-        if (id.includes('feed') || id.includes('nutrition')) this.inventory.meat = (this.inventory.meat || 0) + 2;
-        if (id.includes('train') || id.includes('drill') || id.includes('target')) this.inventory.energyBerries = (this.inventory.energyBerries || 0) + 2;
-        if (id.includes('expedition') || id.includes('scout') || id.includes('shards')) this.inventory.elementalShards = (this.inventory.elementalShards || 0) + 3;
-        if (id.includes('rune')) this.inventory.ancientRunes = (this.inventory.ancientRunes || 0) + 1;
-        this.discipline = Math.min(100, this.discipline + 8);
-        this.addBondXp(40);
-      }
+      if (q.current >= q.target) this.finishQuest(q);
       autoSave(this);
     }
+  }
+
+  // Some bounties measure an absolute value (weight, win rate, discipline)
+  // rather than an accumulated counter. This avoids adding the value to itself.
+  setQuestProgress(id, value) {
+    if (!this.dailyQuests) this.dailyQuests = this.generateDailyQuests();
+    const q = this.dailyQuests.find(item => item.id === id);
+    if (q && !q.completed) {
+      q.current = Math.min(q.target, Math.max(q.current, Number(value) || 0));
+      if (q.current >= q.target) this.finishQuest(q);
+      autoSave(this);
+    }
+  }
+
+  finishQuest(q) {
+    q.completed = true;
+    sound.victory();
+    const id = q.id || '';
+    if (id.includes('feed') || id.includes('nutrition')) this.inventory.meat = (this.inventory.meat || 0) + 2;
+    if (id.includes('train') || id.includes('drill') || id.includes('target')) this.inventory.energyBerries = (this.inventory.energyBerries || 0) + 2;
+    if (id.includes('expedition') || id.includes('scout') || id.includes('shards')) this.inventory.elementalShards = (this.inventory.elementalShards || 0) + 3;
+    if (id.includes('rune')) this.inventory.ancientRunes = (this.inventory.ancientRunes || 0) + 1;
+    if (id === 'high_winrate') { this.atk += 4; this.spd += 4; }
+    if (id === 'growth_weight') { this.atk += 2; this.def += 2; }
+    if (id === 'field_manual') this.discipline = Math.min(100, this.discipline + 15);
+    this.discipline = Math.min(100, this.discipline + 8);
+    this.addBondXp(40);
+  }
+
+  recordExpeditionSteps(count = 1) {
+    if (!count || count <= 0) return;
+    this.stepsWalked = (this.stepsWalked || 0) + count;
+    this.eggCarrierSteps = (this.eggCarrierSteps || 0) + count;
+    this.updateQuestProgress('wild_scout', count);
+    this.updateQuestProgress('deep_expedition', count);
   }
 
   addBondXp(amount) {
@@ -577,16 +613,17 @@ export class Pet {
   feedMeat() {
     if (this.isDead || this.species.stageLevel === 0 || this.isSleeping) return false;
     if (this.satiety < this.maxSatiety) {
-      this.satiety = Math.min(this.maxSatiety, this.satiety + 25);
+      this.satiety = Math.min(this.maxSatiety, this.satiety + 30);
       this.starvationAccumMs = 0;
-      const weightGain = this.personality === 'Glutton' ? 2 : 1;
-      this.weight += weightGain;
+      const weightGain = this.personality === 'Glutton' ? 3 : 2;
+      this.weight = Math.min(this.weightCap, this.weight + weightGain);
       this.dietMeat++;
       this.happiness = Math.min(this.maxHappiness, this.happiness + 5);
       this.addBondXp(10);
+      this.applyCareAcceleration(10);
       this.updateQuestProgress('baby_feed', 1);
       this.updateQuestProgress('balanced_nutrition', 1);
-      this.updateQuestProgress('growth_weight', 1);
+      this.setQuestProgress('growth_weight', this.weight);
       sound.eat();
       autoSave(this);
       return true;
@@ -598,14 +635,16 @@ export class Pet {
 
   feedSnack() {
     if (this.isDead || this.species.stageLevel === 0 || this.isSleeping) return false;
-    if (this.energy < this.maxEnergy || this.happiness < this.maxHappiness) {
+    if (this.energy < this.maxEnergy || this.happiness < this.maxHappiness || this.satiety < this.maxSatiety) {
+      this.satiety = Math.min(this.maxSatiety, this.satiety + 15);
       this.energy = Math.min(this.maxEnergy, this.energy + 20);
-      this.happiness = Math.min(this.maxHappiness, this.happiness + 15);
-      this.weight += 1;
+      this.happiness = Math.min(this.maxHappiness, this.happiness + 25);
+      this.weight = Math.min(this.weightCap, this.weight + 1);
       this.dietSnack++;
       this.addBondXp(10);
       this.updateQuestProgress('baby_feed', 1);
       this.updateQuestProgress('balanced_nutrition', 1);
+      this.setQuestProgress('growth_weight', this.weight);
       sound.eat();
       autoSave(this);
       return true;
@@ -636,10 +675,11 @@ export class Pet {
       this.happiness = Math.min(this.maxHappiness, this.happiness + 4);
       this.addBondXp(20);
       this.applyCareAcceleration(30); // +30m stage growth bonus
-      this.updateQuestProgress('discipline_drill', this.discipline);
+      this.setQuestProgress('discipline_drill', this.discipline);
     } else {
       sound.damage();
       this.discipline = Math.min(100, this.discipline + 2);
+      this.atk += 1;
       this.applyCareAcceleration(10);
     }
     autoSave(this);
@@ -650,7 +690,7 @@ export class Pet {
     if (this.poopCount > 0) {
       this.poopCount = 0;
       this.poopAccumMs = 0;
-      this.happiness = Math.min(this.maxHappiness, this.happiness + 8);
+      this.happiness = Math.min(this.maxHappiness, this.happiness + 15);
       this.addBondXp(15);
       this.updateQuestProgress('clean_crib', 1);
       autoSave(this);
@@ -697,6 +737,7 @@ export class Pet {
   warmEgg() {
     if (this.species.stageLevel !== 0 || this.isDead) return false;
     this.applyCareAcceleration(0.5); // 30 seconds incubation warmth
+    this.eggWarmthTaps = (this.eggWarmthTaps || 0) + 1;
     this.addBondXp(2);
     this.updateQuestProgress('warm_shell', 1);
     sound.click();
@@ -772,6 +813,8 @@ export class Pet {
     this.updateQuestProgress('arena_sparring', 1);
     this.updateQuestProgress('colosseum_apex', 1);
     this.updateQuestProgress('arena_dominance', 1);
+    const total = (this.battlesWon || 0) + (this.battlesLost || 0);
+    this.setQuestProgress('high_winrate', total > 0 ? Math.round((this.battlesWon / total) * 100) : 0);
     sound.victory();
     autoSave(this);
   }
