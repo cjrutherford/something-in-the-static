@@ -19,7 +19,9 @@
     "save:cycle": "node scripts/save-cycle.mjs",
     "canvas:visual": "node scripts/canvas-visual.mjs",
     "canvas:visual:update": "node scripts/canvas-visual.mjs --update",
-    "lint": "node scripts/lint.mjs"
+    "lint": "node scripts/lint.mjs",
+    "pwa:check:subpath": "BASE_PATH=/aetheria-test/ node scripts/pwa-check.mjs",
+    "verify:deploy": "npm run pwa:check && npm run pwa:check:subpath && npm run build"
   },
   "devDependencies": {
     "@types/canvas-confetti": "^1.9.0",

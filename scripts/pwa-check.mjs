@@ -9,7 +9,7 @@
 //      network-first deploy pickup, and a real offline reload.
 //   5. Prints a JSON summary and exits non-zero on any failed check.
 //
-// Node.js 20+ required. Set CHROME_BIN if Chrome is not at /usr/bin/google-chrome.
+// Node.js 22+ required. Set CHROME_BIN if Chrome is not at /usr/bin/google-chrome.
 import { createServer } from 'node:http';
 import { mkdtemp, readFile, rm, stat } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
@@ -22,6 +22,15 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(fileURLToPath(new URL('..', import.meta.url)));
 const dist = path.join(root, 'dist');
+
+// Root hosting is the default. Set BASE_PATH=/repo-name/ to verify a subpath
+// build, which is how GitHub Pages project sites are served.
+function normalizeBase(value) {
+  if (!value || value === '/') return '/';
+  const withLeadingSlash = value.startsWith('/') ? value : `/${value}`;
+  return withLeadingSlash.endsWith('/') ? withLeadingSlash : `${withLeadingSlash}/`;
+}
+const BASE_PATH = normalizeBase(process.env.BASE_PATH);
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -50,7 +59,9 @@ function buildApp() {
   if (!existsSync(viteBin)) {
     throw new Error('Vite is not installed. Run npm install first.');
   }
-  const result = spawnSync(process.execPath, [viteBin, 'build'], {
+  const buildArgs = [viteBin, 'build'];
+  if (BASE_PATH !== '/') buildArgs.push('--base', BASE_PATH);
+  const result = spawnSync(process.execPath, buildArgs, {
     cwd: root,
     encoding: 'utf8',
     timeout: 180000
@@ -69,7 +80,21 @@ function startServer() {
   const server = createServer(async (req, res) => {
     try {
       const requestUrl = new URL(req.url || '/', 'http://127.0.0.1');
-      const pathname = decodeURIComponent(requestUrl.pathname);
+      let pathname = decodeURIComponent(requestUrl.pathname);
+
+      if (BASE_PATH !== '/') {
+        const baseWithoutSlash = BASE_PATH.slice(0, -1);
+        if (pathname === baseWithoutSlash) {
+          res.writeHead(302, { Location: `${BASE_PATH}${requestUrl.search || ''}` }).end();
+          return;
+        }
+        if (!pathname.startsWith(BASE_PATH)) {
+          res.writeHead(404, { 'Content-Type': 'text/plain' }).end('Not found');
+          return;
+        }
+        pathname = pathname.slice(BASE_PATH.length - 1);
+      }
+
       const candidate = pathname === '/' ? '/index.html' : pathname;
       let filePath = path.resolve(dist, `.${candidate}`);
 
@@ -98,7 +123,7 @@ function startServer() {
       headers['Cache-Control'] = 'no-store';
       headers['Pragma'] = 'no-cache';
       if (pathname === '/sw.js') {
-        headers['Service-Worker-Allowed'] = '/';
+        headers['Service-Worker-Allowed'] = BASE_PATH;
       }
       if (ext === '.html' && state.deployMarker) {
         body = Buffer.from(body.toString('utf8').replace('</head>', `${state.deployMarker}</head>`));
@@ -512,9 +537,10 @@ async function checkManifest(origin, checks) {
   let indexHtml = '';
   let manifestUrl;
 
+  const appOrigin = `${origin}${BASE_PATH}`;
   try {
-    indexHtml = await (await fetch(`${origin}/index.html`)).text();
-    const response = await fetch(`${origin}/manifest.json`, { redirect: 'follow' });
+    indexHtml = await (await fetch(`${appOrigin}index.html`)).text();
+    const response = await fetch(`${appOrigin}manifest.json`, { redirect: 'follow' });
     manifestUrl = response.url;
     const contentType = response.headers.get('content-type') || '';
     const body = await response.text();
@@ -537,7 +563,7 @@ async function checkManifest(origin, checks) {
 
   const sameOriginPath = (value) => {
     try {
-      const url = new URL(value, origin);
+      const url = new URL(value, appOrigin);
       return { ok: url.origin === new URL(origin).origin, pathname: url.pathname };
     } catch {
       return { ok: false, pathname: null };
@@ -606,7 +632,7 @@ async function checkManifest(origin, checks) {
     }
     declaredSizes.add(icon.sizes);
     try {
-      const response = await fetch(new URL(icon.src, origin));
+      const response = await fetch(new URL(icon.src, manifestUrl));
       const contentType = response.headers.get('content-type') || '';
       const buffer = Buffer.from(await response.arrayBuffer());
       const dimensions = pngDimensions(buffer);
@@ -646,11 +672,11 @@ async function checkManifest(origin, checks) {
     if (!inScope(resolved.pathname)) shortcutProblems.push(`${shortcut.name} url is outside scope`);
     // Shortcut identity includes the query string: /?mode=konfab and
     // /?mode=bubble are distinct destinations.
-    const shortcutKey = `${resolved.pathname}${new URL(shortcut.url, origin).search}`;
+    const shortcutKey = `${resolved.pathname}${new URL(shortcut.url, appOrigin).search}`;
     if (shortcutUrls.has(shortcutKey)) shortcutProblems.push(`${shortcut.name} duplicates another shortcut`);
     shortcutUrls.add(shortcutKey);
     try {
-      const response = await fetch(new URL(shortcut.url, origin));
+      const response = await fetch(new URL(shortcut.url, appOrigin));
       if (response.status !== 200) shortcutProblems.push(`${shortcut.name} url returned ${response.status}`);
     } catch (error) {
       shortcutProblems.push(`${shortcut.name} url fetch failed: ${error.message}`);
@@ -660,7 +686,7 @@ async function checkManifest(origin, checks) {
         shortcutProblems.push(`${shortcut.name} has an icon without src`);
         continue;
       }
-      const iconResponse = await fetch(new URL(icon.src, origin)).catch(() => null);
+      const iconResponse = await fetch(new URL(icon.src, manifestUrl)).catch(() => null);
       if (!iconResponse || iconResponse.status !== 200) shortcutProblems.push(`${shortcut.name} icon ${icon.src} is unreachable`);
     }
   }
@@ -768,7 +794,7 @@ async function main() {
     await cdp.send('Log.enable', {}, sessionId);
 
     // ---- 1. Online boot -------------------------------------------------
-    await cdp.send('Page.navigate', { url: `${origin}/` }, sessionId);
+    await cdp.send('Page.navigate', { url: `${origin}${BASE_PATH}` }, sessionId);
     const onlineBoot = await waitForValue(cdp, sessionId, BOOT_STATE_EXPRESSION, {
       timeoutMs: 30000,
       accept: (value) => value?.booted && value.vitals && !value.failedOverlay,
@@ -816,15 +842,16 @@ async function main() {
 
     // ---- 4. CacheStorage contents --------------------------------------
     const cacheExpression = `(async () => {
+      const BASE = ${JSON.stringify(BASE_PATH)};
       const names = await caches.keys();
       const aetheria = names.filter((name) => name.startsWith('aetheria-vpet-'));
       if (aetheria.length === 0) return { names, aetheria, urls: [] };
       const cache = await caches.open(aetheria[0]);
       const requests = await cache.keys();
-      const indexResponse = await cache.match('/index.html');
+      const indexResponse = await cache.match(BASE + 'index.html');
       const assets = requests.map((request) => new URL(request.url).pathname);
       let assetStatuses = {};
-      for (const asset of assets.filter((path) => path.startsWith('/assets/'))) {
+      for (const asset of assets.filter((path) => path.startsWith(BASE + 'assets/'))) {
         const response = await cache.match(asset);
         assetStatuses[asset] = response ? response.status : null;
       }
@@ -842,13 +869,16 @@ async function main() {
     if (!cacheInfo || cacheInfo.aetheria?.length !== 1) {
       cacheProblems.push(`expected exactly one aetheria cache, found ${JSON.stringify(cacheInfo?.aetheria)}`);
     }
-    const requiredShell = ['/index.html', '/', '/manifest.json', '/favicon.svg'];
+    const requiredShell = [`${BASE_PATH}index.html`, BASE_PATH, `${BASE_PATH}manifest.json`, `${BASE_PATH}favicon.svg`];
     for (const required of requiredShell) {
       if (!cacheInfo?.urls?.includes(required)) cacheProblems.push(`cache is missing ${required}`);
     }
-    if (cacheInfo?.indexStatus !== 200) cacheProblems.push(`cached /index.html status is ${cacheInfo?.indexStatus}`);
-    const cachedScripts = (cacheInfo?.urls || []).filter((url) => /^\/assets\/.*\.js$/.test(url));
-    const cachedStyles = (cacheInfo?.urls || []).filter((url) => /^\/assets\/.*\.css$/.test(url));
+    if (cacheInfo?.indexStatus !== 200) cacheProblems.push(`cached ${BASE_PATH}index.html status is ${cacheInfo?.indexStatus}`);
+    const escapedBase = BASE_PATH.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const scriptPattern = new RegExp(`^${escapedBase}assets/.*\\.js$`);
+    const stylePattern = new RegExp(`^${escapedBase}assets/.*\\.css$`);
+    const cachedScripts = (cacheInfo?.urls || []).filter((url) => scriptPattern.test(url));
+    const cachedStyles = (cacheInfo?.urls || []).filter((url) => stylePattern.test(url));
     if (cachedScripts.length === 0) cacheProblems.push('cache has no build JS asset (first offline boot would fail)');
     if (cachedStyles.length === 0) cacheProblems.push('cache has no build CSS asset');
     for (const [asset, status] of Object.entries(cacheInfo?.assetStatuses || {})) {
@@ -943,7 +973,7 @@ async function main() {
       return names;
     })()`, { awaitPromise: true });
     const cachesAfter = await evaluate(cdp, sessionId, 'caches.keys()', { awaitPromise: true });
-    const offlineProbeUrl = `${origin}/__pwa-offline-probe-${Date.now()}__`;
+    const offlineProbeUrl = `${origin}${BASE_PATH}__pwa-offline-probe-${Date.now()}__`;
     await cdp.send('Page.navigate', { url: offlineProbeUrl }, sessionId);
     let fallbackState;
     try {
@@ -1002,6 +1032,7 @@ async function main() {
 
     return {
       origin,
+      basePath: BASE_PATH,
       chrome,
       chromeStderr: chromeStderr.split('\n').filter(Boolean).slice(-8),
       checks,
@@ -1030,7 +1061,8 @@ main()
       ok: failed.length === 0,
       checkedAt: new Date().toISOString(),
       build: 'vite build',
-      url: result.origin,
+      url: `${result.origin}${result.basePath || '/'}`,
+      basePath: result.basePath || '/',
       chrome: result.chrome,
       summary: {
         total: result.checks.length,

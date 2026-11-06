@@ -54,3 +54,8 @@ jobs:
         run: npm run pwa:check
         env:
           CHROME_BIN: /usr/bin/google-chrome
+
+      - name: Subpath deployment and offline checks
+        run: npm run pwa:check:subpath
+        env:
+          CHROME_BIN: /usr/bin/google-chrome

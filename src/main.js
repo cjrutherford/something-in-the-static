@@ -108,7 +108,7 @@ app.innerHTML = `
         <button class="action-pill-btn" id="btnKonfabMode" title="Switch to Draggable Konfabulator Hardware Desklet" style="border-color: rgba(56, 189, 248, 0.55); color: #38bdf8;">📟 KONFAB WIDGET</button>
         <button class="action-pill-btn" id="btnBubbleMode" title="Switch to Magnetic Edge-Snapping Mobile Bubble Orb" style="border-color: rgba(168, 85, 247, 0.55); color: #e9d5ff;">🫧 BUBBLE ORB</button>
         <button class="action-pill-btn" id="btnFloatOnTop" title="Pop Out Always-On-Top Frameless OS Companion Window (Document PiP)" style="border-color: rgba(16, 185, 129, 0.55); color: #6ee7b7;">📌 FLOAT ON TOP</button>
-        <button class="action-pill-btn" id="btnWidgetHub" title="Borderless Desktop App & Android Floating Bubble Setup">📲 ANDROID / APP</button>
+        <button class="action-pill-btn" id="btnWidgetHub" title="Widget, Desktop Install & Companion Bubble Setup">📲 ANDROID / APP</button>
         <button class="action-pill-btn" id="prongPort" title="Tap to Link Prongs via WebRTC" aria-label="Open P2P Prong link">🔗 PRONG</button>
         <button class="sfx-toggle-btn" id="soundToggle" title="Toggle Sound FX">🔊 SFX</button>
         <button class="sfx-toggle-btn" id="bgmToggle" title="Toggle Procedural 8-bit Ambient BGM">🎵 BGM: OFF</button>
@@ -493,6 +493,13 @@ function handleWidgetCareAction(actionId) {
 
 // Handle Service Worker notification action messages (e.g., Android Bubble quick actions)
 if ('serviceWorker' in navigator) {
+  const swBase = import.meta.env.BASE_URL || '/';
+  if (!window.location.host.includes('localhost:5173')) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register(`${swBase}sw.js`, { scope: swBase }).catch(() => {});
+    });
+  }
+
   navigator.serviceWorker.addEventListener('message', (event) => {
     if (event.data && event.data.type === 'AETHERIA_NOTIFICATION_ACTION') {
       const act = event.data.action;

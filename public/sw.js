@@ -9,21 +9,35 @@
 // Bump CACHE_VERSION whenever the routing/precache logic changes. The activate
 // handler deletes older aetheria caches, so a stale shell cannot survive a deploy.
 const CACHE_PREFIX = 'aetheria-vpet-';
-const CACHE_VERSION = 'v5';
+const CACHE_VERSION = 'v6';
 const CACHE_NAME = `${CACHE_PREFIX}${CACHE_VERSION}`;
 
+// Derive the deployment base from the worker's own URL. This keeps the same
+// worker working at `/` and at a subpath such as `/repo-name/` without a
+// build-time template. BASE_PATH always ends with `/`.
+const BASE_PATH = self.location.pathname.replace(/\/sw\.js$/, '/') || '/';
+
+function appPath(relative = '') {
+  return `${BASE_PATH}${String(relative).replace(/^\.?\//, '')}`;
+}
+
+const INDEX_PATH = appPath('index.html');
+const ASSETS_PATH = appPath('assets/');
+const SW_PATH = appPath('sw.js');
+
 // The shell is fetched during install. Hashed build assets (Vite's
-// /assets/index-*.js and *.css) are discovered from index.html in
+// assets/index-*.js and *.css) are discovered from index.html in
 // precacheBuildAssets(), because those requests happen before this worker
 // controls the page and would otherwise be missing on a first offline launch.
 const STATIC_ASSETS = [
-  '/',
-  '/index.html',
-  '/favicon.svg',
-  '/manifest.json',
-  '/pwa-192x192.png',
-  '/pwa-512x512.png',
-  '/pwa-maskable-512x512.png'
+  BASE_PATH,
+  INDEX_PATH,
+  appPath('favicon.svg'),
+  appPath('boot-guard.js'),
+  appPath('manifest.json'),
+  appPath('pwa-192x192.png'),
+  appPath('pwa-512x512.png'),
+  appPath('pwa-maskable-512x512.png')
 ];
 
 const PRECACHE_PATHS = new Set(STATIC_ASSETS);
@@ -36,7 +50,7 @@ function isCacheable(response) {
 }
 
 function isStaticAsset(url, request) {
-  if (url.pathname.startsWith('/assets/')) return true;
+  if (url.pathname.startsWith(ASSETS_PATH)) return true;
   if (['script', 'style', 'font', 'image', 'manifest', 'worker'].includes(request.destination)) return true;
   return /\.(?:js|mjs|css|png|jpe?g|webp|svg|ico|woff2?|json|aether)$/i.test(url.pathname);
 }
@@ -44,17 +58,25 @@ function isStaticAsset(url, request) {
 async function precacheBuildAssets(cache) {
   // Fetch the deployed shell directly (bypass the HTTP cache) so the cached
   // copy and the asset list match the deploy that installed this worker.
-  const indexResponse = await fetch('/index.html', { cache: 'reload' });
+  const indexResponse = await fetch(INDEX_PATH, { cache: 'reload' });
   if (!indexResponse.ok) return;
 
   const html = await indexResponse.clone().text();
-  await cache.put('/index.html', indexResponse.clone());
-  await cache.put('/', indexResponse.clone());
+  await cache.put(INDEX_PATH, indexResponse.clone());
+  await cache.put(BASE_PATH, indexResponse.clone());
 
   const assets = new Set();
-  const assetPattern = /(?:src|href)=["'](\/assets\/[^"'?#]+)["']/g;
+  const assetPattern = /(?:src|href)=["']([^"'?#]+)["']/g;
   let match;
-  while ((match = assetPattern.exec(html))) assets.add(match[1]);
+  while ((match = assetPattern.exec(html))) {
+    const raw = match[1];
+    if (!/\.(?:js|mjs|css)(?:$|\?)/i.test(raw) && !raw.includes('assets/')) continue;
+    try {
+      assets.add(new URL(raw, self.location.origin + BASE_PATH).pathname);
+    } catch {
+      // Ignore malformed attribute values.
+    }
+  }
 
   // Best-effort: one missing optional asset must not abort the whole install.
   await Promise.allSettled(
@@ -139,10 +161,10 @@ function createOfflineResponse() {
   }
   h1 { margin: 0 0 10px; color: #f43f5e; font-size: 1.05rem; letter-spacing: 0.06em; }
   p { margin: 0 0 14px; color: #cbd5e1; font-size: 0.85rem; line-height: 1.55; }
-  button {
-    padding: 9px 16px; border-radius: 10px; border: 1px solid #38bdf8;
-    background: #0ea5e9; color: #fff; font: inherit; font-weight: 700;
-    cursor: pointer;
+  a[role="button"] {
+    display: inline-block; padding: 9px 16px; border-radius: 10px;
+    border: 1px solid #38bdf8; background: #0ea5e9; color: #fff;
+    font: inherit; font-weight: 700; text-decoration: none; cursor: pointer;
   }
 </style>
 </head>
@@ -150,7 +172,7 @@ function createOfflineResponse() {
   <main class="card" role="alert">
     <h1>AETHERIA // OFFLINE</h1>
     <p>The sanctuary shell has not been cached on this device yet. Reconnect to the network and reload once; Aetheria will then launch offline.</p>
-    <button type="button" onclick="window.location.reload()">RETRY CONNECTION</button>
+    <a href="" role="button">RETRY CONNECTION</a>
   </main>
 </body>
 </html>`;
@@ -180,11 +202,11 @@ async function networkFirstNavigation(request) {
     if (isCacheable(response)) {
       // Await the write: the worker may be stopped as soon as the response is
       // returned, so a fire-and-forget put could leave the shell stale.
-      await cache.put('/index.html', response.clone()).catch(() => {});
+      await cache.put(INDEX_PATH, response.clone()).catch(() => {});
     }
     return response;
   } catch {
-    const cached = await cache.match('/index.html');
+    const cached = await cache.match(INDEX_PATH);
     if (cached) return cached;
     return createOfflineResponse();
   }
@@ -244,7 +266,7 @@ self.addEventListener('fetch', (event) => {
   // Never intercept cross-origin (PeerJS, CDNs) or the worker script itself.
   // Intercepting /sw.js can pin an old worker and delay deploys.
   if (url.origin !== self.location.origin) return;
-  if (url.pathname === '/sw.js') return;
+  if (url.pathname === SW_PATH) return;
 
   if (request.mode === 'navigate') {
     event.respondWith(networkFirstNavigation(request));
@@ -272,7 +294,9 @@ self.addEventListener('notificationclick', (event) => {
         }
       }
       if (self.clients.openWindow) {
-        const targetUrl = action === 'open_bubble' ? '/?mode=bubble' : `/?mode=bubble&care=${encodeURIComponent(action)}`;
+        const targetUrl = action === 'open_bubble'
+          ? `${BASE_PATH}?mode=bubble`
+          : `${BASE_PATH}?mode=bubble&care=${encodeURIComponent(action)}`;
         return self.clients.openWindow(targetUrl);
       }
     })

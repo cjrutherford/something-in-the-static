@@ -38,8 +38,7 @@ evolution branches farmable, and made dungeon food loot meaningless.
 - Toast: `Fed Protein Meat! (5 left, +30% Satiety)`.
 - Focused gate: lint pass, **95/95 tests**, E2E 0 failures, smoke pass.
 
-## Remaining work in this improvement plan
+## Follow-up objectives
 
-- Make retreat/defeat actually remove unbanked loot.
-- Reconcile `lootCollected` with `pet.inventory`.
-- Then deployment/base-path, UX trust, and portability items.
+- Retreat/defeat loot deduction and the single ledger: `docs/phase6-retreat-ledger.md`.
+- Deployment base-path support, headers and native honesty: `docs/phase6-deployment.md`.

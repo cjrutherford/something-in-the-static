@@ -48,6 +48,53 @@ async function main() {
     }
   }
 
+  const indexHtml = await readFile(path.join(root, 'index.html'), 'utf8');
+  if (/<script\b(?![^>]*\bsrc\s*=)[^>]*>/i.test(indexHtml)) {
+    fail('index.html: inline scripts are forbidden; use an external same-origin script');
+  }
+
+  const serviceWorker = await readFile(path.join(root, 'public/sw.js'), 'utf8');
+  for (const literal of ["'/index.html'", "'/assets/'", "'/manifest.json'", "'/favicon.svg'"]) {
+    if (serviceWorker.includes(literal)) {
+      fail(`public/sw.js: hardcoded ${literal} breaks subpath deployment; derive paths from the worker base`);
+    }
+  }
+
+  const viteConfig = await readFile(path.join(root, 'vite.config.js'), 'utf8');
+  if (!viteConfig.includes('BASE_PATH')) {
+    fail('vite.config.js: BASE_PATH support is required for subpath hosting');
+  }
+
+  const manifestText = await readFile(path.join(root, 'public/manifest.json'), 'utf8');
+  if (/"\/(?!\/)/.test(manifestText)) {
+    fail('public/manifest.json: use relative URLs so a subpath install resolves correctly');
+  }
+
+  const headers = await readFile(path.join(root, 'public/_headers'), 'utf8');
+  const csp = /Content-Security-Policy:\s*([^\n]+)/i.exec(headers)?.[1] || '';
+  const directives = new Map(
+    csp.split(';').map((directive) => {
+      const [name, ...values] = directive.trim().split(/\s+/);
+      return [name, values];
+    })
+  );
+  const scriptSrc = directives.get('script-src') || [];
+  if (!scriptSrc.includes("'self'")) {
+    fail('public/_headers: CSP must include script-src \'self\'');
+  }
+  if (scriptSrc.includes("'unsafe-inline'")) {
+    fail('public/_headers: script-src must not allow unsafe-inline');
+  }
+
+  try {
+    const vercel = JSON.parse(await readFile(path.join(root, 'vercel.json'), 'utf8'));
+    if (!Array.isArray(vercel.headers) || vercel.headers.length === 0) {
+      fail('vercel.json: expected a non-empty headers array');
+    }
+  } catch (error) {
+    fail(`vercel.json: invalid JSON (${error.message})`);
+  }
+
   const budgets = [
     ['src/main.js', 3000],
     ['src/renderer.js', 1900],
@@ -70,13 +117,20 @@ async function main() {
   const requiredFiles = [
     'README.md',
     '.github/workflows/ci.yml',
+    '.github/workflows/pages.yml',
     'scripts/e2e.mjs',
     'scripts/pwa-check.mjs',
     'scripts/soak.mjs',
     'scripts/visual.mjs',
     'scripts/canvas-visual.mjs',
     'scripts/device-matrix.mjs',
-    'scripts/save-cycle.mjs'
+    'scripts/save-cycle.mjs',
+    'docs/deployment.md',
+    'docs/native-status.md',
+    'deploy/Dockerfile',
+    'deploy/nginx.conf',
+    'public/_headers',
+    'vercel.json'
   ];
   for (const file of requiredFiles) {
     if (!existsSync(path.join(root, file))) fail(`missing release artifact: ${file}`);

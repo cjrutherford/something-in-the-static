@@ -17,11 +17,11 @@ export function showWidgetHubModal(ctx) {
       <div class="link-modal-card" style="max-width: 500px;" role="dialog" aria-modal="true" aria-label="Desktop Widget and Android Bubble Hub">
         <div class="tutorial-modal-header">
           <span class="icon">📟</span>
-          <span class="tutorial-modal-title">DESKTOP WIDGET & ANDROID BUBBLE HUB</span>
+          <span class="tutorial-modal-title">DESKTOP WIDGET & COMPANION BUBBLE HUB</span>
         </div>
         <div class="tutorial-modal-body" style="display:flex; flex-direction:column; gap:10px;">
           <p style="font-size:0.82rem; color:#cbd5e1;">
-            Run <strong>Aetheria: Monster V-Pet Neo</strong> as an authentic 2000s <strong>Konfabulator / Yahoo! Widget desklet</strong>, an <strong>Always-On-Top OS Window</strong>, or a <strong>Mobile / Android Floating Bubble</strong>:
+            Run <strong>Aetheria: Monster V-Pet Neo</strong> as an authentic 2000s <strong>Konfabulator / Yahoo! Widget desklet</strong>, an <strong>Always-On-Top OS Window</strong>, or a <strong>Mobile Companion Bubble</strong>:
           </p>
 
           <div style="background:rgba(15,23,42,0.85); border:1px solid rgba(56,189,248,0.35); border-radius:12px; padding:10px; display:flex; justify-content:space-between; align-items:center; gap:10px;">
@@ -42,8 +42,8 @@ export function showWidgetHubModal(ctx) {
 
           <div style="background:rgba(15,23,42,0.85); border:1px solid rgba(168,85,247,0.35); border-radius:12px; padding:10px; display:flex; justify-content:space-between; align-items:center; gap:10px;">
             <div>
-              <div style="font-size:0.84rem; font-weight:800; color:#e9d5ff;">🫧 3. Magnetic Mobile Bubble & Android 11+ Bubble</div>
-              <div style="font-size:0.73rem; color:#94a3b8;">Edge-snapping chat-head orb with dual SVG progress rings, plus actionable OS Care Notifications (${notifState.toUpperCase()}).</div>
+              <div style="font-size:0.84rem; font-weight:800; color:#e9d5ff;">🫧 3. Magnetic Mobile Companion Bubble</div>
+              <div style="font-size:0.73rem; color:#94a3b8;">Edge-snapping chat-head orb with dual SVG progress rings, plus actionable care notifications when installed as a PWA (${notifState.toUpperCase()}).</div>
             </div>
             <div style="display:flex; flex-direction:column; gap:5px;">
               <button class="link-connect-btn" id="hubBtnBubble" style="background:linear-gradient(135deg,#a855f7,#7e22ce); color:#fff;">ORB MODE</button>
@@ -54,7 +54,7 @@ export function showWidgetHubModal(ctx) {
           <div style="background:rgba(15,23,42,0.85); border:1px solid rgba(250,204,21,0.35); border-radius:12px; padding:10px; display:flex; justify-content:space-between; align-items:center; gap:10px;">
             <div>
               <div style="font-size:0.84rem; font-weight:800; color:#fde047;">💻 4. Install Borderless Desktop / Mobile App</div>
-              <div style="font-size:0.73rem; color:#94a3b8;">Configured with <code>window-controls-overlay</code> & Capacitor Android <code>BubbleMetadata</code>.</div>
+              <div style="font-size:0.73rem; color:#94a3b8;">Installable PWA with <code>window-controls-overlay</code>. Native Android/iOS shells are experimental and not packaged; see <code>docs/native-status.md</code>.</div>
             </div>
             <button class="tutorial-btn-secondary" id="hubBtnInstallPwa">${installPromptRef.value ? 'INSTALL NOW' : 'HOW TO INSTALL'}</button>
           </div>

@@ -16,8 +16,10 @@ npm run smoke    # headless Chrome startup smoke test (uses dist/)
 npm run preview  # preview the production build
 ```
 
-Node.js 20+ is required. The app has no backend; saves live in `localStorage`
+Node.js **22+** is required. The app has no backend; saves live in `localStorage`
 and can be exported/imported as `.aether` files from **SYSTEM → Export/Restore**.
+Hosting instructions for root, subpath, GitHub Pages, Netlify, Vercel and Docker
+are in [`docs/deployment.md`](docs/deployment.md).
 
 ## Game loop
 
@@ -55,7 +57,7 @@ and can be exported/imported as `.aether` files from **SYSTEM → Export/Restore
 | `src/ui/toast.js` | Visual toast + isolated screen-reader live region |
 | `src/ui/habitat_rails.js` | Desktop telemetry rail + persistent sanctuary log |
 | `src/ui/hub_config.js` | Data-driven CARE / TRAIN / EXPLORE hub cards |
-| `src/ui/widget_hub.js` | Desktop widget / Android bubble launcher modal |
+| `src/ui/widget_hub.js` | Desktop widget / companion bubble launcher modal |
 | `src/ui/status_view.js` | Status, vitals, bounty and lineage dashboard markup |
 | `src/ui/evolution_view.js` | Evolution-tree branch/recipe markup |
 | `src/ui/codex_view.js` | Codex species-detail markup |
@@ -80,6 +82,8 @@ node --test tests/*.test.js
 node scripts/smoke.mjs      # headless Chrome startup + a11y contract
 node scripts/e2e.mjs        # dependency-free CDP interaction suite
 node scripts/pwa-check.mjs  # manifest, cache, offline boot and 503 fallback
+npm run pwa:check:subpath   # same checks under /aetheria-test/
+npm run verify:deploy       # root + subpath checks, then restore a root dist/
 node scripts/soak.mjs       # browser heap + heartbeat + branch-growth soak
 node scripts/visual.mjs     # 4-scene visual regression against committed baselines
 # npm run verify runs the full gate
@@ -92,6 +96,7 @@ node scripts/visual.mjs     # 4-scene visual regression against committed baseli
 - `npm run smoke` — startup and accessibility-contract smoke test.
 - `npm run e2e` — 7 interaction tests: boot, tutorial, hatch, evolution tree, widget feed, 390px geometry and AX-tree names.
 - `npm run pwa:check` — 14 checks: manifest, precache, network-first, offline boot, 503 fallback.
+- `npm run pwa:check:subpath` — the same 14 checks against a `/aetheria-test/` build, including scoped worker and subpath manifest URLs.
 - `npm run soak` — 25s browser soak; heap budget 12 MiB, branch growth and heartbeat checks.
 - `npm run visual` — 4-scene HUD/DOM visual regression against committed baselines.
 - `npm run canvas:visual` — 3-scene deterministic canvas regression (virtual-time frozen).
@@ -99,7 +104,7 @@ node scripts/visual.mjs     # 4-scene visual regression against committed baseli
 - `npm run save:cycle` — browser save/reload, export/import and hostile-record round-trip.
 - `npm run verify` — all of the above in sequence.
 
-Phase 3 evidence lives in `docs/phase3-performance-report.md`, `docs/phase3-visual-report.md`, and `docs/phase3-icon-report.md`. Phase 4 evidence lives in `docs/phase4-device-matrix.md`, `docs/phase4-save-report.md`, and `docs/phase4-canvas-visual-report.md`. Phase 5 dungeon/release notes live in `docs/phase5-dungeon-release.md`; the consumable-food objective is in `docs/phase6-food-economy.md`, and the retreat/loot-ledger objective is in `docs/phase6-retreat-ledger.md`.
+Phase 3 evidence lives in `docs/phase3-performance-report.md`, `docs/phase3-visual-report.md`, and `docs/phase3-icon-report.md`. Phase 4 evidence lives in `docs/phase4-device-matrix.md`, `docs/phase4-save-report.md`, and `docs/phase4-canvas-visual-report.md`. Phase 5 dungeon/release notes live in `docs/phase5-dungeon-release.md`; the consumable-food objective is in `docs/phase6-food-economy.md`, the retreat/loot-ledger objective is in `docs/phase6-retreat-ledger.md`, and the deployment/base-path objective is in `docs/phase6-deployment.md`.
 
 ## P2P safety
 
@@ -117,9 +122,30 @@ canvas minigames and battles, digit-key puzzle parity, and reduced-motion gating
 for confetti, shake and walk bob. The full audit and remaining manual checks are
 in `docs/phase2-accessibility-audit.md`.
 
+## Deployment
+
+The app builds to static files and supports both root and subpath hosting:
+
+```bash
+npm run build                       # root
+BASE_PATH=/agy-digipet/ npm run build  # GitHub Pages project site
+```
+
+`public/_headers` and `vercel.json` provide CSP and security headers for Netlify
+and Vercel. `deploy/nginx.conf` and `deploy/Dockerfile` cover container hosting.
+GitHub Pages deploys through `.github/workflows/pages.yml`. Full instructions,
+cache policy and hosting caveats are in [`docs/deployment.md`](docs/deployment.md).
+
+The supported mobile/desktop install path is the **installable PWA**. A Capacitor
+Android shell is not packaged; the status and the exact remaining wiring are in
+[`docs/native-status.md`](docs/native-status.md).
+
 ## CI
 
-`.github/workflows/ci.yml` runs lint, unit tests, build, startup smoke, E2E and PWA/offline checks on Node 22 for every push and pull request.
+`.github/workflows/ci.yml` runs lint, unit tests, build, startup smoke, E2E and
+root plus subpath PWA/offline checks on Node 22 for every push and pull request.
+`.github/workflows/pages.yml` builds with the correct Pages base path and deploys
+the artifact.
 
 ## Browser support
 
