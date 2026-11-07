@@ -1,9 +1,16 @@
-# Android bubble helper (experimental)
+# Android bubble helper
 
-`AetheriaBubbleHelper.kt` is an unconnected reference implementation for an
-Android 11+ conversation bubble. It is **not packaged** into any app module and
-this repository does not contain a generated Android project.
+The shipped Android bubble is now a real Capacitor plugin:
 
-See [`../docs/native-status.md`](../docs/native-status.md) for the exact steps
-required to turn this into a buildable Capacitor plugin. The supported mobile
-install path today is the installable PWA.
+`../android/app/src/main/java/com/aetheria/vpet/AetheriaBubblePlugin.java`
+
+It is registered by `MainActivity` and called from the web app through
+`src/native_bridge.js`. The Android project is a complete Capacitor 8 shell and
+is built by `.github/workflows/android.yml`.
+
+`AetheriaBubbleHelper.kt` is kept as the original Kotlin reference for the
+Android 11+ conversation-bubble flow. It is not compiled into the app; the Java
+plugin is the implementation to maintain.
+
+See [`../docs/native-status.md`](../docs/native-status.md) for build and
+verification details.

@@ -17,9 +17,8 @@
       "backgroundColor": "#07090e"
     },
     "LocalNotifications": {
-      "smallIcon": "ic_stat_aetheria_digivice",
-      "iconColor": "#00f2fe",
-      "sound": "digivice_beep.wav"
+      "smallIcon": "ic_stat_aetheria",
+      "iconColor": "#00f2fe"
     },
     "AetheriaBubble": {
       "enabled": true,

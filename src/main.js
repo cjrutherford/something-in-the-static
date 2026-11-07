@@ -123,6 +123,9 @@ app.innerHTML = `
             <button class="action-pill-btn tools-wide" id="btnMotionPermission" title="Request device-motion access (required by iOS)">📱 ENABLE MOTION</button>
             <button class="action-pill-btn tools-wide" id="btnNotificationPermission" title="Request notification permission for evolution and care alerts">🔔 ENABLE ALERTS</button>
             <div class="tools-status" id="permissionStatus">MOTION: PROMPT · ALERTS: DEFAULT</div>
+            <div class="tools-panel-title">NATIVE APP</div>
+            <button class="action-pill-btn tools-wide" id="btnNativeBubble" title="Pin the Android companion bubble">📌 PIN NATIVE BUBBLE</button>
+            <div class="tools-status" id="nativeStatus">NATIVE: WEB / PWA</div>
           </div>
         </div>
         <span class="save-status-pill" id="saveStatus" role="status" aria-live="polite" title="Save status">💾 READY</span>
@@ -1611,6 +1614,7 @@ document.getElementById('btnWidgetHub')?.addEventListener('click', () => {
 // Runtime HUD controller: tools menu, save status, permission prompts, banners.
 runtimeStatus = createRuntimeStatusUI({
   getExpedition: () => expedition,
+  getPet: () => pet,
   isRunPaused: () => screenMode === 'room' || isDomDrawerMode(screenMode),
   setScreenMode,
   telemetry,

@@ -1,59 +1,66 @@
-# Native packaging status
+# Native Packaging Status
 
-## What ships today
+## Supported today
 
-Aetheria ships as an **installable PWA**. That is the supported mobile and
-desktop install path:
+- **Web/PWA**: root and subpath hosting, installable, offline boot.
+- **Android debug shell**: a real Capacitor 8 project in `android/` with a
+  buildable debug APK and a native companion-bubble plugin.
+- **iOS**: not packaged yet.
 
-- Android: Chrome → Install app; the companion bubble mode and notifications
-  work inside the PWA.
-- iOS: Safari → Share → Add to Home Screen. Use **TOOLS → ENABLE MOTION** and
-  **ENABLE ALERTS** to trigger the user-gesture permission prompts; without that
-  gesture iOS will not grant device motion.
-- Desktop: Chrome/Edge install, offline boot, window-controls overlay, and
-  Document Picture-in-Picture where the browser supports it.
+## Android
 
-## What is experimental
+The Android project is generated and committed:
 
-Two files describe a possible Capacitor Android shell:
+```bash
+npm run build
+npx cap sync android
+cd android
+./gradlew assembleDebug
+```
 
-- `capacitor.config.json`
-- `android-bubble/AetheriaBubbleHelper.kt`
+The debug APK is written to
+`android/app/build/outputs/apk/debug/app-debug.apk`.
 
-They are **not a buildable native project**. This repository does not contain an
-`android/` or `ios/` directory, does not depend on `@capacitor/core`,
-`@capacitor/cli`, or `@capacitor/android`, and does not build or test a native
-artifact in CI.
+`.github/workflows/android.yml` runs the same build on Node 22 with Java 21 and
+the Android SDK, then uploads the APK artifact.
 
-The Kotlin helper is an unconnected reference implementation. Nothing copies it
-into an Android module, registers it as a Capacitor plugin, or requests the
-`SYSTEM_ALERT_WINDOW` permission.
+### Native companion bubble
 
-## What would make it real
+`AetheriaBubblePlugin.java` is registered by `MainActivity` and exposes:
 
-To produce an Android shell you would need to:
+- `isSupported` — Android 11+ check,
+- `show` — creates the conversation channel, shortcut, BubbleMetadata and
+  MessagingStyle notification,
+- `hide` — cancels the notification.
 
-1. Install the Capacitor toolchain:
-   ```bash
-   npm install @capacitor/core @capacitor/cli @capacitor/android
-   ```
-2. Generate and sync the project:
-   ```bash
-   npx cap add android
-   BASE_PATH=/ npx cap sync android
-   ```
-3. Add the bubble plugin:
-   - copy `android-bubble/AetheriaBubbleHelper.kt` into the app module,
-   - register it with `registerPlugin(AetheriaBubble.class)`,
-   - add the manifest permissions and notification-channel metadata,
-   - forward `/?mode=bubble` intents into the WebView.
-4. Provide native icons, splash assets, signing configuration, and a device/CI
-   test path.
+The web app detects the native shell through `src/native_bridge.js` and exposes
+**TOOLS → PIN NATIVE BUBBLE** with `NATIVE: ANDROID APP` status. Notification
+permission is requested through Capacitor LocalNotifications.
 
-Until those steps are done, the native claim is **experimental**, not delivered.
+The previous `android-bubble/AetheriaBubbleHelper.kt` is kept as a reference
+implementation; the shipped plugin is the Java Capacitor plugin in
+`android/app/src/main/java/com/aetheria/vpet/`.
 
-## Why this is documented rather than removed
+### Verified
 
-The web app and the PWA bubble mode are real. The helper and Capacitor config
-record an intended Android integration so it can be finished deliberately. The
-project does not describe it as a shipped native app.
+- Debug APK built with Gradle 8.14.3 and Java 21.
+- Installed on an Android 36 emulator; `MainActivity` resumed.
+- Full HUD rendered in the WebView.
+- Native bubble plugin call returned `{"shown":true,"api":36}` and posted the
+  notification.
+- Tools panel reported `NATIVE: ANDROID APP`, `ALERTS: ON`,
+  `ALERTS: NATIVE GRANTED`.
+
+## Not delivered
+
+- Release signing, Play Store AAB, store listing and privacy policy.
+- iOS project and App Store packaging.
+- Physical Android/iOS device-lab sign-off.
+- Native notification scheduling for every care/evolution event. The existing
+  web notification path and the native bubble are wired; a full native
+  notification scheduler is the next step.
+
+## Honest claim
+
+Aetheria is a **web/PWA release candidate with a buildable Android debug shell**.
+It is not a store-ready native app yet.

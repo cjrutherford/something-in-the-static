@@ -1,3 +1,4 @@
+import { isNativeApp, nativePlatform, showNativeCompanionBubble, requestNativeNotificationPermission, checkNativeNotificationPermission } from '../native_bridge.js';
 import './runtime_status.css';
 
 // Runtime HUD: tools menu, save status, permission prompts and persistent
@@ -5,6 +6,7 @@ import './runtime_status.css';
 // rather than a second rendering layer.
 export function createRuntimeStatusUI({
   getExpedition,
+  getPet,
   isRunPaused,
   setScreenMode,
   telemetry,
@@ -14,6 +16,7 @@ export function createRuntimeStatusUI({
   const toolsMenu = document.getElementById('toolsMenu');
   const toolsToggle = document.getElementById('btnToolsMenu');
   const toolsPanel = document.getElementById('toolsMenuPanel');
+  let nativeAlertStatus = 'prompt';
 
   function setToolsMenuOpen(open) {
     if (!toolsPanel || !toolsToggle) return;
@@ -22,14 +25,19 @@ export function createRuntimeStatusUI({
     toolsMenu?.classList.toggle('open', open);
     if (open) {
       updatePermissionStatus();
+      updateNativeStatus();
+      refreshNativeAlertStatus();
       updateSaveStatusPill(getSaveCoordinatorState());
     }
   }
 
   function updatePermissionStatus() {
     const expedition = getExpedition();
+    const native = isNativeApp();
     const motion = expedition?.motionStatus || 'prompt';
-    const alerts = typeof Notification === 'undefined' ? 'unsupported' : Notification.permission;
+    const alerts = native
+      ? nativeAlertStatus
+      : (typeof Notification === 'undefined' ? 'unsupported' : Notification.permission);
     const motionBtn = document.getElementById('btnMotionPermission');
     const alertsBtn = document.getElementById('btnNotificationPermission');
     const status = document.getElementById('permissionStatus');
@@ -52,7 +60,25 @@ export function createRuntimeStatusUI({
             ? '🔔 ALERTS: N/A'
             : '🔔 ENABLE ALERTS';
     }
-    if (status) status.textContent = `MOTION: ${motion.toUpperCase()} · ALERTS: ${alerts.toUpperCase()}`;
+    if (status) {
+      status.textContent = `MOTION: ${motion.toUpperCase()} · ALERTS: ${native ? `NATIVE ${alerts.toUpperCase()}` : alerts.toUpperCase()}`;
+    }
+  }
+
+  async function refreshNativeAlertStatus() {
+    const result = await checkNativeNotificationPermission();
+    if (!result) return;
+    nativeAlertStatus = result;
+    updatePermissionStatus();
+  }
+
+  function updateNativeStatus() {
+    const el = document.getElementById('nativeStatus');
+    if (!el) return;
+    const platform = nativePlatform();
+    el.textContent = platform === 'web'
+      ? 'NATIVE: WEB / PWA'
+      : `NATIVE: ${String(platform).toUpperCase()} APP`;
   }
 
   function updateSaveStatusPill(state = {}) {
@@ -186,8 +212,26 @@ export function createRuntimeStatusUI({
     else showToast('📱 Motion permission was not granted.');
   });
 
+  document.getElementById('btnNativeBubble')?.addEventListener('click', async () => {
+    const pet = getPet();
+    const result = await showNativeCompanionBubble({
+      name: pet?.name || 'Aetheria',
+      status: `${pet?.species?.name || 'Companion'} · Satiety ${Math.round(pet?.satiety || 0)}%`,
+      autoExpand: true
+    });
+    if (!result.supported) {
+      showToast('📱 The native bubble is available in the packaged Android app.');
+    } else if (result.error) {
+      showToast(`📱 Native bubble unavailable: ${result.error}`);
+    } else {
+      showToast('📌 Native Android bubble pinned. Tap it to open Companion mode.');
+    }
+  });
+
   document.getElementById('btnNotificationPermission')?.addEventListener('click', async () => {
-    const result = await telemetry.requestNotificationPermission();
+    const nativeResult = await requestNativeNotificationPermission();
+    if (nativeResult) nativeAlertStatus = nativeResult;
+    const result = nativeResult || await telemetry.requestNotificationPermission();
     updatePermissionStatus();
     if (result === 'granted') showToast('🔔 Care and evolution alerts enabled.');
     else if (result === 'denied') showToast('🔔 Alerts blocked. Enable notifications in browser settings.');
@@ -208,6 +252,8 @@ export function createRuntimeStatusUI({
   const initialSave = getSaveCoordinatorState();
   if (initialSave.revision > 0) updateSaveStatusPill({ ok: true });
   updatePermissionStatus();
+  updateNativeStatus();
+  refreshNativeAlertStatus();
 
   return {
     setToolsMenuOpen,

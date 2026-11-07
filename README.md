@@ -119,8 +119,9 @@ node scripts/visual.mjs     # 4-scene visual regression against committed baseli
 - `npm run device:matrix` — 9-viewport / 89-check mobile, touch, forced-colors, reduced-motion and installability matrix.
 - `npm run save:cycle` — browser save/reload, export/import and hostile-record round-trip.
 - `npm run verify` — all of the above in sequence.
+- `npm run audit:release` — version, Capacitor, Android plugin, CSP, manifest and APK artifact audit (run after the Android build).
 
-Phase 3 evidence lives in `docs/phase3-performance-report.md`, `docs/phase3-visual-report.md`, and `docs/phase3-icon-report.md`. Phase 4 evidence lives in `docs/phase4-device-matrix.md`, `docs/phase4-save-report.md`, and `docs/phase4-canvas-visual-report.md`. Phase 5 dungeon/release notes live in `docs/phase5-dungeon-release.md`; the consumable-food objective is in `docs/phase6-food-economy.md`, the retreat/loot-ledger objective is in `docs/phase6-retreat-ledger.md`, the deployment/base-path objective is in `docs/phase6-deployment.md`, the UX/portability objective is in `docs/phase6-ux-portability.md`, the dungeon-verb/retention objective is in `docs/phase6-content-retention.md`, the combat/training objective is in `docs/phase6-combat-training.md` (including the hex/burn/brace and Combo Drill follow-up), and the final milestone/mastery/enrage slices are in `docs/phase6-final-gaps.md`.
+Phase 3 evidence lives in `docs/phase3-performance-report.md`, `docs/phase3-visual-report.md`, and `docs/phase3-icon-report.md`. Phase 4 evidence lives in `docs/phase4-device-matrix.md`, `docs/phase4-save-report.md`, and `docs/phase4-canvas-visual-report.md`. Phase 5 dungeon/release notes live in `docs/phase5-dungeon-release.md`; the consumable-food objective is in `docs/phase6-food-economy.md`, the retreat/loot-ledger objective is in `docs/phase6-retreat-ledger.md`, the deployment/base-path objective is in `docs/phase6-deployment.md`, the UX/portability objective is in `docs/phase6-ux-portability.md`, the dungeon-verb/retention objective is in `docs/phase6-content-retention.md`, the combat/training objective is in `docs/phase6-combat-training.md` (including the hex/burn/brace and Combo Drill follow-up), the final milestone/mastery/enrage slices are in `docs/phase6-final-gaps.md`, and the release audit is in `docs/release-audit.md`.
 
 ## P2P safety
 
@@ -152,9 +153,10 @@ and Vercel. `deploy/nginx.conf` and `deploy/Dockerfile` cover container hosting.
 GitHub Pages deploys through `.github/workflows/pages.yml`. Full instructions,
 cache policy and hosting caveats are in [`docs/deployment.md`](docs/deployment.md).
 
-The supported mobile/desktop install path is the **installable PWA**. A Capacitor
-Android shell is not packaged; the status and the exact remaining wiring are in
-[`docs/native-status.md`](docs/native-status.md).
+The supported web install path is the **installable PWA**. A real Capacitor 8
+Android debug shell now ships in `android/`, including the native companion
+bubble plugin and an Android CI build. iOS and store-signed artifacts are not
+packaged yet; see [`docs/native-status.md`](docs/native-status.md).
 
 ## CI
 

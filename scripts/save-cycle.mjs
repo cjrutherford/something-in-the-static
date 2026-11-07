@@ -520,6 +520,7 @@ function makeFixture() {
     birthTimestamp: now - (3 * DAY),
     lastSimTimestamp: now,
     stageStartedTimestamp: now - (2 * DAY),
+    stageMilestones: { stageStartedAt: now - (2 * DAY), claimed: [25, 50, 75, 100] },
     careAccelerationMs: 0,
     satietyAccumMs: 0,
     energyAccumMs: 0,
