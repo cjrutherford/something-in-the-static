@@ -485,17 +485,33 @@ export class LCDRenderer {
         ctx.fillText(ent.icon, entX + entSize / 2, entY + entSize * 0.72);
       }
 
+      const isElite = Boolean(ent.isElite);
       const locked = ent.type === 'boss' && !map.sigilFound;
-      const badgeText = locked ? '🔒 SEALED — SIGIL REQUIRED' : 'TAP TO ENGAGE';
-      const badgeW = locked ? Math.min(arenaW * 0.7, 230) : Math.min(arenaW * 0.58, 170);
+      const badgeText = locked
+        ? '🔒 SEALED — SIGIL REQUIRED'
+        : isElite
+          ? '💀 ELITE — TAP TO ENGAGE'
+          : 'TAP TO ENGAGE';
+      const badgeW = locked || isElite ? Math.min(arenaW * 0.7, 230) : Math.min(arenaW * 0.58, 170);
       const badgeX = entX + entSize / 2 - badgeW / 2;
       const badgeY = entY - 30;
-      ctx.fillStyle = locked ? 'rgba(127, 29, 29, 0.92)' : 'rgba(15, 23, 42, 0.92)';
+
+      if (isElite) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(251, 113, 133, 0.72)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(entX + entSize / 2, entY + entSize / 2, entSize * 0.62, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      ctx.fillStyle = locked ? 'rgba(127, 29, 29, 0.92)' : isElite ? 'rgba(76, 5, 25, 0.94)' : 'rgba(15, 23, 42, 0.92)';
       ctx.fillRect(badgeX, badgeY, badgeW, 22);
-      ctx.strokeStyle = locked ? '#f87171' : '#fde047';
+      ctx.strokeStyle = locked ? '#f87171' : isElite ? '#fb7185' : '#fde047';
       ctx.lineWidth = 1;
       ctx.strokeRect(badgeX, badgeY, badgeW, 22);
-      ctx.fillStyle = locked ? '#fecdd3' : '#fde047';
+      ctx.fillStyle = locked || isElite ? '#fecdd3' : '#fde047';
       ctx.font = 'bold 9px Courier New, monospace';
       ctx.textAlign = 'center';
       ctx.fillText(badgeText, badgeX + badgeW / 2, badgeY + 15);

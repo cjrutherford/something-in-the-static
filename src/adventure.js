@@ -2,6 +2,7 @@ import { DungeonMap } from './dungeon_generator.js';
 import { sound } from './sound.js';
 import { autoSave } from './storage.js';
 import { ALL_SPECIES } from './creatures.js';
+import { MotionTracker } from './motion.js';
 
 // One inventory key per ledger kind. `relics` is ledger-only because relics are
 // forged, not stacked. Keeping this in one place stops the run summary and the
@@ -99,11 +100,8 @@ export class ExpeditionEngine {
     this.activeEncounter = null;
     this.timingMinigame = null; // { progress: 0, speed: 0.05, targetMin: 0.4, targetMax: 0.6 }
     
-    // Hardware accelerometer tracking
-    this.accelerometerActive = false;
-    this.motionPermission = 'prompt';
-    this.lastAccelMagnitude = 9.8;
-    this.lastStepTimestamp = 0;
+    // Hardware accelerometer tracking (permission-gated on iOS).
+    this.motion = new MotionTracker({ onStep: () => this.registerHardwareStep() });
   }
 
   // The single loot ledger. Every run reward and every loss goes through here,
@@ -310,8 +308,12 @@ export class ExpeditionEngine {
       this.startTimingMinigame('fountain');
       return { type: 'timing_minigame', node: fakeNode, text: '⛲ CELESTIAL DEW: Catch the restorative drops!' };
     }
+    if (ent.type === 'trap') {
+      this.startInteractivePuzzle('trap');
+      return { type: 'puzzle_minigame', node: fakeNode, text: '⚠️ RUNE TRAP: Cut the safe release wire!' };
+    }
     if (ent.type === 'battle') {
-      return this.resolveBattleNode(false);
+      return this.resolveBattleNode(false, Boolean(ent.isElite));
     }
     return null;
   }
@@ -605,6 +607,17 @@ export class ExpeditionEngine {
         prompt: 'Choose Rift Wave Phase: [ALPHA 432Hz] or [OMEGA 528Hz]',
         options: ['[1] 🌌 ALPHA FLUX', '[2] ⚡ OMEGA SURGE']
       };
+    } else if (type === 'trap') {
+      const wires = ['✂️ CUT RED WIRE', '✂️ CUT BLUE WIRE', '✂️ CUT GREEN WIRE'];
+      const target = wires[Math.floor(Math.random() * wires.length)];
+      this.activePuzzle = {
+        type: 'trap',
+        title: '⚠️ RUNE PRESSURE PLATE',
+        prompt: `One release wire is stable. Cut: ${target}`,
+        target,
+        options: [...wires].sort(() => 0.5 - Math.random()),
+        rewardMsg: 'Trap disarmed!'
+      };
     }
   }
 
@@ -677,6 +690,31 @@ export class ExpeditionEngine {
           { name: 'Happiness', count: '-10', icon: '💔' }
         ], false);
         this.finishRoom('🌀 Rift vanished in faint ether.');
+      }
+    } else if (p.type === 'trap') {
+      const chosen = p.options[choiceIdx];
+      const isSuccess = chosen === p.target;
+      if (isSuccess) {
+        this.addLoot('shards', 2);
+        this.addLoot('runes', 1);
+        this.pet.addBondXp(20);
+        this.showRewardCard('⚠️ TRAP DISARMED!', 'The pressure plate clicked safely and released a hidden cache.', [
+          { name: 'Elemental Shards', count: 2, icon: '💎' },
+          { name: 'Ancient Runes', count: 1, icon: '📜' },
+          { name: 'Bond XP', count: '+20 XP', icon: '💖' }
+        ], true);
+        this.finishRoom('⚠️ Rune trap disarmed: recovered 2x Shards & 1x Rune!');
+      } else {
+        const currentHp = Number.isFinite(this.pet.hp) ? this.pet.hp : 100;
+        this.pet.hp = Math.max(1, currentHp - 12);
+        this.pet.happiness = Math.max(0, (this.pet.happiness || 0) - 6);
+        this.torch = Math.max(0, (this.torch || 0) - 2);
+        this.showRewardCard('⚠️ TRAP SPRUNG!', 'A rune bolt scorched the companion and dimmed the lantern.', [
+          { name: 'HP', count: -12, icon: '💔' },
+          { name: 'Happiness', count: -6, icon: '💔' },
+          { name: 'Lantern', count: -2, icon: '🕯️' }
+        ], false);
+        this.finishRoom('⚠️ The trap sprung: -12 HP and -2 lantern fuel.');
       }
     }
   }
@@ -862,28 +900,34 @@ export class ExpeditionEngine {
     return this.finishRoom('🎁 RELIC CACHE: Recovered 4x Shards & 1x Rune!');
   }
 
-  resolveBattleNode(isBoss = false) {
+  resolveBattleNode(isBoss = false, isElite = false) {
     const zone = this.currentZone;
+    const roomEntity = this.dungeonMap?.getCurrentRoom()?.entity;
     let rivalId = 'pyrodrake';
 
     if (isBoss) {
       rivalId = zone.bossId || 'ignisrex';
+    } else if (roomEntity?.speciesKey) {
+      rivalId = roomEntity.speciesKey;
     } else {
       const pool = zone.wildEncounters || ['puffil'];
       rivalId = pool[Math.floor(Math.random() * pool.length)];
     }
 
     const sp = ALL_SPECIES[rivalId] || ALL_SPECIES.pyrodrake;
+    const hpMultiplier = isBoss ? 1.25 : isElite ? 1.18 : 1;
+    const atkMultiplier = isBoss ? 1.15 : isElite ? 1.12 : 1;
     this.activeEncounter = {
       isBoss,
+      isElite,
       speciesKey: sp.id,
-      speciesName: isBoss ? `👑 ${sp.name} [BOSS]` : sp.name,
+      speciesName: isBoss ? `👑 ${sp.name} [BOSS]` : isElite ? `💀 ${sp.name} [ELITE]` : sp.name,
       element: sp.element,
       secondaryElement: sp.secondaryElement || null,
       ability: sp.ability || 'Wild Fury',
-      hp: isBoss ? Math.floor(sp.maxHp * 1.25) : sp.maxHp,
-      maxHp: isBoss ? Math.floor(sp.maxHp * 1.25) : sp.maxHp,
-      atk: isBoss ? Math.floor(sp.atk * 1.15) : sp.atk,
+      hp: Math.floor(sp.maxHp * hpMultiplier),
+      maxHp: Math.floor(sp.maxHp * hpMultiplier),
+      atk: Math.floor(sp.atk * atkMultiplier),
       def: sp.def,
       spd: sp.spd,
       specialMove: sp.specialMove || 'Primal Surge'
@@ -895,7 +939,9 @@ export class ExpeditionEngine {
       encounter: this.activeEncounter,
       text: isBoss
         ? `👑 APEX GUARDIAN ${this.activeEncounter.speciesName} BLOCKS EXTRACTION!`
-        : `🐾 WILD ${this.activeEncounter.speciesName} APPEARED!`
+        : isElite
+          ? `💀 ELITE ${this.activeEncounter.speciesName} GUARDS A RICH CACHE!`
+          : `🐾 WILD ${this.activeEncounter.speciesName} APPEARED!`
     };
     this.onEvent(result);
     return result;
@@ -906,9 +952,10 @@ export class ExpeditionEngine {
     const rival = this.activeEncounter;
     this.activeEncounter = null;
 
-    if (rival.isBoss) {
+    if (rival.isBoss || rival.isElite) {
       sound.cancel();
-      const result = { type: 'boss_immune', text: '👑 The Zone Guardian cannot be pacified! You must duel!' };
+      const label = rival.isBoss ? 'Zone Guardian' : 'Elite Beast';
+      const result = { type: 'boss_immune', text: `👑 The ${label} cannot be pacified! You must duel!` };
       this.onEvent(result);
       return result;
     }
@@ -943,72 +990,19 @@ export class ExpeditionEngine {
 
   // HARDWARE ACCELEROMETER MOTION INTEGRATION
   initAccelerometer() {
-    if (this.accelerometerActive) return;
-    if (typeof window === 'undefined' || !('DeviceMotionEvent' in window)) return;
-
-    // iOS 13+ gates DeviceMotionEvent behind a user-gesture permission prompt.
-    // Do not attach a listener that can never fire until the player asks.
-    if (typeof window.DeviceMotionEvent.requestPermission === 'function' && this.motionPermission !== 'granted') {
-      return;
-    }
-
-    try {
-      window.addEventListener('devicemotion', (e) => this.handleDeviceMotion(e), true);
-      this.accelerometerActive = true;
-      this.motionPermission = 'granted';
-    } catch (err) {
-      console.warn('[Accelerometer] DeviceMotion listener failed:', err);
-    }
+    return this.motion.init();
   }
 
-  async requestMotionPermission() {
-    if (typeof window === 'undefined' || !('DeviceMotionEvent' in window)) {
-      this.motionPermission = 'unsupported';
-      return 'unsupported';
-    }
-
-    const DeviceMotion = window.DeviceMotionEvent;
-    if (typeof DeviceMotion.requestPermission !== 'function') {
-      this.motionPermission = 'granted';
-      this.initAccelerometer();
-      return 'granted';
-    }
-
-    try {
-      const result = await DeviceMotion.requestPermission();
-      this.motionPermission = result;
-      if (result === 'granted') this.initAccelerometer();
-      return result;
-    } catch {
-      this.motionPermission = 'denied';
-      return 'denied';
-    }
+  requestMotionPermission() {
+    return this.motion.requestPermission();
   }
 
   get motionStatus() {
-    if (this.accelerometerActive) return 'granted';
-    if (this.motionPermission === 'unsupported') return 'unsupported';
-    if (this.motionPermission === 'denied') return 'denied';
-    return 'prompt';
+    return this.motion.status;
   }
 
   handleDeviceMotion(event) {
-    const acc = event.accelerationIncludingGravity || event.acceleration;
-    if (!acc) return;
-    const x = acc.x || 0;
-    const y = acc.y || 0;
-    const z = acc.z || 0;
-
-    const mag = Math.sqrt(x * x + y * y + z * z);
-    const delta = Math.abs(mag - this.lastAccelMagnitude);
-    this.lastAccelMagnitude = mag;
-
-    const now = Date.now();
-    // Peak threshold: typical human walking generates 10.5 - 13.5 m/s^2 spike with 350ms stride cadence
-    if (delta > 2.8 && now - this.lastStepTimestamp > 340) {
-      this.lastStepTimestamp = now;
-      this.registerHardwareStep();
-    }
+    return this.motion.handle(event);
   }
 
   registerHardwareStep() {

@@ -255,9 +255,17 @@ export function sanitizePetRecord(data) {
         }))
     : null;
 
+  const streak = data.careStreak && typeof data.careStreak === 'object' ? data.careStreak : {};
+  sanitized.careStreak = {
+    days: clampNumber(streak.days, 0, MAX_SAFE_STAT, 0),
+    best: clampNumber(streak.best, 0, MAX_SAFE_STAT, 0),
+    lastDay: sanitizeText(streak.lastDay, '', 10) || null
+  };
+
   // Runtime-only fields are never part of the persisted save shape.
   delete sanitized.lastEvolutionCeremony;
   delete sanitized.lineageHistory;
+  delete sanitized.pendingStreakNotice;
 
   return sanitized;
 }
@@ -444,6 +452,7 @@ export function serializePet(pet) {
     itemsFound: pet.itemsFound || 0,
     currentZoneIndex: pet.currentZoneIndex || 0,
     inventory: pet.inventory || { meat: 6, energyBerries: 6, ancientRunes: 0, elementalShards: 0 },
+    careStreak: pet.careStreak || { days: 0, lastDay: null, best: 0 },
     eggCarrierSteps: pet.eggCarrierSteps || 0,
     eggWarmthTaps: pet.eggWarmthTaps || 0,
     nurseryGamesPlayed: pet.nurseryGamesPlayed || 0,

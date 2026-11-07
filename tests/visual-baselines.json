@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-11-07T00:16:08.690Z",
+  "generatedAt": "2026-11-07T01:20:04.056Z",
   "generatedWith": {
     "node": "v22.22.1",
     "chrome": "Chrome/156.0.8078.47",
@@ -184,11 +184,11 @@
         "mobile": false
       },
       "image": "desktop-care.png",
-      "imageSha256": "77f8d3f8c451a1a4484ca7266fa7cc4ae976d0467edaaab9030639ecc4b6abd5",
-      "imageBytes": 356523,
+      "imageSha256": "2f6aa301804020ff608321a65c84131e204427e9f01e5006cc2302e3721442c6",
+      "imageBytes": 357662,
       "maskedImage": "desktop-care.hud.png",
-      "maskedImageSha256": "dafc410458d0eeeeb8179a434b100bfe81aee631290e03f272c33572d58c7e56",
-      "maskedImageBytes": 199211,
+      "maskedImageSha256": "d968fa00deec0bd78e8e4ed1d3a9fb0a9e41dc71d6f01f8d2ec48b3db1f93697",
+      "maskedImageBytes": 200593,
       "canvasMasked": true,
       "layout": {
         ".hud-top-bar": {
@@ -220,9 +220,9 @@
           "left": 300,
           "top": 78,
           "right": 1140,
-          "bottom": 425.19,
+          "bottom": 426.19,
           "width": 840,
-          "height": 347.19
+          "height": 348.19
         },
         "#habitatTelemetryRail": {
           "display": "none",
@@ -289,7 +289,7 @@
           "x": 300,
           "y": 78,
           "width": 840,
-          "height": 348
+          "height": 349
         },
         {
           "selector": ".hud-bottom-controls",
@@ -302,8 +302,8 @@
       "fingerprint": {
         "size": 16,
         "encoding": "base64",
-        "data": "Fw4JDBEOPBgODA4QGhkcHgkJCBYdHh0bFxYWFxYICQkJCQgUFxcVFRUUFBQTCAkJCQkIHCgmHhYVGBcVEggJCQkJCBsuLB4eGRQgGhAICQkJCQgTFxcUFBgVFBgRCAkJCQkIFScmEywiFighDwgJCQkJCAwPDg0ODQwNDQsICQkJCQgHBgYGBgYGBgYHCAkJCQkJCAgICAgICAgICAkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkICAcHBwcHBwkJCQkJCQkJSDYbLSMgFxsJCQkJCQkJCRQTEhMSEyZCCQkJCQ==",
-        "meanLuma": 15.05
+        "data": "Fw4JDBEOPBgODA4QGhkcHgkJCBYdHh0cGBYWFxYICQkJCQgUFxcVFxUVFRUTCAkJCQkIHCgmHxYVGRcWEggJCQkJCBsvKx4fGRUiGhAICQkJCQgUGBgVFBkVFBkRCAkJCQkIFigmEy0jFikhDwgJCQkJCA0PDw0ODg0NDQsICQkJCQgHBgYGBgYGBgYHCAkJCQkJCAgICAgICAgICAkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkICAcHBwcHBwkJCQkJCQkJSDYbLSMgFxsJCQkJCQkJCRQTEhMSEyZCCQkJCQ==",
+        "meanLuma": 15.16
       }
     },
     {

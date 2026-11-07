@@ -15,6 +15,20 @@ export const MS_PER_DAY = 24 * MS_PER_HOUR;
 export const MS_PER_WEEK = 7 * MS_PER_DAY;
 export const MS_PER_MONTH = 30 * MS_PER_DAY;
 
+// Daily care streak milestones. Rewards are granted once when the streak first
+// reaches the day count; a missed day resets the streak to 1.
+export const CARE_STREAK_REWARDS = {
+  3: { meat: 2, berries: 2 },
+  7: { shards: 3, runes: 1 },
+  14: { shards: 6, runes: 2 },
+  30: { shards: 10, runes: 4, meat: 4, berries: 4 }
+};
+
+function localDayKey(now) {
+  const d = new Date(now);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
 // Bad Evolution / Failed Stage Mutant IDs
 export const BAD_MUTATION_IDS = [
   'slimesludge',
@@ -110,6 +124,8 @@ export class Pet {
 
       this.lastDailyReset = initialData.lastDailyReset || now;
       this.dailyQuests = initialData.dailyQuests || this.generateDailyQuests();
+      this.careStreak = initialData.careStreak || { days: 0, lastDay: null, best: 0 };
+      this.pendingStreakNotice = null;
       this.supplyDropPending = false;
       this.lastEvolutionCeremony = null;
 
@@ -192,6 +208,8 @@ export class Pet {
 
     this.lastDailyReset = now;
     this.dailyQuests = this.generateDailyQuests();
+    this.careStreak = { days: 0, lastDay: null, best: 0 };
+    this.pendingStreakNotice = null;
     this.supplyDropPending = false;
     this.lastEvolutionCeremony = null;
 
@@ -616,6 +634,46 @@ export class Pet {
     return ceremony;
   }
 
+  // Records one day of active care. The first care action of a new local day
+  // advances the streak; the same day is idempotent. Milestones grant supplies
+  // and shards so a daily habit has a visible payoff.
+  recordCareDay(now = Date.now()) {
+    if (!this.careStreak || typeof this.careStreak !== 'object') {
+      this.careStreak = { days: 0, lastDay: null, best: 0 };
+    }
+
+    const today = localDayKey(now);
+    if (this.careStreak.lastDay === today) return null;
+
+    const yesterday = localDayKey(now - MS_PER_DAY);
+    const days = this.careStreak.lastDay === yesterday
+      ? Math.max(1, (this.careStreak.days || 0) + 1)
+      : 1;
+
+    this.careStreak.days = days;
+    this.careStreak.lastDay = today;
+    this.careStreak.best = Math.max(this.careStreak.best || 0, days);
+
+    const reward = CARE_STREAK_REWARDS[days] || null;
+    if (reward) {
+      this.inventory = this.inventory || { meat: 0, energyBerries: 0, ancientRunes: 0, elementalShards: 0 };
+      if (reward.meat) this.inventory.meat = (this.inventory.meat || 0) + reward.meat;
+      if (reward.berries) this.inventory.energyBerries = (this.inventory.energyBerries || 0) + reward.berries;
+      if (reward.shards) this.inventory.elementalShards = (this.inventory.elementalShards || 0) + reward.shards;
+      if (reward.runes) this.inventory.ancientRunes = (this.inventory.ancientRunes || 0) + reward.runes;
+    }
+
+    const notice = { days, best: this.careStreak.best, reward };
+    this.pendingStreakNotice = notice;
+    return notice;
+  }
+
+  consumeStreakNotice() {
+    const notice = this.pendingStreakNotice || null;
+    this.pendingStreakNotice = null;
+    return notice;
+  }
+
   feedMeat() {
     if (this.isDead || this.species.stageLevel === 0 || this.isSleeping) return false;
     if (!this.inventory || (this.inventory.meat || 0) <= 0) return false;
@@ -632,6 +690,7 @@ export class Pet {
       this.updateQuestProgress('baby_feed', 1);
       this.updateQuestProgress('balanced_nutrition', 1);
       this.setQuestProgress('growth_weight', this.weight);
+      this.recordCareDay();
       sound.eat();
       autoSave(this);
       return true;
@@ -655,6 +714,7 @@ export class Pet {
       this.updateQuestProgress('baby_feed', 1);
       this.updateQuestProgress('balanced_nutrition', 1);
       this.setQuestProgress('growth_weight', this.weight);
+      this.recordCareDay();
       sound.eat();
       autoSave(this);
       return true;
@@ -692,6 +752,7 @@ export class Pet {
       this.atk += 1;
       this.applyCareAcceleration(10);
     }
+    this.recordCareDay();
     autoSave(this);
     return true;
   }
@@ -703,6 +764,7 @@ export class Pet {
       this.happiness = Math.min(this.maxHappiness, this.happiness + 15);
       this.addBondXp(15);
       this.updateQuestProgress('clean_crib', 1);
+      this.recordCareDay();
       autoSave(this);
       return true;
     }
@@ -716,6 +778,7 @@ export class Pet {
       this.hp = this.maxHp;
       sound.victory();
       this.addBondXp(25);
+      this.recordCareDay();
       autoSave(this);
       return true;
     }
@@ -726,6 +789,7 @@ export class Pet {
   toggleSleep() {
     this.isSleeping = !this.isSleeping;
     if (this.isSleeping) this.updateQuestProgress('baby_lullaby', 1);
+    this.recordCareDay();
     sound.select();
     autoSave(this);
     return this.isSleeping;
@@ -741,6 +805,7 @@ export class Pet {
       this.discipline = Math.min(100, this.discipline + 10);
       this.happiness = Math.max(0, this.happiness - 10);
     }
+    this.recordCareDay();
     autoSave(this);
   }
 
@@ -750,6 +815,7 @@ export class Pet {
     this.eggWarmthTaps = (this.eggWarmthTaps || 0) + 1;
     this.addBondXp(2);
     this.updateQuestProgress('warm_shell', 1);
+    this.recordCareDay();
     sound.click();
     autoSave(this);
     return true;
@@ -764,6 +830,7 @@ export class Pet {
     this.addBondXp(20);
     this.applyCareAcceleration(15); // +15m Baby growth acceleration
     this.updateQuestProgress('nursery_peek', 1);
+    this.recordCareDay();
     sound.victory();
     autoSave(this);
     return true;
@@ -777,6 +844,7 @@ export class Pet {
     this.addBondXp(25);
     this.applyCareAcceleration(15);
     this.updateQuestProgress('baby_lullaby', 1);
+    this.recordCareDay();
     sound.victory();
     autoSave(this);
     return true;

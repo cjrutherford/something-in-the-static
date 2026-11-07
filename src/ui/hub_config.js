@@ -8,7 +8,7 @@ export function getHubConfig(mode, ctx) {
     const berryCount = pet.inventory?.energyBerries || 0;
     return {
       title: '🍖 SANCTUARY CARE & HYGIENE HUB',
-      subtitle: `${pet.name} • Satiety: ${Math.round(pet.satiety)}% • Energy: ${Math.round(pet.energy)}% • Weight: ${pet.weight}g`,
+      subtitle: `${pet.name} • Satiety: ${Math.round(pet.satiety)}% • Energy: ${Math.round(pet.energy)}% • Weight: ${pet.weight}g • 🔥 ${pet.careStreak?.days || 0}d streak`,
       cards: [
         {
           icon: '🍖',

@@ -75,7 +75,7 @@ export function statusDashboardMarkup({
                 <div class="meter-bar-bg"><div class="meter-bar-fill" style="width:${Math.min(100, (pet.spi / 120) * 100)}%; background:#a855f7;"></div></div>
               </div>
               <div style="font-size:0.75rem; font-weight:700; color:#cbd5e1; margin-top:4px;">
-                💎 ${pet.inventory?.elementalShards || 0} Shards • 📜 ${pet.inventory?.ancientRunes || 0} Runes • 🏆 ${pet.battlesWon}W / ${pet.battlesLost}L
+                💎 ${pet.inventory?.elementalShards || 0} Shards • 📜 ${pet.inventory?.ancientRunes || 0} Runes • 🔥 ${pet.careStreak?.days || 0}d streak • 🏆 ${pet.battlesWon}W / ${pet.battlesLost}L
               </div>
             </div>
           </div>

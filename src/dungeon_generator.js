@@ -10,6 +10,8 @@ export const ROOM_TYPES = {
   CAMPFIRE: { id: 'campfire', name: 'Warm Campfire', icon: '⛺', color: '#f97316' },
   FOUNTAIN: { id: 'fountain', name: 'Celestial Spring', icon: '⛲', color: '#38bdf8' },
   MYSTERY: { id: 'mystery', name: 'Spacetime Rift', icon: '🌀', color: '#ec4899' },
+  TRAP: { id: 'trap', name: 'Trapped Hall', icon: '⚠️', color: '#f43f5e' },
+  ELITE: { id: 'elite', name: 'Elite Arena', icon: '💀', color: '#fb7185' },
   BEAST: { id: 'battle', name: 'Combat Arena', icon: '⚔️', color: '#ef4444' },
   BOSS: { id: 'boss', name: 'Guardian Lair', icon: '👑', color: '#fbbf24' }
 };
@@ -100,7 +102,7 @@ export class DungeonMap {
     this.bossRoomKey = this.getRoomKey(bossCoord.x, bossCoord.y);
     this.sigilRoomKey = this.getRoomKey(sigilCoord.x, sigilCoord.y);
 
-    const shuffledTypes = ['forage', 'mine', 'battle', 'chest', 'campfire', 'fountain', 'mystery']
+    const shuffledTypes = ['forage', 'mine', 'battle', 'chest', 'campfire', 'fountain', 'mystery', 'trap', 'elite']
       .sort(() => 0.5 - Math.random());
     let typeIdx = 0;
     const assigned = [];
@@ -153,6 +155,22 @@ export class DungeonMap {
         room.entity = { id: 'ent_fount', type: 'fountain', name: 'Celestial Spring', icon: '⛲' };
       } else if (roomType === 'mystery') {
         room.entity = { id: 'ent_rift', type: 'mystery', name: 'Spacetime Rift', icon: '🌀' };
+      } else if (roomType === 'trap') {
+        room.entity = { id: 'ent_trap', type: 'trap', name: 'Rune Pressure Plate', icon: '⚠️' };
+        room.name = 'Trapped Hall';
+      } else if (roomType === 'elite') {
+        const pool = this.zone.wildEncounters || ['pyrodrake'];
+        const rivalSpecies = pool[Math.floor(Math.random() * pool.length)];
+        room.entity = {
+          id: 'ent_elite',
+          type: 'battle',
+          speciesKey: rivalSpecies,
+          isElite: true,
+          isBoss: false,
+          name: 'Elite Beast',
+          icon: '💀'
+        };
+        room.name = 'Elite Arena';
       } else if (roomType === 'battle') {
         const pool = this.zone.wildEncounters || ['pyrodrake'];
         const rivalSpecies = pool[Math.floor(Math.random() * pool.length)];

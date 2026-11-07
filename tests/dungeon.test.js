@@ -9,6 +9,8 @@ function makePet() {
     currentZoneIndex: 0,
     energy: 100,
     happiness: 100,
+    hp: 100,
+    maxHp: 100,
     inventory: { meat: 6, energyBerries: 6, ancientRunes: 0, elementalShards: 0 },
     addBondXp() {},
     recordExpeditionSteps() {},
@@ -253,4 +255,88 @@ test('the dungeon compass points to the sigil and then the guardian', () => {
   const afterBoss = map.getObjectiveBearing();
   assert.equal(afterBoss.distance, 0);
   assert.equal(afterBoss.label, 'HERE');
+});
+
+
+function pickRegularRoom(map) {
+  return [...map.rooms.values()].find((room) => !room.isSpawn && !room.isBoss && !room.isSigil);
+}
+
+test('trap rooms present a disarm puzzle and award the safe release', () => {
+  const pet = makePet();
+  const engine = new ExpeditionEngine(pet);
+  engine.startDungeonRun();
+  const map = engine.dungeonMap;
+  const room = pickRegularRoom(map);
+  room.type = 'trap';
+  room.entity = { id: 'ent_trap_test', type: 'trap', name: 'Rune Pressure Plate', icon: '⚠️' };
+  room.isCleared = false;
+  map.playerX = room.x;
+  map.playerY = room.y;
+
+  const result = engine.interactCurrentRoom();
+  assert.equal(result.type, 'puzzle_minigame');
+  assert.equal(engine.activePuzzle.type, 'trap');
+
+  const correct = engine.activePuzzle.options.indexOf(engine.activePuzzle.target);
+  engine.solvePuzzleChoice(correct);
+
+  assert.equal(room.isCleared, true);
+  assert.equal(engine.lootCollected.shards, 2);
+  assert.equal(engine.lootCollected.runes, 1);
+  assert.equal(pet.inventory.elementalShards, 2);
+  assert.equal(pet.inventory.ancientRunes, 1);
+});
+
+test('a sprung trap costs HP, happiness and lantern fuel', () => {
+  const pet = makePet();
+  const engine = new ExpeditionEngine(pet);
+  engine.startDungeonRun();
+  const map = engine.dungeonMap;
+  const room = pickRegularRoom(map);
+  room.type = 'trap';
+  room.entity = { id: 'ent_trap_test', type: 'trap', name: 'Rune Pressure Plate', icon: '⚠️' };
+  room.isCleared = false;
+  map.playerX = room.x;
+  map.playerY = room.y;
+
+  engine.interactCurrentRoom();
+  const correct = engine.activePuzzle.options.indexOf(engine.activePuzzle.target);
+  engine.solvePuzzleChoice((correct + 1) % engine.activePuzzle.options.length);
+
+  assert.equal(pet.hp, 88);
+  assert.equal(pet.happiness, 94);
+  assert.equal(engine.torch, engine.maxTorch - 2);
+  assert.equal(room.isCleared, true);
+});
+
+test('elite rooms force a stronger duel and cannot be pacified', () => {
+  const pet = makePet();
+  const engine = new ExpeditionEngine(pet);
+  engine.startDungeonRun();
+  const map = engine.dungeonMap;
+  const room = pickRegularRoom(map);
+  room.type = 'elite';
+  room.entity = {
+    id: 'ent_elite_test',
+    type: 'battle',
+    isElite: true,
+    speciesKey: 'puffil',
+    name: 'Elite Beast',
+    icon: '💀'
+  };
+  room.isCleared = false;
+  map.playerX = room.x;
+  map.playerY = room.y;
+
+  const result = engine.interactCurrentRoom();
+  assert.equal(result.type, 'wild_choice');
+  assert.equal(engine.activeEncounter.isElite, true);
+  assert.match(engine.activeEncounter.speciesName, /ELITE/);
+
+  const pacify = engine.befriendEncounter();
+  assert.equal(pacify.type, 'boss_immune');
+
+  engine.completeBattle('p1');
+  assert.equal(room.isCleared, true);
 });

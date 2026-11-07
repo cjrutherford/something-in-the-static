@@ -904,6 +904,18 @@ function releaseCurrentPet() {
 }
 
 function updateStageActivityUI() {
+  const streakNotice = pet.consumeStreakNotice?.();
+  if (streakNotice) {
+    const reward = streakNotice.reward || {};
+    const parts = [];
+    if (reward.meat) parts.push(`+${reward.meat} Meat`);
+    if (reward.berries) parts.push(`+${reward.berries} Berries`);
+    if (reward.shards) parts.push(`+${reward.shards} Shards`);
+    if (reward.runes) parts.push(`+${reward.runes} Runes`);
+    const rewardText = parts.length ? ` · ${parts.join(', ')}` : '';
+    showToast(`🔥 Day ${streakNotice.days} care streak! Best: ${streakNotice.best} days${rewardText}`);
+  }
+
   const hint = document.getElementById('statusHint');
   if (hint) {
     if (pet.isDead) {
@@ -1508,7 +1520,8 @@ expedition.initAccelerometer();
 if (urlParams.get('debug') === '1') {
   window.__AETHERIA_DEBUG__ = {
     get expedition() { return expedition; },
-    get pet() { return pet; }
+    get pet() { return pet; },
+    refreshUi: () => updateStageActivityUI()
   };
 }
 
@@ -1602,13 +1615,18 @@ const battleEngine = new BattleEngine(
         if (winner === 'p1') {
           const currentRoom = expedition.dungeonMap?.getCurrentRoom();
           const isBoss = Boolean(currentRoom?.isBoss);
-          const shards = isBoss ? 10 : 5;
-          const runes = isBoss ? 2 : 1;
+          const isElite = Boolean(currentRoom?.entity?.isElite);
+          const shards = isBoss ? 10 : isElite ? 8 : 5;
+          const runes = isBoss ? 2 : isElite ? 2 : 1;
           expedition.addLoot('shards', shards);
           expedition.addLoot('runes', runes);
           expedition.showRewardCard(
-            isBoss ? '👑 GUARDIAN DEFEATED!' : '⚔️ VICTORY IN COMBAT!',
-            isBoss ? 'The Warden Gate falls. Descend or extract with your haul.' : 'Wild opponent vanquished in honourable duel!',
+            isBoss ? '👑 GUARDIAN DEFEATED!' : isElite ? '💀 ELITE DEFEATED!' : '⚔️ VICTORY IN COMBAT!',
+            isBoss
+              ? 'The Warden Gate falls. Descend or extract with your haul.'
+              : isElite
+                ? 'The elite beast falls and its rich cache is yours.'
+                : 'Wild opponent vanquished in honourable duel!',
             [
               { name: 'Elemental Shards', count: shards, icon: '💎' },
               { name: 'Ancient Runes', count: runes, icon: '📜' },
