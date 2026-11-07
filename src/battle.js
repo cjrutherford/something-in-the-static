@@ -44,8 +44,11 @@ export class BattleEngine {
     this.turn = 1;
     this.isPVP = isPVP;
     this.p1Charge = 1;
-    this.p2Intent = 'attack';
-    this.p2TurnCount = 0;
+    this.intentCycle = ['attack', 'hex', 'attack', 'charge', 'heavy', 'brace'];
+    this.intentIndex = 0;
+    this.p2Intent = this.intentCycle[0];
+    this.p1Status = { burn: 0 };
+    this.p2Brace = false;
     this.p1Guarding = false;
     const p1TypeStr = this.p1.secondaryElement ? `${this.p1.element}/${this.p1.secondaryElement}` : this.p1.element;
     const p2TypeStr = this.p2.secondaryElement ? `${this.p2.element}/${this.p2.secondaryElement}` : this.p2.element;
@@ -151,6 +154,12 @@ export class BattleEngine {
       logMessages.push(`🥊 ${this.p1.name} attacked for ${p1Dmg} dmg!${chargeText} ${isCritP1 ? '💥 CRITICAL!' : ''} (+1 Focus)`);
     }
 
+    if (this.p2Brace && p1Dmg > 0) {
+      p1Dmg = Math.floor(p1Dmg * 0.5);
+      this.p2Brace = false;
+      logMessages.push(`🛡️ ${this.p2.name}'s brace halved the hit to ${p1Dmg}.`);
+    }
+
     // Passive: Reactive Plating
     if (this.p2.ability === 'Reactive Plating' && p1Dmg > 10) {
       const reflect = Math.floor(p1Dmg * 0.2);
@@ -158,27 +167,28 @@ export class BattleEngine {
       logMessages.push(`🛡️ ${this.p2.name}'s [Reactive Plating] reflected ${reflect} damage back!`);
     }
 
-    // Player 2 follows a telegraphed intent. Charge deals no damage, then the
-    // next turn is a heavy strike the player can guard against.
+    // Player 2 follows a deterministic intent cycle:
+    // attack -> hex -> attack -> charge -> heavy -> brace.
     const intent = this.p2Intent || 'attack';
-    if (intent === 'charge') {
-      this.p2Intent = 'heavy';
+    if (intent === 'hex') {
+      if (this.p1Guarding) {
+        logMessages.push(`🛡️ Guard resisted ${this.p2.name}'s hex — no burn.`);
+      } else {
+        this.p1Status.burn = 2;
+        logMessages.push(`🔥 ${this.p2.name} hexed ${this.p1.name}: BURN for 2 turns!`);
+      }
+    } else if (intent === 'charge') {
       logMessages.push(`⚠️ ${this.p2.name} is gathering energy — GUARD next turn!`);
     } else if (intent === 'heavy') {
       const crit = isCritP2 ? 1.2 : 1.0;
       p2Dmg = Math.max(10, Math.floor((this.p2.atk * 1.7 - this.p1.def * 0.35) * rollP2 * multElemP2 * crit * p2Aura));
-      this.p2Intent = 'attack';
-      this.p2TurnCount = 0;
       logMessages.push(`💥 ${this.p2.name} unleashed a HEAVY STRIKE for ${p2Dmg} dmg!`);
-    } else if (intent === 'special') {
-      p2Dmg = Math.max(8, Math.floor((this.p2.atk * 1.5 - this.p1.def * 0.45) * rollP2 * multElemP2 * p2Aura));
-      this.p2Intent = 'attack';
-      logMessages.push(`⚡ ${this.p2.name} used [${this.p2.specialMove}] for ${p2Dmg} dmg! ${multElemP2 > 1.1 ? '💥 SUPER EFFECTIVE!' : multElemP2 < 0.9 ? '🛡️ RESISTED' : ''}`);
+    } else if (intent === 'brace') {
+      this.p2Brace = true;
+      logMessages.push(`🛡️ ${this.p2.name} braces — the next damaging hit is halved.`);
     } else {
       const crit = isCritP2 ? 1.4 : 1.0;
       p2Dmg = Math.max(5, Math.floor((this.p2.atk - this.p1.def * 0.35) * rollP2 * multElemP2 * crit * p2Aura));
-      this.p2TurnCount = (this.p2TurnCount || 0) + 1;
-      this.p2Intent = this.p2TurnCount >= 3 ? 'charge' : 'attack';
       logMessages.push(`🥊 ${this.p2.name} struck for ${p2Dmg} dmg ${crit > 1 ? '💥 CRITICAL!' : ''}`);
     }
 
@@ -190,6 +200,16 @@ export class BattleEngine {
 
     this.p2.hp = Math.max(0, this.p2.hp - p1Dmg);
     this.p1.hp = Math.max(0, this.p1.hp - p2Dmg);
+
+    if (this.p1Status.burn > 0) {
+      const burnDmg = Math.max(2, Math.floor(this.p1.maxHp * 0.04));
+      this.p1.hp = Math.max(0, this.p1.hp - burnDmg);
+      this.p1Status.burn--;
+      logMessages.push(`🔥 Burn deals ${burnDmg} damage (${this.p1Status.burn} turns left).`);
+    }
+
+    this.intentIndex = (this.intentIndex + 1) % this.intentCycle.length;
+    this.p2Intent = this.intentCycle[this.intentIndex];
 
     this.onUpdateHp(this.p1.hp, this.p2.hp, this.p1.maxHp, this.p2.maxHp);
     logMessages.forEach(msg => this.onLog(msg));
@@ -222,6 +242,8 @@ export class BattleEngine {
       p2Hp: this.p2.hp,
       p1Charge: this.p1Charge,
       p2Intent: this.p2Intent,
+      p1Status: { ...this.p1Status },
+      p2Brace: this.p2Brace,
       guarding: this.p1Guarding
     };
   }

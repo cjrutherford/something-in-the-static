@@ -46,6 +46,40 @@
 - Guard draws a shield aura around the player.
 - The accessibility battle description now includes the guard and Focus rules.
 
+### Follow-up — intent variety
+
+The rival cycle is now:
+
+`attack → hex → attack → charge → heavy → brace`
+
+- **Hex:** applies a two-turn **Burn** unless the player guards. Burn deals
+  4% max HP at the end of each turn.
+- **Brace:** the rival takes 50% less damage from the next damaging hit. The
+  stance persists through a guard, so the player can build Focus instead of
+  wasting a special into the brace.
+- The HUD shows `HEX INCOMING`, `BURN n`, `BRACE INCOMING`, and a `BRACED` tag.
+- Guarding the hex prevents the burn; guarding the heavy strike still reduces
+  the hit by 65%.
+
+![Combat intent variety](/tmp/opencode/compare/phase6_objective7_combat.png)
+
+### Combo Sequence Drill
+
+A second training verb for recall and attention:
+
+- Three rounds. Each shows a sequence of 3, 4, then 5 elemental runes.
+- The player repeats the sequence with keys 1–4 or by tapping the rune buttons.
+- A wrong rune breaks the round; the drill moves on rather than stalling.
+- Rewards:
+  - **3/3 cleared:** +3 SPI, +1 SPD, +20 Discipline, +40 Bond XP, −20m epoch.
+  - **2/3:** +2 SPI, +10 Discipline, +25 Bond XP, −10m epoch.
+  - **1/3:** +1 SPI, +5 Discipline, +10 Bond XP, −5m epoch.
+  - **0/3:** +5 Bond XP.
+- Uses a pure `ComboDrill` state module and `src/training_drills.js` controller
+  so the timers and scoring stay out of `main.js`.
+
+![Combo sequence drill](/tmp/opencode/compare/phase6_objective7_training.png)
+
 ### Guard Timing Drill
 
 - New TRAIN hub card: **GUARD TIMING DRILL**.
@@ -103,7 +137,7 @@
 ## Gate
 
 - `node scripts/lint.mjs` — pass
-- `node --test tests/*.test.js` — **125/125**
+- `node --test tests/*.test.js` — **132/132**
 - `node scripts/e2e.mjs` — **8/8**, 0 failures, 0 runtime exceptions
 - `node scripts/smoke.mjs` — pass
 - `node scripts/visual.mjs` — 4/4
@@ -115,19 +149,20 @@
 
 | Dimension | Before | After | Δ |
 | --- | ---: | ---: | ---: |
-| UX & clarity | 9.3 | 9.4 | +0.1 |
-| Mechanics & balance | 9.2 | 9.4 | +0.2 |
+| UX & clarity | 9.3 | 9.5 | +0.2 |
+| Mechanics & balance | 9.2 | 9.5 | +0.3 |
 | Deployment | 8.8 | 8.8 | — |
 | Portability | 8.1 | 8.1 | — |
-| **Product composite** | **9.0** | **9.1** | **+0.1** |
+| **Product composite** | **9.0** | **9.2** | **+0.2** |
 
 Engineering/verification remains around **9.6**.
 
 ## Remaining gaps
 
-- Combat still has only one enemy intent pattern; status effects, multi-stage
-  bosses and elemental reactions would add more depth.
-- Training has one new verb, but the long-term activity set is still small.
+- Combat has one deterministic intent cycle. More patterns, cleanses, elemental
+  reactions and multi-stage bosses would add further depth.
+- Training now has two new verbs, but long-term progression and activity
+  mastery tracks are still thin.
 - Stage milestone celebrations and long-term pacing are unchanged.
 - Real-device iOS/Android and screen-reader sign-off remains manual.
 - Native shells, P2P identity and transactional multi-tab merge remain open.

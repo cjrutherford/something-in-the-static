@@ -2,7 +2,7 @@
 // The caller supplies the live pet plus the action callbacks, keeping this
 // module free of module-level globals and easy to test.
 export function getHubConfig(mode, ctx) {
-  const { pet, expedition, deviceLink, showToast, updateStageActivityUI, setScreenMode, triggerStageActivity, startTraining, startTargetTossActivity, startGuardDrill, openMenu, showProngLinkModal, sound } = ctx;
+  const { pet, expedition, deviceLink, showToast, updateStageActivityUI, setScreenMode, triggerStageActivity, startTraining, startTargetTossActivity, startGuardDrill, startComboDrill, openMenu, showProngLinkModal, sound } = ctx;
   if (mode === 'hub_care') {
     const meatCount = pet.inventory?.meat || 0;
     const berryCount = pet.inventory?.energyBerries || 0;
@@ -164,6 +164,20 @@ export function getHubConfig(mode, ctx) {
               return;
             }
             startGuardDrill();
+          }
+        },
+        {
+          icon: '🧠',
+          title: 'COMBO SEQUENCE DRILL',
+          subtitle: 'Watch and repeat a growing elemental sequence (+SPI/SPD & Discipline)',
+          badge: 'NEW',
+          badgeColor: '#a78bfa',
+          action: () => {
+            if (pet.species.stageLevel === 0) {
+              showToast('🥚 Hatch your DigiEgg first before Combo Drill!');
+              return;
+            }
+            startComboDrill();
           }
         },
         {

@@ -41,7 +41,8 @@ import { statusDashboardMarkup } from './ui/status_view.js';
 import { codexDetailMarkup } from './ui/codex_view.js';
 import { createTutorial } from './ui/tutorial.js';
 import { createRuntimeStatusUI } from './ui/runtime_status.js';
-import { GuardDrill, guardDrillReward } from './guard_drill.js';
+import { COMBO_SYMBOLS } from './combo_drill.js';
+import { createTrainingDrills } from './training_drills.js';
 import { evolutionTreeMarkup } from './ui/evolution_view.js';
 
 // Check URL parameters for startup mode (`?mode=konfab`, `?mode=bubble`, or `?popout=minimal`)
@@ -548,7 +549,7 @@ function setScreenMode(mode) {
   renderDOMDrawer();
   announce(describeScreen());
   runtimeStatus?.updateRunResumeBanner();
-  const isGameCanvasMode = ['expedition', 'battle', 'nursery', 'target_toss', 'meditation', 'training', 'guard_drill', 'evolution_ceremony'].includes(mode);
+  const isGameCanvasMode = ['expedition', 'battle', 'nursery', 'target_toss', 'meditation', 'training', 'guard_drill', 'combo_drill', 'evolution_ceremony'].includes(mode);
   if (isGameCanvasMode) {
     lastFocusedBeforeDrawer = null;
     canvas.focus({ preventScroll: true });
@@ -806,13 +807,16 @@ function describeScreen() {
     return parts.join(' ');
   }
   if (screenMode === 'battle' && battleEngine.p1) {
-    return `Battle. ${battleEngine.p1.name} at ${battleEngine.p1.hp} HP versus ${battleEngine.p2?.name || 'rival'} at ${battleEngine.p2?.hp || 0} HP. Press B to attack, A for special when 3 Focus is ready, G to guard, C to retreat.`;
+    return `Battle. ${battleEngine.p1.name} at ${battleEngine.p1.hp} HP versus ${battleEngine.p2?.name || 'rival'} at ${battleEngine.p2?.hp || 0} HP. Press B to attack, A for special when 3 Focus is ready, G to guard, C to retreat. Watch the rival intent for hex and heavy strikes.`;
   }
   if (screenMode === 'training') {
     return 'Power drill timing minigame. Press B or click when the needle is in the green zone.';
   }
   if (screenMode === 'guard_drill') {
     return 'Guard timing drill. Press A or B, or tap, when the strike enters the green window.';
+  }
+  if (screenMode === 'combo_drill') {
+    return 'Combo sequence drill. Watch the elemental sequence, then repeat it with keys 1 to 4 or the rune buttons.';
   }
   if (screenMode === 'nursery') return nurseryState.bannerText;
   if (screenMode === 'target_toss') return tossState.bannerText;
@@ -1033,7 +1037,8 @@ function getHubConfig(mode) {
     triggerStageActivity,
     startTraining,
     startTargetTossActivity,
-    startGuardDrill,
+    startGuardDrill: () => trainingDrills.startGuardDrill(),
+    startComboDrill: () => trainingDrills.startComboDrill(),
     openMenu,
     showProngLinkModal,
     sound
@@ -1526,7 +1531,8 @@ if (urlParams.get('debug') === '1') {
   window.__AETHERIA_DEBUG__ = {
     get expedition() { return expedition; },
     get pet() { return pet; },
-    get guardDrill() { return guardDrill; },
+    get guardDrill() { return trainingDrills.guardDrill; },
+    get comboDrill() { return trainingDrills.comboDrill; },
     refreshUi: () => updateStageActivityUI()
   };
 }
@@ -1715,96 +1721,15 @@ function hitTrainingTarget() {
   }, 1200);
 }
 
-// GUARD TIMING DRILL
-let guardDrill = null;
-let guardDrillTimer = null;
-let guardDrillRewarded = false;
-
-function startGuardDrill() {
-  if (pet.isDead) {
-    sound.cancel();
-    showToast('💀 A deceased creature cannot train. Rebirth in Sanctuary.');
-    return;
-  }
-  if (pet.species.stageLevel === 0) {
-    sound.cancel();
-    showToast('🥚 Eggs cannot train! Hatch first, then practice guard timing.');
-    return;
-  }
-  clearTimeout(guardDrillTimer);
-  guardDrillTimer = null;
-  guardDrillRewarded = false;
-  guardDrill = new GuardDrill();
-  sound.select();
-  setScreenMode('guard_drill');
-}
-
-function scheduleGuardDrillAdvance() {
-  if (guardDrillTimer) return;
-  guardDrillTimer = setTimeout(() => {
-    guardDrillTimer = null;
-    if (!guardDrill) return;
-    if (guardDrill.done) {
-      finishGuardDrill();
-      return;
-    }
-    guardDrill.nextRound();
-  }, 900);
-}
-
-function pressGuardDrill() {
-  if (!guardDrill) return null;
-  const result = guardDrill.press();
-  if (!result) return null;
-  if (result.perfect) sound.victory();
-  else sound.damage();
-  scheduleGuardDrillAdvance();
-  return result;
-}
-
-function updateGuardDrill(delta = 1) {
-  if (!guardDrill) return null;
-  const result = guardDrill.update(delta);
-  if (!result) return null;
-  if (result.perfect) sound.victory();
-  else sound.damage();
-  scheduleGuardDrillAdvance();
-  return result;
-}
-
-function finishGuardDrill() {
-  if (!guardDrill || guardDrillRewarded) return null;
-  guardDrillRewarded = true;
-  const perfects = guardDrill.perfects;
-  const reward = guardDrillReward(perfects);
-
-  pet.def += reward.def;
-  pet.spi = (pet.spi || 0) + reward.spi;
-  pet.discipline = Math.min(100, (pet.discipline || 0) + reward.discipline);
-  pet.addBondXp(reward.bond);
-  pet.applyCareAcceleration(reward.epochMinutes);
-  pet.trainingsCount = (pet.trainingsCount || 0) + 1;
-  pet.recordCareDay?.();
-  autoSave(pet);
-  showToast(`🛡️ Guard Drill ${perfects}/3: ${reward.label}`);
-  updateStageActivityUI();
-
-  clearTimeout(guardDrillTimer);
-  guardDrillTimer = setTimeout(() => {
-    guardDrill = null;
-    guardDrillRewarded = false;
-    guardDrillTimer = null;
-    setScreenMode('hub_train');
-  }, 1100);
-  return reward;
-}
-
-function cancelGuardDrill() {
-  clearTimeout(guardDrillTimer);
-  guardDrillTimer = null;
-  guardDrill = null;
-  guardDrillRewarded = false;
-}
+// TRAINING DRILL CONTROLLERS
+const trainingDrills = createTrainingDrills({
+  getPet: () => pet,
+  setScreenMode,
+  showToast,
+  updateStageActivityUI,
+  autoSave,
+  sound
+});
 
 // IN-GAME P2P PRONG MODAL DIALOGS (NO BROWSER ALERTS)
 function getP2PPanel() {
@@ -2342,6 +2267,10 @@ canvas.addEventListener('mousemove', (e) => {
     if (pointInRect(mx, my, renderer.hitboxes.ceremonyContinueBtn)) isClickable = true;
   } else if (screenMode === 'nursery' || screenMode === 'target_toss' || screenMode === 'meditation' || screenMode === 'guard_drill') {
     isClickable = true;
+  } else if (screenMode === 'combo_drill') {
+    for (let index = 0; index < COMBO_SYMBOLS.length; index++) {
+      if (pointInRect(mx, my, renderer.hitboxes[`comboRune${index + 1}`])) isClickable = true;
+    }
   } else if (screenMode === 'battle') {
     const boxes = [
       renderer.hitboxes.battleP2,
@@ -2510,11 +2439,19 @@ function handleCanvasClickCoords(mx, my) {
       runBattleTurn('attack');
       return;
     }
+  } else if (screenMode === 'combo_drill') {
+    for (let index = 0; index < COMBO_SYMBOLS.length; index++) {
+      if (pointInRect(mx, my, renderer.hitboxes[`comboRune${index + 1}`])) {
+        trainingDrills.submitComboDrill(COMBO_SYMBOLS[index].id);
+        return;
+      }
+    }
+    return;
   } else if (screenMode === 'training' && trainingActive) {
     hitTrainingTarget();
     return;
   } else if (screenMode === 'guard_drill') {
-    pressGuardDrill();
+    trainingDrills.pressGuardDrill();
     return;
   }
 }
@@ -2553,7 +2490,7 @@ function handleButtonA() {
     runBattleTurn('special');
     if (!prefersReducedMotion()) renderer.triggerShake(8, 300);
   } else if (screenMode === 'guard_drill') {
-    pressGuardDrill();
+    trainingDrills.pressGuardDrill();
   } else if (screenMode === 'expedition') {
     if (expedition.nodeResult) {
       expedition.dismissRewardCard();
@@ -2639,7 +2576,7 @@ function handleButtonB() {
     return;
   }
   if (screenMode === 'guard_drill') {
-    pressGuardDrill();
+    trainingDrills.pressGuardDrill();
     return;
   }
   if (screenMode === 'battle' && battleEngine.inProgress) {
@@ -2647,7 +2584,12 @@ function handleButtonB() {
     return;
   }
   if (screenMode === 'guard_drill') {
-    cancelGuardDrill();
+    trainingDrills.cancelGuardDrill();
+    setScreenMode('hub_train');
+    return;
+  }
+  if (screenMode === 'combo_drill') {
+    trainingDrills.cancelComboDrill();
     setScreenMode('hub_train');
     return;
   }
@@ -2828,6 +2770,11 @@ window.addEventListener('keydown', (e) => {
     if (e.key === '2') { expedition.choosePathFork('wild_grove'); return; }
     if (e.key === '3') { expedition.choosePathFork('beast_lair'); return; }
   }
+  if (screenMode === 'combo_drill' && /^[1-4]$/.test(e.key)) {
+    e.preventDefault();
+    trainingDrills.submitComboDrill(COMBO_SYMBOLS[Number(e.key) - 1].id);
+    return;
+  }
   if (screenMode === 'battle' && battleEngine.inProgress && k === 'g') {
     e.preventDefault();
     runBattleTurn('guard');
@@ -2926,8 +2873,10 @@ function render() {
   } else if (screenMode === 'meditation') {
     renderer.renderMeditationScene(pet, medState);
   } else if (screenMode === 'guard_drill') {
-    updateGuardDrill(1);
-    renderer.renderGuardDrillScene(pet, guardDrill);
+    trainingDrills.updateGuardDrill(1);
+    renderer.renderGuardDrillScene(pet, trainingDrills.guardDrill);
+  } else if (screenMode === 'combo_drill') {
+    renderer.renderComboDrillScene(pet, trainingDrills.comboDrill);
   } else if (screenMode === 'training') {
     renderer.clear();
     renderer.renderPet(pet, animFrame, -20, trainingPunch);

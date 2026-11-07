@@ -30,8 +30,9 @@ are in [`docs/deployment.md`](docs/deployment.md).
 - **Food is consumable.** Protein Meat and Agility Berries decrement on each feed; a daily supply drop (+4 each) and dungeon forage prevent soft-lock.
 - **Daily care streak.** The first care action of each local day advances a persistent streak with milestone rewards at 3, 7, 14 and 30 days. The care hub and status panel show the current and best streak.
 - **Dungeon risk beats.** Trapped Halls offer a three-wire disarm puzzle, and Elite Arenas force a stronger duel that cannot be pacified.
-- **Tactical combat.** Attacks build Focus, Guard builds two and blunts the next hit by 65%, and Specials spend three. Rivals telegraph a charge into a heavy strike, so the player has a real defensive read.
+- **Tactical combat.** Attacks build Focus, Guard builds two and blunts the next hit by 65%, and Specials spend three. Rivals cycle through attack, hex, charge, heavy and brace intents; hex burns unless guarded, and brace halves the next damaging hit.
 - **Guard Timing Drill.** A three-round TRAIN activity reads the same telegraph and rewards blocks with DEF, SPI, Discipline and epoch acceleration.
+- **Combo Sequence Drill.** A memory drill with growing three-to-five-rune sequences, repeat inputs and SPI/SPD progression.
 - Training, nursery activities, expeditions, arena wins and relics accelerate
   the current stage and steer which evolution branch unlocks.
 - Evolution requires both a completed epoch **and** the visible branch recipe
@@ -53,8 +54,10 @@ are in [`docs/deployment.md`](docs/deployment.md).
 | `src/highres_sprites.js` | Procedural 32×32 pixel-art sprite engine |
 | `src/adventure.js`, `src/dungeon_generator.js` | Expeditions, dungeon rooms, trap/elite verbs and the loot ledger |
 | `src/motion.js` | Permission-gated device motion and stride detection |
-| `src/battle.js` | Turn-based combat engine, Focus/guard/telegraph rules and NPC challengers |
+| `src/battle.js` | Turn-based combat engine, Focus/guard/telegraph/hex/brace rules and NPC challengers |
 | `src/guard_drill.js` | Guard Timing Drill round flow, scoring and reward tiers |
+| `src/combo_drill.js` | Combo Sequence Drill generation, input scoring and reward tiers |
+| `src/training_drills.js` | Guard and combo drill controllers, timers and rewards |
 | `src/telemetry.js` | Battery/network/circadian telemetry, speech and ambient buffs |
 | `src/widget.js` | Konfabulator desklet, Document PiP and mobile bubble modes |
 | `src/widget_actions.js` | Shared action vocabulary for desklet, bubble and notification controls |
@@ -74,6 +77,7 @@ are in [`docs/deployment.md`](docs/deployment.md).
 | `src/p2p_trust.js` | Bounded 90-day trusted-peer allowlist |
 | `src/render/habitat.js` | Elemental backgrounds, holo-pedestal, foreground and vignette |
 | `src/render/combat.js` | Battle HUD and Guard Drill canvas rendering |
+| `src/render/combo_drill.js` | Combo Sequence Drill canvas rendering |
 | `src/p2p_protocol.js` | Versioned P2P envelopes, type allowlist, size/rate validation |
 | `src/storage.js` | Save schema, checksums, sanitisation and backup import/export |
 | `src/sound.js` | Web Audio chiptune SFX and ambient BGM |
@@ -100,7 +104,7 @@ node scripts/visual.mjs     # 4-scene visual regression against committed baseli
 
 ## Verification gates
 
-- `npm test` — 125 unit tests (metabolism, evolution, telemetry, dungeon sigil/boss/floor flow, compass bearings, trap/elite verbs, daily streak and milestones, Focus/guard/telegraph combat, Guard Drill scoring, motion permission gates, loot-ledger/retreat invariants, save conflict guard, widget geometry, save/sanitize round-trips, P2P protocol + trust store, soak invariants, accessibility contracts).
+- `npm test` — 132 unit tests (metabolism, evolution, telemetry, dungeon sigil/boss/floor flow, compass bearings, trap/elite verbs, daily streak and milestones, Focus/guard/telegraph combat, hex/burn/brace intents, Guard and Combo Drill scoring, motion permission gates, loot-ledger/retreat invariants, save conflict guard, widget geometry, save/sanitize round-trips, P2P protocol + trust store, soak invariants, accessibility contracts).
 - `npm run lint` — release policy checks (no native dialogs/eval, source budgets, required artifacts, bundle budgets).
 - `npm run smoke` — startup and accessibility-contract smoke test.
 - `npm run e2e` — 8 interaction tests: boot, tutorial, hatch, evolution tree, dungeon resume/retreat, widget feed, 390px geometry and AX-tree names.
@@ -113,7 +117,7 @@ node scripts/visual.mjs     # 4-scene visual regression against committed baseli
 - `npm run save:cycle` — browser save/reload, export/import and hostile-record round-trip.
 - `npm run verify` — all of the above in sequence.
 
-Phase 3 evidence lives in `docs/phase3-performance-report.md`, `docs/phase3-visual-report.md`, and `docs/phase3-icon-report.md`. Phase 4 evidence lives in `docs/phase4-device-matrix.md`, `docs/phase4-save-report.md`, and `docs/phase4-canvas-visual-report.md`. Phase 5 dungeon/release notes live in `docs/phase5-dungeon-release.md`; the consumable-food objective is in `docs/phase6-food-economy.md`, the retreat/loot-ledger objective is in `docs/phase6-retreat-ledger.md`, the deployment/base-path objective is in `docs/phase6-deployment.md`, the UX/portability objective is in `docs/phase6-ux-portability.md`, the dungeon-verb/retention objective is in `docs/phase6-content-retention.md`, and the combat/training objective is in `docs/phase6-combat-training.md`.
+Phase 3 evidence lives in `docs/phase3-performance-report.md`, `docs/phase3-visual-report.md`, and `docs/phase3-icon-report.md`. Phase 4 evidence lives in `docs/phase4-device-matrix.md`, `docs/phase4-save-report.md`, and `docs/phase4-canvas-visual-report.md`. Phase 5 dungeon/release notes live in `docs/phase5-dungeon-release.md`; the consumable-food objective is in `docs/phase6-food-economy.md`, the retreat/loot-ledger objective is in `docs/phase6-retreat-ledger.md`, the deployment/base-path objective is in `docs/phase6-deployment.md`, the UX/portability objective is in `docs/phase6-ux-portability.md`, the dungeon-verb/retention objective is in `docs/phase6-content-retention.md`, and the combat/training objective is in `docs/phase6-combat-training.md` (including the hex/burn/brace and Combo Drill follow-up).
 
 ## P2P safety
 

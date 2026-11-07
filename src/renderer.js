@@ -2,6 +2,7 @@ import { spriteEngine } from './highres_sprites.js';
 import { SPRITES } from './sprites.js';
 import { ELEMENTS } from './creatures.js';
 import { renderBattleScene, renderGuardDrillScene } from './render/combat.js';
+import { renderComboDrillScene } from './render/combo_drill.js';
 import {
   renderElementBackground as drawElementBackground,
   renderHabitatPlatform as drawHabitatPlatform,
@@ -277,6 +278,10 @@ export class LCDRenderer {
 
   renderGuardDrillScene(pet, state) {
     renderGuardDrillScene(this, pet, state);
+  }
+
+  renderComboDrillScene(pet, state) {
+    renderComboDrillScene(this, pet, state);
   }
 
   // TOP-DOWN PROCEDURAL DUNGEON ROOM & MINIMAP RENDERER

@@ -69,14 +69,38 @@ export function renderBattleScene(renderer, p1, p2, p1Action = 'idle', p2Action 
     renderer.ctx.fillStyle = charge >= 3 ? '#4ade80' : '#64748b';
     renderer.ctx.fillText(charge >= 3 ? 'SPECIAL READY [A]' : `${charge}/3`, 150, 158);
 
-    // Enemy telegraph.
+    // Status and enemy telegraph.
+    const burn = engine?.p1Status?.burn || 0;
+    if (burn > 0) {
+      renderer.ctx.fillStyle = '#f97316';
+      renderer.ctx.font = 'bold 9px Courier New, monospace';
+      renderer.ctx.textAlign = 'left';
+      renderer.ctx.fillText(`🔥 BURN ${burn}`, 250, 158);
+    }
+    if (engine?.p2Brace) {
+      renderer.ctx.fillStyle = '#38bdf8';
+      renderer.ctx.font = 'bold 9px Courier New, monospace';
+      renderer.ctx.textAlign = 'left';
+      renderer.ctx.fillText('🛡️ BRACED', p2BarX + 8, 158);
+    }
+
     const intent = engine?.p2Intent || 'attack';
     const intentText = intent === 'heavy'
       ? '⚠️ HEAVY STRIKE INCOMING — GUARD [G]!'
       : intent === 'charge'
         ? '⚠️ RIVAL CHARGING — FREE HIT'
-        : 'RIVAL INTENT: ATTACK';
-    const intentColor = intent === 'heavy' ? '#f87171' : intent === 'charge' ? '#fbbf24' : '#94a3b8';
+        : intent === 'hex'
+          ? '🔥 HEX INCOMING — GUARD TO RESIST BURN'
+          : intent === 'brace'
+            ? '🛡️ RIVAL WILL BRACE — NEXT HIT -50%'
+            : 'RIVAL INTENT: ATTACK';
+    const intentColor = intent === 'heavy'
+      ? '#f87171'
+      : intent === 'charge' || intent === 'hex'
+        ? '#fbbf24'
+        : intent === 'brace'
+          ? '#38bdf8'
+          : '#94a3b8';
     const intentW = Math.min(420, renderer.width * 0.62);
     const intentX = (renderer.width - intentW) / 2;
     renderer.ctx.fillStyle = 'rgba(7, 10, 18, 0.9)';
@@ -101,11 +125,15 @@ export function renderBattleScene(renderer, p1, p2, p1Action = 'idle', p2Action 
       renderer.ctx.stroke();
       renderer.ctx.restore();
     }
-    if (intent === 'heavy' || intent === 'charge') {
+    if (intent === 'heavy' || intent === 'charge' || intent === 'hex' || intent === 'brace') {
       const pulse = 0.55 + 0.25 * Math.sin((renderer.animationTick || 0) * 0.14);
       renderer.ctx.save();
       renderer.ctx.globalAlpha = pulse;
-      renderer.ctx.strokeStyle = intent === 'heavy' ? '#f87171' : '#fbbf24';
+      renderer.ctx.strokeStyle = intent === 'heavy'
+        ? '#f87171'
+        : intent === 'brace'
+          ? '#38bdf8'
+          : '#fbbf24';
       renderer.ctx.lineWidth = 3;
       renderer.ctx.beginPath();
       renderer.ctx.arc(p2X + size / 2, baseY + size / 2, size * 0.62, 0, Math.PI * 2);

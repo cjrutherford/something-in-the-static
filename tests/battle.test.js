@@ -109,7 +109,7 @@ test('the rival telegraphs a charge, then a heavy strike that guard blunts', () 
   const hpBeforeHeavy = engine.p1.hp;
   engine.executeTurn('guard');
   const guardedLoss = hpBeforeHeavy - engine.p1.hp;
-  assert.equal(engine.enemyIntent, 'attack');
+  assert.equal(engine.enemyIntent, 'brace');
 
   const control = makeEngine({}, { atk: 100 });
   control.engine.executeTurn('attack');
@@ -122,4 +122,37 @@ test('the rival telegraphs a charge, then a heavy strike that guard blunts', () 
   const rawLoss = controlHp - control.engine.p1.hp;
 
   assert.ok(rawLoss > guardedLoss, `raw heavy ${rawLoss} should exceed guarded ${guardedLoss}`);
+});
+
+
+test('hex applies a two-turn burn unless the player guards', () => {
+  const exposed = makeEngine();
+  exposed.engine.executeTurn('attack'); // next intent: hex
+  assert.equal(exposed.engine.enemyIntent, 'hex');
+  exposed.engine.executeTurn('attack'); // accept the hex
+  assert.equal(exposed.engine.p1Status.burn, 1, 'the burn ticks once on the application turn');
+  assert.ok(exposed.logs.some((line) => line.includes('BURN for 2 turns')));
+
+  const resisted = makeEngine();
+  resisted.engine.executeTurn('attack'); // next intent: hex
+  assert.equal(resisted.engine.enemyIntent, 'hex');
+  resisted.engine.executeTurn('guard');
+  assert.equal(resisted.engine.p1Status.burn, 0);
+  assert.ok(resisted.logs.some((line) => line.includes('no burn')));
+});
+
+test('an enemy brace halves the next damaging hit', () => {
+  const braced = makeEngine();
+  braced.engine.p2Brace = true;
+  const bracedHp = braced.engine.p2.hp;
+  braced.engine.executeTurn('attack');
+  const bracedLoss = bracedHp - braced.engine.p2.hp;
+
+  const open = makeEngine();
+  const openHp = open.engine.p2.hp;
+  open.engine.executeTurn('attack');
+  const openLoss = openHp - open.engine.p2.hp;
+
+  assert.ok(bracedLoss < openLoss, `braced loss ${bracedLoss} should be below open loss ${openLoss}`);
+  assert.equal(braced.engine.p2Brace, false, 'the brace is consumed by the damaging hit');
 });
