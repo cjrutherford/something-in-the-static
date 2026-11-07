@@ -1,5 +1,6 @@
 // Storage persistence layer for Aetheria V-Pet (Multi-Pet Sanctuary System)
 import { ALL_SPECIES } from './creatures.js';
+import { createDrillMastery, rankForScore, DRILL_RANKS } from './training_mastery.js';
 
 export const SAVE_KEY = 'AETHERIA_VPET_SAVE';
 export const SANCTUARY_KEY = 'AETHERIA_SANCTUARY_PETS';
@@ -262,10 +263,35 @@ export function sanitizePetRecord(data) {
     lastDay: sanitizeText(streak.lastDay, '', 10) || null
   };
 
+  const milestoneData = data.stageMilestones && typeof data.stageMilestones === 'object' ? data.stageMilestones : {};
+  const claimed = Array.isArray(milestoneData.claimed)
+    ? [...new Set(milestoneData.claimed.map(Number).filter((value) => [25, 50, 75, 100].includes(value)))].sort((a, b) => a - b)
+    : [];
+  sanitized.stageMilestones = {
+    stageStartedAt: clampTimestamp(milestoneData.stageStartedAt, sanitized.stageStartedTimestamp),
+    claimed
+  };
+
+  const masteryData = data.drillMastery && typeof data.drillMastery === 'object' ? data.drillMastery : {};
+  const sanitizeDrill = (entry) => {
+    const best = clampNumber(entry?.best, 0, 3, 0);
+    const rank = DRILL_RANKS.includes(entry?.rank) ? entry.rank : rankForScore(best);
+    return {
+      best,
+      runs: clampNumber(entry?.runs, 0, MAX_SAFE_STAT, 0),
+      rank
+    };
+  };
+  sanitized.drillMastery = {
+    guard: sanitizeDrill(masteryData.guard),
+    combo: sanitizeDrill(masteryData.combo)
+  };
+
   // Runtime-only fields are never part of the persisted save shape.
   delete sanitized.lastEvolutionCeremony;
   delete sanitized.lineageHistory;
   delete sanitized.pendingStreakNotice;
+  delete sanitized.pendingMilestoneNotices;
 
   return sanitized;
 }
@@ -453,6 +479,8 @@ export function serializePet(pet) {
     currentZoneIndex: pet.currentZoneIndex || 0,
     inventory: pet.inventory || { meat: 6, energyBerries: 6, ancientRunes: 0, elementalShards: 0 },
     careStreak: pet.careStreak || { days: 0, lastDay: null, best: 0 },
+    stageMilestones: pet.stageMilestones || { stageStartedAt: pet.stageStartedTimestamp, claimed: [] },
+    drillMastery: pet.drillMastery || createDrillMastery(),
     eggCarrierSteps: pet.eggCarrierSteps || 0,
     eggWarmthTaps: pet.eggWarmthTaps || 0,
     nurseryGamesPlayed: pet.nurseryGamesPlayed || 0,

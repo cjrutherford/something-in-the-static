@@ -7,6 +7,7 @@ import {
   getEvolutionForecast,
   resolveEvolutionTarget
 } from './evolution.js';
+import { createDrillMastery } from './training_mastery.js';
 
 // Real-world time conversion constants (Hours, Days, Weeks, Months)
 export const MS_PER_MINUTE = 60 * 1000;
@@ -22,6 +23,13 @@ export const CARE_STREAK_REWARDS = {
   7: { shards: 3, runes: 1 },
   14: { shards: 6, runes: 2 },
   30: { shards: 10, runes: 4, meat: 4, berries: 4 }
+};
+
+export const STAGE_MILESTONE_REWARDS = {
+  25: { meat: 2, berries: 2, bond: 10, label: '+2 Meat · +2 Berries' },
+  50: { shards: 3, runes: 1, bond: 20, label: '+3 Shards · +1 Rune' },
+  75: { shards: 5, runes: 2, bond: 30, label: '+5 Shards · +2 Runes' },
+  100: { shards: 8, runes: 3, meat: 3, berries: 3, bond: 50, label: '+8 Shards · +3 Runes · +3 Meat · +3 Berries' }
 };
 
 function localDayKey(now) {
@@ -125,11 +133,15 @@ export class Pet {
       this.lastDailyReset = initialData.lastDailyReset || now;
       this.dailyQuests = initialData.dailyQuests || this.generateDailyQuests();
       this.careStreak = initialData.careStreak || { days: 0, lastDay: null, best: 0 };
+      this.stageMilestones = initialData.stageMilestones || { stageStartedAt: this.stageStartedTimestamp, claimed: [] };
+      this.drillMastery = initialData.drillMastery || createDrillMastery();
       this.pendingStreakNotice = null;
+      this.pendingMilestoneNotices = [];
       this.supplyDropPending = false;
       this.lastEvolutionCeremony = null;
 
       this.simulateCatchUp(now - this.lastSimTimestamp);
+      this.checkStageMilestones(now);
     } else {
       this.reset('egg_solar');
     }
@@ -209,7 +221,10 @@ export class Pet {
     this.lastDailyReset = now;
     this.dailyQuests = this.generateDailyQuests();
     this.careStreak = { days: 0, lastDay: null, best: 0 };
+    this.stageMilestones = { stageStartedAt: now, claimed: [] };
+    this.drillMastery = createDrillMastery();
     this.pendingStreakNotice = null;
+    this.pendingMilestoneNotices = [];
     this.supplyDropPending = false;
     this.lastEvolutionCeremony = null;
 
@@ -242,6 +257,8 @@ export class Pet {
     if (!this.hasFailedStage) return false;
     this.speciesId = this.previousStageSpeciesId;
     this.stageStartedTimestamp = Date.now();
+    this.stageMilestones = { stageStartedAt: this.stageStartedTimestamp, claimed: [] };
+    this.pendingMilestoneNotices = [];
     this.careAccelerationMs = 0;
     this.careMistakes = 0;
     this.neglectAccumMs = 0;
@@ -600,6 +617,8 @@ export class Pet {
     this.previousStageSpeciesId = this.speciesId;
     this.speciesId = nextSpeciesId;
     this.stageStartedTimestamp = Date.now();
+    this.stageMilestones = { stageStartedAt: this.stageStartedTimestamp, claimed: [] };
+    this.pendingMilestoneNotices = [];
     this.careAccelerationMs = 0;
     this.discoveredSpecies[nextSpeciesId] = true;
 
@@ -956,6 +975,72 @@ export class Pet {
     };
   }
 
+  getStageProgressPct(now = Date.now()) {
+    const stage = this.species.stageLevel;
+    const targetHours = STAGE_EPOCHS_HOURS[stage];
+    if (!Number.isFinite(targetHours) || targetHours <= 0) return 100;
+    const elapsedMs = Math.max(0, now - this.stageStartedTimestamp) + (this.careAccelerationMs || 0);
+    return Math.min(100, (elapsedMs / (targetHours * MS_PER_HOUR)) * 100);
+  }
+
+  getStageMilestoneState(now = Date.now()) {
+    const stage = this.species.stageLevel;
+    const progressPct = this.getStageProgressPct(now);
+    const valid = this.stageMilestones?.stageStartedAt === this.stageStartedTimestamp;
+    const claimed = new Set(valid ? this.stageMilestones.claimed || [] : []);
+    const milestones = [25, 50, 75, 100].map((pct) => ({
+      pct,
+      claimed: claimed.has(pct),
+      reward: STAGE_MILESTONE_REWARDS[pct]
+    }));
+    return {
+      stage,
+      progressPct: Math.round(progressPct),
+      next: milestones.find((entry) => !entry.claimed)?.pct ?? null,
+      milestones
+    };
+  }
+
+  checkStageMilestones(now = Date.now()) {
+    if (this.isDead) return [];
+    const stage = this.species.stageLevel;
+    const targetHours = STAGE_EPOCHS_HOURS[stage];
+    if (!Number.isFinite(targetHours) || targetHours <= 0) return [];
+
+    if (!this.stageMilestones || this.stageMilestones.stageStartedAt !== this.stageStartedTimestamp) {
+      this.stageMilestones = { stageStartedAt: this.stageStartedTimestamp, claimed: [] };
+    }
+
+    const progressPct = this.getStageProgressPct(now);
+    const claimed = new Set(this.stageMilestones.claimed || []);
+    const notices = [];
+
+    for (const milestone of [25, 50, 75, 100]) {
+      if (progressPct + 1e-9 < milestone || claimed.has(milestone)) continue;
+      claimed.add(milestone);
+      const reward = STAGE_MILESTONE_REWARDS[milestone];
+      this.inventory = this.inventory || { meat: 0, energyBerries: 0, ancientRunes: 0, elementalShards: 0 };
+      if (reward.meat) this.inventory.meat = (this.inventory.meat || 0) + reward.meat;
+      if (reward.berries) this.inventory.energyBerries = (this.inventory.energyBerries || 0) + reward.berries;
+      if (reward.shards) this.inventory.elementalShards = (this.inventory.elementalShards || 0) + reward.shards;
+      if (reward.runes) this.inventory.ancientRunes = (this.inventory.ancientRunes || 0) + reward.runes;
+      if (reward.bond) this.addBondXp(reward.bond);
+      notices.push({ milestone, reward });
+    }
+
+    this.stageMilestones.claimed = [...claimed].sort((a, b) => a - b);
+    if (notices.length) {
+      this.pendingMilestoneNotices = [...(this.pendingMilestoneNotices || []), ...notices];
+    }
+    return notices;
+  }
+
+  consumeMilestoneNotices() {
+    const notices = this.pendingMilestoneNotices || [];
+    this.pendingMilestoneNotices = [];
+    return notices;
+  }
+
   getHoursInCurrentStage() {
     const rawElapsedMs = Math.max(0, Date.now() - this.stageStartedTimestamp);
     const totalEffectiveMs = rawElapsedMs + (this.careAccelerationMs || 0);
@@ -1040,7 +1125,9 @@ export class Pet {
     if (this.isDead) return null;
     const now = Date.now();
     const elapsedMs = Math.max(0, now - this.lastSimTimestamp);
-    return this.advanceSimulation(elapsedMs);
+    const result = this.advanceSimulation(elapsedMs);
+    this.checkStageMilestones(now);
+    return result;
   }
 
   checkEvolution() {

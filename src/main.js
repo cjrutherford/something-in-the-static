@@ -647,6 +647,8 @@ function updateLiveBars() {
   const stage = pet.species.stageLevel;
   const forecast = pet.getEvolutionForecast();
   const evoPct = forecast.epochProgressPct || 0;
+  const milestoneState = pet.getStageMilestoneState?.();
+  const milestoneHint = milestoneState?.next ? ` · Next milestone ${milestoneState.next}%` : '';
   const projName = forecast.projectedBranch?.targetSpecies?.name || forecast.nextStageLabel;
   const isReady = forecast.canEvolveNow;
   const speechObj = getContextualSpeech(pet, telemetry.snapshot);
@@ -658,7 +660,7 @@ function updateLiveBars() {
 
   if (stage === 0) {
     strip.innerHTML = `
-      <div class="vital-meter" title="Incubation Shell Warmth Progress">
+      <div class="vital-meter" title="Incubation Shell Warmth Progress${milestoneHint}">
         <span>🔥 WARMTH</span>
         <div class="vital-meter-track"><div class="vital-meter-fill fill-satiety" style="width: ${evoPct}%"></div></div>
         <span style="color: #fde047;">${evoPct}%</span>
@@ -692,7 +694,7 @@ function updateLiveBars() {
         <div class="vital-meter-track"><div class="vital-meter-fill fill-happiness" style="width: ${hap}%"></div></div>
         <span>${hap}%</span>
       </div>
-      <div class="vital-meter" title="Stage Epoch Progress (${forecast.remainingText})">
+      <div class="vital-meter" title="Stage Epoch Progress (${forecast.remainingText})${milestoneHint}">
         <span>⏳ EPOCH</span>
         <div class="vital-meter-track"><div class="vital-meter-fill fill-evo" style="width: ${evoPct}%"></div></div>
         <span style="color: #4ade80;">${forecast.remainingText}</span>
@@ -912,7 +914,16 @@ function releaseCurrentPet() {
 }
 
 function updateStageActivityUI() {
+  const milestoneNotices = pet.consumeMilestoneNotices?.() || [];
   const streakNotice = pet.consumeStreakNotice?.();
+  const notices = [];
+
+  if (milestoneNotices.length) {
+    const labels = milestoneNotices.map((notice) => `${notice.milestone}%`).join(', ');
+    const latest = milestoneNotices[milestoneNotices.length - 1].reward;
+    notices.push(`🏁 Stage milestone${milestoneNotices.length > 1 ? 's' : ''} ${labels}! ${latest.label}`);
+  }
+
   if (streakNotice) {
     const reward = streakNotice.reward || {};
     const parts = [];
@@ -921,8 +932,13 @@ function updateStageActivityUI() {
     if (reward.shards) parts.push(`+${reward.shards} Shards`);
     if (reward.runes) parts.push(`+${reward.runes} Runes`);
     const rewardText = parts.length ? ` · ${parts.join(', ')}` : '';
-    showToast(`🔥 Day ${streakNotice.days} care streak! Best: ${streakNotice.best} days${rewardText}`);
+    notices.push(`🔥 Day ${streakNotice.days} care streak! Best: ${streakNotice.best} days${rewardText}`);
   }
+
+  notices.forEach((message, index) => {
+    if (index === 0) showToast(message);
+    else setTimeout(() => showToast(message), index * 3200);
+  });
 
   const hint = document.getElementById('statusHint');
   if (hint) {
@@ -1533,6 +1549,7 @@ if (urlParams.get('debug') === '1') {
     get pet() { return pet; },
     get guardDrill() { return trainingDrills.guardDrill; },
     get comboDrill() { return trainingDrills.comboDrill; },
+    get battleEngine() { return battleEngine; },
     refreshUi: () => updateStageActivityUI()
   };
 }

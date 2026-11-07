@@ -44,9 +44,12 @@ export class BattleEngine {
     this.turn = 1;
     this.isPVP = isPVP;
     this.p1Charge = 1;
-    this.intentCycle = ['attack', 'hex', 'attack', 'charge', 'heavy', 'brace'];
+    this.baseIntentCycle = ['attack', 'hex', 'attack', 'charge', 'heavy', 'brace'];
+    this.enragedIntentCycle = ['attack', 'heavy', 'hex', 'attack', 'brace', 'heavy'];
+    this.intentCycle = this.baseIntentCycle;
     this.intentIndex = 0;
     this.p2Intent = this.intentCycle[0];
+    this.p2Enraged = false;
     this.p1Status = { burn: 0 };
     this.p2Brace = false;
     this.p1Guarding = false;
@@ -133,6 +136,7 @@ export class BattleEngine {
     // Passive: Blazing Aura (+35% when HP < 35%)
     const p1Aura = (this.p1.ability === 'Blazing Aura' && this.p1.hp < this.p1.maxHp * 0.35) ? 1.35 : 1.0;
     const p2Aura = (this.p2.ability === 'Blazing Aura' && this.p2.hp < this.p2.maxHp * 0.35) ? 1.35 : 1.0;
+    const enragedMult = this.p2Enraged ? 1.25 : 1.0;
 
     // Player 1
     if (p1ActionType === 'guard') {
@@ -181,14 +185,14 @@ export class BattleEngine {
       logMessages.push(`⚠️ ${this.p2.name} is gathering energy — GUARD next turn!`);
     } else if (intent === 'heavy') {
       const crit = isCritP2 ? 1.2 : 1.0;
-      p2Dmg = Math.max(10, Math.floor((this.p2.atk * 1.7 - this.p1.def * 0.35) * rollP2 * multElemP2 * crit * p2Aura));
+      p2Dmg = Math.max(10, Math.floor((this.p2.atk * 1.7 - this.p1.def * 0.35) * rollP2 * multElemP2 * crit * p2Aura * enragedMult));
       logMessages.push(`💥 ${this.p2.name} unleashed a HEAVY STRIKE for ${p2Dmg} dmg!`);
     } else if (intent === 'brace') {
       this.p2Brace = true;
       logMessages.push(`🛡️ ${this.p2.name} braces — the next damaging hit is halved.`);
     } else {
       const crit = isCritP2 ? 1.4 : 1.0;
-      p2Dmg = Math.max(5, Math.floor((this.p2.atk - this.p1.def * 0.35) * rollP2 * multElemP2 * crit * p2Aura));
+      p2Dmg = Math.max(5, Math.floor((this.p2.atk - this.p1.def * 0.35) * rollP2 * multElemP2 * crit * p2Aura * enragedMult));
       logMessages.push(`🥊 ${this.p2.name} struck for ${p2Dmg} dmg ${crit > 1 ? '💥 CRITICAL!' : ''}`);
     }
 
@@ -208,8 +212,16 @@ export class BattleEngine {
       logMessages.push(`🔥 Burn deals ${burnDmg} damage (${this.p1Status.burn} turns left).`);
     }
 
-    this.intentIndex = (this.intentIndex + 1) % this.intentCycle.length;
-    this.p2Intent = this.intentCycle[this.intentIndex];
+    if (!this.p2Enraged && this.p2.hp > 0 && this.p2.hp <= this.p2.maxHp * 0.35) {
+      this.p2Enraged = true;
+      this.intentCycle = this.enragedIntentCycle;
+      this.intentIndex = 0;
+      this.p2Intent = this.intentCycle[0];
+      logMessages.push(`🔥 ${this.p2.name} is ENRAGED! Damage +25% and the intent cycle accelerates.`);
+    } else {
+      this.intentIndex = (this.intentIndex + 1) % this.intentCycle.length;
+      this.p2Intent = this.intentCycle[this.intentIndex];
+    }
 
     this.onUpdateHp(this.p1.hp, this.p2.hp, this.p1.maxHp, this.p2.maxHp);
     logMessages.forEach(msg => this.onLog(msg));
@@ -244,6 +256,7 @@ export class BattleEngine {
       p2Intent: this.p2Intent,
       p1Status: { ...this.p1Status },
       p2Brace: this.p2Brace,
+      p2Enraged: this.p2Enraged,
       guarding: this.p1Guarding
     };
   }

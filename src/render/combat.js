@@ -77,11 +77,14 @@ export function renderBattleScene(renderer, p1, p2, p1Action = 'idle', p2Action 
       renderer.ctx.textAlign = 'left';
       renderer.ctx.fillText(`🔥 BURN ${burn}`, 250, 158);
     }
-    if (engine?.p2Brace) {
-      renderer.ctx.fillStyle = '#38bdf8';
+    const p2Tags = [];
+    if (engine?.p2Enraged) p2Tags.push('🔥 ENRAGED');
+    if (engine?.p2Brace) p2Tags.push('🛡️ BRACED');
+    if (p2Tags.length) {
+      renderer.ctx.fillStyle = engine?.p2Enraged ? '#f87171' : '#38bdf8';
       renderer.ctx.font = 'bold 9px Courier New, monospace';
       renderer.ctx.textAlign = 'left';
-      renderer.ctx.fillText('🛡️ BRACED', p2BarX + 8, 158);
+      renderer.ctx.fillText(p2Tags.join(' · '), p2BarX + 8, 158);
     }
 
     const intent = engine?.p2Intent || 'attack';
@@ -125,15 +128,17 @@ export function renderBattleScene(renderer, p1, p2, p1Action = 'idle', p2Action 
       renderer.ctx.stroke();
       renderer.ctx.restore();
     }
-    if (intent === 'heavy' || intent === 'charge' || intent === 'hex' || intent === 'brace') {
+    if (intent === 'heavy' || intent === 'charge' || intent === 'hex' || intent === 'brace' || engine?.p2Enraged) {
       const pulse = 0.55 + 0.25 * Math.sin((renderer.animationTick || 0) * 0.14);
       renderer.ctx.save();
       renderer.ctx.globalAlpha = pulse;
-      renderer.ctx.strokeStyle = intent === 'heavy'
+      renderer.ctx.strokeStyle = engine?.p2Enraged
         ? '#f87171'
-        : intent === 'brace'
-          ? '#38bdf8'
-          : '#fbbf24';
+        : intent === 'heavy'
+          ? '#f87171'
+          : intent === 'brace'
+            ? '#38bdf8'
+            : '#fbbf24';
       renderer.ctx.lineWidth = 3;
       renderer.ctx.beginPath();
       renderer.ctx.arc(p2X + size / 2, baseY + size / 2, size * 0.62, 0, Math.PI * 2);
@@ -231,6 +236,10 @@ export function renderGuardDrillScene(renderer, pet, state) {
     ctx.fillStyle = '#94a3b8';
     ctx.font = '12px Courier New, monospace';
     ctx.fillText(`ROUND ${state?.round || 1}/${state?.maxRounds || 3} · READ THE TELEGRAPH`, w / 2, 142);
+    const guardMastery = pet.drillMastery?.guard || { best: 0, rank: 'NONE' };
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '10px Courier New, monospace';
+    ctx.fillText(`MASTERY ${guardMastery.rank === 'NONE' ? 'UNRANKED' : guardMastery.rank} · BEST ${guardMastery.best}/3`, w / 2, 164);
 
     // Timing bar.
     const barW = Math.min(520, w * 0.78);

@@ -2277,3 +2277,61 @@ canvas:focus-visible {
     background: #475569;
   }
 }
+
+/* STAGE MILESTONE TRACK */
+.milestone-track {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+
+.milestone-chip {
+  flex: 1 1 130px;
+  min-width: 110px;
+  padding: 7px 8px;
+  border: 1px solid rgba(100, 116, 139, 0.45);
+  border-radius: 9px;
+  background: rgba(15, 23, 42, 0.75);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.milestone-chip strong {
+  font-size: 0.88rem;
+  color: #cbd5e1;
+}
+
+.milestone-chip span {
+  font-size: 0.58rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #64748b;
+}
+
+.milestone-chip small {
+  font-size: 0.62rem;
+  color: #94a3b8;
+  line-height: 1.3;
+}
+
+.milestone-chip.claimed {
+  border-color: rgba(16, 185, 129, 0.6);
+  background: rgba(6, 78, 59, 0.35);
+}
+
+.milestone-chip.claimed strong,
+.milestone-chip.claimed span {
+  color: #6ee7b7;
+}
+
+.milestone-chip.next {
+  border-color: rgba(251, 191, 36, 0.65);
+  background: rgba(69, 26, 3, 0.35);
+}
+
+.milestone-chip.next strong,
+.milestone-chip.next span {
+  color: #fde047;
+}

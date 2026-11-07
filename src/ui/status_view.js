@@ -4,6 +4,27 @@ export function statusDashboardMarkup({
   pet, sp, thumb, sat, nrg, hap, dsc, quests, speechObj, env,
   statusTab, telemetrySnapshot, ALL_SPECIES
 }) {
+  const milestoneState = pet.getStageMilestoneState?.() || null;
+  const milestoneChips = milestoneState
+    ? milestoneState.milestones.map((entry) => {
+        const state = entry.claimed ? 'claimed' : entry.pct === milestoneState.next ? 'next' : 'locked';
+        return `<div class="milestone-chip ${state}">
+          <strong>${entry.pct}%</strong>
+          <span>${entry.claimed ? 'CLAIMED' : entry.pct === milestoneState.next ? 'NEXT' : 'LOCKED'}</span>
+          <small>${entry.reward?.label || ''}</small>
+        </div>`;
+      }).join('')
+    : '';
+  const milestoneMarkup = milestoneState
+    ? `<div class="status-panel-box" style="margin-top:10px;">
+        <div class="status-box-title">🏁 STAGE MILESTONES — ${milestoneState.progressPct}%</div>
+        <div class="milestone-track">${milestoneChips}</div>
+        <div style="font-size:0.7rem;color:#94a3b8;margin-top:5px;">
+          ${milestoneState.next ? `Next reward at ${milestoneState.next}% of this stage.` : 'All stage milestones claimed.'}
+        </div>
+      </div>`
+    : '';
+
   return `
       <div class="drawer-header">
         <div class="drawer-title-group">
@@ -79,6 +100,7 @@ export function statusDashboardMarkup({
               </div>
             </div>
           </div>
+          ${milestoneMarkup}
         ` : `
           <div class="status-two-col">
             <div class="status-panel-box">

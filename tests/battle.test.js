@@ -156,3 +156,29 @@ test('an enemy brace halves the next damaging hit', () => {
   assert.ok(bracedLoss < openLoss, `braced loss ${bracedLoss} should be below open loss ${openLoss}`);
   assert.equal(braced.engine.p2Brace, false, 'the brace is consumed by the damaging hit');
 });
+
+test('a low-HP rival enrages and switches to the accelerated intent cycle', () => {
+  const { engine, logs } = makeEngine({}, { hp: 1000, maxHp: 1000 });
+  engine.p2.hp = 330;
+
+  engine.executeTurn('attack');
+  assert.equal(engine.p2Enraged, true);
+  assert.equal(engine.enemyIntent, 'attack', 'the enraged cycle starts with an attack');
+  assert.ok(logs.some((line) => line.includes('ENRAGED')));
+
+  engine.executeTurn('guard');
+  assert.equal(engine.enemyIntent, 'heavy', 'the enraged cycle reaches heavy faster');
+});
+
+test('enraged attacks deal more damage than the normal cycle', () => {
+  const normal = makeEngine({ def: 20 }, { atk: 100, hp: 1000, maxHp: 1000 });
+  const enraged = makeEngine({ def: 20 }, { atk: 100, hp: 1000, maxHp: 1000 });
+  enraged.engine.p2Enraged = true;
+
+  normal.engine.executeTurn('guard');
+  enraged.engine.executeTurn('guard');
+
+  const normalLoss = normal.engine.p1.maxHp - normal.engine.p1.hp;
+  const enragedLoss = enraged.engine.p1.maxHp - enraged.engine.p1.hp;
+  assert.ok(enragedLoss > normalLoss, `enraged loss ${enragedLoss} should exceed normal loss ${normalLoss}`);
+});

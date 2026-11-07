@@ -130,6 +130,7 @@ async function main() {
     'docs/phase6-ux-portability.md',
     'docs/phase6-content-retention.md',
     'docs/phase6-combat-training.md',
+    'docs/phase6-final-gaps.md',
     'deploy/Dockerfile',
     'deploy/nginx.conf',
     'public/_headers',

@@ -2,6 +2,7 @@
 // and screen transitions out of the app shell.
 import { GuardDrill, guardDrillReward } from './guard_drill.js';
 import { ComboDrill, comboDrillReward } from './combo_drill.js';
+import { updateDrillMastery } from './training_mastery.js';
 
 export function createTrainingDrills({
   getPet,
@@ -89,9 +90,10 @@ export function createTrainingDrills({
     pet.addBondXp(reward.bond);
     pet.applyCareAcceleration(reward.epochMinutes);
     pet.trainingsCount = (pet.trainingsCount || 0) + 1;
+    pet.drillMastery = updateDrillMastery(pet.drillMastery, 'guard', perfects, guardDrill.maxRounds);
     pet.recordCareDay?.();
     autoSave(pet);
-    showToast(`🛡️ Guard Drill ${perfects}/3: ${reward.label}`);
+    showToast(`🛡️ Guard Drill ${perfects}/3: ${pet.drillMastery.guard.rank} — ${reward.label}`);
     updateStageActivityUI();
 
     clearTimeout(guardDrillTimer);
@@ -185,9 +187,10 @@ export function createTrainingDrills({
     pet.addBondXp(reward.bond);
     pet.applyCareAcceleration(reward.epochMinutes);
     pet.trainingsCount = (pet.trainingsCount || 0) + 1;
+    pet.drillMastery = updateDrillMastery(pet.drillMastery, 'combo', cleared, comboDrill.maxRounds);
     pet.recordCareDay?.();
     autoSave(pet);
-    showToast(`🧠 Combo Drill ${cleared}/3: ${reward.label}`);
+    showToast(`🧠 Combo Drill ${cleared}/3: ${pet.drillMastery.combo.rank} — ${reward.label}`);
     updateStageActivityUI();
 
     clearInterval(comboDrillShowTimer);

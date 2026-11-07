@@ -128,6 +128,9 @@ export function getHubConfig(mode, ctx) {
     const stageBadges = ['-30s EPOCH', 'NURSERY', '-30m EPOCH', 'ARENA', 'TRIALS', 'MEDITATE'];
     const shards = pet.inventory?.elementalShards || 0;
     const runes = pet.inventory?.ancientRunes || 0;
+    const guardMastery = pet.drillMastery?.guard || { best: 0, runs: 0, rank: 'NONE' };
+    const comboMastery = pet.drillMastery?.combo || { best: 0, runs: 0, rank: 'NONE' };
+    const rankColor = (rank) => rank === 'GOLD' ? '#fbbf24' : rank === 'SILVER' ? '#cbd5e1' : rank === 'BRONZE' ? '#d97706' : '#00f2fe';
     return {
       title: '🥊 TRAINING & GROWTH ACCELERATION HUB',
       subtitle: 'Active training builds RPG stats and shaves hours off your stage evolution epoch!',
@@ -155,9 +158,9 @@ export function getHubConfig(mode, ctx) {
         {
           icon: '🛡️',
           title: 'GUARD TIMING DRILL',
-          subtitle: 'Read telegraphed strikes, block in the green window (+DEF & Discipline)',
-          badge: 'NEW',
-          badgeColor: '#00f2fe',
+          subtitle: `Best ${guardMastery.best}/3 · ${guardMastery.runs} runs · +DEF & Discipline`,
+          badge: guardMastery.rank === 'NONE' ? 'NEW' : guardMastery.rank,
+          badgeColor: rankColor(guardMastery.rank),
           action: () => {
             if (pet.species.stageLevel === 0) {
               showToast('🥚 Hatch your DigiEgg first before Guard Drill!');
@@ -169,9 +172,9 @@ export function getHubConfig(mode, ctx) {
         {
           icon: '🧠',
           title: 'COMBO SEQUENCE DRILL',
-          subtitle: 'Watch and repeat a growing elemental sequence (+SPI/SPD & Discipline)',
-          badge: 'NEW',
-          badgeColor: '#a78bfa',
+          subtitle: `Best ${comboMastery.best}/3 · ${comboMastery.runs} runs · +SPI/SPD & Discipline`,
+          badge: comboMastery.rank === 'NONE' ? 'NEW' : comboMastery.rank,
+          badgeColor: rankColor(comboMastery.rank),
           action: () => {
             if (pet.species.stageLevel === 0) {
               showToast('🥚 Hatch your DigiEgg first before Combo Drill!');

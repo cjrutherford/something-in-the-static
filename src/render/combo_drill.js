@@ -27,6 +27,10 @@ export function renderComboDrillScene(renderer, pet, state) {
   ctx.fillStyle = '#94a3b8';
   ctx.font = '12px Courier New, monospace';
   ctx.fillText(`ROUND ${state?.round || 1}/${state?.maxRounds || 3} · WATCH · RECALL · REPEAT`, w / 2, 142);
+  const comboMastery = pet.drillMastery?.combo || { best: 0, rank: 'NONE' };
+  ctx.fillStyle = '#94a3b8';
+  ctx.font = '10px Courier New, monospace';
+  ctx.fillText(`MASTERY ${comboMastery.rank === 'NONE' ? 'UNRANKED' : comboMastery.rank} · BEST ${comboMastery.best}/3`, w / 2, 164);
 
   // Memory core.
   const coreX = Math.floor(w * 0.63);
