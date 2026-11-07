@@ -129,6 +129,7 @@ async function main() {
     'docs/native-status.md',
     'docs/phase6-ux-portability.md',
     'docs/phase6-content-retention.md',
+    'docs/phase6-combat-training.md',
     'deploy/Dockerfile',
     'deploy/nginx.conf',
     'public/_headers',

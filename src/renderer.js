@@ -1,6 +1,7 @@
 import { spriteEngine } from './highres_sprites.js';
 import { SPRITES } from './sprites.js';
 import { ELEMENTS } from './creatures.js';
+import { renderBattleScene, renderGuardDrillScene } from './render/combat.js';
 import {
   renderElementBackground as drawElementBackground,
   renderHabitatPlatform as drawHabitatPlatform,
@@ -24,6 +25,10 @@ export class LCDRenderer {
       menuItems: [],
       battleP1: null,
       battleP2: null,
+      battleAttackBtn: null,
+      battleSpecialBtn: null,
+      battleGuardBtn: null,
+      battleFleeBtn: null,
       evoBranches: [],
       evoActionBtn: null,
       statusTabs: [],
@@ -234,55 +239,8 @@ export class LCDRenderer {
   }
 
   // FULLSCREEN BATTLE ARENA
-  renderBattleScene(p1, p2, p1Action = 'idle', p2Action = 'idle', effect = null, zoneElement = null) {
-    this.clear();
-    this.renderElementBackground(zoneElement || p2.element || 'CYBER');
-
-    const animFrame = this.animationTick % 2;
-    const p1Sprite = spriteEngine.getSprite(p1.speciesKey, animFrame, p1.element);
-    const p2Sprite = spriteEngine.getSprite(p2.speciesKey, animFrame, p2.element);
-
-    const size = Math.min(150, Math.floor(this.height * 0.32));
-    const baseY = Math.floor(this.height * 0.5) - Math.floor(size / 2);
-
-    const p1X = Math.floor(this.width * 0.22) + (p1Action === 'lunge' ? 40 : 0);
-    const p2X = Math.floor(this.width * 0.78) - size - (p2Action === 'lunge' ? 40 : 0);
-
-    this.hitboxes.battleP1 = { x: p1X, y: baseY, width: size, height: size };
-    this.hitboxes.battleP2 = { x: p2X, y: baseY, width: size, height: size };
-
-    // P1 (Left)
-    this.ctx.drawImage(p1Sprite, 0, 0, 32, 32, p1X, baseY, size, size);
-
-    // P2 (Right, flipped)
-    this.ctx.save();
-    this.ctx.translate(p2X + size, baseY);
-    this.ctx.scale(-1, 1);
-    this.ctx.drawImage(p2Sprite, 0, 0, 32, 32, 0, 0, size, size);
-    this.ctx.restore();
-
-    if (effect && effect.active) {
-      const bx = p1X + size + (p2X - p1X - size) * effect.progress;
-      this.drawUtility16(SPRITES.energyBlast, bx, baseY + size * 0.3, 3, '#00f0ff');
-    }
-
-    // Health Bars
-    const barW = Math.min(220, this.width * 0.32);
-    this.ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
-    this.ctx.fillRect(40, 70, barW, 22);
-    this.ctx.fillStyle = '#10b981';
-    this.ctx.fillRect(40, 70, (barW * p1.hp) / p1.maxHp, 22);
-    this.ctx.fillStyle = '#ffffff';
-    this.ctx.font = 'bold 12px Courier New, monospace';
-    this.ctx.fillText(`${p1.name}: ${p1.hp} HP`, 45, 86);
-
-    const p2BarX = this.width - barW - 40;
-    this.ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
-    this.ctx.fillRect(p2BarX, 70, barW, 22);
-    this.ctx.fillStyle = '#ef4444';
-    this.ctx.fillRect(p2BarX, 70, (barW * p2.hp) / p2.maxHp, 22);
-    this.ctx.fillStyle = '#ffffff';
-    this.ctx.fillText(`${p2.name}: ${p2.hp} HP`, p2BarX + 8, 86);
+  renderBattleScene(p1, p2, p1Action = 'idle', p2Action = 'idle', effect = null, zoneElement = null, engine = null) {
+    renderBattleScene(this, p1, p2, p1Action, p2Action, effect, zoneElement, engine);
   }
 
   // FULLSCREEN TRAINING DRILL
@@ -316,6 +274,10 @@ export class LCDRenderer {
     }
   }
 
+
+  renderGuardDrillScene(pet, state) {
+    renderGuardDrillScene(this, pet, state);
+  }
 
   // TOP-DOWN PROCEDURAL DUNGEON ROOM & MINIMAP RENDERER
   renderTopDownDungeon(pet, map, zone, animFrame = 0, engine = null) {

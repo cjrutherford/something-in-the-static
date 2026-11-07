@@ -43,9 +43,15 @@ export class BattleEngine {
 
     this.turn = 1;
     this.isPVP = isPVP;
+    this.p1Charge = 1;
+    this.p2Intent = 'attack';
+    this.p2TurnCount = 0;
+    this.p1Guarding = false;
     const p1TypeStr = this.p1.secondaryElement ? `${this.p1.element}/${this.p1.secondaryElement}` : this.p1.element;
     const p2TypeStr = this.p2.secondaryElement ? `${this.p2.element}/${this.p2.secondaryElement}` : this.p2.element;
     this.onLog(`⚔️ BATTLE START! [${this.p1.name} (${p1TypeStr})] VS [${this.p2.name} (${p2TypeStr})]!`);
+    this.onLog('🛡️ Focus: ATTACK +1, GUARD +2, SPECIAL costs 3.');
+    this.onLog('👁️ Rival intent: attack.');
 
     // Trigger Entrance Passive Abilities (e.g. Apex Pressure, Toxageddon)
     if (this.p1.ability === 'Apex Pressure') {
@@ -84,12 +90,34 @@ export class BattleEngine {
     return mult;
   }
 
-  executeTurn(p1ActionType = 'attack', p2ActionType = 'attack', p1Multiplier = 1.0) {
+  canUseSpecial() {
+    return this.inProgress && (this.p1Charge || 0) >= 3;
+  }
+
+  get enemyIntent() {
+    return this.p2Intent || 'attack';
+  }
+
+  executeTurn(p1ActionType = 'attack', p1Multiplier = 1.0) {
     if (!this.inProgress) return null;
+
+    if (p1ActionType === 'special' && (this.p1Charge || 0) < 3) {
+      this.onLog('⚠️ Not enough Focus for a special. Attack or guard to build 3 pips.');
+      return {
+        winner: null,
+        blocked: true,
+        p1Hp: this.p1.hp,
+        p2Hp: this.p2.hp,
+        p1Charge: this.p1Charge || 0,
+        p2Intent: this.p2Intent || 'attack',
+        turn: this.turn
+      };
+    }
 
     let p1Dmg = 0;
     let p2Dmg = 0;
     let logMessages = [];
+    this.p1Guarding = p1ActionType === 'guard';
 
     const rollP1 = Math.random() * 0.4 + 0.8;
     const rollP2 = Math.random() * 0.4 + 0.8;
@@ -104,17 +132,23 @@ export class BattleEngine {
     const p2Aura = (this.p2.ability === 'Blazing Aura' && this.p2.hp < this.p2.maxHp * 0.35) ? 1.35 : 1.0;
 
     // Player 1
-    if (p1ActionType === 'special') {
+    if (p1ActionType === 'guard') {
+      this.p1Charge = Math.min(3, (this.p1Charge || 0) + 2);
+      sound.trainingHit();
+      logMessages.push(`🛡️ ${this.p1.name} raised a guard and built Focus (${this.p1Charge}/3).`);
+    } else if (p1ActionType === 'special') {
+      this.p1Charge = Math.max(0, (this.p1Charge || 0) - 3);
       sound.specialAttack();
       p1Dmg = Math.max(8, Math.floor((this.p1.atk * 1.5 - this.p2.def * 0.45) * rollP1 * multElemP1 * p1Multiplier * p1Aura));
       const chargeText = p1Multiplier > 1.05 ? ` [CHARGE x${p1Multiplier.toFixed(2)}]` : '';
-      logMessages.push(`⚡ ${this.p1.name} unleashed [${this.p1.specialMove}] for ${p1Dmg} dmg!${chargeText} ${multElemP1 > 1.1 ? '🔥 SUPER EFFECTIVE!' : multElemP1 < 0.9 ? '🛡️ RESISTED' : ''}`);
+      logMessages.push(`⚡ ${this.p1.name} spent 3 Focus on [${this.p1.specialMove}] for ${p1Dmg} dmg!${chargeText} ${multElemP1 > 1.1 ? '🔥 SUPER EFFECTIVE!' : multElemP1 < 0.9 ? '🛡️ RESISTED' : ''}`);
     } else {
+      this.p1Charge = Math.min(3, (this.p1Charge || 0) + 1);
       sound.trainingHit();
       const crit = isCritP1 ? 1.4 : 1.0;
       p1Dmg = Math.max(5, Math.floor((this.p1.atk - this.p2.def * 0.35) * rollP1 * multElemP1 * crit * p1Multiplier * p1Aura));
       const chargeText = p1Multiplier > 1.05 ? ` [CHARGE x${p1Multiplier.toFixed(2)}]` : '';
-      logMessages.push(`🥊 ${this.p1.name} attacked for ${p1Dmg} dmg!${chargeText} ${isCritP1 ? '💥 CRITICAL!' : ''}`);
+      logMessages.push(`🥊 ${this.p1.name} attacked for ${p1Dmg} dmg!${chargeText} ${isCritP1 ? '💥 CRITICAL!' : ''} (+1 Focus)`);
     }
 
     // Passive: Reactive Plating
@@ -124,14 +158,34 @@ export class BattleEngine {
       logMessages.push(`🛡️ ${this.p2.name}'s [Reactive Plating] reflected ${reflect} damage back!`);
     }
 
-    // Player 2
-    if (p2ActionType === 'special') {
+    // Player 2 follows a telegraphed intent. Charge deals no damage, then the
+    // next turn is a heavy strike the player can guard against.
+    const intent = this.p2Intent || 'attack';
+    if (intent === 'charge') {
+      this.p2Intent = 'heavy';
+      logMessages.push(`⚠️ ${this.p2.name} is gathering energy — GUARD next turn!`);
+    } else if (intent === 'heavy') {
+      const crit = isCritP2 ? 1.2 : 1.0;
+      p2Dmg = Math.max(10, Math.floor((this.p2.atk * 1.7 - this.p1.def * 0.35) * rollP2 * multElemP2 * crit * p2Aura));
+      this.p2Intent = 'attack';
+      this.p2TurnCount = 0;
+      logMessages.push(`💥 ${this.p2.name} unleashed a HEAVY STRIKE for ${p2Dmg} dmg!`);
+    } else if (intent === 'special') {
       p2Dmg = Math.max(8, Math.floor((this.p2.atk * 1.5 - this.p1.def * 0.45) * rollP2 * multElemP2 * p2Aura));
-      logMessages.push(`⚡ ${this.p2.name} countered with [${this.p2.specialMove}] for ${p2Dmg} dmg! ${multElemP2 > 1.1 ? '💥 SUPER EFFECTIVE!' : multElemP2 < 0.9 ? '🛡️ RESISTED' : ''}`);
+      this.p2Intent = 'attack';
+      logMessages.push(`⚡ ${this.p2.name} used [${this.p2.specialMove}] for ${p2Dmg} dmg! ${multElemP2 > 1.1 ? '💥 SUPER EFFECTIVE!' : multElemP2 < 0.9 ? '🛡️ RESISTED' : ''}`);
     } else {
       const crit = isCritP2 ? 1.4 : 1.0;
       p2Dmg = Math.max(5, Math.floor((this.p2.atk - this.p1.def * 0.35) * rollP2 * multElemP2 * crit * p2Aura));
-      logMessages.push(`🥊 ${this.p2.name} struck for ${p2Dmg} dmg ${isCritP2 ? '💥 CRITICAL!' : ''}`);
+      this.p2TurnCount = (this.p2TurnCount || 0) + 1;
+      this.p2Intent = this.p2TurnCount >= 3 ? 'charge' : 'attack';
+      logMessages.push(`🥊 ${this.p2.name} struck for ${p2Dmg} dmg ${crit > 1 ? '💥 CRITICAL!' : ''}`);
+    }
+
+    if (this.p1Guarding && p2Dmg > 0) {
+      const absorbed = Math.floor(p2Dmg * 0.65);
+      p2Dmg = Math.max(0, p2Dmg - absorbed);
+      logMessages.push(`🛡️ Guard absorbed ${absorbed} damage!`);
     }
 
     this.p2.hp = Math.max(0, this.p2.hp - p1Dmg);
@@ -162,7 +216,14 @@ export class BattleEngine {
     }
 
     this.turn++;
-    return { winner: null, p1Hp: this.p1.hp, p2Hp: this.p2.hp };
+    return {
+      winner: null,
+      p1Hp: this.p1.hp,
+      p2Hp: this.p2.hp,
+      p1Charge: this.p1Charge,
+      p2Intent: this.p2Intent,
+      guarding: this.p1Guarding
+    };
   }
 }
 

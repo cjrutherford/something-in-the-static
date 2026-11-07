@@ -41,6 +41,7 @@ import { statusDashboardMarkup } from './ui/status_view.js';
 import { codexDetailMarkup } from './ui/codex_view.js';
 import { createTutorial } from './ui/tutorial.js';
 import { createRuntimeStatusUI } from './ui/runtime_status.js';
+import { GuardDrill, guardDrillReward } from './guard_drill.js';
 import { evolutionTreeMarkup } from './ui/evolution_view.js';
 
 // Check URL parameters for startup mode (`?mode=konfab`, `?mode=bubble`, or `?popout=minimal`)
@@ -547,7 +548,7 @@ function setScreenMode(mode) {
   renderDOMDrawer();
   announce(describeScreen());
   runtimeStatus?.updateRunResumeBanner();
-  const isGameCanvasMode = ['expedition', 'battle', 'nursery', 'target_toss', 'meditation', 'training', 'evolution_ceremony'].includes(mode);
+  const isGameCanvasMode = ['expedition', 'battle', 'nursery', 'target_toss', 'meditation', 'training', 'guard_drill', 'evolution_ceremony'].includes(mode);
   if (isGameCanvasMode) {
     lastFocusedBeforeDrawer = null;
     canvas.focus({ preventScroll: true });
@@ -805,10 +806,13 @@ function describeScreen() {
     return parts.join(' ');
   }
   if (screenMode === 'battle' && battleEngine.p1) {
-    return `Battle. ${battleEngine.p1.name} at ${battleEngine.p1.hp} HP versus ${battleEngine.p2?.name || 'rival'} at ${battleEngine.p2?.hp || 0} HP. Press B to attack, A for special, C to retreat.`;
+    return `Battle. ${battleEngine.p1.name} at ${battleEngine.p1.hp} HP versus ${battleEngine.p2?.name || 'rival'} at ${battleEngine.p2?.hp || 0} HP. Press B to attack, A for special when 3 Focus is ready, G to guard, C to retreat.`;
   }
   if (screenMode === 'training') {
     return 'Power drill timing minigame. Press B or click when the needle is in the green zone.';
+  }
+  if (screenMode === 'guard_drill') {
+    return 'Guard timing drill. Press A or B, or tap, when the strike enters the green window.';
   }
   if (screenMode === 'nursery') return nurseryState.bannerText;
   if (screenMode === 'target_toss') return tossState.bannerText;
@@ -1029,6 +1033,7 @@ function getHubConfig(mode) {
     triggerStageActivity,
     startTraining,
     startTargetTossActivity,
+    startGuardDrill,
     openMenu,
     showProngLinkModal,
     sound
@@ -1521,6 +1526,7 @@ if (urlParams.get('debug') === '1') {
   window.__AETHERIA_DEBUG__ = {
     get expedition() { return expedition; },
     get pet() { return pet; },
+    get guardDrill() { return guardDrill; },
     refreshUi: () => updateStageActivityUI()
   };
 }
@@ -1648,16 +1654,21 @@ const battleEngine = new BattleEngine(
 
 function runBattleTurn(p1Action, p1Multiplier = 1.0) {
   if (!battleEngine.inProgress || pet.isDead) return;
-  battleActionP1 = 'lunge';
-  battleActionP2 = 'lunge';
-  battleEffect = { active: true, progress: 0.5 };
-  const p2Action = Math.random() < 0.35 ? 'special' : 'attack';
+  if (p1Action === 'special' && !battleEngine.canUseSpecial()) {
+    sound.cancel();
+    showToast('⚡ Special needs 3 Focus. Attack or guard to build pips.');
+    return;
+  }
+
+  battleActionP1 = p1Action === 'guard' ? 'guard' : 'lunge';
+  battleActionP2 = battleEngine.enemyIntent === 'charge' ? 'idle' : 'lunge';
+  battleEffect = p1Action === 'guard' ? { active: false, progress: 0 } : { active: true, progress: 0.5 };
 
   setTimeout(() => {
     battleActionP1 = 'idle';
     battleActionP2 = 'idle';
     battleEffect.active = false;
-    battleEngine.executeTurn(p1Action, p2Action, p1Multiplier);
+    battleEngine.executeTurn(p1Action, p1Multiplier);
   }, 400);
 }
 
@@ -1702,6 +1713,97 @@ function hitTrainingTarget() {
     trainingPunch = 0;
     setScreenMode('room');
   }, 1200);
+}
+
+// GUARD TIMING DRILL
+let guardDrill = null;
+let guardDrillTimer = null;
+let guardDrillRewarded = false;
+
+function startGuardDrill() {
+  if (pet.isDead) {
+    sound.cancel();
+    showToast('💀 A deceased creature cannot train. Rebirth in Sanctuary.');
+    return;
+  }
+  if (pet.species.stageLevel === 0) {
+    sound.cancel();
+    showToast('🥚 Eggs cannot train! Hatch first, then practice guard timing.');
+    return;
+  }
+  clearTimeout(guardDrillTimer);
+  guardDrillTimer = null;
+  guardDrillRewarded = false;
+  guardDrill = new GuardDrill();
+  sound.select();
+  setScreenMode('guard_drill');
+}
+
+function scheduleGuardDrillAdvance() {
+  if (guardDrillTimer) return;
+  guardDrillTimer = setTimeout(() => {
+    guardDrillTimer = null;
+    if (!guardDrill) return;
+    if (guardDrill.done) {
+      finishGuardDrill();
+      return;
+    }
+    guardDrill.nextRound();
+  }, 900);
+}
+
+function pressGuardDrill() {
+  if (!guardDrill) return null;
+  const result = guardDrill.press();
+  if (!result) return null;
+  if (result.perfect) sound.victory();
+  else sound.damage();
+  scheduleGuardDrillAdvance();
+  return result;
+}
+
+function updateGuardDrill(delta = 1) {
+  if (!guardDrill) return null;
+  const result = guardDrill.update(delta);
+  if (!result) return null;
+  if (result.perfect) sound.victory();
+  else sound.damage();
+  scheduleGuardDrillAdvance();
+  return result;
+}
+
+function finishGuardDrill() {
+  if (!guardDrill || guardDrillRewarded) return null;
+  guardDrillRewarded = true;
+  const perfects = guardDrill.perfects;
+  const reward = guardDrillReward(perfects);
+
+  pet.def += reward.def;
+  pet.spi = (pet.spi || 0) + reward.spi;
+  pet.discipline = Math.min(100, (pet.discipline || 0) + reward.discipline);
+  pet.addBondXp(reward.bond);
+  pet.applyCareAcceleration(reward.epochMinutes);
+  pet.trainingsCount = (pet.trainingsCount || 0) + 1;
+  pet.recordCareDay?.();
+  autoSave(pet);
+  showToast(`🛡️ Guard Drill ${perfects}/3: ${reward.label}`);
+  updateStageActivityUI();
+
+  clearTimeout(guardDrillTimer);
+  guardDrillTimer = setTimeout(() => {
+    guardDrill = null;
+    guardDrillRewarded = false;
+    guardDrillTimer = null;
+    setScreenMode('hub_train');
+  }, 1100);
+  return reward;
+}
+
+function cancelGuardDrill() {
+  clearTimeout(guardDrillTimer);
+  guardDrillTimer = null;
+  guardDrill = null;
+  guardDrillRewarded = false;
 }
 
 // IN-GAME P2P PRONG MODAL DIALOGS (NO BROWSER ALERTS)
@@ -2238,10 +2340,17 @@ canvas.addEventListener('mousemove', (e) => {
     }
   } else if (screenMode === 'evolution_ceremony') {
     if (pointInRect(mx, my, renderer.hitboxes.ceremonyContinueBtn)) isClickable = true;
-  } else if (screenMode === 'nursery' || screenMode === 'target_toss' || screenMode === 'meditation') {
+  } else if (screenMode === 'nursery' || screenMode === 'target_toss' || screenMode === 'meditation' || screenMode === 'guard_drill') {
     isClickable = true;
   } else if (screenMode === 'battle') {
-    if (pointInRect(mx, my, renderer.hitboxes.battleP2)) isClickable = true;
+    const boxes = [
+      renderer.hitboxes.battleP2,
+      renderer.hitboxes.battleAttackBtn,
+      renderer.hitboxes.battleSpecialBtn,
+      renderer.hitboxes.battleGuardBtn,
+      renderer.hitboxes.battleFleeBtn
+    ];
+    if (boxes.some((box) => pointInRect(mx, my, box))) isClickable = true;
   }
 
   canvas.style.cursor = isClickable ? 'pointer' : 'default';
@@ -2384,12 +2493,28 @@ function handleCanvasClickCoords(mx, my) {
     channelCelestialEnergy();
     return;
   } else if (screenMode === 'battle' && battleEngine.inProgress) {
-    if (pointInRect(mx, my, renderer.hitboxes.battleP2)) {
+    if (pointInRect(mx, my, renderer.hitboxes.battleGuardBtn)) {
+      runBattleTurn('guard');
+      return;
+    }
+    if (pointInRect(mx, my, renderer.hitboxes.battleSpecialBtn)) {
+      runBattleTurn('special');
+      return;
+    }
+    if (pointInRect(mx, my, renderer.hitboxes.battleFleeBtn)) {
+      handleButtonC();
+      return;
+    }
+    if (pointInRect(mx, my, renderer.hitboxes.battleAttackBtn) ||
+        pointInRect(mx, my, renderer.hitboxes.battleP2)) {
       runBattleTurn('attack');
       return;
     }
   } else if (screenMode === 'training' && trainingActive) {
     hitTrainingTarget();
+    return;
+  } else if (screenMode === 'guard_drill') {
+    pressGuardDrill();
     return;
   }
 }
@@ -2427,6 +2552,8 @@ function handleButtonA() {
   } else if (screenMode === 'battle' && battleEngine.inProgress) {
     runBattleTurn('special');
     if (!prefersReducedMotion()) renderer.triggerShake(8, 300);
+  } else if (screenMode === 'guard_drill') {
+    pressGuardDrill();
   } else if (screenMode === 'expedition') {
     if (expedition.nodeResult) {
       expedition.dismissRewardCard();
@@ -2511,8 +2638,17 @@ function handleButtonB() {
     hitTrainingTarget();
     return;
   }
+  if (screenMode === 'guard_drill') {
+    pressGuardDrill();
+    return;
+  }
   if (screenMode === 'battle' && battleEngine.inProgress) {
     runBattleTurn('attack');
+    return;
+  }
+  if (screenMode === 'guard_drill') {
+    cancelGuardDrill();
+    setScreenMode('hub_train');
     return;
   }
   if (screenMode === 'expedition') {
@@ -2692,6 +2828,11 @@ window.addEventListener('keydown', (e) => {
     if (e.key === '2') { expedition.choosePathFork('wild_grove'); return; }
     if (e.key === '3') { expedition.choosePathFork('beast_lair'); return; }
   }
+  if (screenMode === 'battle' && battleEngine.inProgress && k === 'g') {
+    e.preventDefault();
+    runBattleTurn('guard');
+    return;
+  }
   if (screenMode.startsWith('menu_') && menuOptions.length > 0) {
     if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
       e.preventDefault();
@@ -2784,6 +2925,9 @@ function render() {
     renderer.renderTargetTossScene(pet, tossState);
   } else if (screenMode === 'meditation') {
     renderer.renderMeditationScene(pet, medState);
+  } else if (screenMode === 'guard_drill') {
+    updateGuardDrill(1);
+    renderer.renderGuardDrillScene(pet, guardDrill);
   } else if (screenMode === 'training') {
     renderer.clear();
     renderer.renderPet(pet, animFrame, -20, trainingPunch);
@@ -2812,7 +2956,7 @@ function render() {
     renderer.ctx.fillRect(barX + (barW * needlePos) / 100, barY - 3, 5, barH + 6);
   } else if (screenMode === 'battle') {
     if (battleEngine.inProgress) {
-      renderer.renderBattleScene(battleEngine.p1, battleEngine.p2, battleActionP1, battleActionP2, battleEffect, returnToScreenMode === 'expedition' ? expedition.currentZone?.element : null);
+      renderer.renderBattleScene(battleEngine.p1, battleEngine.p2, battleActionP1, battleActionP2, battleEffect, returnToScreenMode === 'expedition' ? expedition.currentZone?.element : null, battleEngine);
     }
   } else if (screenMode === 'expedition') {
     if (expedition.timingMinigame) {
