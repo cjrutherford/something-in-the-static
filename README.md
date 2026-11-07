@@ -54,6 +54,7 @@ are in [`docs/deployment.md`](docs/deployment.md).
 | `src/widget_actions.js` | Shared action vocabulary for desklet, bubble and notification controls |
 | `src/a11y.js` | Focus trapping, focusable-element discovery and reduced-motion helpers |
 | `src/ui/overlays.js` | Safe HTML escaping, modal focus trap/initial focus |
+| `src/ui/runtime_status.css` | Tools, save-status and runtime-banner styling |
 | `src/ui/toast.js` | Visual toast + isolated screen-reader live region |
 | `src/ui/habitat_rails.js` | Desktop telemetry rail + persistent sanctuary log |
 | `src/ui/hub_config.js` | Data-driven CARE / TRAIN / EXPLORE hub cards |
@@ -62,6 +63,7 @@ are in [`docs/deployment.md`](docs/deployment.md).
 | `src/ui/evolution_view.js` | Evolution-tree branch/recipe markup |
 | `src/ui/codex_view.js` | Codex species-detail markup |
 | `src/ui/tutorial.js` | Four-step tamer tutorial flow |
+| `src/ui/runtime_status.js` | Tools menu, save status, permission prompts and run/sync banners |
 | `src/ui/p2p_panel.js` | Prong communicator and incoming-challenge modals |
 | `src/p2p_trust.js` | Bounded 90-day trusted-peer allowlist |
 | `src/render/habitat.js` | Elemental backgrounds, holo-pedestal, foreground and vignette |
@@ -91,10 +93,10 @@ node scripts/visual.mjs     # 4-scene visual regression against committed baseli
 
 ## Verification gates
 
-- `npm test` — 100 unit tests (metabolism, evolution, telemetry, dungeon sigil/boss/floor flow, loot-ledger/retreat invariants, widget geometry, save/sanitize round-trips, P2P protocol + trust store, soak invariants, accessibility contracts).
+- `npm test` — 102 unit tests (metabolism, evolution, telemetry, dungeon sigil/boss/floor flow, compass bearings, loot-ledger/retreat invariants, save conflict guard, widget geometry, save/sanitize round-trips, P2P protocol + trust store, soak invariants, accessibility contracts).
 - `npm run lint` — release policy checks (no native dialogs/eval, source budgets, required artifacts, bundle budgets).
 - `npm run smoke` — startup and accessibility-contract smoke test.
-- `npm run e2e` — 7 interaction tests: boot, tutorial, hatch, evolution tree, widget feed, 390px geometry and AX-tree names.
+- `npm run e2e` — 8 interaction tests: boot, tutorial, hatch, evolution tree, dungeon resume/retreat, widget feed, 390px geometry and AX-tree names.
 - `npm run pwa:check` — 14 checks: manifest, precache, network-first, offline boot, 503 fallback.
 - `npm run pwa:check:subpath` — the same 14 checks against a `/aetheria-test/` build, including scoped worker and subpath manifest URLs.
 - `npm run soak` — 25s browser soak; heap budget 12 MiB, branch growth and heartbeat checks.
@@ -104,7 +106,7 @@ node scripts/visual.mjs     # 4-scene visual regression against committed baseli
 - `npm run save:cycle` — browser save/reload, export/import and hostile-record round-trip.
 - `npm run verify` — all of the above in sequence.
 
-Phase 3 evidence lives in `docs/phase3-performance-report.md`, `docs/phase3-visual-report.md`, and `docs/phase3-icon-report.md`. Phase 4 evidence lives in `docs/phase4-device-matrix.md`, `docs/phase4-save-report.md`, and `docs/phase4-canvas-visual-report.md`. Phase 5 dungeon/release notes live in `docs/phase5-dungeon-release.md`; the consumable-food objective is in `docs/phase6-food-economy.md`, the retreat/loot-ledger objective is in `docs/phase6-retreat-ledger.md`, and the deployment/base-path objective is in `docs/phase6-deployment.md`.
+Phase 3 evidence lives in `docs/phase3-performance-report.md`, `docs/phase3-visual-report.md`, and `docs/phase3-icon-report.md`. Phase 4 evidence lives in `docs/phase4-device-matrix.md`, `docs/phase4-save-report.md`, and `docs/phase4-canvas-visual-report.md`. Phase 5 dungeon/release notes live in `docs/phase5-dungeon-release.md`; the consumable-food objective is in `docs/phase6-food-economy.md`, the retreat/loot-ledger objective is in `docs/phase6-retreat-ledger.md`, the deployment/base-path objective is in `docs/phase6-deployment.md`, and the UX/portability objective is in `docs/phase6-ux-portability.md`.
 
 ## P2P safety
 

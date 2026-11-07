@@ -20,7 +20,9 @@ import {
   getTutorialSeen,
   setTutorialSeen,
   exportSaveBackup,
-  importSaveBackup
+  importSaveBackup,
+  initSaveCoordinator,
+  getSaveCoordinatorState
 } from './storage.js';
 import { ExpeditionEngine, EXPEDITION_ZONES } from './adventure.js';
 import { boutique, SHELL_THEMES, SCREEN_SHADERS, HABITAT_BIOMES } from './boutique.js';
@@ -38,6 +40,7 @@ import { createTrustStore } from './p2p_trust.js';
 import { statusDashboardMarkup } from './ui/status_view.js';
 import { codexDetailMarkup } from './ui/codex_view.js';
 import { createTutorial } from './ui/tutorial.js';
+import { createRuntimeStatusUI } from './ui/runtime_status.js';
 import { evolutionTreeMarkup } from './ui/evolution_view.js';
 
 // Check URL parameters for startup mode (`?mode=konfab`, `?mode=bubble`, or `?popout=minimal`)
@@ -80,6 +83,7 @@ if (activeSlot >= sanctuaryList.length) {
 
 let pet = new Pet(sanctuaryList[activeSlot]);
 window.pet = pet;
+initSaveCoordinator();
 boutique.applyActiveCosmetics();
 
 // Setup Fullscreen Stage DOM with Streamlined 2-Bar HUD, Glassmorphic DOM Panel Drawer, Habitat Companion Card & 6-Button Action Dock
@@ -105,10 +109,21 @@ app.innerHTML = `
       <div class="pet-slots-bar" id="petSlotsBar"></div>
 
       <div class="top-right-deck">
-        <button class="action-pill-btn" id="btnKonfabMode" title="Switch to Draggable Konfabulator Hardware Desklet" style="border-color: rgba(56, 189, 248, 0.55); color: #38bdf8;">📟 KONFAB WIDGET</button>
-        <button class="action-pill-btn" id="btnBubbleMode" title="Switch to Magnetic Edge-Snapping Mobile Bubble Orb" style="border-color: rgba(168, 85, 247, 0.55); color: #e9d5ff;">🫧 BUBBLE ORB</button>
-        <button class="action-pill-btn" id="btnFloatOnTop" title="Pop Out Always-On-Top Frameless OS Companion Window (Document PiP)" style="border-color: rgba(16, 185, 129, 0.55); color: #6ee7b7;">📌 FLOAT ON TOP</button>
-        <button class="action-pill-btn" id="btnWidgetHub" title="Widget, Desktop Install & Companion Bubble Setup">📲 ANDROID / APP</button>
+        <div class="tools-menu" id="toolsMenu">
+          <button class="action-pill-btn tools-toggle" id="btnToolsMenu" aria-expanded="false" aria-controls="toolsMenuPanel" title="Companion modes, sensors and install options">🛠️ TOOLS</button>
+          <div class="tools-panel" id="toolsMenuPanel" hidden>
+            <div class="tools-panel-title">COMPANION MODES</div>
+            <button class="action-pill-btn tools-wide" id="btnKonfabMode" title="Switch to Draggable Konfabulator Hardware Desklet">📟 KONFAB WIDGET</button>
+            <button class="action-pill-btn tools-wide" id="btnBubbleMode" title="Switch to Magnetic Edge-Snapping Mobile Bubble Orb">🫧 BUBBLE ORB</button>
+            <button class="action-pill-btn tools-wide" id="btnFloatOnTop" title="Pop Out Always-On-Top Frameless OS Companion Window (Document PiP)">📌 FLOAT ON TOP</button>
+            <button class="action-pill-btn tools-wide" id="btnWidgetHub" title="Widget, Desktop Install & Companion Bubble Setup">📲 INSTALL / WIDGET HUB</button>
+            <div class="tools-panel-title">SENSORS &amp; ALERTS</div>
+            <button class="action-pill-btn tools-wide" id="btnMotionPermission" title="Request device-motion access (required by iOS)">📱 ENABLE MOTION</button>
+            <button class="action-pill-btn tools-wide" id="btnNotificationPermission" title="Request notification permission for evolution and care alerts">🔔 ENABLE ALERTS</button>
+            <div class="tools-status" id="permissionStatus">MOTION: PROMPT · ALERTS: DEFAULT</div>
+          </div>
+        </div>
+        <span class="save-status-pill" id="saveStatus" role="status" aria-live="polite" title="Save status">💾 READY</span>
         <button class="action-pill-btn" id="prongPort" title="Tap to Link Prongs via WebRTC" aria-label="Open P2P Prong link">🔗 PRONG</button>
         <button class="sfx-toggle-btn" id="soundToggle" title="Toggle Sound FX">🔊 SFX</button>
         <button class="sfx-toggle-btn" id="bgmToggle" title="Toggle Procedural 8-bit Ambient BGM">🎵 BGM: OFF</button>
@@ -117,6 +132,9 @@ app.innerHTML = `
 
     <!-- LIVE VITALS, HOST TELEMETRY & EPOCH TRAJECTORY STRIP -->
     <div class="live-vitals-strip" id="liveVitalsStrip"></div>
+
+    <!-- RUN RESUME / SAVE CONFLICT BANNERS -->
+    <div class="runtime-banner-stack" id="runtimeBannerStack" aria-live="polite"></div>
   </header>
 
   <!-- DESKTOP HABITAT TELEMETRY RAIL -->
@@ -292,6 +310,7 @@ if (startupModeParam === 'konfab' || startupModeParam === 'bubble') {
 
 // UI Modes & Interactive View State
 let screenMode = 'room';
+let runtimeStatus = null;
 let lastFocusedBeforeDrawer = null;
 let pendingDrawerFocusSelector = null;
 let lastAnnouncement = '';
@@ -527,6 +546,7 @@ function setScreenMode(mode) {
   updateCompanionCard();
   renderDOMDrawer();
   announce(describeScreen());
+  runtimeStatus?.updateRunResumeBanner();
   const isGameCanvasMode = ['expedition', 'battle', 'nursery', 'target_toss', 'meditation', 'training', 'evolution_ceremony'].includes(mode);
   if (isGameCanvasMode) {
     lastFocusedBeforeDrawer = null;
@@ -913,6 +933,7 @@ function updateStageActivityUI() {
   }
   updateLiveBars();
   updateCompanionCard();
+  runtimeStatus?.updateRunResumeBanner();
   if (isDomDrawerMode(screenMode)) {
     renderDOMDrawer();
   }
@@ -1545,6 +1566,16 @@ document.getElementById('btnWidgetHub')?.addEventListener('click', () => {
   showWidgetHubModal();
 });
 
+// Runtime HUD controller: tools menu, save status, permission prompts, banners.
+runtimeStatus = createRuntimeStatusUI({
+  getExpedition: () => expedition,
+  isRunPaused: () => screenMode === 'room' || isDomDrawerMode(screenMode),
+  setScreenMode,
+  telemetry,
+  showToast,
+  getSaveCoordinatorState
+});
+
 // BATTLE ENGINE
 let battleActionP1 = 'idle';
 let battleActionP2 = 'idle';
@@ -1782,6 +1813,7 @@ function openMenu(type) {
       { text: '⚡ Host Battery & Circadian Symbiosis', subtext: 'Your pet reacts to your real device battery, AC charging, and time of day with elemental buffs.' },
       { text: '🧬 Interactive Evolution Tree', subtext: 'Inspect every species recipe and live trajectory inside the [EVOLVE] dock.' },
       { text: '🗺️ Warden Dungeon Loop', subtext: 'Find the Warden Sigil → unseal the guardian → defeat it → descend deeper or extract with your loot. Each move burns lantern fuel; campfires and springs refill it.' },
+      { text: '🛠️ Tools, Sensors & Save Status', subtext: 'Companion modes live in TOOLS. Enable Motion for step tracking (required on iOS) and Alerts for care notifications. The 💾 SAVED pill confirms local writes; a sync banner appears if another tab saves newer progress.' },
       { text: '🌙 Sleep Mode Protection', subtext: 'Turning off the lights in [CARE] slows satiety decay by 70% while you are away.' },
       { text: '🔄 Stage Checkpoints', subtext: 'If neglect triggers a penalty mutation, you can rewind and retry the stage!' },
       { text: '🏠 Return to Habitat', subtext: 'Close manual and return to your companion', action: () => setScreenMode('room') }

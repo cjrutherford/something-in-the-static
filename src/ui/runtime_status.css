@@ -1,0 +1,173 @@
+/* TOOLS MENU, SAVE STATUS & RUNTIME BANNERS */
+.tools-menu {
+  position: relative;
+  display: inline-flex;
+}
+
+.tools-toggle[aria-expanded="true"] {
+  background: rgba(56, 189, 248, 0.3);
+  color: #fff;
+}
+
+.tools-panel {
+  position: absolute;
+  top: calc(100% + 7px);
+  right: 0;
+  z-index: 90;
+  width: 242px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  box-sizing: border-box;
+  background: rgba(7, 10, 18, 0.98);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  border-radius: 12px;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55);
+}
+
+.tools-panel[hidden] {
+  display: none;
+}
+
+.tools-panel-title {
+  margin: 3px 2px 1px;
+  color: #64748b;
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+}
+
+.tools-wide {
+  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+  border-radius: 8px;
+  padding: 6px 8px;
+  font-size: 0.68rem;
+}
+
+.tools-status {
+  margin-top: 2px;
+  padding: 5px 2px 0;
+  border-top: 1px solid rgba(148, 163, 184, 0.18);
+  color: #94a3b8;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  line-height: 1.4;
+}
+
+.save-status-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 7px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.82);
+  color: #cbd5e1;
+  font-size: 0.6rem;
+  font-weight: 800;
+  white-space: nowrap;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.save-status-ok {
+  color: #6ee7b7;
+  border-color: rgba(16, 185, 129, 0.45);
+}
+
+.save-status-warn {
+  color: #fbbf24;
+  border-color: rgba(251, 191, 36, 0.55);
+}
+
+.save-status-error {
+  color: #f87171;
+  border-color: rgba(248, 113, 113, 0.6);
+}
+
+.runtime-banner-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px 0;
+  pointer-events: none;
+}
+
+.runtime-banner {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: min(760px, 94vw);
+  padding: 7px 9px 7px 14px;
+  border-radius: 10px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.runtime-banner-run {
+  background: rgba(8, 47, 73, 0.94);
+  border: 1px solid rgba(56, 189, 248, 0.6);
+  color: #bae6fd;
+}
+
+.runtime-banner-conflict {
+  background: rgba(69, 26, 3, 0.95);
+  border: 1px solid rgba(251, 191, 36, 0.65);
+  color: #fde68a;
+}
+
+.runtime-banner-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.runtime-banner-action {
+  flex-shrink: 0;
+  padding: 4px 9px;
+  border: 1px solid currentColor;
+  border-radius: 7px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.runtime-banner-action:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+@media (max-width: 600px) {
+  .tools-panel {
+    position: fixed;
+    top: max(66px, calc(env(safe-area-inset-top, 0px) + 62px));
+    left: 12px;
+    right: 12px;
+    width: auto;
+    max-height: 70vh;
+    overflow-y: auto;
+  }
+
+  .runtime-banner {
+    font-size: 0.66rem;
+    gap: 8px;
+    padding: 6px 8px 6px 11px;
+  }
+
+  .save-status-pill {
+    font-size: 0.56rem;
+    padding: 3px 6px;
+  }
+}
+
+/* Keep the drawer clear of a visible run/save banner. */
+body.has-runtime-banner .hud-panel-drawer {
+  top: var(--drawer-top, 118px);
+}

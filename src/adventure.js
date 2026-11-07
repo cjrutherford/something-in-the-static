@@ -101,6 +101,7 @@ export class ExpeditionEngine {
     
     // Hardware accelerometer tracking
     this.accelerometerActive = false;
+    this.motionPermission = 'prompt';
     this.lastAccelMagnitude = 9.8;
     this.lastStepTimestamp = 0;
   }
@@ -173,6 +174,7 @@ export class ExpeditionEngine {
     this.maxTorch = 12;
     this.torch = this.maxTorch;
     this.dungeonMap = new DungeonMap(zone, this.floorIndex, this.totalFloors);
+    this.lastSigilDistance = this.dungeonMap.getSigilBearing?.().distance ?? null;
     sound.select();
 
     const result = {
@@ -208,6 +210,20 @@ export class ExpeditionEngine {
 
     const room = this.dungeonMap.getCurrentRoom();
     const objective = this.dungeonMap.getObjective();
+    const bearing = this.dungeonMap.getSigilBearing?.() || null;
+    const previousDistance = this.lastSigilDistance;
+    const resonanceHint = bearing
+      ? bearing.distance === 0
+        ? ' ★ The sigil is in this room.'
+        : previousDistance === null || previousDistance === undefined
+          ? ` ★ Sigil: ${bearing.hint}.`
+          : bearing.distance < previousDistance
+            ? ' ★ The sigil resonance grows stronger.'
+            : bearing.distance > previousDistance
+              ? ' ★ The sigil resonance fades.'
+              : ''
+      : '';
+    this.lastSigilDistance = bearing?.distance ?? null;
     const roomHint = room.entity && !room.isCleared
       ? ` ${room.entity.icon} ${room.entity.name} waits here.`
       : room.isCleared ? ' The room is cleared.' : '';
@@ -217,7 +233,8 @@ export class ExpeditionEngine {
       room,
       objective,
       torch: this.torch,
-      text: `Entered ${room.name}. Objective: ${objective}.${roomHint}${lightHint}`
+      sigilBearing: bearing,
+      text: `Entered ${room.name}. Objective: ${objective}.${roomHint}${resonanceHint}${lightHint}`
     };
     this.onEvent(eventResult);
     return true;
@@ -373,6 +390,7 @@ export class ExpeditionEngine {
     this.timingMinigame = null;
     this.activePuzzle = null;
     this.dungeonMap = null;
+    this.lastSigilDistance = null;
     this.pet.recordExpeditionSteps(6);
     autoSave(this.pet);
 
@@ -408,6 +426,7 @@ export class ExpeditionEngine {
     }
 
     this.dungeonMap = new DungeonMap(this.currentZone, this.floorIndex, this.totalFloors);
+    this.lastSigilDistance = this.dungeonMap.getSigilBearing?.().distance ?? null;
     this.torch = this.maxTorch;
     this.activeEncounter = null;
     this.timingMinigame = null;
@@ -925,14 +944,52 @@ export class ExpeditionEngine {
   // HARDWARE ACCELEROMETER MOTION INTEGRATION
   initAccelerometer() {
     if (this.accelerometerActive) return;
-    if (typeof window !== 'undefined' && 'DeviceMotionEvent' in window) {
-      try {
-        window.addEventListener('devicemotion', (e) => this.handleDeviceMotion(e), true);
-        this.accelerometerActive = true;
-      } catch (err) {
-        console.warn('[Accelerometer] DeviceMotion listener failed:', err);
-      }
+    if (typeof window === 'undefined' || !('DeviceMotionEvent' in window)) return;
+
+    // iOS 13+ gates DeviceMotionEvent behind a user-gesture permission prompt.
+    // Do not attach a listener that can never fire until the player asks.
+    if (typeof window.DeviceMotionEvent.requestPermission === 'function' && this.motionPermission !== 'granted') {
+      return;
     }
+
+    try {
+      window.addEventListener('devicemotion', (e) => this.handleDeviceMotion(e), true);
+      this.accelerometerActive = true;
+      this.motionPermission = 'granted';
+    } catch (err) {
+      console.warn('[Accelerometer] DeviceMotion listener failed:', err);
+    }
+  }
+
+  async requestMotionPermission() {
+    if (typeof window === 'undefined' || !('DeviceMotionEvent' in window)) {
+      this.motionPermission = 'unsupported';
+      return 'unsupported';
+    }
+
+    const DeviceMotion = window.DeviceMotionEvent;
+    if (typeof DeviceMotion.requestPermission !== 'function') {
+      this.motionPermission = 'granted';
+      this.initAccelerometer();
+      return 'granted';
+    }
+
+    try {
+      const result = await DeviceMotion.requestPermission();
+      this.motionPermission = result;
+      if (result === 'granted') this.initAccelerometer();
+      return result;
+    } catch {
+      this.motionPermission = 'denied';
+      return 'denied';
+    }
+  }
+
+  get motionStatus() {
+    if (this.accelerometerActive) return 'granted';
+    if (this.motionPermission === 'unsupported') return 'unsupported';
+    if (this.motionPermission === 'denied') return 'denied';
+    return 'prompt';
   }
 
   handleDeviceMotion(event) {

@@ -387,10 +387,28 @@ export class LCDRenderer {
       ctx.fillStyle = lit ? (torch <= 3 ? '#f87171' : '#fbbf24') : 'rgba(148, 163, 184, 0.22)';
       ctx.fillRect(pipX + i * (pipW + (compact ? 1 : 2)), resY + 7, pipW, 12);
     }
-    const lootX = compact ? 200 : 250;
+    const shards = engine?.lootCollected?.shards ?? 0;
+    const runes = engine?.lootCollected?.runes ?? 0;
+    const lootX = compact ? 186 : 250;
     ctx.fillStyle = '#38bdf8';
     ctx.font = 'bold 10px Courier New, monospace';
-    ctx.fillText(`💎 ${engine?.lootCollected?.shards ?? 0}   📜 ${engine?.lootCollected?.runes ?? 0}   ${map.sigilFound ? '🏛️ SIGIL' : '🏛️ ??'}`, Math.min(lootX, w - 130), resY + 16);
+    ctx.fillText(
+      compact ? `💎${shards} 📜${runes}` : `💎 ${shards}   📜 ${runes}`,
+      Math.min(lootX, w - 130),
+      resY + 16
+    );
+
+    const bearing = map.getObjectiveBearing?.() || map.getSigilBearing?.() || null;
+    if (bearing) {
+      const bearingText = bearing.distance === 0
+        ? (map.bossDefeated ? '★ DESCEND' : '★ HERE')
+        : (compact ? `★${bearing.distance}${bearing.label}` : `★ ${bearing.distance} ${bearing.label}`);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = bearing.distance === 0 ? '#4ade80' : '#fbbf24';
+      ctx.font = 'bold 9px Courier New, monospace';
+      ctx.fillText(bearingText, w - 24, resY + 16);
+      ctx.textAlign = 'left';
+    }
 
     // Arena.
     const marginX = compact ? 14 : Math.min(34, w * 0.04);
@@ -552,9 +570,14 @@ export class LCDRenderer {
     ctx.fillText(prompt, panelX + 14, panelY + 24, textW);
     ctx.fillStyle = '#94a3b8';
     ctx.font = '9px Courier New, monospace';
+    const bearingHint = bearing && bearing.distance > 0
+      ? `  ·  ★ ${bearing.distance} ${bearing.label}`
+      : bearing && bearing.distance === 0
+        ? '  ·  ★ Objective room'
+        : '';
     const subline = room.isBoss && map.bossDefeated
       ? 'Descend deeper for more loot, or extract now with everything you have.'
-      : 'Objective: ' + objective + (map.sigilFound ? '  ·  Gate unsealed' : '  ·  The gate is sealed');
+      : 'Objective: ' + objective + (map.sigilFound ? '  ·  Gate unsealed' : '  ·  The gate is sealed') + bearingHint;
     ctx.fillText(subline, panelX + 14, panelY + 42, textW);
 
     if (room.isBoss && map.bossDefeated) {

@@ -267,6 +267,46 @@ export class DungeonMap {
     return 'Descend or Extract';
   }
 
+  // Cardinal direction and Manhattan distance to a target room. Used by the
+  // dungeon HUD compass and the warmer/colder movement hint.
+  getBearingToRoom(room) {
+    if (!room) return null;
+
+    const dx = room.x - this.playerX;
+    const dy = room.y - this.playerY;
+    const distance = Math.abs(dx) + Math.abs(dy);
+    if (distance === 0) {
+      return { dx: 0, dy: 0, distance: 0, label: 'HERE', hint: 'The objective is in this room.' };
+    }
+
+    const vertical = dy < 0 ? 'N' : dy > 0 ? 'S' : '';
+    const horizontal = dx > 0 ? 'E' : dx < 0 ? 'W' : '';
+    const label = `${vertical}${horizontal}`;
+    return {
+      dx,
+      dy,
+      distance,
+      label,
+      hint: `${distance} room${distance === 1 ? '' : 's'} ${label}`
+    };
+  }
+
+  getSigilBearing() {
+    return this.getBearingToRoom(this.getSigilRoom());
+  }
+
+  getBossBearing() {
+    return this.getBearingToRoom(this.getBossRoom());
+  }
+
+  // The compass follows the current floor objective: sigil, then guardian,
+  // then the descent point when the guardian is defeated.
+  getObjectiveBearing() {
+    if (!this.sigilFound) return this.getSigilBearing();
+    if (!this.bossDefeated) return this.getBossBearing();
+    return { dx: 0, dy: 0, distance: 0, label: 'HERE', hint: 'The stairs are in this room.' };
+  }
+
   claimSigil() {
     this.sigilFound = true;
     const boss = this.getBossRoom();

@@ -128,8 +128,10 @@ Chrome, and verify:
 - **`localStorage` is origin-bound.** Moving between `localhost`, a LAN IP, and a
   production origin creates a separate save surface. Use export/import to move a
   companion between origins.
-- **No shared save sync.** Two tabs or a pop-out can race on `localStorage`; the
-  last write wins. Treat one tab as the writer.
+- **Cross-tab writes use a conflict guard.** A tab that sees a newer save
+  revision pauses writes and offers a reload; it never overwrites the newer
+  record. One tab is still the safe writer, and the guard is not a transactional
+  merge.
 - **PeerJS uses the public broker.** Strict NAT or firewall environments may need
   a relay/TURN deployment; that is not configured here.
 - **Native Android/iOS shells are not packaged.** See

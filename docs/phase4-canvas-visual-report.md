@@ -192,7 +192,7 @@ Baseline hashes:
 
 ```text
 desktop-room       50bbc69cc9e2d15bca85441143a6264bc561a1b5031fb50a3a10521cd1b110cd
-desktop-expedition 389b8574e7f4444d4e4fd0eef48dc0cc96aa24f87a63966f4997e740a8a852fb
+desktop-expedition c453498056590625580811bb0de010ff135e63e9d325b3fd72ae5611ed99890c
 mobile-room        94e3719de1965f67bb2de73ef6cb57877f451379e0409eff2066e120b612d3c7
 ```
 

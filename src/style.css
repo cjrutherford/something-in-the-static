@@ -474,7 +474,7 @@ canvas#lcdCanvas {
    ========================================================================== */
 .hud-panel-drawer {
   position: fixed;
-  top: 78px;
+  top: var(--drawer-top, 78px);
   bottom: auto;
   max-height: calc(100dvh - 246px);
   left: 50%;
@@ -1017,7 +1017,7 @@ body.minimal-popout .hud-bottom-controls {
     width: 100%;
   }
   .hud-panel-drawer {
-    top: 68px;
+    top: var(--drawer-top, 68px);
     bottom: 112px;
     width: 96vw;
   }

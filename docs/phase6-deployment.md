@@ -139,6 +139,6 @@ The built app was served with the `_headers` CSP and security headers:
 - GitHub Pages cannot set custom response headers. Use Netlify, Vercel, nginx,
   or a proxy if the CSP and security headers are required.
 - `localStorage` is origin-bound; moving origins requires export/import.
-- Two tabs can still race on saves; one writer is the safe model.
+- Tabs use a save-revision conflict guard: a stale tab pauses writes and offers a reload. One writer is still the safe model.
 - PeerJS still uses the public broker; strict NAT may need a relay/TURN.
 - Native Android/iOS shells remain experimental and outside CI.

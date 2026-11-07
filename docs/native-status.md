@@ -7,8 +7,9 @@ desktop install path:
 
 - Android: Chrome → Install app; the companion bubble mode and notifications
   work inside the PWA.
-- iOS: Safari → Share → Add to Home Screen. Motion and notification permissions
-  depend on Safari's current platform rules.
+- iOS: Safari → Share → Add to Home Screen. Use **TOOLS → ENABLE MOTION** and
+  **ENABLE ALERTS** to trigger the user-gesture permission prompts; without that
+  gesture iOS will not grant device motion.
 - Desktop: Chrome/Edge install, offline boot, window-controls overlay, and
   Document Picture-in-Picture where the browser supports it.
 

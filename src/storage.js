@@ -8,6 +8,7 @@ export const CODEX_KEY = 'AETHERIA_CODEX_UNLOCKED';
 export const TAMER_KEY = 'AETHERIA_TAMER_PROFILE';
 export const KEYMAP_KEY = 'AETHERIA_KEYMAP';
 export const TUTORIAL_KEY = 'AETHERIA_TUTORIAL_SEEN';
+export const SAVE_REVISION_KEY = 'AETHERIA_SAVE_REVISION';
 
 export const DEFAULT_KEYMAP = {
   btnA: 'a',
@@ -17,6 +18,109 @@ export const DEFAULT_KEYMAP = {
 
 function hasStorage() {
   return typeof localStorage !== 'undefined' && localStorage !== null;
+}
+
+// Cross-tab save coordination. A tab may only write if it still holds the
+// newest revision it loaded. If another tab (or pop-out) saves first, this tab
+// refuses to overwrite it and asks the player to reload.
+const SAVE_CHANNEL_NAME = 'aetheria-save-coordinator';
+let knownSaveRevision = null;
+let saveConflict = false;
+let saveChannel = null;
+let storageListenerBound = false;
+
+function readSaveRevision() {
+  if (!hasStorage()) return 0;
+  const value = Number(localStorage.getItem(SAVE_REVISION_KEY));
+  return Number.isFinite(value) && value > 0 ? Math.floor(value) : 0;
+}
+
+export function getSaveRevision() {
+  return readSaveRevision();
+}
+
+function emitSaveStatus(detail) {
+  if (typeof window === 'undefined' || typeof CustomEvent !== 'function') return;
+  window.dispatchEvent(new CustomEvent('aetheria-save-status', { detail }));
+}
+
+function emitSaveConflict(detail) {
+  if (typeof window === 'undefined' || typeof CustomEvent !== 'function') return;
+  window.dispatchEvent(new CustomEvent('aetheria-save-conflict', { detail }));
+}
+
+function markSaveConflict(remoteRevision) {
+  if (saveConflict) return;
+  saveConflict = true;
+  const detail = { revision: remoteRevision, knownRevision: knownSaveRevision, at: Date.now() };
+  emitSaveStatus({ ok: false, conflict: true, ...detail });
+  emitSaveConflict(detail);
+  console.warn('[Storage] Newer save detected in another tab; writes are paused until reload.');
+}
+
+export function getSaveCoordinatorState() {
+  return {
+    revision: readSaveRevision(),
+    knownRevision: knownSaveRevision,
+    conflict: saveConflict
+  };
+}
+
+export function initSaveCoordinator() {
+  if (typeof window === 'undefined') return;
+  if (knownSaveRevision === null) knownSaveRevision = readSaveRevision();
+
+  if (!saveChannel && typeof BroadcastChannel !== 'undefined') {
+    try {
+      saveChannel = new BroadcastChannel(SAVE_CHANNEL_NAME);
+      saveChannel.onmessage = (event) => {
+        const revision = Number(event.data?.revision);
+        if (!Number.isFinite(revision) || revision <= 0) return;
+        if (knownSaveRevision !== null && revision > knownSaveRevision) {
+          markSaveConflict(revision);
+        }
+      };
+    } catch (error) {
+      console.warn('[Storage] BroadcastChannel unavailable:', error);
+    }
+  }
+
+  if (!storageListenerBound) {
+    storageListenerBound = true;
+    window.addEventListener('storage', (event) => {
+      if (event.key !== SAVE_REVISION_KEY) return;
+      const revision = Number(event.newValue) || 0;
+      if (knownSaveRevision !== null && revision > knownSaveRevision) {
+        markSaveConflict(revision);
+      }
+    });
+  }
+}
+
+function commitSaveRevision(reason = 'save') {
+  if (!hasStorage()) return 0;
+  const next = readSaveRevision() + 1;
+  try {
+    localStorage.setItem(SAVE_REVISION_KEY, String(next));
+    knownSaveRevision = next;
+    saveConflict = false;
+    if (saveChannel) {
+      try {
+        saveChannel.postMessage({ type: 'saved', revision: next, reason, at: Date.now() });
+      } catch {
+        // A closed channel must not turn a successful save into a failure.
+      }
+    }
+    emitSaveStatus({ ok: true, revision: next, reason, at: Date.now() });
+    return next;
+  } catch (error) {
+    emitSaveStatus({ ok: false, error: error?.message || 'revision write failed', at: Date.now() });
+    return 0;
+  }
+}
+
+export function bumpSaveRevision(reason = 'save') {
+  return commitSaveRevision(reason);
 }
 
 const MAX_SAFE_STAT = 1_000_000;
@@ -357,6 +461,13 @@ export function serializePet(pet) {
 export function autoSave(pet) {
   if (!pet || !hasStorage()) return false;
   try {
+    const currentRevision = readSaveRevision();
+    if (knownSaveRevision === null) knownSaveRevision = currentRevision;
+    if (currentRevision > knownSaveRevision) {
+      markSaveConflict(currentRevision);
+      return false;
+    }
+
     const petData = serializePet(pet);
     const jsonStr = JSON.stringify(petData);
     const signature = computeSaveSignature(jsonStr);
@@ -373,15 +484,18 @@ export function autoSave(pet) {
       sanctuary[activeSlot] = petData;
     }
     saveSanctuaryPets(sanctuary);
-    return true;
+    return commitSaveRevision('autosave') > 0;
   } catch (e) {
     console.warn('[Storage] autoSave failed:', e);
+    emitSaveStatus({ ok: false, error: e?.message || 'save failed', at: Date.now() });
     return false;
   }
 }
 
 export function loadSavedPet() {
   if (!hasStorage()) return null;
+  knownSaveRevision = readSaveRevision();
+  saveConflict = false;
   try {
     const sanctuary = getSanctuaryPets();
     const activeSlot = getActiveSlotIndex();
@@ -491,6 +605,7 @@ export function importSaveBackup(jsonContent) {
       const slot = Math.max(0, Math.min(payload.sanctuary.length - 1, Number(payload.activeSlot) || 0));
       setActiveSlotIndex(slot);
     }
+    bumpSaveRevision('import');
     return { success: true, count: payload.sanctuary?.length || 0 };
   } catch (err) {
     console.error('[Storage] Import backup failed:', err);

@@ -666,7 +666,11 @@ async function testWidgetFeed(h) {
     await h.waitFor(`!document.querySelector('#hudPanelDrawer.open')`, 'drawer to close', 3000, 50);
   }
 
+  // Companion modes live behind the Tools menu to keep the top bar calm.
+  await h.click('#btnToolsMenu', 'TOOLS menu button');
+  await h.waitFor(`document.querySelector('#toolsMenuPanel')?.hidden === false`, 'Tools panel to open', 3000, 50);
   await h.click('#btnKonfabMode', 'KONFAB WIDGET mode button');
+  await h.waitFor(`document.querySelector('#toolsMenuPanel')?.hidden === true`, 'Tools panel to close', 3000, 50);
   await h.waitFor(
     `document.body.classList.contains('mode-konfab-widget')`,
     'Konfabulator mode class',
@@ -700,6 +704,55 @@ async function testWidgetFeed(h) {
   assert.equal(afterMeat, beforeMeat - 1, `feeding must consume one Protein Meat (before=${beforeMeat}, after=${afterMeat})`);
 
   return { before, after, delta: after - before, beforeMeat, afterMeat };
+}
+
+async function testDungeonResume(h) {
+  if (await h.evaluate(`document.querySelector('#hudPanelDrawer.open') !== null`)) {
+    await h.click('#drawerCloseBtn', 'drawer close button');
+    await h.waitFor(`!document.querySelector('#hudPanelDrawer.open')`, 'drawer to close', 3000, 50);
+  }
+
+  await h.click('#dockBtnExplore', 'EXPLORE dock button');
+  await h.waitFor(`document.querySelector('#hudPanelDrawer.open') !== null`, 'explore drawer', 4000, 50);
+  await h.click('#hudPanelDrawer [data-card-idx="0"]', 'DUNGEON EXPEDITION card');
+  await h.waitFor(`document.querySelector('#hudPanelDrawer.open') === null`, 'expedition screen', 5000, 50);
+
+  // Start the run, then leave the expedition screen to trigger the resume banner.
+  await h.evaluate(`window.dispatchEvent(new KeyboardEvent('keydown', {
+    key: ' ', code: 'Space', keyCode: 32, bubbles: true, cancelable: true
+  }))`);
+  await h.click('#dockBtnCare', 'CARE dock button');
+  await h.waitFor(`document.querySelector('#runResumeBanner') !== null`, 'run resume banner', 5000, 50);
+
+  const bannerText = await h.evaluate(`
+    document.querySelector('#runResumeBanner .runtime-banner-text')?.textContent || ''
+  `);
+  assert.match(bannerText, /RUN IN PROGRESS — FLOOR 1\/5/);
+  assert.match(bannerText, /Find the Warden Sigil/);
+
+  await h.click('#runResumeBanner .runtime-banner-action', 'resume run button');
+  await h.waitFor(`document.querySelector('#runResumeBanner') === null`, 'resume banner to clear', 4000, 50);
+
+  // End the run through the real retreat confirmation so later tests start clean.
+  await h.evaluate(`window.dispatchEvent(new KeyboardEvent('keydown', {
+    key: 'Escape', code: 'Escape', keyCode: 27, bubbles: true, cancelable: true
+  }))`);
+  await h.waitFor(`document.querySelector('#btnConfirmOk') !== null`, 'retreat confirmation', 4000, 50);
+  await h.click('#btnConfirmOk', 'retreat confirm button');
+  await h.waitFor(`document.querySelector('#btnConfirmOk') === null`, 'retreat confirmation to close', 4000, 50);
+  await h.evaluate(`window.dispatchEvent(new KeyboardEvent('keydown', {
+    key: ' ', code: 'Space', keyCode: 32, bubbles: true, cancelable: true
+  }))`);
+  await h.evaluate(`new Promise((resolve) => setTimeout(resolve, 350))`);
+
+  await h.click('#dockBtnCare', 'CARE dock after retreat');
+  await h.waitFor(`document.querySelector('#hudPanelDrawer.open') !== null`, 'care drawer after retreat', 4000, 50);
+  const runGone = await h.evaluate(`document.querySelector('#runResumeBanner') === null`);
+  assert.equal(runGone, true, 'a finished run must not show a resume banner');
+  await h.click('#drawerCloseBtn', 'close care drawer');
+  await h.waitFor(`!document.querySelector('#hudPanelDrawer.open')`, 'drawer to close', 3000, 50);
+
+  return { bannerText };
 }
 
 async function testMobileGeometry(h) {
@@ -894,9 +947,10 @@ async function main() {
     await harness.runTest('2. Tutorial dismissal', () => testTutorial(harness));
     await harness.runTest('3. Hatch flow through SYSTEM fast-forward', () => testHatchFlow(harness));
     await harness.runTest('4. Evolution tree branch integrity', () => testEvolutionTree(harness));
-    await harness.runTest('5. Konfabulator widget feed action', () => testWidgetFeed(harness));
-    await harness.runTest('6. Mobile geometry at 390×844', () => testMobileGeometry(harness));
-    await harness.runTest('7. Accessibility tree names & canvas label', () => testAccessibilityTree(harness));
+    await harness.runTest('5. Dungeon resume banner and retreat', () => testDungeonResume(harness));
+    await harness.runTest('6. Konfabulator widget feed action', () => testWidgetFeed(harness));
+    await harness.runTest('7. Mobile geometry at 390×844', () => testMobileGeometry(harness));
+    await harness.runTest('8. Accessibility tree names & canvas label', () => testAccessibilityTree(harness));
 
     // Any exception at any point in the run fails the suite.
     if (harness.exceptions.length > 0) {

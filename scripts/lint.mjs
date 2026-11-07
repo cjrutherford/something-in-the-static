@@ -99,7 +99,7 @@ async function main() {
     ['src/main.js', 3000],
     ['src/renderer.js', 1900],
     ['src/style.css', 2400],
-    ['src/adventure.js', 1000],
+    ['src/adventure.js', 1050],
     ['src/evolution.js', 1300]
   ];
   for (const [file, max] of budgets) {
@@ -127,6 +127,7 @@ async function main() {
     'scripts/save-cycle.mjs',
     'docs/deployment.md',
     'docs/native-status.md',
+    'docs/phase6-ux-portability.md',
     'deploy/Dockerfile',
     'deploy/nginx.conf',
     'public/_headers',

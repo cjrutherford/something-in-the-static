@@ -222,3 +222,35 @@ test('final-floor descent extracts with the run loot', () => {
   assert.equal(engine.inDungeonRun, false);
   assert.equal(engine.lootCollected.shards, 0);
 });
+
+test('the dungeon compass points to the sigil and then the guardian', () => {
+  const map = new DungeonMap(EXPEDITION_ZONES[0], 0, 5);
+  const sigil = map.getSigilRoom();
+  const boss = map.getBossRoom();
+
+  map.playerX = sigil.x;
+  map.playerY = sigil.y;
+  assert.equal(map.getObjectiveBearing().distance, 0);
+  assert.equal(map.getObjectiveBearing().label, 'HERE');
+
+  map.playerX = sigil.x - 1;
+  map.playerY = sigil.y + 2;
+  const toSigil = map.getObjectiveBearing();
+  assert.equal(toSigil.distance, 3);
+  assert.equal(toSigil.label, 'NE', 'sigil is one east and two north');
+  assert.match(toSigil.hint, /3 rooms NE/);
+
+  map.claimSigil();
+  map.playerX = boss.x + 2;
+  map.playerY = boss.y;
+  const toBoss = map.getObjectiveBearing();
+  assert.equal(toBoss.distance, 2);
+  assert.equal(toBoss.label, 'W');
+
+  map.defeatBoss();
+  map.playerX = boss.x;
+  map.playerY = boss.y;
+  const afterBoss = map.getObjectiveBearing();
+  assert.equal(afterBoss.distance, 0);
+  assert.equal(afterBoss.label, 'HERE');
+});

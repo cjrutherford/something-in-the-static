@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-11-06T14:38:27.243Z",
+  "generatedAt": "2026-11-07T00:16:09.918Z",
   "generatedWith": {
     "node": "v22.22.1",
     "chrome": "Chrome/156.0.8078.47",
@@ -70,7 +70,7 @@
         "cssHeight": 900
       },
       "tick": 24,
-      "virtualTimeMs": 9818.8,
+      "virtualTimeMs": 9818.6,
       "frameSync": {
         "method": "synchronous RAF flush until two consecutive canvas hashes match",
         "flushes": 2,
@@ -95,8 +95,8 @@
         "mobile": false
       },
       "image": "desktop-expedition.png",
-      "imageSha256": "389b8574e7f4444d4e4fd0eef48dc0cc96aa24f87a63966f4997e740a8a852fb",
-      "imageBytes": 89409,
+      "imageSha256": "c453498056590625580811bb0de010ff135e63e9d325b3fd72ae5611ed99890c",
+      "imageBytes": 90848,
       "width": 1440,
       "height": 900,
       "canvas": {
@@ -106,7 +106,7 @@
         "cssHeight": 900
       },
       "tick": 28,
-      "virtualTimeMs": 11418.8,
+      "virtualTimeMs": 11418.6,
       "frameSync": {
         "method": "synchronous RAF flush until two consecutive canvas hashes match",
         "flushes": 2,
@@ -114,32 +114,32 @@
       },
       "setup": "boot -> EXPLORE -> DUNGEON EXPEDITION -> B/SPACE -> advance to absolute tick 28",
       "canvasTextSample": [
-        "▲ [N]",
         "▼ [S]",
         "◀ [W]",
         "[E] ▶",
         "WASD / ARROWS TO MOVE  ·  [E] INTERACT",
-        "Objective: Find the Warden Sigil  ·  The gate is sealed",
+        "Objective: Find the Warden Sigil  ·  The gate is sealed  ·  ★ 2 NW",
         "★ SIGIL  ♛ GUARDIAN",
         "SUNLIT PLAINS  ·  FLOOR 1/5",
         "🎯 Find the Warden Sigil",
         "ROOM 1/9 EXPLORED",
         "🕯️ LANTERN",
-        "💎 0   📜 0   🏛️ ??",
+        "💎 0   📜 0",
+        "★ 2 NW",
         "🚪 SANCTUARY GATEWAY",
         "▲ [N]",
         "▼ [S]",
         "◀ [W]",
         "[E] ▶",
         "WASD / ARROWS TO MOVE  ·  [E] INTERACT",
-        "Objective: Find the Warden Sigil  ·  The gate is sealed",
+        "Objective: Find the Warden Sigil  ·  The gate is sealed  ·  ★ 2 NW",
         "★ SIGIL  ♛ GUARDIAN"
       ],
       "fingerprint": {
         "size": 16,
         "encoding": "base64",
-        "data": "IiIiIiIiIiIiIiIiIiIiIiUlJSUlJSUlJSUlJSUlJSUxHR0ODg4ODg4ODg4ODhMkJSopJCQkJCcnJCQkJCQkJCYjICAgICAgICAgICAgICQkICAgICAgICAgICAgICAkKSAgISEgICAgICAgICAgKC0gICgmICAgICAgICAgICwlICAfHyAgICAgICAgICAkJiAgICAgICAgICAgICAgJCYhIB8fHx8fHx8fHx8fIiUcFBMUDg4ODg4ODg4ODhkWLCUlJSUlJSUlJSUlJSUSHhgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGA==",
-        "meanLuma": 30.19
+        "data": "IiIiIiIiIiIiIiIiIiIiIiUlJSUlJSUlJSUlJSUlJSUxHR0ODg4ODg4ODg4ODhMkJSopJCQkJCcnJCQkJCQkJCYjICAgICAgICAgICAgICQkICAgICAgICAgICAgICAkKSAgISEgICAgICAgICAgKC0gICgmICAgICAgICAgICwlICAfHyAgICAgICAgICAkJiAgICAgICAgICAgICAgJCYhIB8fHx8fHx8fHx8fIiUcFBMUEg4ODg4ODg4ODhkWLCUlJSUlJSUlJSUlJSUSHhgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGA==",
+        "meanLuma": 30.2
       }
     },
     {
@@ -163,7 +163,7 @@
         "cssHeight": 844
       },
       "tick": 24,
-      "virtualTimeMs": 20824.6,
+      "virtualTimeMs": 20803.1,
       "frameSync": {
         "method": "synchronous RAF flush until two consecutive canvas hashes match",
         "flushes": 2,
