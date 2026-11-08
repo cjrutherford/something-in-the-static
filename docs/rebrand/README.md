@@ -8,15 +8,19 @@ Audit and execution record for the product rebrand. **No rebrand code has been a
 | [`compatibility-matrix.md`](compatibility-matrix.md) | Every frozen identifier and the proof required to touch it |
 | [`migration-ledger.md`](migration-ledger.md) | Decision record for each planned copy change |
 | [`slice-plan.md`](slice-plan.md) | R00–R07 and C00–C08 slices, gates, screenshot plan |
-| [`rebrand-inventory.csv`](rebrand-inventory.csv) | Exhaustive per-line classification (346 rows, 0 unknown) |
+| [`rebrand-inventory.csv`](rebrand-inventory.csv) | Pre-change baseline, 346 rows captured at `3f66bf1` (0 unknown) |
+| [`rebrand-inventory.post-migration.csv`](rebrand-inventory.post-migration.csv) | Current tree, 279 rows, all `preserve` (0 unknown) |
 
 ## Regenerate the inventory
 
 ```bash
-npm run rebrand:inventory        # writes rebrand-inventory.csv
+npm run rebrand:inventory                                   # current tree -> rebrand-inventory.csv
+node scripts/rebrand-inventory.mjs --out=docs/rebrand/rebrand-inventory.post-migration.csv
 node scripts/rebrand-inventory.mjs --summary
 node scripts/rebrand-inventory.mjs --stdout
 ```
+
+The scanner skips `docs/rebrand/` so the audit never measures its own prose.
 
 The scanner reads only `git ls-files`, so generated bundles (`dist-desktop/`, `android/app/src/main/assets/public/`, `release/`) never pollute the audit.
 

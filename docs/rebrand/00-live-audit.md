@@ -29,7 +29,7 @@ The supplied audit helper scans those generated directories, which is why its ra
 
 ## 2. Inventory method and result
 
-`scripts/rebrand-inventory.mjs` (new, read-only) walks only **git-tracked** files and classifies every line containing `aetheria` or `aether`. Output: `docs/rebrand/rebrand-inventory.csv`.
+`scripts/rebrand-inventory.mjs` (new, read-only) walks only **git-tracked** files and classifies every line containing `aetheria` or `aether`. Output: `docs/rebrand/rebrand-inventory.csv` (pre-change baseline, captured at `3f66bf1`) and `docs/rebrand/rebrand-inventory.post-migration.csv` (current tree).
 
 ```bash
 npm run rebrand:inventory          # regenerate the CSV
@@ -41,38 +41,40 @@ node scripts/rebrand-inventory.mjs --summary
 | Tracked files | 779 |
 | Lines containing aetheria/aether | **346** |
 | Unclassified (`unknown`) rows | **0** |
-| Rows marked `UNCHANGED / preserve` | 254 |
-| Rows marked `REVIEW / migrate` | 92 |
+| Rows marked `preserve` | 286 |
+| Rows marked `migrate` | 60 |
 
 ### Category breakdown
 
 | Category | Rows | Verdict |
 |---|---:|---|
-| `product-name` | 80 | migrate (public copy, metadata, comments) |
+| `product-name` | 48 | migrate (public copy, metadata, comments) |
 | `save-key` | 35 | **preserve** |
-| `build-path` | 29 | **preserve** |
+| `build-path` | 31 | **preserve** |
 | `save-extension` | 27 | **preserve** |
 | `schema-field` | 25 | **preserve** |
+| `archive-doc` | 24 | **preserve** (historical record) |
 | `plugin-name` | 21 | **preserve** |
+| `test-harness` | 16 | **preserve** (not shipped copy) |
 | `platform-id` | 15 | **preserve** |
 | `species-id` | 15 | **preserve** |
 | `cache-identity` | 12 | **preserve** |
 | `in-world-term` | 9 | **preserve** |
+| `legacy-data-path` | 8 | **preserve** |
 | `species-display` | 8 | **preserve** |
-| `protocol-scheme` | 6 | **preserve** |
+| `protocol-scheme` | 7 | **preserve** |
+| `notification-channel` | 7 | **preserve** |
 | `platform-package-path` | 5 | **preserve** |
+| `offline-flag` | 5 | **preserve** |
 | `ui-label` | 5 | migrate (content decision) |
-| `notification-channel` | 5 | **preserve** |
 | `app-event` | 5 | **preserve** |
 | `android-resource` | 4 | **preserve** |
 | `companion-default-name` | 4 | **decision required** |
 | `message-type` | 3 | **preserve** |
 | `dev-metadata` | 3 | migrate (placeholder) |
-| `offline-flag` | 2 | **preserve** |
 | `save-salt` | 2 | **preserve** |
 | `debug-global` | 1 | **preserve** |
 | `widget-bundle-id` | 1 | **preserve** |
-| `archive-doc` | 24 | **preserve** (historical record) |
 
 > `archive-doc` is intentionally stable: `docs/phase*`, `docs/release-audit.md`, `docs/native-status.md`, `docs/deployment.md` and `docs/superpowers/**` are evidence of what shipped. They should not be rewritten as if the old name never existed.
 
