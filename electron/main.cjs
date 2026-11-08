@@ -1,0 +1,138 @@
+const { app, BrowserWindow, Menu, shell, protocol, net } = require('electron');
+const path = require('node:path');
+const { pathToFileURL } = require('node:url');
+
+const APP_NAME = 'Aetheria V-Pet Neo';
+const APP_SCHEME = 'aetheria';
+const DIST = path.join(__dirname, '..', 'dist-desktop');
+
+protocol.registerSchemesAsPrivileged([
+  {
+    scheme: APP_SCHEME,
+    privileges: {
+      standard: true,
+      secure: true,
+      supportFetchAPI: true,
+      corsEnabled: true,
+      stream: true
+    }
+  }
+]);
+
+app.setName(APP_NAME);
+app.setAppUserModelId('com.aetheria.vpet.desktop');
+
+if (!app.requestSingleInstanceLock()) {
+  app.quit();
+}
+
+function createWindow() {
+  const win = new BrowserWindow({
+    width: 1280,
+    height: 900,
+    minWidth: 900,
+    minHeight: 640,
+    backgroundColor: '#07090e',
+    title: APP_NAME,
+    icon: path.join(__dirname, '..', 'build', 'icon.png'),
+    autoHideMenuBar: true,
+    show: false,
+    webPreferences: {
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true,
+      backgroundThrottling: false,
+      spellcheck: false
+    }
+  });
+
+  win.loadURL(`${APP_SCHEME}://bundle/index.html`);
+
+  win.once('ready-to-show', () => {
+    win.show();
+    win.focus();
+  });
+
+  // Keep external links in the system browser. Same-origin windows (pop-outs
+  // and the Document PiP fallback) are allowed to open as real windows.
+  win.webContents.on('did-fail-load', (event, code, description, url) => {
+    console.error(`[desktop] failed to load ${url}: ${code} ${description}`);
+  });
+  win.webContents.on('console-message', (event, level, message) => {
+    if (level >= 3) console.error(`[desktop console] ${message}`);
+  });
+
+  win.webContents.setWindowOpenHandler(({ url }) => {
+    if (!url || url === 'about:blank' || url.startsWith(`${APP_SCHEME}://`) || url.startsWith('file://')) {
+      return {
+        action: 'allow',
+        overrideBrowserWindowOptions: {
+          width: 460,
+          height: 700,
+          minWidth: 320,
+          minHeight: 420,
+          backgroundColor: '#07090e',
+          autoHideMenuBar: true,
+          webPreferences: {
+            contextIsolation: true,
+            nodeIntegration: false,
+            sandbox: true,
+            backgroundThrottling: false
+          }
+        }
+      };
+    }
+    shell.openExternal(url);
+    return { action: 'deny' };
+  });
+
+  win.webContents.on('will-navigate', (event, url) => {
+    if (url.startsWith(`${APP_SCHEME}://`)) return;
+    event.preventDefault();
+    shell.openExternal(url);
+  });
+
+  return win;
+}
+
+let mainWindow = null;
+
+app.whenReady().then(() => {
+  protocol.handle(APP_SCHEME, (request) => {
+    try {
+      const url = new URL(request.url);
+      let pathname = decodeURIComponent(url.pathname || '/');
+      if (!pathname || pathname === '/') pathname = '/index.html';
+      const filePath = path.join(DIST, pathname);
+      if (filePath !== DIST && !filePath.startsWith(DIST + path.sep)) {
+        return new Response('Forbidden', { status: 403, headers: { 'content-type': 'text/plain' } });
+      }
+      return net.fetch(pathToFileURL(filePath).toString());
+    } catch (error) {
+      return new Response(`Not found: ${error?.message || error}`, {
+        status: 404,
+        headers: { 'content-type': 'text/plain' }
+      });
+    }
+  });
+
+  Menu.setApplicationMenu(null);
+  mainWindow = createWindow();
+
+  app.on('second-instance', () => {
+    if (!mainWindow) return;
+    if (mainWindow.isMinimized()) mainWindow.restore();
+    mainWindow.show();
+    mainWindow.focus();
+  });
+
+  app.on('activate', () => {
+    if (BrowserWindow.getAllWindows().length === 0) {
+      mainWindow = createWindow();
+    }
+  });
+});
+
+app.on('window-all-closed', () => {
+  if (process.platform !== 'darwin') app.quit();
+});

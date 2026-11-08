@@ -44,6 +44,18 @@ are in [`docs/deployment.md`](docs/deployment.md).
   HABITAT READINGS telemetry rail, and a persistent SANCTUARY LOG of recent
   care, training and expedition events.
 
+## Desktop and Android test builds
+
+```bash
+npm run build:desktop    # Linux AppImage + deb in release/desktop
+npm run build:android    # Android debug APK (needs Java 21 + Android SDK)
+npm run package:release  # collect installers in release/ with checksums
+```
+
+The desktop client is Electron with a dedicated `aetheria://` app protocol. The
+Android client is a Capacitor 8 shell with the native bubble plugin. Both are
+unsigned test builds; see [`docs/native-status.md`](docs/native-status.md).
+
 ## World reference
 
 The canonical inventory for worldbuilding and branding is generated from the

@@ -1,6 +1,6 @@
 # Release Audit — Aetheria 1.0.0
 
-**Date:** 2026-11-07  
+**Date:** 2026-11-08  
 **Version:** 1.0.0  
 **Verdict:** **GO for web/PWA release candidate and Android internal testing.**  
 **NO-GO for store submission** until signing, iOS packaging and physical-device sign-off are complete.
@@ -79,6 +79,23 @@
   a physical-device pass is still required.
 - Play Store listing, signing, privacy policy and store screenshots are not
   prepared.
+
+## Desktop installers
+
+| Artifact | Size | SHA-256 |
+| --- | ---: | --- |
+| `release/desktop/Aetheria-VPet-1.0.0-x86_64.AppImage` | 125,959,797 B (~120 MiB) | `b1815ab97d57e1d88a2ccc21a901a646c8a154fe320296c74a555eac8d9ca22f` |
+| `release/desktop/Aetheria-VPet-1.0.0-amd64.deb` | 101,369,848 B (~97 MiB) | `8e857b02e76d3cc03d1645fe10f442907ac35d41c099ee0d43bc0c8c7714af42` |
+
+- Built with Electron 45.2.3 and electron-builder 26.18.0.
+- The actual AppImage was launched on a local Wayland/Xwayland session; the HUD
+  booted at `aetheria://bundle/index.html`.
+- The deb was extracted and its binary launched with the same origin.
+- The desktop shell uses a privileged custom protocol instead of `file://` so
+  ES modules and localStorage work normally.
+- `.github/workflows/desktop.yml` rebuilds both installers in CI.
+- Installers are unsigned. Windows/macOS packaging and desktop code signing are
+  not done.
 
 ## Deployment and portability
 

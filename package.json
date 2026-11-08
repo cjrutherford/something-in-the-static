@@ -23,11 +23,17 @@
     "pwa:check:subpath": "BASE_PATH=/aetheria-test/ node scripts/pwa-check.mjs",
     "verify:deploy": "npm run pwa:check && npm run pwa:check:subpath && npm run build",
     "audit:release": "node scripts/release-audit.mjs",
-    "docs:world": "node scripts/world-reference.mjs"
+    "docs:world": "node scripts/world-reference.mjs",
+    "build:desktop:web": "vite build --base=./ --outDir dist-desktop --emptyOutDir",
+    "build:desktop": "npm run build:desktop:web && electron-builder --linux AppImage deb",
+    "build:android": "node scripts/build-android.mjs",
+    "package:release": "node scripts/package-release.mjs"
   },
   "devDependencies": {
     "@capacitor/cli": "^8.6.0",
     "@types/canvas-confetti": "^1.9.0",
+    "electron": "^45.2.3",
+    "electron-builder": "^26.18.0",
     "vite": "^8.2.2"
   },
   "dependencies": {
@@ -43,5 +49,41 @@
   },
   "engines": {
     "node": ">=22.0.0"
-  }
+  },
+  "main": "electron/main.cjs",
+  "description": "Aetheria: Monster V-Pet Neo \u2014 a long-running virtual pet, evolution and dungeon-crawling companion.",
+  "author": {
+    "name": "Aetheria",
+    "email": "dev@aetheria.local"
+  },
+  "build": {
+    "appId": "com.aetheria.vpet.desktop",
+    "productName": "Aetheria V-Pet Neo",
+    "copyright": "Copyright \u00a9 2026 Aetheria",
+    "asar": true,
+    "npmRebuild": false,
+    "directories": {
+      "output": "release/desktop",
+      "buildResources": "build"
+    },
+    "files": [
+      "electron/**/*",
+      "dist-desktop/**/*",
+      "package.json",
+      "!node_modules/**/*"
+    ],
+    "artifactName": "Aetheria-VPet-${version}-${arch}.${ext}",
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "category": "Game",
+      "icon": "build/icon.png",
+      "maintainer": "Aetheria <dev@aetheria.local>",
+      "syncDesktopName": true
+    }
+  },
+  "homepage": "https://aetheria.example",
+  "desktopName": "aetheria-vpet"
 }

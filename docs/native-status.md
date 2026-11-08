@@ -5,7 +5,27 @@
 - **Web/PWA**: root and subpath hosting, installable, offline boot.
 - **Android debug shell**: a real Capacitor 8 project in `android/` with a
   buildable debug APK and a native companion-bubble plugin.
-- **iOS**: not packaged yet.
+- **Linux desktop shell**: an Electron client with AppImage and deb installers,
+  loading the offline build through a secure `aetheria://` protocol.
+- **iOS / Windows / macOS desktop**: not packaged yet.
+
+## Linux desktop
+
+`electron/main.cjs` opens a 1280×900 window and serves `dist-desktop` through a
+privileged `aetheria://` custom protocol. This is required for ES modules and
+localStorage to behave like a normal origin; `file://` is not used.
+
+```bash
+npm run build:desktop
+# release/desktop/Aetheria-VPet-1.0.0-x86_64.AppImage
+# release/desktop/Aetheria-VPet-1.0.0-amd64.deb
+```
+
+The AppImage was launched on a local Wayland/Xwayland session and the game HUD
+booted and rendered. The deb was extracted and its binary launched with the same
+`aetheria://bundle/index.html` origin. Installers are unsigned local test builds.
+Desktop saves are local to Electron and separate from browser/PWA saves; use
+SYSTEM → Export/Restore to move progress.
 
 ## Android
 
@@ -56,6 +76,7 @@ implementation; the shipped plugin is the Java Capacitor plugin in
 - Release signing, Play Store AAB, store listing and privacy policy.
 - iOS project and App Store packaging.
 - Physical Android/iOS device-lab sign-off.
+- Windows/macOS desktop installers and desktop code signing.
 - Native notification scheduling for every care/evolution event. The existing
   web notification path and the native bubble are wired; a full native
   notification scheduler is the next step.
