@@ -14,14 +14,14 @@
 | Web / PWA / desktop / Android labels | ✅ shipped, identifiers frozen |
 | Save compatibility | ✅ keys, salt, schema and companion names unchanged |
 | Evolution graph | ✅ 113/113 reachable, 0 cycles, 0 orphans |
-| Brand / spectrum / lineage glyphs | ⚠️ supplied, validated, **not approved or integrated** |
-| Per-creature art | ⚠️ procedural only; one example sprite in the pack |
-| Lineage model | ❌ not implemented |
+| Brand / spectrum / lineage glyphs | ✅ approved; app icons shipped, glyph libraries installed, UI wiring pending A06/A07 |
+| Per-creature art | ✅ 113 design sheets generated; silhouettes remain procedural by decision |
+| Lineage model | ✅ metadata implemented (C01) |
 | Driftfall egg arrival | ❌ not implemented |
 | Six dungeon families | ❌ five element zones only; no Astral family |
 | Seasons | ❌ not implemented |
-| Lore (three egg explanations) | ❌ not written into the app |
-| Launch acceptance fixtures | ❌ no checked-in legacy save |
+| Lore (three egg explanations) | ✅ all three presented equally in the Signal Codex |
+| Launch acceptance fixtures | ✅ checked-in legacy save restores in-browser |
 
 ---
 
@@ -234,12 +234,12 @@ R07 save fixture + upgrade proof (independent, launch-blocking)
 
 | # | Decision | Blocks | Recommendation |
 |---|---|---|---|
-| D1 | Approve the exploratory brand masters, or commission replacements | A01–A09 | Approve for launch, iterate later |
-| D2 | Keep procedural creature art for all 113, or start design sheets | A09, C06 | Keep existing silhouettes; sheet only new forms |
-| D3 | Confirm the eight lineage names | C01 | Use the pack's eight, Dragon included |
-| D4 | Bio-Hazard naming: keep `POISON` as the internal id, show Bio-Hazard as its label; anomaly overlay uses a badge | A06, C03 | Keep the current dual usage, documented |
-| D5 | First batch size | C07 | 6–12 forms, art-bound |
-| D6 | Egg-origin lore: which of the three explanations is foregrounded | R06 | Keep all three ambiguous; foreground one per season |
+| D1 | ~~Approve brand masters~~ | — | **resolved:** approved for launch |
+| D2 | ~~Creature art strategy~~ | — | **resolved:** sheet all 113; keep procedural silhouettes |
+| D3 | ~~Lineage names~~ | — | **resolved:** the eight supplied tags |
+| D4 | ~~Bio-Hazard naming~~ | — | **resolved:** keep dual usage |
+| D5 | ~~First batch size~~ | — | **resolved:** 6 forms |
+| D6 | ~~Egg-origin emphasis~~ | — | **resolved:** all three equal, no canon |
 
 ---
 

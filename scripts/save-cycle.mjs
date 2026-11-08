@@ -1163,6 +1163,83 @@ async function main() {
       return summary.importRestore;
     });
 
+    await requireStep('8. checked-in pre-rebrand fixture restores', async () => {
+      // This is the R07 upgrade proof: a real .aether file created before the
+      // rebrand must still verify and load with its original companion name.
+      const fixture = await readFile(
+        path.join(ROOT, 'tests/fixtures/legacy-save-v2.0.0.aether'),
+        'utf8'
+      );
+
+      await harness.evaluate(`(() => {
+        window.__saveCycleRestoreInput = null;
+        if (!window.__saveCycleRestoreHooked) {
+          const origClick = HTMLInputElement.prototype.click;
+          HTMLInputElement.prototype.click = function() {
+            if (this.type === 'file') {
+              window.__saveCycleRestoreInput = this;
+              return;
+            }
+            return origClick.call(this);
+          };
+          window.__saveCycleRestoreHooked = true;
+        }
+        // waitForBoot() only accepts a fresh document once this flag is set.
+        window.__saveCyclePreImport = true;
+        return true;
+      })()`);
+
+      await harness.click('#dockBtnSystem', 'SYSTEM dock button for legacy fixture');
+      await harness.waitFor(
+        `document.querySelector('#hudPanelDrawer.open') !== null`,
+        'SYSTEM drawer before legacy restore',
+        4000,
+        100
+      );
+      const clicked = await harness.evaluate(`(() => {
+        const cards = [...document.querySelectorAll('#hudPanelDrawer [data-menu-idx]')];
+        const el = cards.find((card) => /Restore Save Backup/i.test(card.textContent || ''));
+        if (!el) return false;
+        el.click();
+        return true;
+      })()`);
+      assert.equal(clicked, true, 'SYSTEM menu should expose "Restore Save Backup"');
+
+      const inputReady = await harness.poll(`window.__saveCycleRestoreInput !== null`, 4000, 50);
+      assert.equal(inputReady, true, 'restore dialog should create a file input');
+
+      const delivered = await harness.evaluate(`(() => {
+        const input = window.__saveCycleRestoreInput;
+        const text = ${JSON.stringify(fixture)};
+        const file = new File([text], 'legacy-save-v2.0.0.aether', { type: 'application/json' });
+        const transfer = new DataTransfer();
+        transfer.items.add(file);
+        input.files = transfer.files;
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+        return { name: file.name, size: file.size, fileCount: input.files.length };
+      })()`);
+      assert.equal(delivered.fileCount, 1);
+
+      await waitForBoot(harness, 20000);
+      const legacy = await readSnapshot(harness);
+      summary.snapshots.legacyFixture = legacy;
+      assert.ok(legacy, 'expected a snapshot after legacy restore');
+      assert.equal(legacy.name, 'Aetheria');
+      assert.equal(legacy.speciesId, 'ignisrex');
+      assert.equal(legacy.sanctuaryLength, 1);
+      assert.equal(legacy.activeSlot, 0);
+      assertFiniteStats(legacy, 'legacy fixture');
+
+      summary.legacyFixture = {
+        file: delivered.name,
+        bytes: delivered.size,
+        name: legacy.name,
+        speciesId: legacy.speciesId,
+        sanctuaryLength: legacy.sanctuaryLength
+      };
+      return summary.legacyFixture;
+    });
+
     const failedTests = harness.tests.filter((entry) => !entry.ok);
     summary.ok = failedTests.length === 0 && harness.exceptions.length === 0;
   } catch (error) {

@@ -1,0 +1,1953 @@
+{
+  "contentVersion": "1.0.0",
+  "count": 113,
+  "byStage": {
+    "Egg": 6,
+    "Baby I": 6,
+    "In-Training": 19,
+    "Rookie": 31,
+    "Champion": 28,
+    "Ascendant (Mega)": 23
+  },
+  "species": [
+    {
+      "id": "egg_solar",
+      "name": "Solar Hearth Egg",
+      "stage": "Egg",
+      "spectrum": "FIRE",
+      "secondary": null,
+      "lineages": [
+        "BEAST"
+      ],
+      "evolvesTo": [
+        "puffil"
+      ],
+      "maxHp": 10,
+      "art": "procedural",
+      "sheet": "art-source/species/egg_solar/design-sheet.md"
+    },
+    {
+      "id": "egg_abyssal",
+      "name": "Abyssal Trench Egg",
+      "stage": "Egg",
+      "spectrum": "WATER",
+      "secondary": null,
+      "lineages": [
+        "AQUATIC"
+      ],
+      "evolvesTo": [
+        "droplette"
+      ],
+      "maxHp": 10,
+      "art": "procedural",
+      "sheet": "art-source/species/egg_abyssal/design-sheet.md"
+    },
+    {
+      "id": "egg_terra",
+      "name": "Overgrown Moss Egg",
+      "stage": "Egg",
+      "spectrum": "EARTH",
+      "secondary": null,
+      "lineages": [
+        "VERDANT"
+      ],
+      "evolvesTo": [
+        "sproutlet"
+      ],
+      "maxHp": 10,
+      "art": "procedural",
+      "sheet": "art-source/species/egg_terra/design-sheet.md"
+    },
+    {
+      "id": "egg_cyber",
+      "name": "Neon Circuit Egg",
+      "stage": "Egg",
+      "spectrum": "CYBER",
+      "secondary": null,
+      "lineages": [
+        "CONSTRUCT"
+      ],
+      "evolvesTo": [
+        "bitling"
+      ],
+      "maxHp": 10,
+      "art": "procedural",
+      "sheet": "art-source/species/egg_cyber/design-sheet.md"
+    },
+    {
+      "id": "egg_void",
+      "name": "Obsidian Eclipse Egg",
+      "stage": "Egg",
+      "spectrum": "VOID",
+      "secondary": null,
+      "lineages": [
+        "SPECTER"
+      ],
+      "evolvesTo": [
+        "gloomkin"
+      ],
+      "maxHp": 10,
+      "art": "procedural",
+      "sheet": "art-source/species/egg_void/design-sheet.md"
+    },
+    {
+      "id": "egg_astral",
+      "name": "Nebula Stardust Egg",
+      "stage": "Egg",
+      "spectrum": "ASTRAL",
+      "secondary": null,
+      "lineages": [
+        "CELESTIAL"
+      ],
+      "evolvesTo": [
+        "starlet"
+      ],
+      "maxHp": 10,
+      "art": "procedural",
+      "sheet": "art-source/species/egg_astral/design-sheet.md"
+    },
+    {
+      "id": "puffil",
+      "name": "Puffil",
+      "stage": "Baby I",
+      "spectrum": "FIRE",
+      "secondary": null,
+      "lineages": [
+        "BEAST"
+      ],
+      "evolvesTo": [
+        "emberpup",
+        "scaleling",
+        "sparkit",
+        "slimesludge"
+      ],
+      "maxHp": 22,
+      "art": "procedural",
+      "sheet": "art-source/species/puffil/design-sheet.md"
+    },
+    {
+      "id": "droplette",
+      "name": "Droplette",
+      "stage": "Baby I",
+      "spectrum": "WATER",
+      "secondary": null,
+      "lineages": [
+        "AQUATIC"
+      ],
+      "evolvesTo": [
+        "tidefin",
+        "shellic",
+        "coralin",
+        "slimesludge"
+      ],
+      "maxHp": 24,
+      "art": "procedural",
+      "sheet": "art-source/species/droplette/design-sheet.md"
+    },
+    {
+      "id": "sproutlet",
+      "name": "Sproutlet",
+      "stage": "Baby I",
+      "spectrum": "EARTH",
+      "secondary": null,
+      "lineages": [
+        "VERDANT"
+      ],
+      "evolvesTo": [
+        "barkub",
+        "floraling",
+        "shroomy",
+        "slimesludge"
+      ],
+      "maxHp": 26,
+      "art": "procedural",
+      "sheet": "art-source/species/sproutlet/design-sheet.md"
+    },
+    {
+      "id": "bitling",
+      "name": "Bitling",
+      "stage": "Baby I",
+      "spectrum": "CYBER",
+      "secondary": null,
+      "lineages": [
+        "CONSTRUCT"
+      ],
+      "evolvesTo": [
+        "bytebug",
+        "robopup",
+        "voltkin",
+        "slimesludge"
+      ],
+      "maxHp": 20,
+      "art": "procedural",
+      "sheet": "art-source/species/bitling/design-sheet.md"
+    },
+    {
+      "id": "gloomkin",
+      "name": "Gloomkin",
+      "stage": "Baby I",
+      "spectrum": "VOID",
+      "secondary": null,
+      "lineages": [
+        "SPECTER"
+      ],
+      "evolvesTo": [
+        "spookat",
+        "grumbleimp",
+        "nebulord",
+        "slimesludge"
+      ],
+      "maxHp": 22,
+      "art": "procedural",
+      "sheet": "art-source/species/gloomkin/design-sheet.md"
+    },
+    {
+      "id": "starlet",
+      "name": "Starlet",
+      "stage": "Baby I",
+      "spectrum": "ASTRAL",
+      "secondary": null,
+      "lineages": [
+        "CELESTIAL"
+      ],
+      "evolvesTo": [
+        "astramoth",
+        "cometslug",
+        "solaling",
+        "slimesludge"
+      ],
+      "maxHp": 22,
+      "art": "procedural",
+      "sheet": "art-source/species/starlet/design-sheet.md"
+    },
+    {
+      "id": "emberpup",
+      "name": "Emberpup",
+      "stage": "In-Training",
+      "spectrum": "FIRE",
+      "secondary": null,
+      "lineages": [
+        "BEAST"
+      ],
+      "evolvesTo": [
+        "pyrodrake",
+        "manekit",
+        "torchhound"
+      ],
+      "maxHp": 48,
+      "art": "procedural",
+      "sheet": "art-source/species/emberpup/design-sheet.md"
+    },
+    {
+      "id": "scaleling",
+      "name": "Scaleling",
+      "stage": "In-Training",
+      "spectrum": "FIRE",
+      "secondary": null,
+      "lineages": [
+        "BEAST"
+      ],
+      "evolvesTo": [
+        "pyrodrake",
+        "magmasaur",
+        "manekit"
+      ],
+      "maxHp": 50,
+      "art": "procedural",
+      "sheet": "art-source/species/scaleling/design-sheet.md"
+    },
+    {
+      "id": "sparkit",
+      "name": "Sparkit",
+      "stage": "In-Training",
+      "spectrum": "FIRE",
+      "secondary": "CYBER",
+      "lineages": [
+        "BEAST"
+      ],
+      "evolvesTo": [
+        "torchhound",
+        "voltstrike",
+        "manekit"
+      ],
+      "maxHp": 46,
+      "art": "procedural",
+      "sheet": "art-source/species/sparkit/design-sheet.md"
+    },
+    {
+      "id": "tidefin",
+      "name": "Tidefin",
+      "stage": "In-Training",
+      "spectrum": "WATER",
+      "secondary": null,
+      "lineages": [
+        "AQUATIC"
+      ],
+      "evolvesTo": [
+        "hydrakith",
+        "aerofin",
+        "abysswalker"
+      ],
+      "maxHp": 48,
+      "art": "procedural",
+      "sheet": "art-source/species/tidefin/design-sheet.md"
+    },
+    {
+      "id": "shellic",
+      "name": "Shellic",
+      "stage": "In-Training",
+      "spectrum": "WATER",
+      "secondary": null,
+      "lineages": [
+        "AQUATIC"
+      ],
+      "evolvesTo": [
+        "craboroc",
+        "torpedon",
+        "hydrakith"
+      ],
+      "maxHp": 56,
+      "art": "procedural",
+      "sheet": "art-source/species/shellic/design-sheet.md"
+    },
+    {
+      "id": "coralin",
+      "name": "Coralin",
+      "stage": "In-Training",
+      "spectrum": "WATER",
+      "secondary": "EARTH",
+      "lineages": [
+        "AQUATIC"
+      ],
+      "evolvesTo": [
+        "craboroc",
+        "mossback",
+        "hydrakith"
+      ],
+      "maxHp": 52,
+      "art": "procedural",
+      "sheet": "art-source/species/coralin/design-sheet.md"
+    },
+    {
+      "id": "barkub",
+      "name": "Barkub",
+      "stage": "In-Training",
+      "spectrum": "EARTH",
+      "secondary": null,
+      "lineages": [
+        "VERDANT"
+      ],
+      "evolvesTo": [
+        "mossback",
+        "grizzlestone",
+        "sylvanoc"
+      ],
+      "maxHp": 58,
+      "art": "procedural",
+      "sheet": "art-source/species/barkub/design-sheet.md"
+    },
+    {
+      "id": "floraling",
+      "name": "Floraling",
+      "stage": "In-Training",
+      "spectrum": "EARTH",
+      "secondary": null,
+      "lineages": [
+        "VERDANT"
+      ],
+      "evolvesTo": [
+        "zephyrwing",
+        "bramblefang",
+        "mossback"
+      ],
+      "maxHp": 46,
+      "art": "procedural",
+      "sheet": "art-source/species/floraling/design-sheet.md"
+    },
+    {
+      "id": "shroomy",
+      "name": "Shroomy",
+      "stage": "In-Training",
+      "spectrum": "EARTH",
+      "secondary": "VOID",
+      "lineages": [
+        "VERDANT"
+      ],
+      "evolvesTo": [
+        "sylvanoc",
+        "specterling",
+        "bramblefang"
+      ],
+      "maxHp": 50,
+      "art": "procedural",
+      "sheet": "art-source/species/shroomy/design-sheet.md"
+    },
+    {
+      "id": "bytebug",
+      "name": "Bytebug",
+      "stage": "In-Training",
+      "spectrum": "CYBER",
+      "secondary": null,
+      "lineages": [
+        "CONSTRUCT"
+      ],
+      "evolvesTo": [
+        "voltstrike",
+        "cyberspecter",
+        "photonwasp"
+      ],
+      "maxHp": 44,
+      "art": "procedural",
+      "sheet": "art-source/species/bytebug/design-sheet.md"
+    },
+    {
+      "id": "robopup",
+      "name": "Robopup",
+      "stage": "In-Training",
+      "spectrum": "CYBER",
+      "secondary": null,
+      "lineages": [
+        "CONSTRUCT"
+      ],
+      "evolvesTo": [
+        "gearjaw",
+        "amphibot",
+        "voltstrike"
+      ],
+      "maxHp": 50,
+      "art": "procedural",
+      "sheet": "art-source/species/robopup/design-sheet.md"
+    },
+    {
+      "id": "voltkin",
+      "name": "Voltkin",
+      "stage": "In-Training",
+      "spectrum": "CYBER",
+      "secondary": "FIRE",
+      "lineages": [
+        "CONSTRUCT"
+      ],
+      "evolvesTo": [
+        "voltstrike",
+        "torchhound",
+        "gearjaw"
+      ],
+      "maxHp": 46,
+      "art": "procedural",
+      "sheet": "art-source/species/voltkin/design-sheet.md"
+    },
+    {
+      "id": "spookat",
+      "name": "Spookat",
+      "stage": "In-Training",
+      "spectrum": "VOID",
+      "secondary": null,
+      "lineages": [
+        "SPECTER"
+      ],
+      "evolvesTo": [
+        "specterling",
+        "fangclaw",
+        "glitchphantom"
+      ],
+      "maxHp": 45,
+      "art": "procedural",
+      "sheet": "art-source/species/spookat/design-sheet.md"
+    },
+    {
+      "id": "grumbleimp",
+      "name": "Grumble-Imp",
+      "stage": "In-Training",
+      "spectrum": "VOID",
+      "secondary": null,
+      "lineages": [
+        "SPECTER"
+      ],
+      "evolvesTo": [
+        "fangclaw",
+        "hellpup",
+        "specterling"
+      ],
+      "maxHp": 52,
+      "art": "procedural",
+      "sheet": "art-source/species/grumbleimp/design-sheet.md"
+    },
+    {
+      "id": "nebulord",
+      "name": "Nebulord",
+      "stage": "In-Training",
+      "spectrum": "VOID",
+      "secondary": "ASTRAL",
+      "lineages": [
+        "SPECTER"
+      ],
+      "evolvesTo": [
+        "specterling",
+        "astrolynx",
+        "eclipser"
+      ],
+      "maxHp": 48,
+      "art": "procedural",
+      "sheet": "art-source/species/nebulord/design-sheet.md"
+    },
+    {
+      "id": "astramoth",
+      "name": "Astra-Moth",
+      "stage": "In-Training",
+      "spectrum": "ASTRAL",
+      "secondary": null,
+      "lineages": [
+        "CELESTIAL"
+      ],
+      "evolvesTo": [
+        "astrolynx",
+        "luminor",
+        "stellafish"
+      ],
+      "maxHp": 46,
+      "art": "procedural",
+      "sheet": "art-source/species/astramoth/design-sheet.md"
+    },
+    {
+      "id": "cometslug",
+      "name": "Comet-Slug",
+      "stage": "In-Training",
+      "spectrum": "ASTRAL",
+      "secondary": null,
+      "lineages": [
+        "CELESTIAL"
+      ],
+      "evolvesTo": [
+        "clockraven",
+        "eclipser",
+        "astrolynx"
+      ],
+      "maxHp": 54,
+      "art": "procedural",
+      "sheet": "art-source/species/cometslug/design-sheet.md"
+    },
+    {
+      "id": "solaling",
+      "name": "Solaling",
+      "stage": "In-Training",
+      "spectrum": "ASTRAL",
+      "secondary": "FIRE",
+      "lineages": [
+        "CELESTIAL"
+      ],
+      "evolvesTo": [
+        "luminor",
+        "manekit",
+        "astrolynx"
+      ],
+      "maxHp": 48,
+      "art": "procedural",
+      "sheet": "art-source/species/solaling/design-sheet.md"
+    },
+    {
+      "id": "slimesludge",
+      "name": "Slime-Sludge",
+      "stage": "In-Training",
+      "spectrum": "POISON",
+      "secondary": null,
+      "lineages": [
+        "ABERRANT"
+      ],
+      "evolvesTo": [
+        "toxicgunk",
+        "corrosivejaw",
+        "biohazardbyte"
+      ],
+      "maxHp": 42,
+      "art": "procedural",
+      "sheet": "art-source/species/slimesludge/design-sheet.md"
+    },
+    {
+      "id": "pyrodrake",
+      "name": "Pyrodrake",
+      "stage": "Rookie",
+      "spectrum": "FIRE",
+      "secondary": "VOID",
+      "lineages": [
+        "BEAST"
+      ],
+      "evolvesTo": [
+        "ignisrex",
+        "solarwyvern",
+        "volcanobeast"
+      ],
+      "maxHp": 110,
+      "art": "procedural",
+      "sheet": "art-source/species/pyrodrake/design-sheet.md"
+    },
+    {
+      "id": "manekit",
+      "name": "Manekit",
+      "stage": "Rookie",
+      "spectrum": "FIRE",
+      "secondary": "ASTRAL",
+      "lineages": [
+        "BEAST"
+      ],
+      "evolvesTo": [
+        "solleon",
+        "ignisrex",
+        "sabrevolt"
+      ],
+      "maxHp": 100,
+      "art": "procedural",
+      "sheet": "art-source/species/manekit/design-sheet.md"
+    },
+    {
+      "id": "torchhound",
+      "name": "Torchhound",
+      "stage": "Rookie",
+      "spectrum": "FIRE",
+      "secondary": "CYBER",
+      "lineages": [
+        "BEAST"
+      ],
+      "evolvesTo": [
+        "sabrevolt",
+        "cyberronin",
+        "solleon"
+      ],
+      "maxHp": 105,
+      "art": "procedural",
+      "sheet": "art-source/species/torchhound/design-sheet.md"
+    },
+    {
+      "id": "magmasaur",
+      "name": "Magmasaur",
+      "stage": "Rookie",
+      "spectrum": "FIRE",
+      "secondary": "EARTH",
+      "lineages": [
+        "BEAST"
+      ],
+      "evolvesTo": [
+        "volcanobeast",
+        "titancrag",
+        "ignisrex"
+      ],
+      "maxHp": 120,
+      "art": "procedural",
+      "sheet": "art-source/species/magmasaur/design-sheet.md"
+    },
+    {
+      "id": "hydrakith",
+      "name": "Hydrakith",
+      "stage": "Rookie",
+      "spectrum": "WATER",
+      "secondary": "VOID",
+      "lineages": [
+        "AQUATIC"
+      ],
+      "evolvesTo": [
+        "abyssalnaga",
+        "tideleviathan",
+        "glacierdrake"
+      ],
+      "maxHp": 108,
+      "art": "procedural",
+      "sheet": "art-source/species/hydrakith/design-sheet.md"
+    },
+    {
+      "id": "aerofin",
+      "name": "Aerofin",
+      "stage": "Rookie",
+      "spectrum": "WATER",
+      "secondary": "ASTRAL",
+      "lineages": [
+        "AQUATIC"
+      ],
+      "evolvesTo": [
+        "tideleviathan",
+        "stormgryphon",
+        "abyssalnaga"
+      ],
+      "maxHp": 98,
+      "art": "procedural",
+      "sheet": "art-source/species/aerofin/design-sheet.md"
+    },
+    {
+      "id": "abysswalker",
+      "name": "Abysswalker",
+      "stage": "Rookie",
+      "spectrum": "WATER",
+      "secondary": "VOID",
+      "lineages": [
+        "AQUATIC"
+      ],
+      "evolvesTo": [
+        "abyssalnaga",
+        "shadowhydra",
+        "siegekarkinos"
+      ],
+      "maxHp": 112,
+      "art": "procedural",
+      "sheet": "art-source/species/abysswalker/design-sheet.md"
+    },
+    {
+      "id": "craboroc",
+      "name": "Craboroc",
+      "stage": "Rookie",
+      "spectrum": "WATER",
+      "secondary": "EARTH",
+      "lineages": [
+        "AQUATIC"
+      ],
+      "evolvesTo": [
+        "siegekarkinos",
+        "reefgargantua",
+        "tideleviathan"
+      ],
+      "maxHp": 125,
+      "art": "procedural",
+      "sheet": "art-source/species/craboroc/design-sheet.md"
+    },
+    {
+      "id": "torpedon",
+      "name": "Torpedon",
+      "stage": "Rookie",
+      "spectrum": "WATER",
+      "secondary": "CYBER",
+      "lineages": [
+        "AQUATIC"
+      ],
+      "evolvesTo": [
+        "siegekarkinos",
+        "dreadpanzer",
+        "cyberronin"
+      ],
+      "maxHp": 106,
+      "art": "procedural",
+      "sheet": "art-source/species/torpedon/design-sheet.md"
+    },
+    {
+      "id": "mossback",
+      "name": "Mossback",
+      "stage": "Rookie",
+      "spectrum": "EARTH",
+      "secondary": "WATER",
+      "lineages": [
+        "VERDANT"
+      ],
+      "evolvesTo": [
+        "titancrag",
+        "ancienttreant",
+        "reefgargantua"
+      ],
+      "maxHp": 130,
+      "art": "procedural",
+      "sheet": "art-source/species/mossback/design-sheet.md"
+    },
+    {
+      "id": "grizzlestone",
+      "name": "Grizzlestone",
+      "stage": "Rookie",
+      "spectrum": "EARTH",
+      "secondary": "FIRE",
+      "lineages": [
+        "VERDANT"
+      ],
+      "evolvesTo": [
+        "titancrag",
+        "volcanobeast",
+        "stormgryphon"
+      ],
+      "maxHp": 122,
+      "art": "procedural",
+      "sheet": "art-source/species/grizzlestone/design-sheet.md"
+    },
+    {
+      "id": "sylvanoc",
+      "name": "Sylvanoc",
+      "stage": "Rookie",
+      "spectrum": "EARTH",
+      "secondary": "VOID",
+      "lineages": [
+        "VERDANT"
+      ],
+      "evolvesTo": [
+        "ancienttreant",
+        "shadowhydra",
+        "titancrag"
+      ],
+      "maxHp": 115,
+      "art": "procedural",
+      "sheet": "art-source/species/sylvanoc/design-sheet.md"
+    },
+    {
+      "id": "zephyrwing",
+      "name": "Zephyrwing",
+      "stage": "Rookie",
+      "spectrum": "EARTH",
+      "secondary": "ASTRAL",
+      "lineages": [
+        "VERDANT"
+      ],
+      "evolvesTo": [
+        "stormgryphon",
+        "tempestfalcon",
+        "solarwyvern"
+      ],
+      "maxHp": 96,
+      "art": "procedural",
+      "sheet": "art-source/species/zephyrwing/design-sheet.md"
+    },
+    {
+      "id": "bramblefang",
+      "name": "Bramblefang",
+      "stage": "Rookie",
+      "spectrum": "EARTH",
+      "secondary": "POISON",
+      "lineages": [
+        "VERDANT"
+      ],
+      "evolvesTo": [
+        "ancienttreant",
+        "plaguetitan",
+        "bioabomination"
+      ],
+      "maxHp": 114,
+      "art": "procedural",
+      "sheet": "art-source/species/bramblefang/design-sheet.md"
+    },
+    {
+      "id": "voltstrike",
+      "name": "Voltstrike",
+      "stage": "Rookie",
+      "spectrum": "CYBER",
+      "secondary": "FIRE",
+      "lineages": [
+        "CONSTRUCT"
+      ],
+      "evolvesTo": [
+        "cyberronin",
+        "tempestfalcon",
+        "synthstalker"
+      ],
+      "maxHp": 102,
+      "art": "procedural",
+      "sheet": "art-source/species/voltstrike/design-sheet.md"
+    },
+    {
+      "id": "cyberspecter",
+      "name": "Cyberspecter",
+      "stage": "Rookie",
+      "spectrum": "CYBER",
+      "secondary": "VOID",
+      "lineages": [
+        "CONSTRUCT"
+      ],
+      "evolvesTo": [
+        "synthstalker",
+        "cyberronin",
+        "reaperghoullion"
+      ],
+      "maxHp": 96,
+      "art": "procedural",
+      "sheet": "art-source/species/cyberspecter/design-sheet.md"
+    },
+    {
+      "id": "photonwasp",
+      "name": "Photonwasp",
+      "stage": "Rookie",
+      "spectrum": "CYBER",
+      "secondary": "ASTRAL",
+      "lineages": [
+        "CONSTRUCT"
+      ],
+      "evolvesTo": [
+        "cyberronin",
+        "starseraph",
+        "chronosphinx"
+      ],
+      "maxHp": 94,
+      "art": "procedural",
+      "sheet": "art-source/species/photonwasp/design-sheet.md"
+    },
+    {
+      "id": "gearjaw",
+      "name": "Gearjaw",
+      "stage": "Rookie",
+      "spectrum": "CYBER",
+      "secondary": "EARTH",
+      "lineages": [
+        "CONSTRUCT"
+      ],
+      "evolvesTo": [
+        "dreadpanzer",
+        "cyberronin",
+        "mechagora"
+      ],
+      "maxHp": 118,
+      "art": "procedural",
+      "sheet": "art-source/species/gearjaw/design-sheet.md"
+    },
+    {
+      "id": "amphibot",
+      "name": "Amphibot",
+      "stage": "Rookie",
+      "spectrum": "CYBER",
+      "secondary": "WATER",
+      "lineages": [
+        "CONSTRUCT"
+      ],
+      "evolvesTo": [
+        "dreadpanzer",
+        "siegekarkinos",
+        "synthstalker"
+      ],
+      "maxHp": 110,
+      "art": "procedural",
+      "sheet": "art-source/species/amphibot/design-sheet.md"
+    },
+    {
+      "id": "specterling",
+      "name": "Specterling",
+      "stage": "Rookie",
+      "spectrum": "VOID",
+      "secondary": "ASTRAL",
+      "lineages": [
+        "SPECTER"
+      ],
+      "evolvesTo": [
+        "reaperghoullion",
+        "shadowhydra",
+        "synthstalker"
+      ],
+      "maxHp": 94,
+      "art": "procedural",
+      "sheet": "art-source/species/specterling/design-sheet.md"
+    },
+    {
+      "id": "fangclaw",
+      "name": "Fangclaw",
+      "stage": "Rookie",
+      "spectrum": "VOID",
+      "secondary": "EARTH",
+      "lineages": [
+        "SPECTER"
+      ],
+      "evolvesTo": [
+        "chaoschimera",
+        "reaperghoullion",
+        "volcanobeast"
+      ],
+      "maxHp": 108,
+      "art": "procedural",
+      "sheet": "art-source/species/fangclaw/design-sheet.md"
+    },
+    {
+      "id": "glitchphantom",
+      "name": "Glitchphantom",
+      "stage": "Rookie",
+      "spectrum": "VOID",
+      "secondary": "CYBER",
+      "lineages": [
+        "SPECTER"
+      ],
+      "evolvesTo": [
+        "synthstalker",
+        "reaperghoullion",
+        "cosmogargoyle"
+      ],
+      "maxHp": 98,
+      "art": "procedural",
+      "sheet": "art-source/species/glitchphantom/design-sheet.md"
+    },
+    {
+      "id": "hellpup",
+      "name": "Hellpup",
+      "stage": "Rookie",
+      "spectrum": "VOID",
+      "secondary": "FIRE",
+      "lineages": [
+        "SPECTER"
+      ],
+      "evolvesTo": [
+        "chaoschimera",
+        "ignisrex",
+        "volcanobeast"
+      ],
+      "maxHp": 106,
+      "art": "procedural",
+      "sheet": "art-source/species/hellpup/design-sheet.md"
+    },
+    {
+      "id": "astrolynx",
+      "name": "Astrolynx",
+      "stage": "Rookie",
+      "spectrum": "ASTRAL",
+      "secondary": "FIRE",
+      "lineages": [
+        "CELESTIAL"
+      ],
+      "evolvesTo": [
+        "starseraph",
+        "solleon",
+        "chronosphinx"
+      ],
+      "maxHp": 104,
+      "art": "procedural",
+      "sheet": "art-source/species/astrolynx/design-sheet.md"
+    },
+    {
+      "id": "luminor",
+      "name": "Luminor",
+      "stage": "Rookie",
+      "spectrum": "ASTRAL",
+      "secondary": "EARTH",
+      "lineages": [
+        "CELESTIAL"
+      ],
+      "evolvesTo": [
+        "aurapaladin",
+        "starseraph",
+        "solleon"
+      ],
+      "maxHp": 110,
+      "art": "procedural",
+      "sheet": "art-source/species/luminor/design-sheet.md"
+    },
+    {
+      "id": "stellafish",
+      "name": "Stellafish",
+      "stage": "Rookie",
+      "spectrum": "ASTRAL",
+      "secondary": "WATER",
+      "lineages": [
+        "CELESTIAL"
+      ],
+      "evolvesTo": [
+        "starseraph",
+        "tideleviathan",
+        "aurapaladin"
+      ],
+      "maxHp": 102,
+      "art": "procedural",
+      "sheet": "art-source/species/stellafish/design-sheet.md"
+    },
+    {
+      "id": "clockraven",
+      "name": "Clockraven",
+      "stage": "Rookie",
+      "spectrum": "ASTRAL",
+      "secondary": "CYBER",
+      "lineages": [
+        "CELESTIAL"
+      ],
+      "evolvesTo": [
+        "chronosphinx",
+        "cosmogargoyle",
+        "starseraph"
+      ],
+      "maxHp": 100,
+      "art": "procedural",
+      "sheet": "art-source/species/clockraven/design-sheet.md"
+    },
+    {
+      "id": "eclipser",
+      "name": "Eclipser",
+      "stage": "Rookie",
+      "spectrum": "ASTRAL",
+      "secondary": "VOID",
+      "lineages": [
+        "CELESTIAL"
+      ],
+      "evolvesTo": [
+        "cosmogargoyle",
+        "reaperghoullion",
+        "chronosphinx"
+      ],
+      "maxHp": 106,
+      "art": "procedural",
+      "sheet": "art-source/species/eclipser/design-sheet.md"
+    },
+    {
+      "id": "toxicgunk",
+      "name": "Toxic-Gunk",
+      "stage": "Rookie",
+      "spectrum": "POISON",
+      "secondary": "EARTH",
+      "lineages": [
+        "ABERRANT"
+      ],
+      "evolvesTo": [
+        "bioabomination",
+        "nuclearslag",
+        "plaguetitan"
+      ],
+      "maxHp": 120,
+      "art": "procedural",
+      "sheet": "art-source/species/toxicgunk/design-sheet.md"
+    },
+    {
+      "id": "corrosivejaw",
+      "name": "Corrosivejaw",
+      "stage": "Rookie",
+      "spectrum": "POISON",
+      "secondary": "WATER",
+      "lineages": [
+        "ABERRANT"
+      ],
+      "evolvesTo": [
+        "bioabomination",
+        "nuclearslag",
+        "shadowhydra"
+      ],
+      "maxHp": 115,
+      "art": "procedural",
+      "sheet": "art-source/species/corrosivejaw/design-sheet.md"
+    },
+    {
+      "id": "biohazardbyte",
+      "name": "Biohazardbyte",
+      "stage": "Rookie",
+      "spectrum": "POISON",
+      "secondary": "CYBER",
+      "lineages": [
+        "ABERRANT"
+      ],
+      "evolvesTo": [
+        "bioabomination",
+        "synthstalker",
+        "nuclearslag"
+      ],
+      "maxHp": 108,
+      "art": "procedural",
+      "sheet": "art-source/species/biohazardbyte/design-sheet.md"
+    },
+    {
+      "id": "ignisrex",
+      "name": "Ignis-Rex",
+      "stage": "Champion",
+      "spectrum": "FIRE",
+      "secondary": "DRAGON",
+      "lineages": [
+        "BEAST",
+        "DRAGON"
+      ],
+      "evolvesTo": [
+        "apex_solemperor",
+        "apex_phoenix",
+        "apex_volcano"
+      ],
+      "maxHp": 255,
+      "art": "procedural",
+      "sheet": "art-source/species/ignisrex/design-sheet.md"
+    },
+    {
+      "id": "solleon",
+      "name": "Sol-Leon",
+      "stage": "Champion",
+      "spectrum": "FIRE",
+      "secondary": "ASTRAL",
+      "lineages": [
+        "BEAST"
+      ],
+      "evolvesTo": [
+        "apex_solemperor",
+        "apex_phoenix",
+        "apex_cerberus"
+      ],
+      "maxHp": 245,
+      "art": "procedural",
+      "sheet": "art-source/species/solleon/design-sheet.md"
+    },
+    {
+      "id": "volcanobeast",
+      "name": "Volcanobeast",
+      "stage": "Champion",
+      "spectrum": "FIRE",
+      "secondary": "EARTH",
+      "lineages": [
+        "BEAST"
+      ],
+      "evolvesTo": [
+        "apex_volcano",
+        "apex_solemperor",
+        "apex_continental"
+      ],
+      "maxHp": 275,
+      "art": "procedural",
+      "sheet": "art-source/species/volcanobeast/design-sheet.md"
+    },
+    {
+      "id": "solarwyvern",
+      "name": "Solar-Wyvern",
+      "stage": "Champion",
+      "spectrum": "FIRE",
+      "secondary": "ASTRAL",
+      "lineages": [
+        "BEAST"
+      ],
+      "evolvesTo": [
+        "apex_solemperor",
+        "apex_phoenix",
+        "apex_aetherwyrm"
+      ],
+      "maxHp": 240,
+      "art": "procedural",
+      "sheet": "art-source/species/solarwyvern/design-sheet.md"
+    },
+    {
+      "id": "sabrevolt",
+      "name": "Sabre-Volt",
+      "stage": "Champion",
+      "spectrum": "FIRE",
+      "secondary": "CYBER",
+      "lineages": [
+        "BEAST"
+      ],
+      "evolvesTo": [
+        "apex_cerberus",
+        "apex_omninexus",
+        "apex_solemperor"
+      ],
+      "maxHp": 235,
+      "art": "procedural",
+      "sheet": "art-source/species/sabrevolt/design-sheet.md"
+    },
+    {
+      "id": "abyssalnaga",
+      "name": "Abyssal-Naga",
+      "stage": "Champion",
+      "spectrum": "WATER",
+      "secondary": "VOID",
+      "lineages": [
+        "AQUATIC"
+      ],
+      "evolvesTo": [
+        "apex_leviathan",
+        "apex_kraken",
+        "apex_poseidon"
+      ],
+      "maxHp": 250,
+      "art": "procedural",
+      "sheet": "art-source/species/abyssalnaga/design-sheet.md"
+    },
+    {
+      "id": "siegekarkinos",
+      "name": "Siege-Karkinos",
+      "stage": "Champion",
+      "spectrum": "WATER",
+      "secondary": "CYBER",
+      "lineages": [
+        "AQUATIC"
+      ],
+      "evolvesTo": [
+        "apex_leviathan",
+        "apex_dreadfortress",
+        "apex_poseidon"
+      ],
+      "maxHp": 290,
+      "art": "procedural",
+      "sheet": "art-source/species/siegekarkinos/design-sheet.md"
+    },
+    {
+      "id": "tideleviathan",
+      "name": "Tide-Leviathan",
+      "stage": "Champion",
+      "spectrum": "WATER",
+      "secondary": "DRAGON",
+      "lineages": [
+        "AQUATIC",
+        "DRAGON"
+      ],
+      "evolvesTo": [
+        "apex_leviathan",
+        "apex_kraken",
+        "apex_glacier"
+      ],
+      "maxHp": 270,
+      "art": "procedural",
+      "sheet": "art-source/species/tideleviathan/design-sheet.md"
+    },
+    {
+      "id": "glacierdrake",
+      "name": "Glacier-Drake",
+      "stage": "Champion",
+      "spectrum": "WATER",
+      "secondary": "EARTH",
+      "lineages": [
+        "AQUATIC"
+      ],
+      "evolvesTo": [
+        "apex_glacier",
+        "apex_leviathan",
+        "apex_poseidon"
+      ],
+      "maxHp": 280,
+      "art": "procedural",
+      "sheet": "art-source/species/glacierdrake/design-sheet.md"
+    },
+    {
+      "id": "reefgargantua",
+      "name": "Reef-Gargantua",
+      "stage": "Champion",
+      "spectrum": "WATER",
+      "secondary": "EARTH",
+      "lineages": [
+        "AQUATIC"
+      ],
+      "evolvesTo": [
+        "apex_leviathan",
+        "apex_glacier",
+        "apex_continental"
+      ],
+      "maxHp": 295,
+      "art": "procedural",
+      "sheet": "art-source/species/reefgargantua/design-sheet.md"
+    },
+    {
+      "id": "titancrag",
+      "name": "Titan-Crag",
+      "stage": "Champion",
+      "spectrum": "EARTH",
+      "secondary": "FIRE",
+      "lineages": [
+        "VERDANT"
+      ],
+      "evolvesTo": [
+        "apex_continental",
+        "apex_volcano",
+        "apex_yggdrasil"
+      ],
+      "maxHp": 305,
+      "art": "procedural",
+      "sheet": "art-source/species/titancrag/design-sheet.md"
+    },
+    {
+      "id": "stormgryphon",
+      "name": "Storm-Gryphon",
+      "stage": "Champion",
+      "spectrum": "EARTH",
+      "secondary": "ASTRAL",
+      "lineages": [
+        "VERDANT"
+      ],
+      "evolvesTo": [
+        "apex_valkyrie",
+        "apex_thunderbird",
+        "apex_phoenix"
+      ],
+      "maxHp": 240,
+      "art": "procedural",
+      "sheet": "art-source/species/stormgryphon/design-sheet.md"
+    },
+    {
+      "id": "ancienttreant",
+      "name": "Ancient-Treant",
+      "stage": "Champion",
+      "spectrum": "EARTH",
+      "secondary": "ASTRAL",
+      "lineages": [
+        "VERDANT"
+      ],
+      "evolvesTo": [
+        "apex_yggdrasil",
+        "apex_valkyrie",
+        "apex_continental"
+      ],
+      "maxHp": 310,
+      "art": "procedural",
+      "sheet": "art-source/species/ancienttreant/design-sheet.md"
+    },
+    {
+      "id": "tempestfalcon",
+      "name": "Tempest-Falcon",
+      "stage": "Champion",
+      "spectrum": "EARTH",
+      "secondary": "CYBER",
+      "lineages": [
+        "VERDANT"
+      ],
+      "evolvesTo": [
+        "apex_thunderbird",
+        "apex_valkyrie",
+        "apex_omninexus"
+      ],
+      "maxHp": 230,
+      "art": "procedural",
+      "sheet": "art-source/species/tempestfalcon/design-sheet.md"
+    },
+    {
+      "id": "cyberronin",
+      "name": "Cyber-Ronin",
+      "stage": "Champion",
+      "spectrum": "CYBER",
+      "secondary": "FIRE",
+      "lineages": [
+        "CONSTRUCT"
+      ],
+      "evolvesTo": [
+        "apex_omninexus",
+        "apex_deusex",
+        "apex_cerberus"
+      ],
+      "maxHp": 235,
+      "art": "procedural",
+      "sheet": "art-source/species/cyberronin/design-sheet.md"
+    },
+    {
+      "id": "dreadpanzer",
+      "name": "Dread-Panzer",
+      "stage": "Champion",
+      "spectrum": "CYBER",
+      "secondary": "EARTH",
+      "lineages": [
+        "CONSTRUCT"
+      ],
+      "evolvesTo": [
+        "apex_dreadfortress",
+        "apex_omninexus",
+        "apex_continental"
+      ],
+      "maxHp": 280,
+      "art": "procedural",
+      "sheet": "art-source/species/dreadpanzer/design-sheet.md"
+    },
+    {
+      "id": "synthstalker",
+      "name": "Synth-Stalker",
+      "stage": "Champion",
+      "spectrum": "CYBER",
+      "secondary": "VOID",
+      "lineages": [
+        "CONSTRUCT"
+      ],
+      "evolvesTo": [
+        "apex_warpinfiltrator",
+        "apex_deusex",
+        "apex_voidharbinger"
+      ],
+      "maxHp": 240,
+      "art": "procedural",
+      "sheet": "art-source/species/synthstalker/design-sheet.md"
+    },
+    {
+      "id": "mechagora",
+      "name": "Mecha-Gora",
+      "stage": "Champion",
+      "spectrum": "CYBER",
+      "secondary": "DRAGON",
+      "lineages": [
+        "CONSTRUCT",
+        "DRAGON"
+      ],
+      "evolvesTo": [
+        "apex_omninexus",
+        "apex_dreadfortress",
+        "apex_deusex"
+      ],
+      "maxHp": 275,
+      "art": "procedural",
+      "sheet": "art-source/species/mechagora/design-sheet.md"
+    },
+    {
+      "id": "reaperghoullion",
+      "name": "Reaper-Ghoullion",
+      "stage": "Champion",
+      "spectrum": "VOID",
+      "secondary": "ASTRAL",
+      "lineages": [
+        "SPECTER"
+      ],
+      "evolvesTo": [
+        "apex_thanatos",
+        "apex_voidharbinger",
+        "apex_cthulhu"
+      ],
+      "maxHp": 230,
+      "art": "procedural",
+      "sheet": "art-source/species/reaperghoullion/design-sheet.md"
+    },
+    {
+      "id": "chaoschimera",
+      "name": "Chaos-Chimera",
+      "stage": "Champion",
+      "spectrum": "VOID",
+      "secondary": "FIRE",
+      "lineages": [
+        "SPECTER"
+      ],
+      "evolvesTo": [
+        "apex_voidharbinger",
+        "apex_cerberus",
+        "apex_thanatos"
+      ],
+      "maxHp": 260,
+      "art": "procedural",
+      "sheet": "art-source/species/chaoschimera/design-sheet.md"
+    },
+    {
+      "id": "shadowhydra",
+      "name": "Shadow-Hydra",
+      "stage": "Champion",
+      "spectrum": "VOID",
+      "secondary": "WATER",
+      "lineages": [
+        "SPECTER"
+      ],
+      "evolvesTo": [
+        "apex_cthulhu",
+        "apex_leviathan",
+        "apex_voidharbinger"
+      ],
+      "maxHp": 270,
+      "art": "procedural",
+      "sheet": "art-source/species/shadowhydra/design-sheet.md"
+    },
+    {
+      "id": "starseraph",
+      "name": "Star-Seraph",
+      "stage": "Champion",
+      "spectrum": "ASTRAL",
+      "secondary": "FIRE",
+      "lineages": [
+        "CELESTIAL"
+      ],
+      "evolvesTo": [
+        "apex_aetherwyrm",
+        "apex_valkyrie",
+        "apex_phoenix"
+      ],
+      "maxHp": 250,
+      "art": "procedural",
+      "sheet": "art-source/species/starseraph/design-sheet.md"
+    },
+    {
+      "id": "chronosphinx",
+      "name": "Chrono-Sphinx",
+      "stage": "Champion",
+      "spectrum": "ASTRAL",
+      "secondary": "CYBER",
+      "lineages": [
+        "CELESTIAL"
+      ],
+      "evolvesTo": [
+        "apex_aetherwyrm",
+        "apex_deusex",
+        "apex_omninexus"
+      ],
+      "maxHp": 265,
+      "art": "procedural",
+      "sheet": "art-source/species/chronosphinx/design-sheet.md"
+    },
+    {
+      "id": "cosmogargoyle",
+      "name": "Cosmo-Gargoyle",
+      "stage": "Champion",
+      "spectrum": "ASTRAL",
+      "secondary": "VOID",
+      "lineages": [
+        "CELESTIAL"
+      ],
+      "evolvesTo": [
+        "apex_aetherwyrm",
+        "apex_thanatos",
+        "apex_voidharbinger"
+      ],
+      "maxHp": 260,
+      "art": "procedural",
+      "sheet": "art-source/species/cosmogargoyle/design-sheet.md"
+    },
+    {
+      "id": "aurapaladin",
+      "name": "Aura-Paladin",
+      "stage": "Champion",
+      "spectrum": "ASTRAL",
+      "secondary": "EARTH",
+      "lineages": [
+        "CELESTIAL"
+      ],
+      "evolvesTo": [
+        "apex_valkyrie",
+        "apex_poseidon",
+        "apex_aetherwyrm"
+      ],
+      "maxHp": 255,
+      "art": "procedural",
+      "sheet": "art-source/species/aurapaladin/design-sheet.md"
+    },
+    {
+      "id": "bioabomination",
+      "name": "Bio-Abomination",
+      "stage": "Champion",
+      "spectrum": "POISON",
+      "secondary": "VOID",
+      "lineages": [
+        "ABERRANT"
+      ],
+      "evolvesTo": [
+        "apex_kingsludge",
+        "apex_chernobyl",
+        "apex_glitchender"
+      ],
+      "maxHp": 300,
+      "art": "procedural",
+      "sheet": "art-source/species/bioabomination/design-sheet.md"
+    },
+    {
+      "id": "nuclearslag",
+      "name": "Nuclear-Slag",
+      "stage": "Champion",
+      "spectrum": "POISON",
+      "secondary": "FIRE",
+      "lineages": [
+        "ABERRANT"
+      ],
+      "evolvesTo": [
+        "apex_chernobyl",
+        "apex_kingsludge",
+        "apex_volcano"
+      ],
+      "maxHp": 290,
+      "art": "procedural",
+      "sheet": "art-source/species/nuclearslag/design-sheet.md"
+    },
+    {
+      "id": "plaguetitan",
+      "name": "Plague-Titan",
+      "stage": "Champion",
+      "spectrum": "POISON",
+      "secondary": "EARTH",
+      "lineages": [
+        "ABERRANT"
+      ],
+      "evolvesTo": [
+        "apex_kingsludge",
+        "apex_chernobyl",
+        "apex_continental"
+      ],
+      "maxHp": 320,
+      "art": "procedural",
+      "sheet": "art-source/species/plaguetitan/design-sheet.md"
+    },
+    {
+      "id": "apex_solemperor",
+      "name": "Sol-Emperor Drakon",
+      "stage": "Ascendant (Mega)",
+      "spectrum": "FIRE",
+      "secondary": "ASTRAL",
+      "lineages": [
+        "BEAST"
+      ],
+      "evolvesTo": [],
+      "maxHp": 520,
+      "art": "procedural",
+      "sheet": "art-source/species/apex_solemperor/design-sheet.md"
+    },
+    {
+      "id": "apex_phoenix",
+      "name": "Vermilion-Phoenix Sovereign",
+      "stage": "Ascendant (Mega)",
+      "spectrum": "FIRE",
+      "secondary": "ASTRAL",
+      "lineages": [
+        "BEAST"
+      ],
+      "evolvesTo": [],
+      "maxHp": 490,
+      "art": "procedural",
+      "sheet": "art-source/species/apex_phoenix/design-sheet.md"
+    },
+    {
+      "id": "apex_volcano",
+      "name": "Magma-Juggernaut Behemoth",
+      "stage": "Ascendant (Mega)",
+      "spectrum": "FIRE",
+      "secondary": "EARTH",
+      "lineages": [
+        "BEAST"
+      ],
+      "evolvesTo": [],
+      "maxHp": 580,
+      "art": "procedural",
+      "sheet": "art-source/species/apex_volcano/design-sheet.md"
+    },
+    {
+      "id": "apex_cerberus",
+      "name": "Plasma-Cerberus Overlord",
+      "stage": "Ascendant (Mega)",
+      "spectrum": "FIRE",
+      "secondary": "CYBER",
+      "lineages": [
+        "BEAST"
+      ],
+      "evolvesTo": [],
+      "maxHp": 500,
+      "art": "procedural",
+      "sheet": "art-source/species/apex_cerberus/design-sheet.md"
+    },
+    {
+      "id": "apex_leviathan",
+      "name": "Leviathan Typhoon",
+      "stage": "Ascendant (Mega)",
+      "spectrum": "WATER",
+      "secondary": "VOID",
+      "lineages": [
+        "AQUATIC"
+      ],
+      "evolvesTo": [],
+      "maxHp": 560,
+      "art": "procedural",
+      "sheet": "art-source/species/apex_leviathan/design-sheet.md"
+    },
+    {
+      "id": "apex_kraken",
+      "name": "Cthulhuan Abyssal-Kraken",
+      "stage": "Ascendant (Mega)",
+      "spectrum": "WATER",
+      "secondary": "VOID",
+      "lineages": [
+        "AQUATIC"
+      ],
+      "evolvesTo": [],
+      "maxHp": 540,
+      "art": "procedural",
+      "sheet": "art-source/species/apex_kraken/design-sheet.md"
+    },
+    {
+      "id": "apex_poseidon",
+      "name": "Poseidon-Seraph of the Deep",
+      "stage": "Ascendant (Mega)",
+      "spectrum": "WATER",
+      "secondary": "ASTRAL",
+      "lineages": [
+        "AQUATIC"
+      ],
+      "evolvesTo": [],
+      "maxHp": 510,
+      "art": "procedural",
+      "sheet": "art-source/species/apex_poseidon/design-sheet.md"
+    },
+    {
+      "id": "apex_glacier",
+      "name": "Borealis-Behemoth",
+      "stage": "Ascendant (Mega)",
+      "spectrum": "WATER",
+      "secondary": "EARTH",
+      "lineages": [
+        "AQUATIC"
+      ],
+      "evolvesTo": [],
+      "maxHp": 590,
+      "art": "procedural",
+      "sheet": "art-source/species/apex_glacier/design-sheet.md"
+    },
+    {
+      "id": "apex_valkyrie",
+      "name": "Aelos-Valkyrie Supreme",
+      "stage": "Ascendant (Mega)",
+      "spectrum": "EARTH",
+      "secondary": "ASTRAL",
+      "lineages": [
+        "VERDANT"
+      ],
+      "evolvesTo": [],
+      "maxHp": 490,
+      "art": "procedural",
+      "sheet": "art-source/species/apex_valkyrie/design-sheet.md"
+    },
+    {
+      "id": "apex_yggdrasil",
+      "name": "Yggdrasil World-Titan",
+      "stage": "Ascendant (Mega)",
+      "spectrum": "EARTH",
+      "secondary": "ASTRAL",
+      "lineages": [
+        "VERDANT"
+      ],
+      "evolvesTo": [],
+      "maxHp": 620,
+      "art": "procedural",
+      "sheet": "art-source/species/apex_yggdrasil/design-sheet.md"
+    },
+    {
+      "id": "apex_continental",
+      "name": "Continental-Crusher Golem",
+      "stage": "Ascendant (Mega)",
+      "spectrum": "EARTH",
+      "secondary": "FIRE",
+      "lineages": [
+        "VERDANT"
+      ],
+      "evolvesTo": [],
+      "maxHp": 600,
+      "art": "procedural",
+      "sheet": "art-source/species/apex_continental/design-sheet.md"
+    },
+    {
+      "id": "apex_thunderbird",
+      "name": "Tempest-Thunderbird Prime",
+      "stage": "Ascendant (Mega)",
+      "spectrum": "EARTH",
+      "secondary": "CYBER",
+      "lineages": [
+        "VERDANT"
+      ],
+      "evolvesTo": [],
+      "maxHp": 480,
+      "art": "procedural",
+      "sheet": "art-source/species/apex_thunderbird/design-sheet.md"
+    },
+    {
+      "id": "apex_omninexus",
+      "name": "Omni-Nexus Prime",
+      "stage": "Ascendant (Mega)",
+      "spectrum": "CYBER",
+      "secondary": "FIRE",
+      "lineages": [
+        "CONSTRUCT"
+      ],
+      "evolvesTo": [],
+      "maxHp": 500,
+      "art": "procedural",
+      "sheet": "art-source/species/apex_omninexus/design-sheet.md"
+    },
+    {
+      "id": "apex_deusex",
+      "name": "Deus-Ex-Machina Archon",
+      "stage": "Ascendant (Mega)",
+      "spectrum": "CYBER",
+      "secondary": "ASTRAL",
+      "lineages": [
+        "CONSTRUCT"
+      ],
+      "evolvesTo": [],
+      "maxHp": 490,
+      "art": "procedural",
+      "sheet": "art-source/species/apex_deusex/design-sheet.md"
+    },
+    {
+      "id": "apex_dreadfortress",
+      "name": "Dread-Fortress Dreadnought",
+      "stage": "Ascendant (Mega)",
+      "spectrum": "CYBER",
+      "secondary": "EARTH",
+      "lineages": [
+        "CONSTRUCT"
+      ],
+      "evolvesTo": [],
+      "maxHp": 610,
+      "art": "procedural",
+      "sheet": "art-source/species/apex_dreadfortress/design-sheet.md"
+    },
+    {
+      "id": "apex_warpinfiltrator",
+      "name": "Warp-Infiltrator Zero",
+      "stage": "Ascendant (Mega)",
+      "spectrum": "CYBER",
+      "secondary": "VOID",
+      "lineages": [
+        "CONSTRUCT"
+      ],
+      "evolvesTo": [],
+      "maxHp": 470,
+      "art": "procedural",
+      "sheet": "art-source/species/apex_warpinfiltrator/design-sheet.md"
+    },
+    {
+      "id": "apex_voidharbinger",
+      "name": "Void-Harbinger Oblivion",
+      "stage": "Ascendant (Mega)",
+      "spectrum": "VOID",
+      "secondary": "FIRE",
+      "lineages": [
+        "SPECTER"
+      ],
+      "evolvesTo": [],
+      "maxHp": 530,
+      "art": "procedural",
+      "sheet": "art-source/species/apex_voidharbinger/design-sheet.md"
+    },
+    {
+      "id": "apex_cthulhu",
+      "name": "Cosmic Cthulhu-Sovereign",
+      "stage": "Ascendant (Mega)",
+      "spectrum": "VOID",
+      "secondary": "WATER",
+      "lineages": [
+        "SPECTER"
+      ],
+      "evolvesTo": [],
+      "maxHp": 560,
+      "art": "procedural",
+      "sheet": "art-source/species/apex_cthulhu/design-sheet.md"
+    },
+    {
+      "id": "apex_thanatos",
+      "name": "Thanatos-Grimlord",
+      "stage": "Ascendant (Mega)",
+      "spectrum": "VOID",
+      "secondary": "ASTRAL",
+      "lineages": [
+        "SPECTER"
+      ],
+      "evolvesTo": [],
+      "maxHp": 500,
+      "art": "procedural",
+      "sheet": "art-source/species/apex_thanatos/design-sheet.md"
+    },
+    {
+      "id": "apex_aetherwyrm",
+      "name": "Eternity Aether-Wyrm",
+      "stage": "Ascendant (Mega)",
+      "spectrum": "ASTRAL",
+      "secondary": "VOID",
+      "lineages": [
+        "CELESTIAL"
+      ],
+      "evolvesTo": [],
+      "maxHp": 580,
+      "art": "procedural",
+      "sheet": "art-source/species/apex_aetherwyrm/design-sheet.md"
+    },
+    {
+      "id": "apex_kingsludge",
+      "name": "King-Sludge Septiclord",
+      "stage": "Ascendant (Mega)",
+      "spectrum": "POISON",
+      "secondary": "VOID",
+      "lineages": [
+        "ABERRANT"
+      ],
+      "evolvesTo": [],
+      "maxHp": 650,
+      "art": "procedural",
+      "sheet": "art-source/species/apex_kingsludge/design-sheet.md"
+    },
+    {
+      "id": "apex_chernobyl",
+      "name": "Chernobyl Gunk-Goliath",
+      "stage": "Ascendant (Mega)",
+      "spectrum": "POISON",
+      "secondary": "FIRE",
+      "lineages": [
+        "ABERRANT"
+      ],
+      "evolvesTo": [],
+      "maxHp": 570,
+      "art": "procedural",
+      "sheet": "art-source/species/apex_chernobyl/design-sheet.md"
+    },
+    {
+      "id": "apex_glitchender",
+      "name": "Glitch-Virus World-Ender",
+      "stage": "Ascendant (Mega)",
+      "spectrum": "POISON",
+      "secondary": "CYBER",
+      "lineages": [
+        "ABERRANT"
+      ],
+      "evolvesTo": [],
+      "maxHp": 520,
+      "art": "procedural",
+      "sheet": "art-source/species/apex_glitchender/design-sheet.md"
+    }
+  ]
+}

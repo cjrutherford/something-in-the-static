@@ -1,0 +1,68 @@
+{
+  "version": "1.0",
+  "colors": {
+    "midnight": "#101C2B",
+    "panel": "#14232E",
+    "cream": "#F1ECDD",
+    "mint": "#66DDCD",
+    "violet": "#8D82DB",
+    "amber": "#F1D3A1",
+    "ignis": "#FF9067",
+    "abyssal": "#68BEF0",
+    "terra": "#A5D38C",
+    "volt": "#5FE3D4",
+    "void": "#AA8CF2",
+    "astral": "#E8B4F8",
+    "biohazard": "#BBDC73"
+  },
+  "icon": {
+    "viewBox": "0 0 100 100",
+    "sizes": [
+      16,
+      24,
+      32,
+      48,
+      64,
+      128,
+      256,
+      512
+    ],
+    "stroke": {
+      "base": 6,
+      "smallOptical": 8
+    }
+  },
+  "sprite": {
+    "primaryCanvas": [
+      32,
+      32
+    ],
+    "allowedCanvases": [
+      [
+        16,
+        16
+      ],
+      [
+        32,
+        32
+      ],
+      [
+        48,
+        48
+      ],
+      [
+        64,
+        64
+      ]
+    ],
+    "pixelInterpolation": "nearest",
+    "fpsRange": [
+      6,
+      12
+    ]
+  },
+  "illustration": {
+    "minimumSquarePixels": 2048,
+    "alphaBackgroundPreferred": true
+  }
+}

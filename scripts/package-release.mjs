@@ -104,6 +104,45 @@ sha256sum -c SHA256SUMS.txt
 
 await writeFile(path.join(release, 'README.md'), installGuide);
 
+// Keep the Android download page in sync with the artifact. It is regenerated
+// on every packaging run so the filename and checksum cannot go stale.
+const releasedApk = path.join(androidDir, apkName);
+const apkBytes = (await stat(releasedApk)).size;
+const apkSha = await sha256(releasedApk);
+const apkMb = (apkBytes / 1024 / 1024).toFixed(1);
+const landing = `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Something in the Static — Android Test Build</title>
+  <style>
+    :root { color-scheme: dark; --mint:#66ddcd; --amber:#f1d3a1; --dim:#94a3b8; }
+    body { margin:0; min-height:100vh; display:grid; place-items:center; background:
+      radial-gradient(900px 480px at 90% -10%, rgba(102,221,205,.12), transparent 60%),
+      radial-gradient(700px 420px at 0% 110%, rgba(141,130,219,.14), transparent 60%),
+      #07090e; color:#e2e8f0; font-family:ui-monospace,Menlo,Consolas,monospace; }
+    main { width:min(520px, 92vw); padding:28px; border:1px solid rgba(102,221,205,.35); border-radius:18px; background:#0d1422; box-shadow:0 0 46px rgba(102,221,205,.14); }
+    h1 { margin:0 0 6px; color:var(--mint); font-size:1.08rem; letter-spacing:.04em; }
+    p { color:var(--dim); line-height:1.6; font-size:.85rem; }
+    a.button { display:block; margin:18px 0 12px; padding:14px 18px; border-radius:12px; text-align:center; text-decoration:none; font-weight:800; color:#052e2b; background:#66ddcd; }
+    code { color:var(--amber); word-break:break-all; font-size:.72rem; }
+    small { color:#64748b; display:block; margin-top:12px; line-height:1.5; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>SOMETHING IN THE STATIC // ANDROID</h1>
+    <p>Version ${pkg.version} · Android 7.0+ · debug-signed. Allow installs from your browser/file manager when prompted.</p>
+    <a class="button" href="${apkName}">DOWNLOAD APK (${apkMb} MB)</a>
+    <p>SHA-256<br><code>${apkSha}</code></p>
+    <small>Temporary local/Tailscale test server. Includes the native companion bubble plugin. Application ID <code>com.aetheria.vpet</code> is unchanged so this updates over the previous build.</small>
+  </main>
+</body>
+</html>
+`;
+await writeFile(path.join(androidDir, 'index.html'), landing);
+
 const result = [];
 for (const file of artifacts) {
   const info = await stat(file);

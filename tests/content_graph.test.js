@@ -64,3 +64,20 @@ test('object keys match species ids', () => {
     assert.equal(key, value.id);
   }
 });
+
+test('every species carries at least one lineage tag', async () => {
+  const { LINEAGES } = await import('../src/creatures.js');
+  const known = new Set(Object.keys(LINEAGES));
+  assert.equal(known.size, 8);
+  for (const s of species) {
+    assert.ok(Array.isArray(s.lineages) && s.lineages.length > 0, `${s.id} has no lineage`);
+    for (const tag of s.lineages) assert.ok(known.has(tag), `${s.id} has unknown lineage ${tag}`);
+  }
+});
+
+test('DRAGON is a lineage on exactly the three legacy forms', async () => {
+  const { CONTENT_VERSION } = await import('../src/creatures.js');
+  assert.equal(typeof CONTENT_VERSION, 'string');
+  const dragon = species.filter((s) => s.lineages.includes('DRAGON'));
+  assert.deepEqual(dragon.map((s) => s.id).sort(), ['ignisrex', 'mechagora', 'tideleviathan']);
+});

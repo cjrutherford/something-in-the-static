@@ -1,6 +1,7 @@
 import './style.css';
 import confetti from 'canvas-confetti';
 import { PRODUCT, LABELS, MUSIC_TRACKS } from './brand.js';
+import { EGG_ORIGIN_THEORIES, EGG_ORIGIN_NOTE } from './lore.js';
 import { Pet } from './pet.js';
 import { LCDRenderer } from './renderer.js';
 import { spriteEngine } from './highres_sprites.js';
@@ -1224,6 +1225,20 @@ function renderDOMDrawer() {
         <button class="drawer-close-btn" id="drawerCloseBtn">◀ SYSTEM</button>
       </div>
       <div class="drawer-body">
+        <section class="codex-egg-origins" aria-labelledby="eggOriginsTitle">
+          <div class="codex-egg-origins-head">
+            <div class="codex-egg-origins-title" id="eggOriginsTitle">🥚 EGG ORIGINS // THREE ACCOUNTS</div>
+            <div class="codex-egg-origins-note">${EGG_ORIGIN_NOTE}</div>
+          </div>
+          <div class="codex-egg-origins-grid">
+            ${EGG_ORIGIN_THEORIES.map((theory) => `
+              <article class="codex-egg-theory" data-theory="${theory.id}">
+                <h3>${theory.title}</h3>
+                <p>${theory.summary}</p>
+              </article>
+            `).join('')}
+          </div>
+        </section>
         <div class="codex-grid">
           ${speciesList.map(sp => {
             const isDisc = !!pet.discoveredSpecies[sp.id];
@@ -1240,6 +1255,7 @@ function renderDOMDrawer() {
             `;
           }).join('')}
         </div>
+
       </div>
     `;
 

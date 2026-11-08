@@ -29,7 +29,10 @@
     "build:android": "node scripts/build-android.mjs",
     "package:release": "node scripts/package-release.mjs",
     "rebrand:inventory": "node scripts/rebrand-inventory.mjs",
-    "audit:content": "node scripts/content-graph-audit.mjs"
+    "audit:content": "node scripts/content-graph-audit.mjs",
+    "assets:build": "python3 scripts/build-brand-assets.py",
+    "sheets:build": "node scripts/build-design-sheets.mjs",
+    "fixture:legacy": "node scripts/make-legacy-save-fixture.mjs"
   },
   "devDependencies": {
     "@capacitor/cli": "^8.6.0",

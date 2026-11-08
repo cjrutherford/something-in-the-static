@@ -1,0 +1,131 @@
+{
+  "version": "1.0",
+  "icons": [
+    {
+      "family": "brand",
+      "name": "driftfall",
+      "variant": "color",
+      "sourceSvg": "assets/icons/svg/brand/driftfall-color.svg",
+      "license": "project-original-template; review before release"
+    },
+    {
+      "family": "brand",
+      "name": "living-pulse",
+      "variant": "color",
+      "sourceSvg": "assets/icons/svg/brand/living-pulse-color.svg",
+      "license": "project-original-template; review before release"
+    },
+    {
+      "family": "brand",
+      "name": "sanctuary-window",
+      "variant": "color",
+      "sourceSvg": "assets/icons/svg/brand/sanctuary-window-color.svg",
+      "license": "project-original-template; review before release"
+    },
+    {
+      "family": "spectra",
+      "name": "ignis",
+      "variant": "color",
+      "sourceSvg": "assets/icons/svg/spectra/ignis-color.svg",
+      "license": "project-original-template; review before release"
+    },
+    {
+      "family": "spectra",
+      "name": "abyssal",
+      "variant": "color",
+      "sourceSvg": "assets/icons/svg/spectra/abyssal-color.svg",
+      "license": "project-original-template; review before release"
+    },
+    {
+      "family": "spectra",
+      "name": "terra",
+      "variant": "color",
+      "sourceSvg": "assets/icons/svg/spectra/terra-color.svg",
+      "license": "project-original-template; review before release"
+    },
+    {
+      "family": "spectra",
+      "name": "volt",
+      "variant": "color",
+      "sourceSvg": "assets/icons/svg/spectra/volt-color.svg",
+      "license": "project-original-template; review before release"
+    },
+    {
+      "family": "spectra",
+      "name": "void",
+      "variant": "color",
+      "sourceSvg": "assets/icons/svg/spectra/void-color.svg",
+      "license": "project-original-template; review before release"
+    },
+    {
+      "family": "spectra",
+      "name": "astral",
+      "variant": "color",
+      "sourceSvg": "assets/icons/svg/spectra/astral-color.svg",
+      "license": "project-original-template; review before release"
+    },
+    {
+      "family": "spectra",
+      "name": "biohazard",
+      "variant": "color",
+      "sourceSvg": "assets/icons/svg/spectra/biohazard-color.svg",
+      "license": "project-original-template; review before release"
+    },
+    {
+      "family": "lineages",
+      "name": "dragon",
+      "variant": "color",
+      "sourceSvg": "assets/icons/svg/lineages/dragon-color.svg",
+      "license": "project-original-template; review before release"
+    },
+    {
+      "family": "lineages",
+      "name": "beast",
+      "variant": "color",
+      "sourceSvg": "assets/icons/svg/lineages/beast-color.svg",
+      "license": "project-original-template; review before release"
+    },
+    {
+      "family": "lineages",
+      "name": "construct",
+      "variant": "color",
+      "sourceSvg": "assets/icons/svg/lineages/construct-color.svg",
+      "license": "project-original-template; review before release"
+    },
+    {
+      "family": "lineages",
+      "name": "verdant",
+      "variant": "color",
+      "sourceSvg": "assets/icons/svg/lineages/verdant-color.svg",
+      "license": "project-original-template; review before release"
+    },
+    {
+      "family": "lineages",
+      "name": "aquatic",
+      "variant": "color",
+      "sourceSvg": "assets/icons/svg/lineages/aquatic-color.svg",
+      "license": "project-original-template; review before release"
+    },
+    {
+      "family": "lineages",
+      "name": "specter",
+      "variant": "color",
+      "sourceSvg": "assets/icons/svg/lineages/specter-color.svg",
+      "license": "project-original-template; review before release"
+    },
+    {
+      "family": "lineages",
+      "name": "aberrant",
+      "variant": "color",
+      "sourceSvg": "assets/icons/svg/lineages/aberrant-color.svg",
+      "license": "project-original-template; review before release"
+    },
+    {
+      "family": "lineages",
+      "name": "celestial",
+      "variant": "color",
+      "sourceSvg": "assets/icons/svg/lineages/celestial-color.svg",
+      "license": "project-original-template; review before release"
+    }
+  ]
+}

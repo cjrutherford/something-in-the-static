@@ -24,15 +24,15 @@
 | Min / target / compile SDK | 24 / 36 / 36 |
 | Capacitor | 8.6.0 |
 | Debug APK | `android/app/build/outputs/apk/debug/app-debug.apk` |
-| APK size | 4.9 MB |
-| APK SHA-256 | `c05205daf3adca4abd4b2578a5ce78c8db10844403ed2df1a869f781a9943dc4` |
+| APK size | 4.7 MB |
+| APK SHA-256 | `e2fa0cf429a35364b36cb6fffc389ec97a649d9db8e55f737114500b0e5d5275` |
 
 ## Verification gate
 
 | Gate | Result |
 | --- | --- |
 | `node scripts/lint.mjs` | pass |
-| `node --test tests/*.test.js` | **156 / 156** |
+| `node --test tests/*.test.js` | **172 / 172** |
 | `node scripts/e2e.mjs` | **8 / 8**, 0 failures, 0 runtime exceptions |
 | `node scripts/smoke.mjs` | pass |
 | `node scripts/pwa-check.mjs` (root) | **14 / 14** |
@@ -85,8 +85,8 @@
 
 | Artifact | Size | SHA-256 |
 | --- | ---: | --- |
-| `release/desktop/SomethingInTheStatic-1.0.0-x86_64.AppImage` | 125,955,674 B (~120 MiB) | `4888d018300942417e74cf121111a90a337e27a2797d56dc6482cbeaab8a1bf9` |
-| `release/desktop/SomethingInTheStatic-1.0.0-amd64.deb` | 101,369,536 B (~97 MiB) | `dc14858e0e59c1fbba6ff3ae4b74a6a9e1a8d6f764a58df48f8d5f6a441589a6` |
+| `release/desktop/SomethingInTheStatic-1.0.0-x86_64.AppImage` | 126,099,145 B (~120 MiB) | `9808d440f017d61abf20e9cb936aa9989de82eed98359c02014de5c9f6b4692c` |
+| `release/desktop/SomethingInTheStatic-1.0.0-amd64.deb` | 101,490,560 B (~97 MiB) | `85cd23ebce7d48a9abf773fb2e29a4ff4539706d8d7e8ae872cd83ba19246e2c` |
 
 - Built with Electron 45.2.3 and electron-builder 26.18.0.
 - The actual AppImage was launched on a local Wayland/Xwayland session; the HUD

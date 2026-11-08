@@ -492,3 +492,40 @@ export const ALL_SPECIES = {
     convergenceDesc: 'Corrupted tangle of inverted LCD matrix pixels, bleeding glitch error codes and binary chaos.'
   }
 };
+
+// ---------------------------------------------------------------------------
+// Lineages (C01)
+//
+// Lineage is descriptive metadata, not a combat type. The seven spectra above
+// remain the only combat elements; DRAGON is a lineage and has no type-table
+// entry. Tags are derived once at load so every form is covered without
+// hand-editing 113 records.
+// ---------------------------------------------------------------------------
+export const CONTENT_VERSION = '1.0.0';
+
+export const LINEAGES = {
+  BEAST: { name: 'Beast', glyph: 'beast' },
+  CONSTRUCT: { name: 'Construct', glyph: 'construct' },
+  VERDANT: { name: 'Verdant', glyph: 'verdant' },
+  AQUATIC: { name: 'Aquatic', glyph: 'aquatic' },
+  SPECTER: { name: 'Specter', glyph: 'specter' },
+  ABERRANT: { name: 'Aberrant', glyph: 'aberrant' },
+  CELESTIAL: { name: 'Celestial', glyph: 'celestial' },
+  DRAGON: { name: 'Dragon', glyph: 'dragon' }
+};
+
+export const PRIMARY_LINEAGE_BY_ELEMENT = {
+  FIRE: 'BEAST',
+  WATER: 'AQUATIC',
+  EARTH: 'VERDANT',
+  CYBER: 'CONSTRUCT',
+  VOID: 'SPECTER',
+  ASTRAL: 'CELESTIAL',
+  POISON: 'ABERRANT'
+};
+
+for (const species of Object.values(ALL_SPECIES)) {
+  const tags = [PRIMARY_LINEAGE_BY_ELEMENT[species.element]].filter(Boolean);
+  if (species.secondaryElement === 'DRAGON') tags.push('DRAGON');
+  species.lineages = [...new Set(tags)];
+}

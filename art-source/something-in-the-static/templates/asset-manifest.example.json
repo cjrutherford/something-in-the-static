@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "1.0",
+  "speciesId": "REPLACE_WITH_EXISTING_ID",
+  "formId": "REPLACE_WITH_EXISTING_FORM_ID",
+  "stage": "Champion",
+  "spectrumIds": [
+    "CYBER"
+  ],
+  "lineageIds": [
+    "dragon",
+    "construct"
+  ],
+  "artVersion": "0.1.0",
+  "status": "draft",
+  "sourceWorldReferenceCommit": "247aa83",
+  "masterSheet": "REQUIRED_PATH",
+  "illustration": {
+    "master": "REQUIRED_PATH",
+    "archiveCrop": "REQUIRED_PATH",
+    "width": 2048,
+    "height": 2048
+  },
+  "spriteAtlases": [
+    {
+      "image": "REQUIRED_PATH",
+      "metadata": "REQUIRED_PATH",
+      "nativeWidth": 64,
+      "nativeHeight": 64
+    }
+  ],
+  "artist": "TBD",
+  "license": "TBD",
+  "reviewer": "TBD",
+  "approvedAt": null
+}

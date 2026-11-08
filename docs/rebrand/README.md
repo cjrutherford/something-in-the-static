@@ -13,6 +13,7 @@ Audit and execution record for the product rebrand. **No rebrand code has been a
 | [`content-graph-audit.md`](content-graph-audit.md) | C00 graph audit: reachability, cycles, orphans, roster gaps |
 | [`02-r02-r05-report.md`](02-r02-r05-report.md) | Implemented display rebrand and package verification |
 | [`03-remaining-work.md`](03-remaining-work.md) | Art inventory, C01–C08 feature gaps, dependencies and sequencing |
+| [`04-r06-r07-c01-art-report.md`](04-r06-r07-c01-art-report.md) | Lore, save acceptance, lineages, icons and 113 design sheets |
 
 ## Regenerate the inventory
 
@@ -50,14 +51,14 @@ The scanner reads only `git ls-files`, so generated bundles (`dist-desktop/`, `a
 | R03 asset pilot | ⏸ pending art sign-off |
 | R04 web/PWA | ✅ done |
 | R05 desktop/Android | ✅ done, `userData` pinned |
-| R06 narrative | ⏸ |
-| R07 acceptance | ⏸ |
+| R06 narrative | ✅ done |
+| R07 acceptance | ✅ done |
 | C00 graph audit | ✅ done |
+| C01 lineage model | ✅ done |
 | C01–C08 | ⏸ separate content track |
 
 ## Next action
 
-1. Read [`02-r02-r05-report.md`](02-r02-r05-report.md) for the implemented display rebrand and its evidence.
-2. Approve R03 art so the exploratory icons can be replaced, or keep them for launch.
-3. Capture `tests/fixtures/legacy-save-v2.0.0.aether` for the R07 acceptance gate.
-4. Approve C01 (versioned lineage model) to begin content augmentation.
+1. Read [`04-r06-r07-c01-art-report.md`](04-r06-r07-c01-art-report.md) for the launch-blocker closure evidence.
+2. Wire the installed spectrum and lineage glyphs into the UI (A06/A07).
+3. Start C02 (Driftfall) or C03 (Astral dungeon family) when content work is approved.
