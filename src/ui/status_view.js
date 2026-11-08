@@ -1,5 +1,6 @@
 // Status / lineage / bounty dashboard markup.
 // Event wiring stays in main.js; this module owns only the visual structure.
+import { spectrumGlyph, lineageChips } from './glyphs.js';
 export function statusDashboardMarkup({
   pet, sp, thumb, sat, nrg, hap, dsc, quests, speechObj, env,
   statusTab, telemetrySnapshot, ALL_SPECIES
@@ -44,7 +45,8 @@ export function statusDashboardMarkup({
           <div style="flex:1;">
             <div style="font-size:1rem; font-weight:900; color:#fff;">${pet.name} — ${sp.name} (${sp.stage})</div>
             <div style="font-size:0.76rem; color:#38bdf8; font-weight:700;">
-              Element: ${sp.element}${sp.secondaryElement ? ` / ${sp.secondaryElement}` : ''} • Trait: ${pet.trait.name} ${pet.trait.tag}
+              ${spectrumGlyph(sp.element, 13)} Element: ${sp.element}${sp.secondaryElement ? ` / ${sp.secondaryElement}` : ''} • Trait: ${pet.trait.name} ${pet.trait.tag}
+              <div class="status-lineage-row">${lineageChips(sp.lineages || [])}</div>
             </div>
             <div style="font-size:0.74rem; color:#fde047; margin-top:2px;">
               Passive Ability: [${sp.ability || 'Signal Resonance'}] • Tamer Bond Lv.${pet.tamerBondLevel} (${pet.tamerBondXp} XP)

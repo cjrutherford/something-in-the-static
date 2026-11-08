@@ -1,13 +1,15 @@
 // Codex species-detail card markup.
+import { spectrumGlyph, lineageChips } from './glyphs.js';
 export function codexDetailMarkup({ sp, isDisc, thumb }) {
   return `
       <div class="drawer-header">
         <div class="drawer-title-group">
           <div class="drawer-title">📖 CODEX ENTRY: ${isDisc ? sp.name.toUpperCase() : 'UNKNOWN SPECIMEN'}</div>
-          <div class="drawer-subtitle">${sp.stage} Stage • ${sp.element} Element</div>
+          <div class="drawer-subtitle">${spectrumGlyph(sp.element, 13)} ${sp.stage} Stage • ${sp.element} Element</div>
         </div>
         <button class="drawer-close-btn" id="drawerCloseBtn">◀ BACK TO CODEX</button>
       </div>
+      <div class="codex-lineage-strip">${lineageChips(sp.lineages || [])}</div>
       <div class="drawer-body">
         <div class="status-hero-banner">
           ${isDisc

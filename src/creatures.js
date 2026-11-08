@@ -1,13 +1,13 @@
 // Complete Evolutionary Database with 113 Species, Dual-Typing Matrix & Passive Abilities
 
 export const ELEMENTS = {
-  FIRE: { name: 'Ignis', icon: '🔥', color: '#f97316' },
-  WATER: { name: 'Abyssal', icon: '💧', color: '#06b6d4' },
-  EARTH: { name: 'Terra', icon: '🌿', color: '#10b981' },
-  CYBER: { name: 'Volt/Cyber', icon: '⚡', color: '#eab308' },
-  VOID: { name: 'Void/Shadow', icon: '🌑', color: '#8b5cf6' },
-  ASTRAL: { name: 'Astral/Cosmic', icon: '✨', color: '#ec4899' },
-  POISON: { name: 'Bio-Hazard', icon: '☣️', color: '#84cc16' }
+  FIRE: { name: 'Ignis', icon: '🔥', glyph: 'ignis', color: '#f97316' },
+  WATER: { name: 'Abyssal', icon: '💧', glyph: 'abyssal', color: '#06b6d4' },
+  EARTH: { name: 'Terra', icon: '🌿', glyph: 'terra', color: '#10b981' },
+  CYBER: { name: 'Volt/Cyber', icon: '⚡', glyph: 'volt', color: '#eab308' },
+  VOID: { name: 'Void/Shadow', icon: '🌑', glyph: 'void', color: '#8b5cf6' },
+  ASTRAL: { name: 'Astral/Cosmic', icon: '✨', glyph: 'astral', color: '#ec4899' },
+  POISON: { name: 'Bio-Hazard', icon: '☣️', glyph: 'biohazard', color: '#84cc16' }
 };
 
 export const EGGS = [

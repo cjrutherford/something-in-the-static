@@ -2320,22 +2320,18 @@ canvas:focus-visible {
   border-color: rgba(16, 185, 129, 0.6);
   background: rgba(6, 78, 59, 0.35);
 }
-
 .milestone-chip.claimed strong,
 .milestone-chip.claimed span {
   color: #6ee7b7;
 }
-
 .milestone-chip.next {
   border-color: rgba(251, 191, 36, 0.65);
   background: rgba(69, 26, 3, 0.35);
 }
-
 .milestone-chip.next strong,
 .milestone-chip.next span {
   color: #fde047;
 }
-
 /* Egg-origin accounts: three equal, unresolved theories in the Signal Codex. */
 .codex-egg-origins {
   margin-top: 18px;
@@ -2380,3 +2376,24 @@ canvas:focus-visible {
   line-height: 1.55;
   color: #a9b8cc;
 }
+/* Signal Spectrum and lineage sigils */
+.sigil-glyph {
+  vertical-align: -2px;
+  margin-right: 4px;
+  image-rendering: auto;
+}
+.lineage-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  border: 1px solid rgba(102, 221, 205, 0.28);
+  border-radius: 999px;
+  padding: 1px 7px 1px 4px;
+  margin: 2px 4px 2px 0;
+  font-size: 0.64rem;
+  letter-spacing: 0.04em;
+  color: #bfe9e2;
+  background: rgba(102, 221, 205, 0.06);
+}
+.status-lineage-row { margin-top: 3px; }
+.codex-lineage-strip { padding: 6px 16px 2px; border-bottom: 1px solid rgba(28, 43, 61, 0.6); }

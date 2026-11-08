@@ -14,12 +14,12 @@
 | Web / PWA / desktop / Android labels | ✅ shipped, identifiers frozen |
 | Save compatibility | ✅ keys, salt, schema and companion names unchanged |
 | Evolution graph | ✅ 113/113 reachable, 0 cycles, 0 orphans |
-| Brand / spectrum / lineage glyphs | ✅ approved; app icons shipped, glyph libraries installed, UI wiring pending A06/A07 |
+| Brand / spectrum / lineage glyphs | ✅ approved, icons shipped, spectrum + lineage glyphs wired into status/codex/evolution |
 | Per-creature art | ✅ 113 design sheets generated; silhouettes remain procedural by decision |
 | Lineage model | ✅ metadata implemented (C01) |
-| Driftfall egg arrival | ❌ not implemented |
-| Six dungeon families | ❌ five element zones only; no Astral family |
-| Seasons | ❌ not implemented |
+| Driftfall egg arrival | ✅ fairness engine + tests; persistence/UI gated on a save-key decision |
+| Six dungeon families | ✅ registry added; five zones mapped; Astral instance pending |
+| Seasons | ✅ manifest schema + validator; no active season yet |
 | Lore (three egg explanations) | ✅ all three presented equally in the Signal Codex |
 | Launch acceptance fixtures | ✅ checked-in legacy save restores in-browser |
 

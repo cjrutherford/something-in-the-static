@@ -1,3 +1,5 @@
+import { spectrumGlyph } from './glyphs.js';
+
 // Evolution web / live forecast card markup.
 export function evolutionTreeMarkup({ pet, forecast, branches, safeIdx, sel, proj, curThumb, getSpriteDataUrl }) {
   return `
@@ -67,7 +69,7 @@ export function evolutionTreeMarkup({ pet, forecast, branches, safeIdx, sel, pro
                   📋 ${sel.targetSpecies?.name?.toUpperCase() || sel.targetId} — ${sel.archetype.toUpperCase()} RECIPE
                 </div>
                 <div style="font-size:0.73rem; color:#94a3b8;">
-                  Element: ${sel.targetSpecies?.element || pet.species.element} • Ability: ${sel.targetSpecies?.ability || 'Awakened Power'}
+                  ${spectrumGlyph(sel.targetSpecies?.element || pet.species.element, 12)} Element: ${sel.targetSpecies?.element || pet.species.element} • Ability: ${sel.targetSpecies?.ability || 'Awakened Power'}
                 </div>
               </div>
               <span class="dom-card-badge" style="color:${sel.met ? '#4ade80' : '#fbbf24'}; border-color:${sel.met ? '#4ade80' : '#fbbf24'};">

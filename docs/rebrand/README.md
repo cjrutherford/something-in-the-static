@@ -14,6 +14,7 @@ Audit and execution record for the product rebrand. **No rebrand code has been a
 | [`02-r02-r05-report.md`](02-r02-r05-report.md) | Implemented display rebrand and package verification |
 | [`03-remaining-work.md`](03-remaining-work.md) | Art inventory, C01–C08 feature gaps, dependencies and sequencing |
 | [`04-r06-r07-c01-art-report.md`](04-r06-r07-c01-art-report.md) | Lore, save acceptance, lineages, icons and 113 design sheets |
+| [`05-a06-c02-c06-report.md`](05-a06-c02-c06-report.md) | Glyph wiring, Driftfall engine, dungeon families, seasons, validator |
 
 ## Regenerate the inventory
 
@@ -55,7 +56,11 @@ The scanner reads only `git ls-files`, so generated bundles (`dist-desktop/`, `a
 | R07 acceptance | ✅ done |
 | C00 graph audit | ✅ done |
 | C01 lineage model | ✅ done |
-| C01–C08 | ⏸ separate content track |
+| C02 Driftfall engine | ✅ logic done; persistence gated |
+| C03 family registry | ✅ done; Astral instance open |
+| C05 season manifests | ✅ schema + validator done |
+| C06 content validator | ✅ done |
+| C04/C07/C08 | ⏸ content decisions pending |
 
 ## Next action
 

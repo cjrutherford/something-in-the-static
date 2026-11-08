@@ -2,6 +2,7 @@ import './style.css';
 import confetti from 'canvas-confetti';
 import { PRODUCT, LABELS, MUSIC_TRACKS } from './brand.js';
 import { EGG_ORIGIN_THEORIES, EGG_ORIGIN_NOTE } from './lore.js';
+import { spectrumGlyph } from './ui/glyphs.js';
 import { Pet } from './pet.js';
 import { LCDRenderer } from './renderer.js';
 import { spriteEngine } from './highres_sprites.js';
@@ -1250,7 +1251,7 @@ function renderDOMDrawer() {
                   : `<div class="evo-sprite-thumb" style="display:flex;align-items:center;justify-content:center;font-weight:900;color:#94a3b8;">???</div>`
                 }
                 <div style="font-size:0.78rem; font-weight:800; color:#fff;">${isDisc ? sp.name : '???'}</div>
-                <div style="font-size:0.65rem; color:#38bdf8;">${sp.stage} • ${sp.element}</div>
+                <div style="font-size:0.65rem; color:#38bdf8;">${sp.stage} • ${spectrumGlyph(sp.element, 12)}${sp.element}</div>
               </button>
             `;
           }).join('')}
