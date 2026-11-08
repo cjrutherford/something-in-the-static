@@ -1,0 +1,78 @@
+# Migration Ledger
+
+One line per planned change. `Approved` must be `yes` before code lands. Rows are seeded from `docs/rebrand/rebrand-inventory.csv`; the CSV stays the exhaustive per-line record, this ledger is the decision record.
+
+**Status key:** `proposed` → `approved` → `done` → `verified`. `blocked` means approval required.
+
+## Public identity
+
+| ID | Surface | Current | Proposed | Mechanism | Risk | Owner | Status |
+|---|---|---|---|---|---|---|---|
+| B01 | Document title | `Aetheria: Monster V-Pet Neo` | `Something in the Static` | central copy const | low | owner | proposed |
+| B02 | Meta description | "Aetheria: Monster V-Pet Neo — …" | rewritten with new name + Static/Drift terms | central copy | low | owner | proposed |
+| B03 | HUD brand | `AETHERIA` / `V-PET NEO` | `SOMETHING IN THE STATIC` (+ optional short label) | central copy | low | owner | proposed |
+| B04 | Screen-reader H1 | `Aetheria: Monster V-Pet Neo` | `Something in the Static` | central copy | low | owner | proposed |
+| B05 | noscript copy | "Aetheria needs JavaScript…" | new name | central copy | low | owner | proposed |
+| B06 | Tutorial step 1 | "Welcome to Aetheria: Monster V-Pet Neo" | new name + Resonance framing | central copy | low | owner | proposed |
+| B07 | Widget hub intro | "Run Aetheria: Monster V-Pet Neo as…" | new name | central copy | low | owner | proposed |
+| B08 | Codex lore fallback | "native to the Aetheria digital frontier" | "native to the Static" | central copy | low | owner | proposed |
+| B09 | Status/speech strings | `Synchronizing Aetheria habitat…`, `Eternal Sovereign of Aetheria!`, env fallback `AETHERIA` | new name / `THE STATIC` | central copy | low | owner | proposed |
+| B10 | Music track name | `AETHERIA DAWN` | e.g. `STATIC DAWN` | copy | low | owner | proposed |
+| B11 | PWA manifest name | `Aetheria: Monster V-Pet Neo` | `Something in the Static` | manifest | low | owner | proposed |
+| B12 | PWA manifest short_name | `Aetheria` | short-label candidate after readability test | manifest | medium (width) | owner | proposed |
+| B13 | Manifest shortcut descriptions | "Open Aetheria …" | new name | manifest | low | owner | proposed |
+| B14 | Android `app_name` / activity title | `Aetheria V-Pet Neo` | new name | strings.xml | low | owner | proposed |
+| B15 | Capacitor `appName` | `Aetheria V-Pet Neo` | new name | capacitor.config | low | owner | proposed |
+| B16 | Electron `APP_NAME` / `productName` | `Aetheria V-Pet Neo` | new name **after userData pinned** | electron/main.cjs | **high** | owner | blocked |
+| B17 | Package description / author / copyright | Aetheria | new name | package.json | low | owner | proposed |
+| B18 | Desktop homepage / email | `aetheria.example`, `dev@aetheria.local` | real domain later | package.json | low | owner | proposed |
+| B19 | Installer artifact name | `Aetheria-VPet-*` | new slug | electron-builder | low | owner | proposed |
+| B20 | Release README | Aetheria copy | new name | docs | low | owner | proposed |
+
+## In-game labels (content decision)
+
+| ID | Surface | Current | Proposed | Mechanism | Risk | Owner | Status |
+|---|---|---|---|---|---|---|---|
+| L01 | Codex title | `AETHER-CODEX ENCYCLOPEDIA` | `SIGNAL CODEX` | copy | low | owner | proposed |
+| L02 | Codex menu item | `Aether-Codex Encyclopedia` | `Signal Codex` | copy | low | owner | proposed |
+| L03 | System dock tooltip | `Aether-Codex, Boutique…` | `Signal Codex, …` | copy | low | owner | proposed |
+| L04 | HUD rail | `AETHER-CAST // LIVE` | `STATIC-CAST // LIVE` (or keep) | copy | low | owner | proposed |
+| L05 | Currency copy | `Aether Gems` | `Signal Gems` (optional) | copy only; field stays | medium | owner | proposed |
+| L06 | Skill names | `Aether Blast/Pulse/Burst/Resonance` | Signal equivalents (optional) | copy only | medium | owner | proposed |
+| L07 | Lore location | `ANCIENT AETHER FORGE` | `ANCIENT SIGNAL FORGE` (optional) | copy | low | owner | proposed |
+
+## Default companion name
+
+| ID | Surface | Current | Proposed | Mechanism | Risk | Owner | Status |
+|---|---|---|---|---|---|---|---|
+| N01 | New-save default | `'Aetheria'` | `'Static'`/`'Nova'`/keep | `src/pet.js` default only | medium | owner | proposed |
+| N02 | `sanitizeText` fallback | `'Aetheria'` | keep | none | low | owner | **keep frozen** |
+| N03 | Existing `pet.name` | user data | **never rewritten** | none | none | owner | **approved policy** |
+
+## Frozen (explicitly not changing)
+
+| ID | Surface | Value | Status |
+|---|---|---|---|
+| F01 | Save keys | all `AETHERIA_*` | **approved frozen** |
+| F02 | Signature salt | `AETHERIA_SECRET_SALT_2026_NEO` | **approved frozen** |
+| F03 | Android applicationId + package | `com.aetheria.vpet` | **approved frozen** |
+| F04 | Capacitor plugin | `AetheriaBubble` | **approved frozen** |
+| F05 | Desktop appId | `com.aetheria.vpet.desktop` | **approved frozen** |
+| F06 | Desktop scheme | `aetheria://` | **approved frozen** |
+| F07 | PWA manifest id/scope/start_url | `./` | **approved frozen** |
+| F08 | SW cache prefix | `aetheria-vpet-` | **approved frozen** |
+| F09 | Notification channel/shortcut/icon | `aetheria_companion_bubble`, `aetheria_active_monster_shortcut`, `ic_stat_aetheria` | **approved frozen** |
+| F10 | Species IDs | `aetherwyrm`, `apex_aetherwyrm` | **approved frozen** |
+| F11 | Species display name | `Eternity Aether-Wyrm` | **approved frozen** |
+| F12 | Save schema fields | `aetherData`, `aetherGems`, `meditateAether` | **approved frozen** |
+| F13 | Widget id | `AetheriaKonfabWidget` | **approved frozen** |
+
+## Expansion (gated separately)
+
+| ID | Item | Gate | Status |
+|---|---|---|---|
+| X01 | 240-form roster target (12/12/42/70/62/42) | C06 + C07 | blocked |
+| X02 | Dragon as lineage, 7 elements frozen | C01 | blocked |
+| X03 | Six dungeon families incl. Astral | C03 | blocked |
+| X04 | Driftfall egg-wave fairness | C02 | blocked |
+| X05 | Season manifests | C05 | blocked |

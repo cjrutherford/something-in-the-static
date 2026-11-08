@@ -27,7 +27,8 @@
     "build:desktop:web": "vite build --base=./ --outDir dist-desktop --emptyOutDir",
     "build:desktop": "npm run build:desktop:web && electron-builder --linux AppImage deb",
     "build:android": "node scripts/build-android.mjs",
-    "package:release": "node scripts/package-release.mjs"
+    "package:release": "node scripts/package-release.mjs",
+    "rebrand:inventory": "node scripts/rebrand-inventory.mjs"
   },
   "devDependencies": {
     "@capacitor/cli": "^8.6.0",
