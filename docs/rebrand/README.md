@@ -12,6 +12,7 @@ Audit and execution record for the product rebrand. **No rebrand code has been a
 | [`rebrand-inventory.post-migration.csv`](rebrand-inventory.post-migration.csv) | Current tree, 279 rows, all `preserve` (0 unknown) |
 | [`content-graph-audit.md`](content-graph-audit.md) | C00 graph audit: reachability, cycles, orphans, roster gaps |
 | [`02-r02-r05-report.md`](02-r02-r05-report.md) | Implemented display rebrand and package verification |
+| [`03-remaining-work.md`](03-remaining-work.md) | Art inventory, C01–C08 feature gaps, dependencies and sequencing |
 
 ## Regenerate the inventory
 
