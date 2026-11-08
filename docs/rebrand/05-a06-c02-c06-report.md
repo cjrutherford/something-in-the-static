@@ -80,6 +80,7 @@ Current catalog passes with 113 forms.
 | `BASE_PATH=/aetheria-test/` PWA | pass |
 | `node scripts/validate-content.mjs` | pass |
 | `node scripts/content-graph-audit.mjs` | 113/113 reachable, 0 problems |
+| Android emulator | APK installed, launched, and `install -r` over the prior build kept `app_webview` storage |
 
 ---
 
