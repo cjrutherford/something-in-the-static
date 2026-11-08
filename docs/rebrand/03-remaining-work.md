@@ -17,9 +17,9 @@
 | Brand / spectrum / lineage glyphs | ✅ approved, icons shipped, spectrum + lineage glyphs wired into status/codex/evolution |
 | Per-creature art | ✅ 113 design sheets generated; silhouettes remain procedural by decision |
 | Lineage model | ✅ metadata implemented (C01) |
-| Driftfall egg arrival | ✅ fairness engine + tests; persistence/UI gated on a save-key decision |
-| Six dungeon families | ✅ registry added; five zones mapped; Astral instance pending |
-| Seasons | ✅ manifest schema + validator; no active season yet |
+| Driftfall egg arrival | ✅ engine, persistent inbox and UI shipped |
+| Six dungeon families | ✅ registry + Prism Reach Astral instance |
+| Seasons | ✅ manifest schema, validator and draft Season 1 |
 | Lore (three egg explanations) | ✅ all three presented equally in the Signal Codex |
 | Launch acceptance fixtures | ✅ checked-in legacy save restores in-browser |
 

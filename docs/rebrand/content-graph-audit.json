@@ -1,19 +1,19 @@
 {
-  "generatedAt": "2026-11-08T19:43:20.343Z",
-  "totalForms": 113,
-  "eggs": 6,
-  "reachable": 113,
+  "generatedAt": "2026-11-08T20:11:30.979Z",
+  "totalForms": 119,
+  "eggs": 7,
+  "reachable": 119,
   "unreachable": 0,
   "danglingTargets": 0,
   "orphans": 0,
   "cycles": 0,
   "stages": {
-    "Egg": 6,
-    "Baby I": 6,
-    "In-Training": 19,
-    "Rookie": 31,
-    "Champion": 28,
-    "Ascendant (Mega)": 23
+    "Egg": 7,
+    "Baby I": 7,
+    "In-Training": 20,
+    "Rookie": 32,
+    "Champion": 29,
+    "Ascendant (Mega)": 24
   },
   "elements": {
     "FIRE": 18,
@@ -21,7 +21,7 @@
     "EARTH": 18,
     "CYBER": 18,
     "VOID": 15,
-    "ASTRAL": 15,
+    "ASTRAL": 21,
     "POISON": 10
   },
   "secondary": {
@@ -35,7 +35,7 @@
     "DRAGON": 3
   },
   "terminalByStage": {
-    "Ascendant (Mega)": 23
+    "Ascendant (Mega)": 24
   },
   "dragon": [
     {
@@ -59,34 +59,34 @@
   ],
   "rosterAgainstTarget": {
     "Egg": {
-      "current": 6,
+      "current": 7,
       "target": 12,
-      "gap": 6
+      "gap": 5
     },
     "Baby I": {
-      "current": 6,
+      "current": 7,
       "target": 12,
-      "gap": 6
+      "gap": 5
     },
     "In-Training": {
-      "current": 19,
+      "current": 20,
       "target": 42,
-      "gap": 23
+      "gap": 22
     },
     "Rookie": {
-      "current": 31,
+      "current": 32,
       "target": 70,
-      "gap": 39
+      "gap": 38
     },
     "Champion": {
-      "current": 28,
+      "current": 29,
       "target": 62,
-      "gap": 34
+      "gap": 33
     },
     "Ascendant (Mega)": {
-      "current": 23,
+      "current": 24,
       "target": 42,
-      "gap": 19
+      "gap": 18
     }
   },
   "problems": []

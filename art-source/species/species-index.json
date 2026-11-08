@@ -1,13 +1,13 @@
 {
   "contentVersion": "1.0.0",
-  "count": 113,
+  "count": 119,
   "byStage": {
-    "Egg": 6,
-    "Baby I": 6,
-    "In-Training": 19,
-    "Rookie": 31,
-    "Champion": 28,
-    "Ascendant (Mega)": 23
+    "Egg": 7,
+    "Baby I": 7,
+    "In-Training": 20,
+    "Rookie": 32,
+    "Champion": 29,
+    "Ascendant (Mega)": 24
   },
   "species": [
     {
@@ -1948,6 +1948,100 @@
       "maxHp": 520,
       "art": "procedural",
       "sheet": "art-source/species/apex_glitchender/design-sheet.md"
+    },
+    {
+      "id": "egg_prism",
+      "name": "Prism Shard Egg",
+      "stage": "Egg",
+      "spectrum": "ASTRAL",
+      "secondary": null,
+      "lineages": [
+        "CELESTIAL"
+      ],
+      "evolvesTo": [
+        "glintling"
+      ],
+      "maxHp": 10,
+      "art": "procedural",
+      "sheet": "art-source/species/egg_prism/design-sheet.md"
+    },
+    {
+      "id": "glintling",
+      "name": "Glintling",
+      "stage": "Baby I",
+      "spectrum": "ASTRAL",
+      "secondary": null,
+      "lineages": [
+        "CELESTIAL"
+      ],
+      "evolvesTo": [
+        "chimelet"
+      ],
+      "maxHp": 24,
+      "art": "procedural",
+      "sheet": "art-source/species/glintling/design-sheet.md"
+    },
+    {
+      "id": "chimelet",
+      "name": "Chimelet",
+      "stage": "In-Training",
+      "spectrum": "ASTRAL",
+      "secondary": null,
+      "lineages": [
+        "CELESTIAL"
+      ],
+      "evolvesTo": [
+        "sonari"
+      ],
+      "maxHp": 48,
+      "art": "procedural",
+      "sheet": "art-source/species/chimelet/design-sheet.md"
+    },
+    {
+      "id": "sonari",
+      "name": "Sonari",
+      "stage": "Rookie",
+      "spectrum": "ASTRAL",
+      "secondary": null,
+      "lineages": [
+        "CELESTIAL"
+      ],
+      "evolvesTo": [
+        "prismarch"
+      ],
+      "maxHp": 92,
+      "art": "procedural",
+      "sheet": "art-source/species/sonari/design-sheet.md"
+    },
+    {
+      "id": "prismarch",
+      "name": "Prismarch",
+      "stage": "Champion",
+      "spectrum": "ASTRAL",
+      "secondary": null,
+      "lineages": [
+        "CELESTIAL"
+      ],
+      "evolvesTo": [
+        "apex_harmonic"
+      ],
+      "maxHp": 248,
+      "art": "procedural",
+      "sheet": "art-source/species/prismarch/design-sheet.md"
+    },
+    {
+      "id": "apex_harmonic",
+      "name": "Harmonic Sovereign",
+      "stage": "Ascendant (Mega)",
+      "spectrum": "ASTRAL",
+      "secondary": null,
+      "lineages": [
+        "CELESTIAL"
+      ],
+      "evolvesTo": [],
+      "maxHp": 505,
+      "art": "procedural",
+      "sheet": "art-source/species/apex_harmonic/design-sheet.md"
     }
   ]
 }

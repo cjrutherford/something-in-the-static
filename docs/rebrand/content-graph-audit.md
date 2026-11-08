@@ -1,14 +1,14 @@
 # Content Graph Audit — C00
 
-Generated 2026-11-08T19:43:20.343Z. Read-only; no content changed.
+Generated 2026-11-08T20:11:30.979Z. Read-only; no content changed.
 
 ## Summary
 
 | Metric | Value |
 | --- | ---: |
-| Total forms | **113** |
-| Eggs | 6 |
-| Reachable from eggs | 113 |
+| Total forms | **119** |
+| Eggs | 7 |
+| Reachable from eggs | 119 |
 | Unreachable forms | 0 |
 | Dangling evolution targets | 0 |
 | Orphan forms | 0 |
@@ -19,23 +19,23 @@ Generated 2026-11-08T19:43:20.343Z. Read-only; no content changed.
 
 | Stage | Current | Target | Gap |
 | --- | ---: | ---: | ---: |
-| Egg | 6 | 12 | 6 |
-| Baby I | 6 | 12 | 6 |
-| In-Training | 19 | 42 | 23 |
-| Rookie | 31 | 70 | 39 |
-| Champion | 28 | 62 | 34 |
-| Ascendant (Mega) | 23 | 42 | 19 |
+| Egg | 7 | 12 | 5 |
+| Baby I | 7 | 12 | 5 |
+| In-Training | 20 | 42 | 22 |
+| Rookie | 32 | 70 | 38 |
+| Champion | 29 | 62 | 33 |
+| Ascendant (Mega) | 24 | 42 | 18 |
 
 ## Element distribution
 
 | Element | Forms |
 | --- | ---: |
+| ASTRAL | 21 |
 | WATER | 19 |
 | FIRE | 18 |
 | EARTH | 18 |
 | CYBER | 18 |
 | VOID | 15 |
-| ASTRAL | 15 |
 | POISON | 10 |
 
 ## DRAGON handling

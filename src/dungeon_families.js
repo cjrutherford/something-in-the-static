@@ -62,7 +62,8 @@ export const ZONE_FAMILY = Object.freeze({
   ember_ridge: 'IGNIS',
   abyssal_reef: 'ABYSSAL',
   cyber_grid: 'VOLT',
-  void_nexus: 'VOID'
+  void_nexus: 'VOID',
+  prism_reach: 'ASTRAL'
 });
 
 // Composable overlays. Bio-Hazard is deliberately not a family: it can appear

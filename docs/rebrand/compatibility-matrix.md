@@ -19,6 +19,7 @@
 | P2P trust | `AETHERIA_TRUSTED_PRONG_PEERS` | ❌ | Trust list preserved |
 | Signature salt | `AETHERIA_SECRET_SALT_2026_NEO` | ❌ | Old saves verify |
 | Save channel | `aetheria-save-coordinator` | ❌ (internal) | Multi-tab coordination works |
+| Driftfall inbox | `AETHERIA_DRIFTFALL_PENDING` | ✅ additive (approved) | Old saves ignore it; scan/accept tested |
 | Schema version | `2.0.0` | only via migration | Old version auto-upgrades |
 | Save fields | `aetherData`, `aetherGems`, `meditateAether()` | ❌ | Round-trip test |
 | Export extension | `.aether` | ❌ | Old backup imports |

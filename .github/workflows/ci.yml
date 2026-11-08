@@ -38,7 +38,7 @@ jobs:
         run: npm test
 
       - name: Content catalog rules
-        run: npm run validate:content
+        run: npm run validate:content && npm run validate:seasons
 
       - name: Production build
         run: npm run build

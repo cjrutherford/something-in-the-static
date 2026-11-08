@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "s1-far-harmonics",
+  "title": "Season 1 — Far Harmonics",
+  "status": "draft",
+  "introducedSpeciesIds": [
+    "egg_prism",
+    "glintling",
+    "chimelet",
+    "sonari",
+    "prismarch",
+    "apex_harmonic"
+  ],
+  "dungeonInstanceIds": ["prism_reach"],
+  "wardenIds": ["apex_aetherwyrm"],
+  "challengeIds": ["harmonic-resonance"],
+  "loreEntryIds": ["far-harmonics"],
+  "postSeasonAccess": "permanent",
+  "dependencies": [],
+  "notes": "Draft Season 1 content. The six-form Astral branch and Prism Reach instance are provisional."
+}

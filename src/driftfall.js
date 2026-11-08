@@ -8,6 +8,14 @@
 // into storage adds a save key and is a separate, approved change.
 
 import { ALL_SPECIES, EGGS } from './creatures.js';
+import { DEFAULT_COMPANION_NAME } from './brand.js';
+import {
+  getDriftfallState,
+  saveDriftfallState,
+  getSanctuaryPets,
+  saveSanctuaryPets,
+  sanitizePetRecord
+} from './storage.js';
 
 export const DRIFTFALL_EGG_IDS = Object.freeze(EGGS.map((egg) => egg.id));
 
@@ -121,4 +129,66 @@ export function mulberry32(seed) {
     t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
+}
+
+export const DRIFTFALL_COOLDOWN_MS = 6 * 60 * 60 * 1000;
+export const DRIFTFALL_MAX_PENDING = 3;
+export const SANCTUARY_CAPACITY = 4;
+
+export function driftfallCooldown(now = Date.now()) {
+  const { lastScanAt } = getDriftfallState();
+  return Math.max(0, DRIFTFALL_COOLDOWN_MS - (now - lastScanAt));
+}
+
+export function scanDrift({ now = Date.now(), rng = Math.random } = {}) {
+  const state = getDriftfallState();
+  const remaining = Math.max(0, DRIFTFALL_COOLDOWN_MS - (now - state.lastScanAt));
+  if (remaining > 0) {
+    return { ok: false, reason: 'cooldown', remainingMs: remaining };
+  }
+  if (state.pending.length >= DRIFTFALL_MAX_PENDING) {
+    return { ok: false, reason: 'inbox-full' };
+  }
+  const sanctuary = getSanctuaryPets() || [];
+  const history = sanctuary
+    .map((pet) => ({ eggId: pet.speciesId, element: ALL_SPECIES[pet.speciesId]?.element }))
+    .reverse();
+  const eggId = pickArrival({ rng, history });
+  const arrival = createPendingArrival(eggId, { now });
+  state.pending.push(arrival);
+  state.lastScanAt = now;
+  saveDriftfallState(state);
+  return { ok: true, arrival };
+}
+
+export function acceptArrival(id) {
+  const state = getDriftfallState();
+  const index = state.pending.findIndex((entry) => entry.id === id);
+  if (index < 0) return { ok: false, reason: 'not-found' };
+
+  const sanctuary = getSanctuaryPets() || [];
+  const check = acceptPendingArrival(state.pending[index], {
+    slots: sanctuary.length,
+    capacity: SANCTUARY_CAPACITY
+  });
+  if (!check.ok) return check;
+
+  const record = sanitizePetRecord({
+    speciesId: state.pending[index].eggId,
+    name: DEFAULT_COMPANION_NAME
+  });
+  sanctuary.push(record);
+  saveSanctuaryPets(sanctuary);
+  state.pending.splice(index, 1);
+  saveDriftfallState(state);
+  return { ok: true, count: sanctuary.length, eggId: record.speciesId };
+}
+
+export function discardArrival(id) {
+  const state = getDriftfallState();
+  const index = state.pending.findIndex((entry) => entry.id === id);
+  if (index < 0) return { ok: false, reason: 'not-found' };
+  const [removed] = state.pending.splice(index, 1);
+  saveDriftfallState(state);
+  return { ok: true, removed };
 }

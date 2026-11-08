@@ -15,7 +15,8 @@ export const SEASON_STATUS = Object.freeze(['draft', 'active', 'retired']);
 // "expiring" mode.
 export const POST_SEASON_ACCESS = Object.freeze(['permanent', 'equivalent-route']);
 
-const ID_RE = /^[a-z0-9][a-z0-9-]{1,63}$/;
+const SEASON_ID_RE = /^[a-z0-9][a-z0-9-]{1,63}$/;
+const REF_ID_RE = /^[a-z0-9][a-z0-9_-]{1,63}$/;
 
 export function validateSeasonManifest(manifest, context = {}) {
   const errors = [];
@@ -27,7 +28,7 @@ export function validateSeasonManifest(manifest, context = {}) {
   if (manifest.schemaVersion !== SEASON_SCHEMA_VERSION) {
     push(`schemaVersion must be ${SEASON_SCHEMA_VERSION}`);
   }
-  if (!ID_RE.test(manifest.id || '')) push('id must be lower-kebab-case');
+  if (!SEASON_ID_RE.test(manifest.id || '')) push('id must be lower-kebab-case');
   if (!manifest.title || typeof manifest.title !== 'string') push('title is required');
   if (!SEASON_STATUS.includes(manifest.status)) push(`status must be one of ${SEASON_STATUS.join(', ')}`);
   if (!POST_SEASON_ACCESS.includes(manifest.postSeasonAccess)) {
@@ -41,7 +42,7 @@ export function validateSeasonManifest(manifest, context = {}) {
     }
     if (new Set(manifest[field]).size !== manifest[field].length) push(`${field} contains duplicates`);
     for (const value of manifest[field]) {
-      if (typeof value !== 'string' || !ID_RE.test(value)) push(`${field} has invalid id: ${value}`);
+      if (typeof value !== 'string' || !REF_ID_RE.test(value)) push(`${field} has invalid id: ${value}`);
     }
   }
 

@@ -68,6 +68,7 @@ One line per planned change. `Approved` must be `yes` before code lands. Rows ar
 | F11 | Species display name | `Eternity Aether-Wyrm` | **approved frozen** |
 | F12 | Save schema fields | `aetherData`, `aetherGems`, `meditateAether` | **approved frozen** |
 | F13 | Widget id | `AetheriaKonfabWidget` | **approved frozen** |
+| F14 | Driftfall inbox key | `AETHERIA_DRIFTFALL_PENDING` | **approved additive** |
 
 ## Expansion (gated separately)
 

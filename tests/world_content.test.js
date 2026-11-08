@@ -24,12 +24,12 @@ test('six dungeon families are registered with valid spectra', () => {
   }
 });
 
-test('the existing five zones map to five distinct families', () => {
-  assert.equal(EXPEDITION_ZONES.length, 5);
+test('all six zones map to the six families', () => {
+  assert.equal(EXPEDITION_ZONES.length, 6);
   const mapped = EXPEDITION_ZONES.map((zone) => familyForZone(zone));
   assert.ok(mapped.every(Boolean));
-  assert.equal(new Set(mapped.map((f) => f.id)).size, 5);
-  assert.deepEqual(familiesWithoutInstances(EXPEDITION_ZONES), ['ASTRAL']);
+  assert.equal(new Set(mapped.map((f) => f.id)).size, 6);
+  assert.deepEqual(familiesWithoutInstances(EXPEDITION_ZONES), []);
 });
 
 test('Bio-Hazard is a cross-family anomaly, not a family', () => {
@@ -68,4 +68,18 @@ test('a season cannot depend on itself', () => {
   const result = validateSeasonManifest(manifest);
   assert.equal(result.ok, false);
   assert.match(result.errors.join(' '), /depend on itself/);
+});
+
+test('the Season 1 manifest references live content', async () => {
+  const { readFileSync } = await import('node:fs');
+  const url = new URL('../content/seasons/s1-far-harmonics.json', import.meta.url);
+  const manifest = JSON.parse(readFileSync(url, 'utf8'));
+  const result = validateSeasonManifest(manifest, {
+    knownSpecies: new Set(Object.keys(ALL_SPECIES))
+  });
+  assert.deepEqual(result.errors, []);
+  assert.equal(manifest.postSeasonAccess, 'permanent');
+  for (const id of manifest.dungeonInstanceIds) {
+    assert.ok(EXPEDITION_ZONES.some((zone) => zone.id === id), `missing instance ${id}`);
+  }
 });

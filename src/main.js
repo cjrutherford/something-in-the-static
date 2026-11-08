@@ -3,6 +3,8 @@ import confetti from 'canvas-confetti';
 import { PRODUCT, LABELS, MUSIC_TRACKS } from './brand.js';
 import { EGG_ORIGIN_THEORIES, EGG_ORIGIN_NOTE } from './lore.js';
 import { spectrumGlyph } from './ui/glyphs.js';
+import { scanDrift, acceptArrival, discardArrival, driftfallCooldown } from './driftfall.js';
+import { driftfallMenuOptions } from './ui/driftfall_menu.js';
 import { Pet } from './pet.js';
 import { LCDRenderer } from './renderer.js';
 import { spriteEngine } from './highres_sprites.js';
@@ -25,7 +27,8 @@ import {
   exportSaveBackup,
   importSaveBackup,
   initSaveCoordinator,
-  getSaveCoordinatorState
+  getSaveCoordinatorState,
+  getDriftfallState
 } from './storage.js';
 import { ExpeditionEngine, EXPEDITION_ZONES } from './adventure.js';
 import { boutique, SHELL_THEMES, SCREEN_SHADERS, HABITAT_BIOMES } from './boutique.js';
@@ -1904,6 +1907,11 @@ function openMenu(type) {
     ];
   } else if (type === 'menu_sanctuary') {
     menuOptions = [
+      ...driftfallMenuOptions({
+        getDriftfallState, driftfallCooldown, scanDrift, acceptArrival, discardArrival,
+        getSanctuaryPets, allSpecies: ALL_SPECIES, eggs: EGGS, sound, showToast, openMenu,
+        onSanctuaryChange: () => { sanctuaryList = getSanctuaryPets(); }
+      }),
       ...sanctuaryList.map((pData, idx) => {
         const sp = ALL_SPECIES[pData.speciesId] || ALL_SPECIES.egg_solar;
         return {

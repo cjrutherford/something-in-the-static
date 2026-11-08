@@ -15,6 +15,7 @@ Audit and execution record for the product rebrand. **No rebrand code has been a
 | [`03-remaining-work.md`](03-remaining-work.md) | Art inventory, C01–C08 feature gaps, dependencies and sequencing |
 | [`04-r06-r07-c01-art-report.md`](04-r06-r07-c01-art-report.md) | Lore, save acceptance, lineages, icons and 113 design sheets |
 | [`05-a06-c02-c06-report.md`](05-a06-c02-c06-report.md) | Glyph wiring, Driftfall engine, dungeon families, seasons, validator |
+| [`07-c02-c04-c07-report.md`](07-c02-c04-c07-report.md) | Driftfall persistence, Prism Reach, six-form branch, Season 1 manifest |
 | [`06-content-authoring.md`](06-content-authoring.md) | How to add forms, instances and seasons without breaking invariants |
 
 ## Regenerate the inventory
@@ -57,11 +58,13 @@ The scanner reads only `git ls-files`, so generated bundles (`dist-desktop/`, `a
 | R07 acceptance | ✅ done |
 | C00 graph audit | ✅ done |
 | C01 lineage model | ✅ done |
-| C02 Driftfall engine | ✅ logic done; persistence gated |
-| C03 family registry | ✅ done; Astral instance open |
+| C02 Driftfall | ✅ engine + persistence + inbox UI |
+| C03 family registry | ✅ six families, all mapped |
 | C05 season manifests | ✅ schema + validator done |
 | C06 content validator | ✅ done |
-| C04/C07/C08 | ⏸ content decisions pending |
+| C04 Astral slice | ✅ Prism Reach added |
+| C07 first batch | ✅ six-form Astral branch |
+| C08 season plan | ⏸ next |
 
 ## Next action
 

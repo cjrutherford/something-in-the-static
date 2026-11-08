@@ -16,7 +16,8 @@ export const EGGS = [
   { id: 'egg_terra', name: 'Overgrown Moss Egg', element: 'EARTH', description: 'Covered in lichen and petrified bark. Great resilience and defense.' },
   { id: 'egg_cyber', name: 'Neon Circuit Egg', element: 'CYBER', description: 'Glows with microscopic PCB circuit conduits. Fast clock-speed.' },
   { id: 'egg_void', name: 'Obsidian Eclipse Egg', element: 'VOID', description: 'Pitch dark and shadowy. Forged in mysterious void anomalies.' },
-  { id: 'egg_astral', name: 'Nebula Stardust Egg', element: 'ASTRAL', description: 'Glittering with cosmic star dust. Celestial and temporal powers.' }
+  { id: 'egg_astral', name: 'Nebula Stardust Egg', element: 'ASTRAL', description: 'Glittering with cosmic star dust. Celestial and temporal powers.' },
+  { id: 'egg_prism', name: 'Prism Shard Egg', element: 'ASTRAL', description: 'A faceted shard that splits light into voices. A rare Driftfall variant.' }
 ];
 
 export const ALL_SPECIES = {
@@ -490,6 +491,101 @@ export const ALL_SPECIES = {
     specialMove: 'Fatal BSOD Crash',
     evolvesTo: [],
     convergenceDesc: 'Corrupted tangle of inverted LCD matrix pixels, bleeding glitch error codes and binary chaos.'
+  },
+  egg_prism: {
+    id: 'egg_prism',
+    name: 'Prism Shard Egg',
+    stage: 'Egg',
+    stageLevel: 0,
+    element: 'ASTRAL',
+    secondaryElement: null,
+    maxHp: 10,
+    atk: 1,
+    def: 1,
+    spd: 1,
+    ability: 'Refracted Warmth',
+    evolvesTo: ['glintling'],
+    lore: 'A shard of folded light that hums when the Drift passes.'
+  },
+  glintling: {
+    id: 'glintling',
+    name: 'Glintling',
+    stage: 'Baby I',
+    stageLevel: 1,
+    element: 'ASTRAL',
+    secondaryElement: null,
+    maxHp: 24,
+    atk: 8,
+    def: 5,
+    spd: 7,
+    ability: 'Prism Glimmer',
+    specialMove: 'Shard Flick',
+    evolvesTo: ['chimelet'],
+    lore: 'It answers light with a single clear note, then hides.'
+  },
+  chimelet: {
+    id: 'chimelet',
+    name: 'Chimelet',
+    stage: 'In-Training',
+    stageLevel: 2,
+    element: 'ASTRAL',
+    secondaryElement: null,
+    maxHp: 48,
+    atk: 14,
+    def: 10,
+    spd: 12,
+    ability: 'Resonant Shell',
+    specialMove: 'Chime Pulse',
+    evolvesTo: ['sonari'],
+    lore: 'Its shell rings in chords no other hatchling can hear.'
+  },
+  sonari: {
+    id: 'sonari',
+    name: 'Sonari',
+    stage: 'Rookie',
+    stageLevel: 3,
+    element: 'ASTRAL',
+    secondaryElement: null,
+    maxHp: 92,
+    atk: 24,
+    def: 17,
+    spd: 22,
+    ability: 'Harmonic Sense',
+    specialMove: 'Echo Lance',
+    evolvesTo: ['prismarch'],
+    lore: 'It maps a room by sound and refuses to walk a silent path.'
+  },
+  prismarch: {
+    id: 'prismarch',
+    name: 'Prismarch',
+    stage: 'Champion',
+    stageLevel: 4,
+    element: 'ASTRAL',
+    secondaryElement: null,
+    maxHp: 248,
+    atk: 60,
+    def: 43,
+    spd: 45,
+    ability: 'Spectral Chorus',
+    specialMove: 'Prism Cascade',
+    evolvesTo: ['apex_harmonic'],
+    lore: 'A walking chord of refracted light, flanked by echoes of itself.'
+  },
+  apex_harmonic: {
+    id: 'apex_harmonic',
+    name: 'Harmonic Sovereign',
+    stage: 'Ascendant (Mega)',
+    stageLevel: 5,
+    element: 'ASTRAL',
+    secondaryElement: null,
+    maxHp: 505,
+    atk: 132,
+    def: 90,
+    spd: 84,
+    ability: 'Unwritten Harmony',
+    specialMove: 'Far Harmonic',
+    evolvesTo: [],
+    convergenceDesc: 'A sovereign of standing waves that plays the Static like an instrument.'
   }
 };
 

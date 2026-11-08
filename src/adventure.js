@@ -70,6 +70,17 @@ export const EXPEDITION_ZONES = [
     wildEncounters: ['gloomkin', 'spookat', 'specterling', 'fangclaw', 'hellpup'],
     bossId: 'chaoschimera',
     dropWeights: { meat: 15, energyBerry: 15, shards: 40, ancientRune: 30 }
+  },
+  {
+    id: 'prism_reach',
+    name: 'Prism Reach',
+    element: 'ASTRAL',
+    description: 'A suspended causeway of refracted light. Sound carries further than sight.',
+    difficulty: 5,
+    floorCount: 6,
+    wildEncounters: ['glintling', 'chimelet', 'sonari', 'prismarch'],
+    bossId: 'apex_aetherwyrm',
+    dropWeights: { meat: 15, energyBerry: 15, shards: 40, ancientRune: 30 }
   }
 ];
 

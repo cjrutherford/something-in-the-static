@@ -11,6 +11,8 @@ export const TAMER_KEY = 'AETHERIA_TAMER_PROFILE';
 export const KEYMAP_KEY = 'AETHERIA_KEYMAP';
 export const TUTORIAL_KEY = 'AETHERIA_TUTORIAL_SEEN';
 export const SAVE_REVISION_KEY = 'AETHERIA_SAVE_REVISION';
+// Additive Driftfall inbox. Old saves simply have no value here.
+export const DRIFTFALL_KEY = 'AETHERIA_DRIFTFALL_PENDING';
 
 export const DEFAULT_KEYMAP = {
   btnA: 'a',
@@ -35,6 +37,32 @@ function readSaveRevision() {
   if (!hasStorage()) return 0;
   const value = Number(localStorage.getItem(SAVE_REVISION_KEY));
   return Number.isFinite(value) && value > 0 ? Math.floor(value) : 0;
+}
+
+export function getDriftfallState() {
+  if (!hasStorage()) return { pending: [], lastScanAt: 0 };
+  try {
+    const raw = JSON.parse(localStorage.getItem(DRIFTFALL_KEY) || '{}');
+    const pending = Array.isArray(raw.pending)
+      ? raw.pending.filter((entry) => entry && typeof entry.id === 'string' && typeof entry.eggId === 'string')
+      : [];
+    return { pending, lastScanAt: Number.isFinite(raw.lastScanAt) ? raw.lastScanAt : 0 };
+  } catch {
+    return { pending: [], lastScanAt: 0 };
+  }
+}
+
+export function saveDriftfallState(state) {
+  if (!hasStorage()) return false;
+  try {
+    localStorage.setItem(DRIFTFALL_KEY, JSON.stringify({
+      pending: Array.isArray(state?.pending) ? state.pending.slice(0, 3) : [],
+      lastScanAt: Number.isFinite(state?.lastScanAt) ? state.lastScanAt : 0
+    }));
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 export function getSaveRevision() {
@@ -201,7 +229,8 @@ export function sanitizePetRecord(data) {
     tamerBondLevel: clampNumber(data.tamerBondLevel, 1, 1000, 1),
     tamerBondXp: clampNumber(data.tamerBondXp, 0, MAX_SAFE_STAT, 0),
     relicsForged: clampNumber(data.relicsForged, 0, MAX_SAFE_STAT, 0),
-    currentZoneIndex: clampNumber(data.currentZoneIndex, 0, 4, 0),
+    // Six zones after the Astral instance; keep older saves valid.
+    currentZoneIndex: clampNumber(data.currentZoneIndex, 0, 5, 0),
 
     // Deterministic metabolism accumulators and lifecycle timestamps must be
     // finite and bounded; otherwise a hostile 1e999 accumulator can drain a

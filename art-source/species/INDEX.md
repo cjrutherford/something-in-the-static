@@ -1,6 +1,6 @@
 # Species Design Sheets
 
-Generated from content version 1.0.0. 113 sheets.
+Generated from content version 1.0.0. 119 sheets.
 
 These sheets document the live catalog and the existing procedural silhouettes.
 They are the source of truth for identity, stats, lineages and evolution edges.
@@ -8,12 +8,12 @@ Replacing a silhouette requires an approved illustration and a sheet update.
 
 | Stage | Forms |
 | --- | ---: |
-| Egg | 6 |
-| Baby I | 6 |
-| In-Training | 19 |
-| Rookie | 31 |
-| Champion | 28 |
-| Ascendant (Mega) | 23 |
+| Egg | 7 |
+| Baby I | 7 |
+| In-Training | 20 |
+| Rookie | 32 |
+| Champion | 29 |
+| Ascendant (Mega) | 24 |
 
 | Id | Name | Stage | Spectrum | Lineages |
 | --- | --- | --- | --- | --- |
@@ -130,3 +130,9 @@ Replacing a silhouette requires an approved illustration and a sheet update.
 | [`apex_kingsludge`](apex_kingsludge/design-sheet.md) | King-Sludge Septiclord | Ascendant (Mega) | POISON | ABERRANT |
 | [`apex_chernobyl`](apex_chernobyl/design-sheet.md) | Chernobyl Gunk-Goliath | Ascendant (Mega) | POISON | ABERRANT |
 | [`apex_glitchender`](apex_glitchender/design-sheet.md) | Glitch-Virus World-Ender | Ascendant (Mega) | POISON | ABERRANT |
+| [`egg_prism`](egg_prism/design-sheet.md) | Prism Shard Egg | Egg | ASTRAL | CELESTIAL |
+| [`glintling`](glintling/design-sheet.md) | Glintling | Baby I | ASTRAL | CELESTIAL |
+| [`chimelet`](chimelet/design-sheet.md) | Chimelet | In-Training | ASTRAL | CELESTIAL |
+| [`sonari`](sonari/design-sheet.md) | Sonari | Rookie | ASTRAL | CELESTIAL |
+| [`prismarch`](prismarch/design-sheet.md) | Prismarch | Champion | ASTRAL | CELESTIAL |
+| [`apex_harmonic`](apex_harmonic/design-sheet.md) | Harmonic Sovereign | Ascendant (Mega) | ASTRAL | CELESTIAL |

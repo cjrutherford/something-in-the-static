@@ -340,3 +340,23 @@ test('elite rooms force a stronger duel and cannot be pacified', () => {
   engine.completeBattle('p1');
   assert.equal(room.isCleared, true);
 });
+
+test('every zone, including Prism Reach, generates a sigil and guardian', () => {
+  assert.equal(EXPEDITION_ZONES.length, 6);
+  for (const zone of EXPEDITION_ZONES) {
+    for (let i = 0; i < 8; i += 1) {
+      const map = new DungeonMap(zone, 0, zone.floorCount);
+      assert.ok(map.getSigilRoom(), `${zone.id}: missing sigil`);
+      assert.ok(map.getBossRoom(), `${zone.id}: missing guardian`);
+      assert.equal(map.isFinalFloor, false);
+    }
+  }
+});
+
+test('Prism Reach is the Astral instance and uses the Astral Warden', () => {
+  const zone = EXPEDITION_ZONES.find((entry) => entry.id === 'prism_reach');
+  assert.ok(zone);
+  assert.equal(zone.element, 'ASTRAL');
+  assert.equal(zone.bossId, 'apex_aetherwyrm');
+  assert.ok(zone.wildEncounters.includes('prismarch'));
+});
