@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Aetheria V-Pet — Phase 3 browser performance / long-save soak.
+ * Something in the Static — Phase 3 browser performance / long-save soak.
  *
  * What it does
  *   1. Builds dist/ with the local Vite binary.

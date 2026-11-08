@@ -92,12 +92,12 @@ const systems = [
 ];
 
 const md = [];
-md.push('# Aetheria — World Reference');
+md.push('# Something in the Static — World Reference');
 md.push('');
 md.push(`Generated from the live game data on ${new Date().toISOString()}.`);
 md.push('Run `npm run docs:world` after changing species, zones, rooms or arena data.');
 md.push('');
-md.push('> This is the current canonical inventory for worldbuilding and branding. The app is still named **Aetheria** in this document; the next branding pass will rename the product and, if desired, the world terms below.');
+md.push('> This is the current canonical inventory for worldbuilding and branding. Product copy is now **Something in the Static**; species names and IDs are preserved as-is.');
 md.push('');
 md.push('## Quick inventory');
 md.push('');

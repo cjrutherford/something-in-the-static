@@ -11,7 +11,7 @@ class SoundFX {
 
     // Gentle retro pentatonic and diatonic chord progression arpeggios
     this.bgmTracks = [
-      // Track 0: Cyber Meadow (Aetheria Dawn) - gentle floating arpeggios
+      // Track 0: Cyber Meadow (Static Dawn) - gentle floating arpeggios
       [
         261.63, 329.63, 392.00, 523.25, 659.25, 523.25, 392.00, 329.63,
         220.00, 261.63, 329.63, 440.00, 523.25, 440.00, 329.63, 261.63,

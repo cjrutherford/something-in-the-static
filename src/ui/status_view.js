@@ -47,7 +47,7 @@ export function statusDashboardMarkup({
               Element: ${sp.element}${sp.secondaryElement ? ` / ${sp.secondaryElement}` : ''} • Trait: ${pet.trait.name} ${pet.trait.tag}
             </div>
             <div style="font-size:0.74rem; color:#fde047; margin-top:2px;">
-              Passive Ability: [${sp.ability || 'Aether Resonance'}] • Tamer Bond Lv.${pet.tamerBondLevel} (${pet.tamerBondXp} XP)
+              Passive Ability: [${sp.ability || 'Signal Resonance'}] • Tamer Bond Lv.${pet.tamerBondLevel} (${pet.tamerBondXp} XP)
             </div>
           </div>
         </div>

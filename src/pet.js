@@ -1,4 +1,5 @@
 import { ALL_SPECIES, ELEMENTS } from './creatures.js';
+import { DEFAULT_COMPANION_NAME } from './brand.js';
 import { PERSONALITY_TRAITS, EGG_PERSONALITIES, getRandomPersonality } from './personalities.js';
 import { sound } from './sound.js';
 import { autoSave } from './storage.js';
@@ -61,7 +62,7 @@ export class Pet {
     if (initialData) {
       this.speciesId = initialData.speciesId || 'egg_solar';
       this.previousStageSpeciesId = initialData.previousStageSpeciesId || null;
-      this.name = initialData.name || 'Aetheria';
+      this.name = initialData.name || DEFAULT_COMPANION_NAME;
       this.personality = initialData.personality || 'Brave';
 
       const now = Date.now();
@@ -151,7 +152,7 @@ export class Pet {
     const now = Date.now();
     this.speciesId = eggId;
     this.previousStageSpeciesId = null;
-    this.name = 'Aetheria';
+    this.name = DEFAULT_COMPANION_NAME;
     this.personality = personality || EGG_PERSONALITIES[eggId] || getRandomPersonality();
     const trait = PERSONALITY_TRAITS[this.personality] || PERSONALITY_TRAITS.Brave;
 
@@ -968,7 +969,7 @@ export class Pet {
       def: this.def,
       spd: this.spd,
       spi: this.spi,
-      specialMove: sp.specialMove || 'Aether Pulse',
+      specialMove: sp.specialMove || 'Signal Pulse',
       stage: sp.stage,
       discipline: this.discipline,
       traitName: trait.name

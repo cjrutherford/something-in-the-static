@@ -164,7 +164,7 @@ async function main() {
     const hasVitals = dom.includes('WARMTH') || dom.includes('HATCH') || dom.includes('FOOD');
     const a11y = {
       viewportZoomable: !/maximum-scale|user-scalable=no/.test(dom),
-      canvasLabel: dom.includes('id="lcdCanvas"') && dom.includes('aria-label="Aetheria habitat canvas"'),
+      canvasLabel: dom.includes('id="lcdCanvas"') && dom.includes('aria-label="Something in the Static habitat canvas"'),
       drawerNoLive: !/id="hudPanelDrawer"[^>]*aria-live/.test(dom),
       toastLive: dom.includes('id="toastLive"'),
       gameStatus: dom.includes('id="gameStatus"'),

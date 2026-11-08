@@ -1,9 +1,9 @@
-# Aetheria — World Reference
+# Something in the Static — World Reference
 
-Generated from the live game data on 2026-11-08T15:34:02.876Z.
+Generated from the live game data on 2026-11-08T18:48:22.001Z.
 Run `npm run docs:world` after changing species, zones, rooms or arena data.
 
-> This is the current canonical inventory for worldbuilding and branding. The app is still named **Aetheria** in this document; the next branding pass will rename the product and, if desired, the world terms below.
+> This is the current canonical inventory for worldbuilding and branding. Product copy is now **Something in the Static**; species names and IDs are preserved as-is.
 
 ## Quick inventory
 

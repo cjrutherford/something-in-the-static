@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Aetheria: Monster V-Pet Neo — Phase 4 device / accessibility / installability matrix.
+ * Something in the Static — Phase 4 device / accessibility / installability matrix.
  *
  * WHAT IT DOES
  *   Builds the app with Vite, serves dist/ from Node's http module on an
@@ -570,7 +570,7 @@ async function waitForBoot(page, timeoutMs = 25000) {
       const strip = document.getElementById('liveVitalsStrip');
       const hint = document.getElementById('statusHint');
       const text = (strip?.textContent || '').replace(/\\s+/g, ' ').trim();
-      return text.length > 0 && !/Synchronizing Aetheria habitat/i.test(hint?.textContent || '');
+      return text.length > 0 && !/Synchronizing Something in the Static habitat/i.test(hint?.textContent || '');
     })()`,
     'stable HUD (vitals + status hint)',
     timeoutMs

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate Aetheria PWA icons from a single pixel-art master.
+"""Generate Something in the Static PWA icons from a single pixel-art master.
 
 The artwork is authored on a 64x64 logical pixel grid.  Every logical pixel
 becomes an 8x8 block in the 512x512 master (NEAREST, no filtering), which

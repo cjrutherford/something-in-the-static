@@ -74,7 +74,7 @@
 
 | Item | Decision | Reason |
 |---|---|---|
-| `aetherwyrm` / `apex_aetherwyrm` | **keep** | Species IDs; evolution graph depends on them |
+| `apex_aetherwyrm` | **keep** | Species ID; evolution graph depends on it |
 | `Eternity Aether-Wyrm` | **keep** | Established species display name |
 | `Aether Gems` | decide in R06 | In-world currency; field `aetherGems` must stay |
 | `Aether Blast/Pulse/Burst/Resonance` | decide in R06 | Established skills; renaming touches combat copy only |

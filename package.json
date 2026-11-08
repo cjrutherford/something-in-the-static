@@ -52,15 +52,15 @@
     "node": ">=22.0.0"
   },
   "main": "electron/main.cjs",
-  "description": "Aetheria: Monster V-Pet Neo \u2014 a long-running virtual pet, evolution and dungeon-crawling companion.",
+  "description": "Something in the Static \u2014 a long-running virtual pet, evolution and dungeon-crawling companion.",
   "author": {
-    "name": "Aetheria",
-    "email": "dev@aetheria.local"
+    "name": "Something in the Static",
+    "email": "dev@somethinginthestatic.example"
   },
   "build": {
     "appId": "com.aetheria.vpet.desktop",
-    "productName": "Aetheria V-Pet Neo",
-    "copyright": "Copyright \u00a9 2026 Aetheria",
+    "productName": "Something in the Static",
+    "copyright": "Copyright \u00a9 2026 Something in the Static",
     "asar": true,
     "npmRebuild": false,
     "directories": {
@@ -73,7 +73,7 @@
       "package.json",
       "!node_modules/**/*"
     ],
-    "artifactName": "Aetheria-VPet-${version}-${arch}.${ext}",
+    "artifactName": "SomethingInTheStatic-${version}-${arch}.${ext}",
     "linux": {
       "target": [
         "AppImage",
@@ -81,10 +81,10 @@
       ],
       "category": "Game",
       "icon": "build/icon.png",
-      "maintainer": "Aetheria <dev@aetheria.local>",
+      "maintainer": "Something in the Static <dev@somethinginthestatic.example>",
       "syncDesktopName": true
     }
   },
-  "homepage": "https://aetheria.example",
+  "homepage": "https://somethinginthestatic.example",
   "desktopName": "aetheria-vpet"
 }

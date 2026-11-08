@@ -17,8 +17,8 @@ localStorage to behave like a normal origin; `file://` is not used.
 
 ```bash
 npm run build:desktop
-# release/desktop/Aetheria-VPet-1.0.0-x86_64.AppImage
-# release/desktop/Aetheria-VPet-1.0.0-amd64.deb
+# release/desktop/SomethingInTheStatic-1.0.0-x86_64.AppImage
+# release/desktop/SomethingInTheStatic-1.0.0-amd64.deb
 ```
 
 The AppImage was launched on a local Wayland/Xwayland session and the game HUD
@@ -83,5 +83,5 @@ implementation; the shipped plugin is the Java Capacitor plugin in
 
 ## Honest claim
 
-Aetheria is a **web/PWA release candidate with a buildable Android debug shell**.
+Something in the Static is a **web/PWA release candidate with buildable Android and Linux desktop shells**.
 It is not a store-ready native app yet.

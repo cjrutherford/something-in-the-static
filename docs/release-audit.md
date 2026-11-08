@@ -1,4 +1,4 @@
-# Release Audit — Aetheria 1.0.0
+# Release Audit — Something in the Static 1.0.0
 
 **Date:** 2026-11-08  
 **Version:** 1.0.0  
@@ -17,21 +17,22 @@
 
 | Item | Value |
 | --- | --- |
+| Product name | `Something in the Static` |
 | Web/package version | `1.0.0` |
 | Android applicationId | `com.aetheria.vpet` |
 | Android versionName / code | `1.0.0` / `1` |
 | Min / target / compile SDK | 24 / 36 / 36 |
 | Capacitor | 8.6.0 |
 | Debug APK | `android/app/build/outputs/apk/debug/app-debug.apk` |
-| APK size | 4.4 MB |
-| APK SHA-256 | `4ab7fa4c72dccc8532dbfd4770ae39c2bb0b21415439e0d1d825b26156779694` |
+| APK size | 4.9 MB |
+| APK SHA-256 | `c05205daf3adca4abd4b2578a5ce78c8db10844403ed2df1a869f781a9943dc4` |
 
 ## Verification gate
 
 | Gate | Result |
 | --- | --- |
 | `node scripts/lint.mjs` | pass |
-| `node --test tests/*.test.js` | **142 / 142** |
+| `node --test tests/*.test.js` | **156 / 156** |
 | `node scripts/e2e.mjs` | **8 / 8**, 0 failures, 0 runtime exceptions |
 | `node scripts/smoke.mjs` | pass |
 | `node scripts/pwa-check.mjs` (root) | **14 / 14** |
@@ -84,12 +85,16 @@
 
 | Artifact | Size | SHA-256 |
 | --- | ---: | --- |
-| `release/desktop/Aetheria-VPet-1.0.0-x86_64.AppImage` | 125,959,797 B (~120 MiB) | `b1815ab97d57e1d88a2ccc21a901a646c8a154fe320296c74a555eac8d9ca22f` |
-| `release/desktop/Aetheria-VPet-1.0.0-amd64.deb` | 101,369,848 B (~97 MiB) | `8e857b02e76d3cc03d1645fe10f442907ac35d41c099ee0d43bc0c8c7714af42` |
+| `release/desktop/SomethingInTheStatic-1.0.0-x86_64.AppImage` | 125,955,674 B (~120 MiB) | `4888d018300942417e74cf121111a90a337e27a2797d56dc6482cbeaab8a1bf9` |
+| `release/desktop/SomethingInTheStatic-1.0.0-amd64.deb` | 101,369,536 B (~97 MiB) | `dc14858e0e59c1fbba6ff3ae4b74a6a9e1a8d6f764a58df48f8d5f6a441589a6` |
 
 - Built with Electron 45.2.3 and electron-builder 26.18.0.
 - The actual AppImage was launched on a local Wayland/Xwayland session; the HUD
-  booted at `aetheria://bundle/index.html`.
+  booted at `aetheria://bundle/index.html` with the window title
+  `Something in the Static`.
+- Electron's `userData` directory is pinned to the pre-rebrand
+  `~/.config/Aetheria V-Pet Neo`; the launched build loaded the existing save
+  with its original companion name.
 - The deb was extracted and its binary launched with the same origin.
 - The desktop shell uses a privileged custom protocol instead of `file://` so
   ES modules and localStorage work normally.

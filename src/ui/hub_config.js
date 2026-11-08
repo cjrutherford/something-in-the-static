@@ -199,7 +199,7 @@ export function getHubConfig(mode, ctx) {
         },
         {
           icon: '🔨',
-          title: 'ANCIENT AETHER FORGE',
+          title: 'ANCIENT SIGNAL FORGE',
           subtitle: 'Combine 5 Shards + 1 Rune (+2 All Stats & Relic)',
           badge: `${shards}💎 / ${runes}📜`,
           badgeColor: shards >= 5 && runes >= 1 ? '#4ade80' : '#94a3b8',

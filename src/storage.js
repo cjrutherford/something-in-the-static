@@ -1,5 +1,6 @@
-// Storage persistence layer for Aetheria V-Pet (Multi-Pet Sanctuary System)
+// Storage persistence layer for Something in the Static (Multi-Pet Sanctuary System)
 import { ALL_SPECIES } from './creatures.js';
+import { DEFAULT_COMPANION_NAME, PRODUCT } from './brand.js';
 import { createDrillMastery, rankForScore, DRILL_RANKS } from './training_mastery.js';
 
 export const SAVE_KEY = 'AETHERIA_VPET_SAVE';
@@ -167,7 +168,7 @@ export function sanitizePetRecord(data) {
     ...data,
     speciesId,
     previousStageSpeciesId,
-    name: sanitizeText(data.name, 'Aetheria', 24),
+    name: sanitizeText(data.name, DEFAULT_COMPANION_NAME, 24),
     personality: sanitizeText(data.personality, 'Brave', 24),
     deathReason: sanitizeText(data.deathReason, '', 120),
     ageDays: clampNumber(data.ageDays, 0, 100000, 0),
@@ -603,7 +604,7 @@ export function exportSaveBackup() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `Aetheria_Backup_${new Date().toISOString().slice(0, 10)}.aether`;
+    a.download = `${PRODUCT.artifactName}_Backup_${new Date().toISOString().slice(0, 10)}.aether`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);

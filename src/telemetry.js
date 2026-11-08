@@ -51,7 +51,7 @@ export function evaluateEnvironment(pet, envSnapshot = {}) {
       : `🔌 Host power cable detected (${Math.round(batteryLevel * 100)}%). Warm current flows through the habitat!`;
   } else if (lowBatteryAlert) {
     moodTag = 'LOW POWER';
-    speechText = `🪫 Host battery low (${Math.round(batteryLevel * 100)}%)... conserving Aether energy with you.`;
+    speechText = `🪫 Host battery low (${Math.round(batteryLevel * 100)}%)... conserving Signal energy with you.`;
   } else if (!isOnline) {
     moodTag = 'OFF-GRID';
     speechText = elem === 'VOID'
@@ -61,7 +61,7 @@ export function evaluateEnvironment(pet, envSnapshot = {}) {
     moodTag = 'AWAKENING';
     speechText = elem === 'FIRE'
       ? '🌅 Morning solar rays are warming my core!'
-      : '🌅 Dawn breaks over Aetheria. Ready for today\'s bounties!';
+      : '🌅 Dawn breaks over the Static. Ready for today\'s bounties!';
   } else if (circadianPhase === 'NIGHT') {
     moodTag = elem === 'VOID' || elem === 'ASTRAL' ? 'STARLIT' : 'DROWSY';
     speechText = elem === 'VOID' || elem === 'ASTRAL'
@@ -96,7 +96,7 @@ export function getContextualSpeech(pet, envSnapshot = {}) {
   if (!pet) {
     return {
       icon: '✨',
-      text: 'Synchronizing Aetheria...',
+      text: 'Synchronizing the Static...',
       priority: 'normal',
       moodTag: 'IDLE',
       env: null
@@ -333,7 +333,7 @@ export class CompanionTelemetry {
       : `🫧 ${pet.name} (${pet.species.name}) Bubble Active`;
 
     const body = isEvoReady
-      ? `Stage epoch complete! Open Aetheria or tap the Bubble to ascend.`
+      ? `Stage epoch complete! Open the Static or tap the Bubble to ascend.`
       : isCritical
       ? `Satiety: ${Math.round(pet.satiety)}% | Mess: ${pet.poopCount}. Tap an action below to care!`
       : `${pet.name} is floating on your screen (${Math.round(pet.satiety)}% Food, ${Math.round(pet.energy)}% Energy).`;

@@ -1,5 +1,6 @@
 import './style.css';
 import confetti from 'canvas-confetti';
+import { PRODUCT, LABELS, MUSIC_TRACKS } from './brand.js';
 import { Pet } from './pet.js';
 import { LCDRenderer } from './renderer.js';
 import { spriteEngine } from './highres_sprites.js';
@@ -92,19 +93,19 @@ boutique.applyActiveCosmetics();
 const app = document.querySelector('#app');
 app.innerHTML = `
 <div class="fullscreen-stage">
-  <canvas id="lcdCanvas" tabindex="0" role="img" aria-label="Aetheria habitat canvas" aria-describedby="canvasHelp" aria-keyshortcuts="1 2 3 4"></canvas>
+  <canvas id="lcdCanvas" tabindex="0" role="img" aria-label="${LABELS.habitatCanvas}" aria-describedby="canvasHelp" aria-keyshortcuts="1 2 3 4"></canvas>
   <p id="canvasHelp" class="sr-only">The habitat canvas shows your companion and its elemental environment. Use the CARE, TRAIN, EXPLORE, EVOLVE, STATUS and SYSTEM buttons, or the A, B and C keys, to interact. Tap or click the companion to bond or warm an egg.</p>
 </div>
 
 <div class="hud-layer">
   <a class="skip-link" href="#mainActionDock">Skip to action controls</a>
-  <h1 class="sr-only">Aetheria: Monster V-Pet Neo</h1>
+  <h1 class="sr-only">${PRODUCT.name}</h1>
   <!-- COMPACT TOP STATUS & SANCTUARY HEADER -->
   <header class="hud-top-bar" aria-label="Companion status">
     <div class="top-bar-meta-row">
       <div class="brand-badge">
-        <span class="brand-title">AETHERIA</span>
-        <span class="brand-tag">V-PET NEO</span>
+        <span class="brand-title">${PRODUCT.hudTitle}</span>
+        <span class="brand-tag">${PRODUCT.hudTag}</span>
       </div>
 
       <!-- PET SLOTS TABS -->
@@ -160,7 +161,7 @@ app.innerHTML = `
   <aside class="habitat-log-rail" id="habitatLogRail" aria-label="Sanctuary activity log">
     <div class="rail-kicker">SANCTUARY LOG</div>
     <div class="rail-log-lines" id="habitatLogLines"></div>
-    <div class="rail-foot">AETHER-CAST // LIVE</div>
+    <div class="rail-foot">${LABELS.cast} // LIVE</div>
   </aside>
 
   <!-- ORGANIC HABITAT COMPANION CARD & LIVE SPEECH BUBBLE -->
@@ -203,7 +204,7 @@ app.innerHTML = `
           <span class="icon" aria-hidden="true">📊</span>
           <span class="label">STATUS</span>
         </button>
-        <button class="dock-btn" data-act="ic-system" id="dockBtnSystem" title="Aether-Codex, Boutique, Sanctuary, Keymap & Backups">
+        <button class="dock-btn" data-act="ic-system" id="dockBtnSystem" title="${LABELS.codex}, Boutique, Sanctuary, Keymap & Backups">
           <span class="icon" aria-hidden="true">⚙️</span>
           <span class="label">SYSTEM</span>
         </button>
@@ -212,7 +213,7 @@ app.innerHTML = `
 
     <div class="bottom-meta-row">
       <button type="button" class="prompt-hint" id="statusHint" title="Launch current stage bonding activity">
-        ⏳ Synchronizing Aetheria habitat...
+        ⏳ Synchronizing ${PRODUCT.name} habitat...
       </button>
 
       <div class="controller-triad">
@@ -386,7 +387,7 @@ function updateCompanionCard() {
 
   const speechObj = getContextualSpeech(pet, telemetry.snapshot);
   if (nameEl) nameEl.textContent = `${pet.name} (${pet.species.name})`;
-  if (stageEl) stageEl.textContent = `${pet.species.stage} • ${speechObj.env?.circadianLabel || 'AETHERIA'}`;
+  if (stageEl) stageEl.textContent = `${pet.species.stage} • ${speechObj.env?.circadianLabel || PRODUCT.hudTitle}`;
   if (speechEl) {
     speechEl.textContent = speechObj.text;
     speechEl.classList.toggle('urgent', Boolean(speechObj.urgent || speechObj.priority === 'urgent'));
@@ -966,7 +967,7 @@ function updateStageActivityUI() {
       } else if (stage === 4) {
         hint.textContent = `⚔️ CHAMPION (${days.toFixed(1)}d/90.0d | Wins: ${pet.battlesWon}/25) — Forge Relics & conquer Dungeons for Apex!`;
       } else {
-        hint.textContent = `🔮 ASCENDANT TITAN (Meditated: ${pet.meditationCount || 0}) — Eternal Sovereign of Aetheria!`;
+        hint.textContent = `🔮 ASCENDANT TITAN (Meditated: ${pet.meditationCount || 0}) — Eternal Sovereign of ${PRODUCT.name}!`;
       }
     }
   }
@@ -1210,14 +1211,14 @@ function renderDOMDrawer() {
     return;
   }
 
-  // 4. AETHER-CODEX GRID & SPECIES DETAIL
+  // 4. SIGNAL CODEX GRID & SPECIES DETAIL
   if (screenMode === 'menu_codex') {
     const speciesList = Object.values(ALL_SPECIES);
     const discCount = Object.keys(pet.discoveredSpecies || {}).length;
     drawer.innerHTML = `
       <div class="drawer-header">
         <div class="drawer-title-group">
-          <div class="drawer-title">📖 AETHER-CODEX ENCYCLOPEDIA</div>
+          <div class="drawer-title">📖 ${LABELS.codexUpper} ENCYCLOPEDIA</div>
           <div class="drawer-subtitle">Discovered ${discCount} / ${speciesList.length} Virtual Monsters</div>
         </div>
         <button class="drawer-close-btn" id="drawerCloseBtn">◀ SYSTEM</button>
@@ -1581,7 +1582,7 @@ if (bgmToggle) {
       soundToggle.textContent = '🔊 SFX';
     }
     const isPlaying = sound.toggleBGM();
-    const trackNames = ['AETHERIA DAWN', 'STARLIT SANCTUARY', 'BITSTREAM PULSE'];
+    const trackNames = MUSIC_TRACKS;
     const currentTrackName = trackNames[sound.bgmPatternIndex] || 'CHIPTUNE';
     bgmToggle.textContent = isPlaying ? `🎵 ${currentTrackName}` : '🎵 BGM: OFF';
     showToast(isPlaying ? `🎶 Ambient Track: ${currentTrackName}` : '🔇 Ambient BGM Paused');
@@ -2114,10 +2115,10 @@ function openMenu(type) {
           'CANCEL'
         );
       }},
-      { text: '📖 Aether-Codex Encyclopedia', subtext: `View all 113 virtual monster species (${Object.keys(pet.discoveredSpecies || {}).length} discovered)`, action: () => openMenu('menu_codex') },
+      { text: `📖 ${LABELS.codex} Encyclopedia`, subtext: `View all 113 virtual monster species (${Object.keys(pet.discoveredSpecies || {}).length} discovered)`, action: () => openMenu('menu_codex') },
       { text: '💎 The Cyber Boutique', subtext: 'Unlock custom shells, LCD shaders & habitat biomes', action: () => openMenu('menu_boutique') },
       { text: '🏛️ Sanctuary Multi-Pet Manager', subtext: 'Switch between up to 4 active pet slots or incubate eggs', action: () => openMenu('menu_sanctuary') },
-      { text: '🎓 Replay Interactive Tutorial', subtext: 'Step-by-step introduction to Aetheria V-Pet Neo', action: () => showTutorialDialog(0) },
+      { text: '🎓 Replay Interactive Tutorial', subtext: `Step-by-step introduction to ${PRODUCT.name}`, action: () => showTutorialDialog(0) },
       { text: '❓ Tamer Field Manual', subtext: 'Guide to epochs, care acceleration, sleep & checkpoints', action: () => openMenu('menu_guide') },
       { text: '🎵 Chiptune Ambient Soundtrack', subtext: 'Toggle or cycle procedural 8-bit background tracks', action: () => {
         if (!sound.bgmPlaying) {
@@ -2125,7 +2126,7 @@ function openMenu(type) {
         } else {
           sound.cycleBGMTrack();
         }
-        const trackNames = ['AETHERIA DAWN', 'STARLIT SANCTUARY', 'BITSTREAM PULSE'];
+        const trackNames = MUSIC_TRACKS;
         const name = trackNames[sound.bgmPatternIndex] || 'CHIPTUNE';
         const bgmBtn = document.getElementById('bgmToggle');
         if (bgmBtn) bgmBtn.textContent = `🎵 ${name}`;

@@ -203,7 +203,7 @@ export class WidgetController {
 
       <div class="konfab-hardware-casing" id="konfabHardwareCasing">
         <div class="konfab-top-bezel" id="konfabDragHandle" title="Drag to move Konfabulator Widget">
-          <span class="konfab-model-tag">AETHER-DIGIVICE // NEO</span>
+          <span class="konfab-model-tag">SIGNAL-DIGIVICE // NEO</span>
           <div class="konfab-micro-controls">
             <button class="konfab-mini-btn" id="btnKonfabSkin" aria-label="Cycle hardware casing skin" title="Cycle Hardware Casing Skin"><span aria-hidden="true">🎨</span></button>
             <button class="konfab-mini-btn" id="btnKonfabScale" aria-label="Cycle desklet size" title="Cycle Desklet Size"><span aria-hidden="true">🔍</span></button>

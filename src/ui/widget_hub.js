@@ -1,4 +1,5 @@
 import { activateModal } from './overlays.js';
+import { PRODUCT } from '../brand.js';
 
 // Desktop widget / Android bubble launcher hub modal.
 // The caller supplies the install-prompt ref and live controllers so this view
@@ -21,7 +22,7 @@ export function showWidgetHubModal(ctx) {
         </div>
         <div class="tutorial-modal-body" style="display:flex; flex-direction:column; gap:10px;">
           <p style="font-size:0.82rem; color:#cbd5e1;">
-            Run <strong>Aetheria: Monster V-Pet Neo</strong> as an authentic 2000s <strong>Konfabulator / Yahoo! Widget desklet</strong>, an <strong>Always-On-Top OS Window</strong>, or a <strong>Mobile Companion Bubble</strong>:
+            Run <strong>${PRODUCT.name}</strong> as an authentic 2000s <strong>Konfabulator / Yahoo! Widget desklet</strong>, an <strong>Always-On-Top OS Window</strong>, or a <strong>Mobile Companion Bubble</strong>:
           </p>
 
           <div style="background:rgba(15,23,42,0.85); border:1px solid rgba(56,189,248,0.35); border-radius:12px; padding:10px; display:flex; justify-content:space-between; align-items:center; gap:10px;">

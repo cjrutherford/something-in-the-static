@@ -1,6 +1,6 @@
-# Aetheria: Monster V-Pet Neo
+# Something in the Static
 
-Aetheria is a long-running virtual pet and monster-raising companion built as a
+Something in the Static is a long-running virtual pet and monster-raising companion built as a
 vanilla ES-module web app with an HTML5 canvas habitat, a deep conditional
 evolution web across 113 species, rogue-lite expeditions, arena battles, and
 desktop/mobile companion modes.
@@ -52,7 +52,8 @@ npm run build:android    # Android debug APK (needs Java 21 + Android SDK)
 npm run package:release  # collect installers in release/ with checksums
 ```
 
-The desktop client is Electron with a dedicated `aetheria://` app protocol. The
+The desktop client is Electron with a dedicated `aetheria://` app protocol (kept
+stable across the rebrand so packaged installs and saves continue to work). The
 Android client is a Capacitor 8 shell with the native bubble plugin. Both are
 unsigned test builds; see [`docs/native-status.md`](docs/native-status.md).
 

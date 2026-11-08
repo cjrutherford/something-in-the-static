@@ -1,11 +1,12 @@
 import { activateModal } from './overlays.js';
+import { PRODUCT } from '../brand.js';
 
 const TUTORIAL_STEPS = [
   {
     title: 'Welcome, Digi-Tamer!',
     icon: '✨',
     body: `
-      <p>Welcome to <strong>Aetheria: Monster V-Pet Neo</strong>—an authentic, multi-month companion simulation!</p>
+      <p>Welcome to <strong>${PRODUCT.name}</strong>—an authentic, multi-month companion simulation!</p>
       <p>Your creature's life cycle spans real-world epochs: <strong>2h Egg → 36h Baby → 7d In-Training → 35d Rookie → 90d Champion → Eternal Ascendant</strong>.</p>
     `
   },

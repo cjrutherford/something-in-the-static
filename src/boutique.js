@@ -284,7 +284,7 @@ export class BoutiqueEngine {
 
     if (this.data.aetherGems < price) {
       sound.cancel();
-      return { success: false, reason: `Need ${price - this.data.aetherGems} more Aether Gems!` };
+      return { success: false, reason: `Need ${price - this.data.aetherGems} more Signal Gems!` };
     }
 
     this.data.aetherGems -= price;

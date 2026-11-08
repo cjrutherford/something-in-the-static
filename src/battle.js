@@ -24,7 +24,7 @@ export class BattleEngine {
       atk: pet1.atk || 25,
       def: pet1.def || 15,
       spd: pet1.spd || 15,
-      specialMove: pet1.specialMove || 'Aether Blast'
+      specialMove: pet1.specialMove || 'Signal Blast'
     };
 
     this.p2 = {

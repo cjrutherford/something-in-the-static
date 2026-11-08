@@ -1,6 +1,6 @@
 # Deployment
 
-Aetheria is a static single-page app. There is no backend, database, or server
+Something in the Static is a static single-page app. There is no backend, database, or server
 runtime to operate. Saves live in browser `localStorage` and can be exported or
 imported as `.aether` files from **SYSTEM → Export/Restore**.
 

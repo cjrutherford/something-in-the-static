@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Aetheria: Monster V-Pet Neo",
-  "short_name": "Aetheria",
-  "description": "Authentic Retro Cyber Virtual Pet with a Konfabulator desklet, borderless desktop overlay, and companion bubble mode.",
+  "name": "Something in the Static",
+  "short_name": "In the Static",
+  "description": "A retro cyber virtual pet in the Static: Konfabulator desklet, borderless desktop overlay, and companion bubble mode.",
   "lang": "en",
   "dir": "ltr",
   "start_url": "./",
@@ -45,7 +45,7 @@
     {
       "name": "Launch Konfabulator Widget",
       "short_name": "Konfab Widget",
-      "description": "Open Aetheria directly in the compact Konfabulator hardware desklet",
+      "description": "Open Something in the Static directly in the compact Konfabulator hardware desklet",
       "url": "./?mode=konfab",
       "icons": [
         {
@@ -59,7 +59,7 @@
     {
       "name": "Launch Companion Bubble",
       "short_name": "Bubble Mode",
-      "description": "Open Aetheria as a magnetic floating companion bubble",
+      "description": "Open Something in the Static as a magnetic floating companion bubble",
       "url": "./?mode=bubble",
       "icons": [
         {

@@ -1,4 +1,5 @@
 import { isNativeApp, nativePlatform, showNativeCompanionBubble, requestNativeNotificationPermission, checkNativeNotificationPermission } from '../native_bridge.js';
+import { DEFAULT_COMPANION_NAME } from '../brand.js';
 import './runtime_status.css';
 
 // Runtime HUD: tools menu, save status, permission prompts and persistent
@@ -215,7 +216,7 @@ export function createRuntimeStatusUI({
   document.getElementById('btnNativeBubble')?.addEventListener('click', async () => {
     const pet = getPet();
     const result = await showNativeCompanionBubble({
-      name: pet?.name || 'Aetheria',
+      name: pet?.name || DEFAULT_COMPANION_NAME,
       status: `${pet?.species?.name || 'Companion'} · Satiety ${Math.round(pet?.satiety || 0)}%`,
       autoExpand: true
     });

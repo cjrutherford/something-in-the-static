@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Aetheria: Monster V-Pet Neo — deterministic canvas visual-regression harness.
+ * Something in the Static — deterministic canvas visual-regression harness.
  *
  * WHAT IT DOES
  *   Builds the app with Vite, serves dist/ from Node's http module on an
@@ -1718,7 +1718,7 @@ async function main() {
 }
 
 if (HELP) {
-  console.log(`Aetheria deterministic canvas visual-regression harness
+  console.log(`Something in the Static deterministic canvas visual-regression harness
 
 Usage:
   node scripts/canvas-visual.mjs            Compare current canvas captures to tests/canvas-baseline/

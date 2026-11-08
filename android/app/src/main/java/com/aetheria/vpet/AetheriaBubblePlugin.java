@@ -20,7 +20,7 @@ import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 
 /**
- * Android 11+ conversation bubble for the native Aetheria shell.
+ * Android 11+ conversation bubble for the native Something in the Static shell.
  *
  * The web app calls this through the Capacitor global bridge. The plugin creates
  * a long-lived conversation shortcut and a MessagingStyle notification carrying
@@ -54,7 +54,7 @@ public class AetheriaBubblePlugin extends Plugin {
             return;
         }
         if (!manager.areNotificationsEnabled()) {
-            call.reject("Notifications are disabled. Enable alerts in Aetheria first.");
+            call.reject("Notifications are disabled. Enable alerts in Something in the Static first.");
             return;
         }
 
@@ -63,11 +63,11 @@ public class AetheriaBubblePlugin extends Plugin {
             return;
         }
 
-        String name = call.getString("name", "Aetheria");
+        String name = call.getString("name", "Nova");
         String status = call.getString("status", "Companion bubble active");
         boolean autoExpand = Boolean.TRUE.equals(call.getBoolean("autoExpand", false));
         String channelId = getConfig().getString("channelId", CHANNEL_ID);
-        String channelName = getConfig().getString("channelName", "Aetheria Companion Bubble");
+        String channelName = getConfig().getString("channelName", "Something in the Static Companion");
         String launchRoute = getConfig().getString("launchRoute", "/?mode=bubble");
         int desiredHeight = getConfig().getInt("desiredHeightDp", 420);
 
@@ -103,7 +103,7 @@ public class AetheriaBubblePlugin extends Plugin {
         if (shortcutManager != null) {
             ShortcutInfo shortcut = new ShortcutInfo.Builder(context, SHORTCUT_ID)
                 .setShortLabel(name)
-                .setLongLabel(name + " (Aetheria Companion)")
+                .setLongLabel(name + " (Companion)")
                 .setIcon(icon)
                 .setIntent(bubbleIntent)
                 .setPerson(person)

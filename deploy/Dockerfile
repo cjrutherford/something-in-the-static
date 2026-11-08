@@ -1,8 +1,8 @@
-# Production container for Aetheria.
+# Production container for Something in the Static.
 #
 # Root deployment:
-#   docker build -t aetheria .
-#   docker run --rm -p 8080:80 aetheria
+#   docker build -t something-in-the-static .
+#   docker run --rm -p 8080:80 something-in-the-static
 #
 # Subpath deployment:
 #   docker build --build-arg BASE_PATH=/aetheria/ -t aetheria .

@@ -18,7 +18,7 @@ export function codexDetailMarkup({ sp, isDisc, thumb }) {
             <div style="font-size:1.1rem;font-weight:900;color:#fff;">${isDisc ? sp.name : '??? (Undiscovered Species)'}</div>
             <div style="font-size:0.8rem;color:#38bdf8;font-weight:700;">Passive Ability: ${isDisc ? (sp.ability || 'Battle Focus') : '???'}</div>
             <div style="font-size:0.82rem;color:#cbd5e1;line-height:1.45;">
-              ${isDisc ? (sp.lore || 'An enigmatic creature native to the Aetheria digital frontier.') : 'Raise and evolve your companions through different stat, diet, and expedition paths to unlock this entry.'}
+              ${isDisc ? (sp.lore || 'An enigmatic creature native to the Static.') : 'Raise and evolve your companions through different stat, diet, and expedition paths to unlock this entry.'}
             </div>
           </div>
         </div>

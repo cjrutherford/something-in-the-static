@@ -19,7 +19,7 @@ const apk = path.join(root, 'android/app/build/outputs/apk/debug/app-debug.apk')
 if (!existsSync(apk)) {
   throw new Error('Android APK is missing. Run npm run build:android first.');
 }
-const apkName = `Aetheria-VPet-${pkg.version}-debug.apk`;
+const apkName = `SomethingInTheStatic-${pkg.version}-debug.apk`;
 await copyFile(apk, path.join(androidDir, apkName));
 
 const desktopFiles = (await readdir(desktopDir))
@@ -47,7 +47,7 @@ for (const file of artifacts) {
 }
 await writeFile(path.join(release, 'SHA256SUMS.txt'), checksums.join('\n') + '\n');
 
-const installGuide = `# Aetheria V-Pet Neo ${pkg.version} — local installers
+const installGuide = `# Something in the Static ${pkg.version} — local installers
 
 These are unsigned local test builds, not store releases.
 
@@ -55,7 +55,7 @@ These are unsigned local test builds, not store releases.
 
 1. Copy \`android/${apkName}\` to the device.
 2. Allow installs from the file manager/browser you use.
-3. Install and open **Aetheria V-Pet Neo**.
+3. Install and open **Something in the Static**.
 4. Optional: open **TOOLS → PIN NATIVE BUBBLE** after granting notifications.
 
 Requires Android 7.0+ (minSdk 24). The APK is debug-signed.
@@ -65,14 +65,14 @@ Requires Android 7.0+ (minSdk 24). The APK is debug-signed.
 ### AppImage
 
 \`\`\`bash
-chmod +x desktop/${desktopFiles.find((name) => name.endsWith('.AppImage')) || 'Aetheria-VPet-${pkg.version}-x86_64.AppImage'}
-./desktop/${desktopFiles.find((name) => name.endsWith('.AppImage')) || 'Aetheria-VPet-${pkg.version}-x86_64.AppImage'}
+chmod +x desktop/${desktopFiles.find((name) => name.endsWith('.AppImage')) || 'SomethingInTheStatic-${pkg.version}-x86_64.AppImage'}
+./desktop/${desktopFiles.find((name) => name.endsWith('.AppImage')) || 'SomethingInTheStatic-${pkg.version}-x86_64.AppImage'}
 \`\`\`
 
 ### Debian / Ubuntu
 
 \`\`\`bash
-sudo apt install ./desktop/${desktopFiles.find((name) => name.endsWith('.deb')) || 'Aetheria-VPet-${pkg.version}-amd64.deb'}
+sudo apt install ./desktop/${desktopFiles.find((name) => name.endsWith('.deb')) || 'SomethingInTheStatic-${pkg.version}-amd64.deb'}
 \`\`\`
 
 The desktop build is a normal Electron window around the offline web build.

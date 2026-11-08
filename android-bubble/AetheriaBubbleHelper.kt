@@ -15,7 +15,7 @@ import android.os.Build
 import androidx.annotation.RequiresApi
 
 /**
- * Android 11+ (API 30+) Native Conversations & Floating Bubble Helper for Aetheria: Monster V-Pet Neo.
+ * Android 11+ (API 30+) Native Conversations & Floating Bubble Helper for Something in the Static.
  *
  * Launches the Capacitor WebView inside an expandable OS-level floating chat-head Bubble
  * directed to `https://localhost/?mode=bubble` whenever the companion requests care
@@ -41,7 +41,7 @@ object AetheriaBubbleHelper {
         // 1. Ensure high-importance Bubble-capable NotificationChannel exists
         val channel = NotificationChannel(
             CHANNEL_ID,
-            "Aetheria Companion Bubble",
+            "Something in the Static Companion",
             NotificationManager.IMPORTANCE_HIGH
         ).apply {
             description = "Live floating Digivice companion bubble and care alerts"
@@ -74,7 +74,7 @@ object AetheriaBubbleHelper {
 
         val shortcut = ShortcutInfo.Builder(context, SHORTCUT_ID)
             .setShortLabel(monsterName)
-            .setLongLabel("$monsterName (Aetheria Companion)")
+            .setLongLabel("$monsterName (Companion)")
             .setIcon(icon)
             .setIntent(bubbleIntent)
             .setPerson(partnerPerson)

@@ -39,16 +39,17 @@ The scanner reads only `git ls-files`, so generated bundles (`dist-desktop/`, `a
 |---|---|
 | R00 baseline | ✅ complete |
 | R01 impact map | ✅ complete |
-| R02 central brand copy | ⏸ awaiting ledger approval |
-| R03 asset pilot | ⏸ |
-| R04 web/PWA | ⏸ |
-| R05 desktop/Android | ⏸ blocked on Electron `userData` pin |
+| R02 central brand copy | ✅ done |
+| R03 asset pilot | ⏸ pending art sign-off |
+| R04 web/PWA | ✅ done |
+| R05 desktop/Android | ✅ done, `userData` pinned |
 | R06 narrative | ⏸ |
 | R07 acceptance | ⏸ |
 | C00–C08 | ⏸ separate content track |
 
 ## Next action
 
-1. Owner reviews `migration-ledger.md` and marks rows `approved`.
-2. Capture `tests/fixtures/legacy-save-v2.0.0.aether` from the current build (see audit §8).
-3. Start R02 as display-only, behind `src/brand.js`.
+1. Read [`02-r02-r05-report.md`](02-r02-r05-report.md) for the implemented display rebrand and its evidence.
+2. Approve R03 art so the exploratory icons can be replaced, or keep them for launch.
+3. Capture `tests/fixtures/legacy-save-v2.0.0.aether` for the R07 acceptance gate.
+4. Start C00 (113-form graph audit) when content expansion is approved.

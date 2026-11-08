@@ -896,7 +896,7 @@ async function main() {
       })()`);
 
       assert.ok(exported.size > 0, 'exported Blob should not be empty');
-      assert.match(exported.anchor?.download || '', /^Aetheria_Backup_\d{4}-\d{2}-\d{2}\.aether$/, 'unexpected download filename');
+      assert.match(exported.anchor?.download || '', /^SomethingInTheStatic_Backup_\d{4}-\d{2}-\d{2}\.aether$/, 'unexpected download filename');
 
       const backupObj = JSON.parse(exported.text);
       assert.equal(typeof backupObj.aetherData, 'string');

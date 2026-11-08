@@ -1,6 +1,6 @@
 {
   "appId": "com.aetheria.vpet",
-  "appName": "Aetheria V-Pet Neo",
+  "appName": "Something in the Static",
   "webDir": "dist",
   "bundledWebRuntime": false,
   "plugins": {
@@ -23,7 +23,7 @@
     "AetheriaBubble": {
       "enabled": true,
       "channelId": "aetheria_companion_bubble",
-      "channelName": "Aetheria Companion Bubble",
+      "channelName": "Something in the Static Companion",
       "desiredHeightDp": 420,
       "autoExpandOnCriticalCare": true,
       "launchRoute": "/?mode=bubble"

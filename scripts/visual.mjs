@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Aetheria: Monster V-Pet Neo - dependency-free visual regression harness.
+ * Something in the Static - dependency-free visual regression harness.
  *
  * WHAT IT DOES
  *   Builds the app with Vite, serves dist/ from Node's http module on an
@@ -1553,7 +1553,7 @@ async function main() {
 }
 
 if (HELP) {
-  console.log(`Aetheria visual regression harness
+  console.log(`Something in the Static visual regression harness
 
 Usage:
   node scripts/visual.mjs            Compare current captures to tests/visual-baseline/

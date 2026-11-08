@@ -968,7 +968,7 @@ export class LCDRenderer {
       this.ctx.font = '13px Courier New, monospace';
       const elemStr = species.secondaryElement ? `${species.element} / ${species.secondaryElement}` : species.element;
       this.ctx.fillText(`Stage: ${species.stage} | Elem: ${elemStr}`, x + 150, y + 85);
-      this.ctx.fillText(`Move:  ${species.specialMove || 'Aether Blast'}`, x + 150, y + 105);
+      this.ctx.fillText(`Move:  ${species.specialMove || 'Signal Blast'}`, x + 150, y + 105);
       if (species.ability) {
         this.ctx.fillStyle = '#a3e635';
         this.ctx.fillText(`Passive: [${species.ability}]`, x + 150, y + 125);
@@ -1344,7 +1344,7 @@ export class LCDRenderer {
     const cy = this.height * 0.36;
     const size = Math.min(160, Math.floor(this.height * 0.32));
 
-    // Converging Aether Rings
+    // Converging Signal Rings
     for (let r = 0; r < 3; r++) {
       const radius = (size * 0.55) + ((this.animationTick * 4 + r * 35) % 90);
       this.ctx.strokeStyle = ceremonyState?.isPenalty ? 'rgba(239, 68, 68, 0.55)' : 'rgba(0, 242, 254, 0.55)';
@@ -1403,7 +1403,7 @@ export class LCDRenderer {
 
       this.ctx.fillStyle = '#cbd5e1';
       this.ctx.font = '11px Courier New, monospace';
-      this.ctx.fillText(`Special Technique Unlocked: ${toSp.specialMove || 'Aether Burst'}`, cx, by + 122);
+      this.ctx.fillText(`Special Technique Unlocked: ${toSp.specialMove || 'Signal Burst'}`, cx, by + 122);
     }
 
     const btnW = cardW - 60;

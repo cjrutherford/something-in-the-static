@@ -510,7 +510,7 @@ const BOOT_STATE_EXPRESSION = `(() => {
     vitalsText: vitalsText.slice(0, 240),
     controller: !!navigator.serviceWorker.controller,
     online: navigator.onLine,
-    failedOverlay: /AETHERIA FAILED TO BOOT/i.test(document.body?.innerText || '')
+    failedOverlay: /SOMETHING IN THE STATIC FAILED TO BOOT/i.test(document.body?.innerText || '')
   };
 })()`;
 

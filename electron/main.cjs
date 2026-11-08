@@ -2,7 +2,11 @@ const { app, BrowserWindow, Menu, shell, protocol, net } = require('electron');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 
-const APP_NAME = 'Aetheria V-Pet Neo';
+const APP_NAME = 'Something in the Static';
+// Pre-rebrand data directory. Electron derives userData from app.setName(), so
+// renaming the product without pinning this path would point the app at an
+// empty profile and look like total save loss. Branding must never move data.
+const LEGACY_USER_DATA_DIR = 'Aetheria V-Pet Neo';
 const APP_SCHEME = 'aetheria';
 const DIST = path.join(__dirname, '..', 'dist-desktop');
 
@@ -20,6 +24,7 @@ protocol.registerSchemesAsPrivileged([
 ]);
 
 app.setName(APP_NAME);
+app.setPath('userData', path.join(app.getPath('appData'), LEGACY_USER_DATA_DIR));
 app.setAppUserModelId('com.aetheria.vpet.desktop');
 
 if (!app.requestSingleInstanceLock()) {

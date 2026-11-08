@@ -1,4 +1,4 @@
-// Aetheria PWA Service Worker
+// Something in the Static PWA Service Worker
 //
 // Strategy:
 //   - navigation: network-first, so a new deploy is visible on the next launch;
@@ -7,7 +7,7 @@
 //   - cross-origin and non-GET traffic is never intercepted or cached.
 //
 // Bump CACHE_VERSION whenever the routing/precache logic changes. The activate
-// handler deletes older aetheria caches, so a stale shell cannot survive a deploy.
+// handler deletes older app caches, so a stale shell cannot survive a deploy.
 const CACHE_PREFIX = 'aetheria-vpet-';
 const CACHE_VERSION = 'v6';
 const CACHE_NAME = `${CACHE_PREFIX}${CACHE_VERSION}`;
@@ -145,7 +145,7 @@ function createOfflineResponse() {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#07090e">
-<title>Aetheria — Offline</title>
+<title>Something in the Static — Offline</title>
 <style>
   :root { color-scheme: dark; }
   html, body { height: 100%; margin: 0; }
@@ -170,8 +170,8 @@ function createOfflineResponse() {
 </head>
 <body>
   <main class="card" role="alert">
-    <h1>AETHERIA // OFFLINE</h1>
-    <p>The sanctuary shell has not been cached on this device yet. Reconnect to the network and reload once; Aetheria will then launch offline.</p>
+    <h1>SOMETHING IN THE STATIC // OFFLINE</h1>
+    <p>The sanctuary shell has not been cached on this device yet. Reconnect to the network and reload once; Something in the Static will then launch offline.</p>
     <a href="" role="button">RETRY CONNECTION</a>
   </main>
 </body>

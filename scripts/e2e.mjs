@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Aetheria: Monster V-Pet Neo — dependency-free end-to-end browser harness.
+ * Something in the Static — dependency-free end-to-end browser harness.
  *
  * WHAT IT DOES
  *   Builds the app with Vite, serves dist/ from Node's http module on an
