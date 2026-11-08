@@ -15,6 +15,7 @@ Audit and execution record for the product rebrand. **No rebrand code has been a
 | [`03-remaining-work.md`](03-remaining-work.md) | Art inventory, C01–C08 feature gaps, dependencies and sequencing |
 | [`04-r06-r07-c01-art-report.md`](04-r06-r07-c01-art-report.md) | Lore, save acceptance, lineages, icons and 113 design sheets |
 | [`05-a06-c02-c06-report.md`](05-a06-c02-c06-report.md) | Glyph wiring, Driftfall engine, dungeon families, seasons, validator |
+| [`06-content-authoring.md`](06-content-authoring.md) | How to add forms, instances and seasons without breaking invariants |
 
 ## Regenerate the inventory
 

@@ -37,6 +37,9 @@ jobs:
       - name: Unit tests
         run: npm test
 
+      - name: Content catalog rules
+        run: npm run validate:content
+
       - name: Production build
         run: npm run build
 

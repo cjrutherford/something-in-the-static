@@ -11,7 +11,7 @@
     "smoke": "node scripts/smoke.mjs",
     "e2e": "node scripts/e2e.mjs",
     "pwa:check": "node scripts/pwa-check.mjs",
-    "verify": "node scripts/lint.mjs && node --test tests/*.test.js && node scripts/smoke.mjs && node scripts/e2e.mjs && node scripts/pwa-check.mjs && node scripts/soak.mjs && node scripts/visual.mjs && node scripts/canvas-visual.mjs && node scripts/device-matrix.mjs && node scripts/save-cycle.mjs",
+    "verify": "node scripts/lint.mjs && node --test tests/*.test.js && node scripts/smoke.mjs && node scripts/e2e.mjs && node scripts/pwa-check.mjs && node scripts/soak.mjs && node scripts/visual.mjs && node scripts/canvas-visual.mjs && node scripts/device-matrix.mjs && node scripts/save-cycle.mjs && npm run validate:content",
     "visual": "node scripts/visual.mjs",
     "visual:update": "node scripts/visual.mjs --update",
     "soak": "node scripts/soak.mjs",
