@@ -22,7 +22,8 @@
     "lint": "node scripts/lint.mjs",
     "pwa:check:subpath": "BASE_PATH=/aetheria-test/ node scripts/pwa-check.mjs",
     "verify:deploy": "npm run pwa:check && npm run pwa:check:subpath && npm run build",
-    "audit:release": "node scripts/release-audit.mjs"
+    "audit:release": "node scripts/release-audit.mjs",
+    "docs:world": "node scripts/world-reference.mjs"
   },
   "devDependencies": {
     "@capacitor/cli": "^8.6.0",

@@ -1,0 +1,2667 @@
+{
+  "generatedAt": "2026-11-08T15:34:02.877Z",
+  "counts": {
+    "elements": 7,
+    "eggs": 6,
+    "species": 113,
+    "stages": 6,
+    "zones": 5,
+    "roomTypes": 12,
+    "arenaChallengers": 9
+  },
+  "elements": {
+    "FIRE": {
+      "name": "Ignis",
+      "icon": "🔥",
+      "color": "#f97316"
+    },
+    "WATER": {
+      "name": "Abyssal",
+      "icon": "💧",
+      "color": "#06b6d4"
+    },
+    "EARTH": {
+      "name": "Terra",
+      "icon": "🌿",
+      "color": "#10b981"
+    },
+    "CYBER": {
+      "name": "Volt/Cyber",
+      "icon": "⚡",
+      "color": "#eab308"
+    },
+    "VOID": {
+      "name": "Void/Shadow",
+      "icon": "🌑",
+      "color": "#8b5cf6"
+    },
+    "ASTRAL": {
+      "name": "Astral/Cosmic",
+      "icon": "✨",
+      "color": "#ec4899"
+    },
+    "POISON": {
+      "name": "Bio-Hazard",
+      "icon": "☣️",
+      "color": "#84cc16"
+    }
+  },
+  "primaryCounts": {
+    "FIRE": 18,
+    "WATER": 19,
+    "EARTH": 18,
+    "CYBER": 18,
+    "VOID": 15,
+    "ASTRAL": 15,
+    "POISON": 10
+  },
+  "secondaryCounts": {
+    "CYBER": 13,
+    "EARTH": 16,
+    "VOID": 16,
+    "FIRE": 15,
+    "ASTRAL": 18,
+    "WATER": 6,
+    "POISON": 1,
+    "DRAGON": 3
+  },
+  "stages": {
+    "0": {
+      "name": "Egg (Incubation)",
+      "epochHours": 2,
+      "speciesCount": 6
+    },
+    "1": {
+      "name": "Baby I (Micro-Sprout)",
+      "epochHours": 36,
+      "speciesCount": 6
+    },
+    "2": {
+      "name": "In-Training (Adolescent)",
+      "epochHours": 168,
+      "speciesCount": 19
+    },
+    "3": {
+      "name": "Rookie (Guardian)",
+      "epochHours": 840,
+      "speciesCount": 31
+    },
+    "4": {
+      "name": "Champion (Mature)",
+      "epochHours": 2160,
+      "speciesCount": 28
+    },
+    "5": {
+      "name": "Ascendant (Mega Apex)",
+      "epochHours": null,
+      "speciesCount": 23
+    }
+  },
+  "eggs": [
+    {
+      "id": "egg_solar",
+      "name": "Solar Hearth Egg",
+      "element": "FIRE",
+      "description": "Warm and ember-flecked shell. Radiates dragon and beast potential.",
+      "evolvesTo": [
+        "puffil"
+      ]
+    },
+    {
+      "id": "egg_abyssal",
+      "name": "Abyssal Trench Egg",
+      "element": "WATER",
+      "description": "Cool shell carved like ocean coral. Houses oceanic serpents.",
+      "evolvesTo": [
+        "droplette"
+      ]
+    },
+    {
+      "id": "egg_terra",
+      "name": "Overgrown Moss Egg",
+      "element": "EARTH",
+      "description": "Covered in lichen and petrified bark. Great resilience and defense.",
+      "evolvesTo": [
+        "sproutlet"
+      ]
+    },
+    {
+      "id": "egg_cyber",
+      "name": "Neon Circuit Egg",
+      "element": "CYBER",
+      "description": "Glows with microscopic PCB circuit conduits. Fast clock-speed.",
+      "evolvesTo": [
+        "bitling"
+      ]
+    },
+    {
+      "id": "egg_void",
+      "name": "Obsidian Eclipse Egg",
+      "element": "VOID",
+      "description": "Pitch dark and shadowy. Forged in mysterious void anomalies.",
+      "evolvesTo": [
+        "gloomkin"
+      ]
+    },
+    {
+      "id": "egg_astral",
+      "name": "Nebula Stardust Egg",
+      "element": "ASTRAL",
+      "description": "Glittering with cosmic star dust. Celestial and temporal powers.",
+      "evolvesTo": [
+        "starlet"
+      ]
+    }
+  ],
+  "species": [
+    {
+      "id": "egg_abyssal",
+      "name": "Abyssal Trench Egg",
+      "stage": "Egg",
+      "stageLevel": 0,
+      "element": "WATER",
+      "secondaryElement": null,
+      "maxHp": 10,
+      "atk": 1,
+      "def": 1,
+      "spd": 1,
+      "ability": "Hydration Core",
+      "evolvesTo": [
+        "droplette"
+      ]
+    },
+    {
+      "id": "egg_astral",
+      "name": "Nebula Stardust Egg",
+      "stage": "Egg",
+      "stageLevel": 0,
+      "element": "ASTRAL",
+      "secondaryElement": null,
+      "maxHp": 10,
+      "atk": 1,
+      "def": 1,
+      "spd": 1,
+      "ability": "Cosmic Shell",
+      "evolvesTo": [
+        "starlet"
+      ]
+    },
+    {
+      "id": "egg_cyber",
+      "name": "Neon Circuit Egg",
+      "stage": "Egg",
+      "stageLevel": 0,
+      "element": "CYBER",
+      "secondaryElement": null,
+      "maxHp": 10,
+      "atk": 1,
+      "def": 1,
+      "spd": 1,
+      "ability": "Micro-Conduct",
+      "evolvesTo": [
+        "bitling"
+      ]
+    },
+    {
+      "id": "egg_void",
+      "name": "Obsidian Eclipse Egg",
+      "stage": "Egg",
+      "stageLevel": 0,
+      "element": "VOID",
+      "secondaryElement": null,
+      "maxHp": 10,
+      "atk": 1,
+      "def": 1,
+      "spd": 1,
+      "ability": "Dark Resonance",
+      "evolvesTo": [
+        "gloomkin"
+      ]
+    },
+    {
+      "id": "egg_terra",
+      "name": "Overgrown Moss Egg",
+      "stage": "Egg",
+      "stageLevel": 0,
+      "element": "EARTH",
+      "secondaryElement": null,
+      "maxHp": 10,
+      "atk": 1,
+      "def": 1,
+      "spd": 1,
+      "ability": "Petrified Shell",
+      "evolvesTo": [
+        "sproutlet"
+      ]
+    },
+    {
+      "id": "egg_solar",
+      "name": "Solar Hearth Egg",
+      "stage": "Egg",
+      "stageLevel": 0,
+      "element": "FIRE",
+      "secondaryElement": null,
+      "maxHp": 10,
+      "atk": 1,
+      "def": 1,
+      "spd": 1,
+      "ability": "Warmth Absorb",
+      "evolvesTo": [
+        "puffil"
+      ]
+    },
+    {
+      "id": "bitling",
+      "name": "Bitling",
+      "stage": "Baby I",
+      "stageLevel": 1,
+      "element": "CYBER",
+      "secondaryElement": null,
+      "maxHp": 20,
+      "atk": 6,
+      "def": 4,
+      "spd": 8,
+      "ability": "Static Charge",
+      "specialMove": "Pixel Ping",
+      "evolvesTo": [
+        "bytebug",
+        "robopup",
+        "voltkin",
+        "slimesludge"
+      ]
+    },
+    {
+      "id": "droplette",
+      "name": "Droplette",
+      "stage": "Baby I",
+      "stageLevel": 1,
+      "element": "WATER",
+      "secondaryElement": null,
+      "maxHp": 24,
+      "atk": 5,
+      "def": 6,
+      "spd": 4,
+      "ability": "Hydro Bubble",
+      "specialMove": "Splash Bubble",
+      "evolvesTo": [
+        "tidefin",
+        "shellic",
+        "coralin",
+        "slimesludge"
+      ]
+    },
+    {
+      "id": "gloomkin",
+      "name": "Gloomkin",
+      "stage": "Baby I",
+      "stageLevel": 1,
+      "element": "VOID",
+      "secondaryElement": null,
+      "maxHp": 22,
+      "atk": 7,
+      "def": 4,
+      "spd": 6,
+      "ability": "Shadow Nap",
+      "specialMove": "Night Sigh",
+      "evolvesTo": [
+        "spookat",
+        "grumbleimp",
+        "nebulord",
+        "slimesludge"
+      ]
+    },
+    {
+      "id": "puffil",
+      "name": "Puffil",
+      "stage": "Baby I",
+      "stageLevel": 1,
+      "element": "FIRE",
+      "secondaryElement": null,
+      "maxHp": 22,
+      "atk": 7,
+      "def": 4,
+      "spd": 5,
+      "ability": "Inner Ember",
+      "specialMove": "Ember Poof",
+      "evolvesTo": [
+        "emberpup",
+        "scaleling",
+        "sparkit",
+        "slimesludge"
+      ]
+    },
+    {
+      "id": "sproutlet",
+      "name": "Sproutlet",
+      "stage": "Baby I",
+      "stageLevel": 1,
+      "element": "EARTH",
+      "secondaryElement": null,
+      "maxHp": 26,
+      "atk": 5,
+      "def": 7,
+      "spd": 3,
+      "ability": "Photosynthesis",
+      "specialMove": "Leaf Flutter",
+      "evolvesTo": [
+        "barkub",
+        "floraling",
+        "shroomy",
+        "slimesludge"
+      ]
+    },
+    {
+      "id": "starlet",
+      "name": "Starlet",
+      "stage": "Baby I",
+      "stageLevel": 1,
+      "element": "ASTRAL",
+      "secondaryElement": null,
+      "maxHp": 22,
+      "atk": 6,
+      "def": 5,
+      "spd": 7,
+      "ability": "Stardust Wish",
+      "specialMove": "Starlight Twinkle",
+      "evolvesTo": [
+        "astramoth",
+        "cometslug",
+        "solaling",
+        "slimesludge"
+      ]
+    },
+    {
+      "id": "astramoth",
+      "name": "Astra-Moth",
+      "stage": "In-Training",
+      "stageLevel": 2,
+      "element": "ASTRAL",
+      "secondaryElement": null,
+      "maxHp": 46,
+      "atk": 14,
+      "def": 11,
+      "spd": 15,
+      "ability": "Prism Wing",
+      "specialMove": "Prism Dust",
+      "evolvesTo": [
+        "astrolynx",
+        "luminor",
+        "stellafish"
+      ]
+    },
+    {
+      "id": "barkub",
+      "name": "Barkub",
+      "stage": "In-Training",
+      "stageLevel": 2,
+      "element": "EARTH",
+      "secondaryElement": null,
+      "maxHp": 58,
+      "atk": 13,
+      "def": 14,
+      "spd": 9,
+      "ability": "Thick Bark",
+      "specialMove": "Bramble Swipe",
+      "evolvesTo": [
+        "mossback",
+        "grizzlestone",
+        "sylvanoc"
+      ]
+    },
+    {
+      "id": "bytebug",
+      "name": "Bytebug",
+      "stage": "In-Training",
+      "stageLevel": 2,
+      "element": "CYBER",
+      "secondaryElement": null,
+      "maxHp": 44,
+      "atk": 13,
+      "def": 11,
+      "spd": 17,
+      "ability": "Data Pulse",
+      "specialMove": "Static Zap",
+      "evolvesTo": [
+        "voltstrike",
+        "cyberspecter",
+        "photonwasp"
+      ]
+    },
+    {
+      "id": "cometslug",
+      "name": "Comet-Slug",
+      "stage": "In-Training",
+      "stageLevel": 2,
+      "element": "ASTRAL",
+      "secondaryElement": null,
+      "maxHp": 54,
+      "atk": 12,
+      "def": 13,
+      "spd": 10,
+      "ability": "Meteor Trail",
+      "specialMove": "Meteor Slide",
+      "evolvesTo": [
+        "clockraven",
+        "eclipser",
+        "astrolynx"
+      ]
+    },
+    {
+      "id": "coralin",
+      "name": "Coralin",
+      "stage": "In-Training",
+      "stageLevel": 2,
+      "element": "WATER",
+      "secondaryElement": "EARTH",
+      "maxHp": 52,
+      "atk": 12,
+      "def": 14,
+      "spd": 9,
+      "ability": "Symbiosis",
+      "specialMove": "Coral Spike",
+      "evolvesTo": [
+        "craboroc",
+        "mossback",
+        "hydrakith"
+      ]
+    },
+    {
+      "id": "emberpup",
+      "name": "Emberpup",
+      "stage": "In-Training",
+      "stageLevel": 2,
+      "element": "FIRE",
+      "secondaryElement": null,
+      "maxHp": 48,
+      "atk": 15,
+      "def": 9,
+      "spd": 12,
+      "ability": "Flame Bark",
+      "specialMove": "Flame Bark",
+      "evolvesTo": [
+        "pyrodrake",
+        "manekit",
+        "torchhound"
+      ]
+    },
+    {
+      "id": "floraling",
+      "name": "Floraling",
+      "stage": "In-Training",
+      "stageLevel": 2,
+      "element": "EARTH",
+      "secondaryElement": null,
+      "maxHp": 46,
+      "atk": 11,
+      "def": 10,
+      "spd": 15,
+      "ability": "Sweet Scent",
+      "specialMove": "Pollen Gust",
+      "evolvesTo": [
+        "zephyrwing",
+        "bramblefang",
+        "mossback"
+      ]
+    },
+    {
+      "id": "grumbleimp",
+      "name": "Grumble-Imp",
+      "stage": "In-Training",
+      "stageLevel": 2,
+      "element": "VOID",
+      "secondaryElement": null,
+      "maxHp": 52,
+      "atk": 17,
+      "def": 9,
+      "spd": 12,
+      "ability": "Spite",
+      "specialMove": "Chaos Pinch",
+      "evolvesTo": [
+        "fangclaw",
+        "hellpup",
+        "specterling"
+      ]
+    },
+    {
+      "id": "nebulord",
+      "name": "Nebulord",
+      "stage": "In-Training",
+      "stageLevel": 2,
+      "element": "VOID",
+      "secondaryElement": "ASTRAL",
+      "maxHp": 48,
+      "atk": 15,
+      "def": 10,
+      "spd": 14,
+      "ability": "Dark Matter",
+      "specialMove": "Void Pulse",
+      "evolvesTo": [
+        "specterling",
+        "astrolynx",
+        "eclipser"
+      ]
+    },
+    {
+      "id": "robopup",
+      "name": "Robopup",
+      "stage": "In-Training",
+      "stageLevel": 2,
+      "element": "CYBER",
+      "secondaryElement": null,
+      "maxHp": 50,
+      "atk": 15,
+      "def": 12,
+      "spd": 13,
+      "ability": "Recharge Coil",
+      "specialMove": "Data Fang",
+      "evolvesTo": [
+        "gearjaw",
+        "amphibot",
+        "voltstrike"
+      ]
+    },
+    {
+      "id": "scaleling",
+      "name": "Scaleling",
+      "stage": "In-Training",
+      "stageLevel": 2,
+      "element": "FIRE",
+      "secondaryElement": null,
+      "maxHp": 50,
+      "atk": 14,
+      "def": 12,
+      "spd": 10,
+      "ability": "Heat Absorber",
+      "specialMove": "Cinder Breath",
+      "evolvesTo": [
+        "pyrodrake",
+        "magmasaur",
+        "manekit"
+      ]
+    },
+    {
+      "id": "shellic",
+      "name": "Shellic",
+      "stage": "In-Training",
+      "stageLevel": 2,
+      "element": "WATER",
+      "secondaryElement": null,
+      "maxHp": 56,
+      "atk": 10,
+      "def": 16,
+      "spd": 8,
+      "ability": "Iron Carapace",
+      "specialMove": "Shell Harden",
+      "evolvesTo": [
+        "craboroc",
+        "torpedon",
+        "hydrakith"
+      ]
+    },
+    {
+      "id": "shroomy",
+      "name": "Shroomy",
+      "stage": "In-Training",
+      "stageLevel": 2,
+      "element": "EARTH",
+      "secondaryElement": "VOID",
+      "maxHp": 50,
+      "atk": 13,
+      "def": 12,
+      "spd": 10,
+      "ability": "Spore Cloud",
+      "specialMove": "Spore Blast",
+      "evolvesTo": [
+        "sylvanoc",
+        "specterling",
+        "bramblefang"
+      ]
+    },
+    {
+      "id": "slimesludge",
+      "name": "Slime-Sludge",
+      "stage": "In-Training",
+      "stageLevel": 2,
+      "element": "POISON",
+      "secondaryElement": null,
+      "maxHp": 42,
+      "atk": 10,
+      "def": 9,
+      "spd": 7,
+      "ability": "Toxic Residue",
+      "specialMove": "Toxic Drool",
+      "evolvesTo": [
+        "toxicgunk",
+        "corrosivejaw",
+        "biohazardbyte"
+      ]
+    },
+    {
+      "id": "solaling",
+      "name": "Solaling",
+      "stage": "In-Training",
+      "stageLevel": 2,
+      "element": "ASTRAL",
+      "secondaryElement": "FIRE",
+      "maxHp": 48,
+      "atk": 15,
+      "def": 11,
+      "spd": 14,
+      "ability": "Daybreak",
+      "specialMove": "Solar Beamlet",
+      "evolvesTo": [
+        "luminor",
+        "manekit",
+        "astrolynx"
+      ]
+    },
+    {
+      "id": "sparkit",
+      "name": "Sparkit",
+      "stage": "In-Training",
+      "stageLevel": 2,
+      "element": "FIRE",
+      "secondaryElement": "CYBER",
+      "maxHp": 46,
+      "atk": 16,
+      "def": 9,
+      "spd": 14,
+      "ability": "Short Circuit",
+      "specialMove": "Spark Claw",
+      "evolvesTo": [
+        "torchhound",
+        "voltstrike",
+        "manekit"
+      ]
+    },
+    {
+      "id": "spookat",
+      "name": "Spookat",
+      "stage": "In-Training",
+      "stageLevel": 2,
+      "element": "VOID",
+      "secondaryElement": null,
+      "maxHp": 45,
+      "atk": 16,
+      "def": 8,
+      "spd": 16,
+      "ability": "Prowl",
+      "specialMove": "Shadow Sneak",
+      "evolvesTo": [
+        "specterling",
+        "fangclaw",
+        "glitchphantom"
+      ]
+    },
+    {
+      "id": "tidefin",
+      "name": "Tidefin",
+      "stage": "In-Training",
+      "stageLevel": 2,
+      "element": "WATER",
+      "secondaryElement": null,
+      "maxHp": 48,
+      "atk": 12,
+      "def": 11,
+      "spd": 13,
+      "ability": "Streamline",
+      "specialMove": "Aqua Jet",
+      "evolvesTo": [
+        "hydrakith",
+        "aerofin",
+        "abysswalker"
+      ]
+    },
+    {
+      "id": "voltkin",
+      "name": "Voltkin",
+      "stage": "In-Training",
+      "stageLevel": 2,
+      "element": "CYBER",
+      "secondaryElement": "FIRE",
+      "maxHp": 46,
+      "atk": 16,
+      "def": 10,
+      "spd": 15,
+      "ability": "Overheat",
+      "specialMove": "Plasma Spark",
+      "evolvesTo": [
+        "voltstrike",
+        "torchhound",
+        "gearjaw"
+      ]
+    },
+    {
+      "id": "abysswalker",
+      "name": "Abysswalker",
+      "stage": "Rookie",
+      "stageLevel": 3,
+      "element": "WATER",
+      "secondaryElement": "VOID",
+      "maxHp": 112,
+      "atk": 28,
+      "def": 20,
+      "spd": 17,
+      "ability": "Abyssal Cloak",
+      "specialMove": "Shadow Trench",
+      "evolvesTo": [
+        "abyssalnaga",
+        "shadowhydra",
+        "siegekarkinos"
+      ]
+    },
+    {
+      "id": "aerofin",
+      "name": "Aerofin",
+      "stage": "Rookie",
+      "stageLevel": 3,
+      "element": "WATER",
+      "secondaryElement": "ASTRAL",
+      "maxHp": 98,
+      "atk": 25,
+      "def": 18,
+      "spd": 26,
+      "ability": "Maelstrom Glide",
+      "specialMove": "Winged Splash",
+      "evolvesTo": [
+        "tideleviathan",
+        "stormgryphon",
+        "abyssalnaga"
+      ]
+    },
+    {
+      "id": "amphibot",
+      "name": "Amphibot",
+      "stage": "Rookie",
+      "stageLevel": 3,
+      "element": "CYBER",
+      "secondaryElement": "WATER",
+      "maxHp": 110,
+      "atk": 27,
+      "def": 24,
+      "spd": 21,
+      "ability": "Electrolyte Boost",
+      "specialMove": "Hydro Laser",
+      "evolvesTo": [
+        "dreadpanzer",
+        "siegekarkinos",
+        "synthstalker"
+      ]
+    },
+    {
+      "id": "astrolynx",
+      "name": "Astrolynx",
+      "stage": "Rookie",
+      "stageLevel": 3,
+      "element": "ASTRAL",
+      "secondaryElement": "FIRE",
+      "maxHp": 104,
+      "atk": 28,
+      "def": 21,
+      "spd": 25,
+      "ability": "Starlight Grace",
+      "specialMove": "Nova Ray",
+      "evolvesTo": [
+        "starseraph",
+        "solleon",
+        "chronosphinx"
+      ]
+    },
+    {
+      "id": "biohazardbyte",
+      "name": "Biohazardbyte",
+      "stage": "Rookie",
+      "stageLevel": 3,
+      "element": "POISON",
+      "secondaryElement": "CYBER",
+      "maxHp": 108,
+      "atk": 30,
+      "def": 21,
+      "spd": 19,
+      "ability": "Viral Crash",
+      "specialMove": "Malware Spore",
+      "evolvesTo": [
+        "bioabomination",
+        "synthstalker",
+        "nuclearslag"
+      ]
+    },
+    {
+      "id": "bramblefang",
+      "name": "Bramblefang",
+      "stage": "Rookie",
+      "stageLevel": 3,
+      "element": "EARTH",
+      "secondaryElement": "POISON",
+      "maxHp": 114,
+      "atk": 27,
+      "def": 22,
+      "spd": 20,
+      "ability": "Thorn Coat",
+      "specialMove": "Venom Bramble",
+      "evolvesTo": [
+        "ancienttreant",
+        "plaguetitan",
+        "bioabomination"
+      ]
+    },
+    {
+      "id": "clockraven",
+      "name": "Clockraven",
+      "stage": "Rookie",
+      "stageLevel": 3,
+      "element": "ASTRAL",
+      "secondaryElement": "CYBER",
+      "maxHp": 100,
+      "atk": 26,
+      "def": 23,
+      "spd": 26,
+      "ability": "Time Warp",
+      "specialMove": "Tick-Tock Curse",
+      "evolvesTo": [
+        "chronosphinx",
+        "cosmogargoyle",
+        "starseraph"
+      ]
+    },
+    {
+      "id": "corrosivejaw",
+      "name": "Corrosivejaw",
+      "stage": "Rookie",
+      "stageLevel": 3,
+      "element": "POISON",
+      "secondaryElement": "WATER",
+      "maxHp": 115,
+      "atk": 29,
+      "def": 18,
+      "spd": 16,
+      "ability": "Acid Saliva",
+      "specialMove": "Caustic Crunch",
+      "evolvesTo": [
+        "bioabomination",
+        "nuclearslag",
+        "shadowhydra"
+      ]
+    },
+    {
+      "id": "craboroc",
+      "name": "Craboroc",
+      "stage": "Rookie",
+      "stageLevel": 3,
+      "element": "WATER",
+      "secondaryElement": "EARTH",
+      "maxHp": 125,
+      "atk": 24,
+      "def": 30,
+      "spd": 13,
+      "ability": "Iron Carapace",
+      "specialMove": "Iron Vise",
+      "evolvesTo": [
+        "siegekarkinos",
+        "reefgargantua",
+        "tideleviathan"
+      ]
+    },
+    {
+      "id": "cyberspecter",
+      "name": "Cyberspecter",
+      "stage": "Rookie",
+      "stageLevel": 3,
+      "element": "CYBER",
+      "secondaryElement": "VOID",
+      "maxHp": 96,
+      "atk": 31,
+      "def": 17,
+      "spd": 26,
+      "ability": "Data Ghost",
+      "specialMove": "Null Pointer",
+      "evolvesTo": [
+        "synthstalker",
+        "cyberronin",
+        "reaperghoullion"
+      ]
+    },
+    {
+      "id": "eclipser",
+      "name": "Eclipser",
+      "stage": "Rookie",
+      "stageLevel": 3,
+      "element": "ASTRAL",
+      "secondaryElement": "VOID",
+      "maxHp": 106,
+      "atk": 30,
+      "def": 20,
+      "spd": 23,
+      "ability": "Gravity Well",
+      "specialMove": "Black Corona",
+      "evolvesTo": [
+        "cosmogargoyle",
+        "reaperghoullion",
+        "chronosphinx"
+      ]
+    },
+    {
+      "id": "fangclaw",
+      "name": "Fangclaw",
+      "stage": "Rookie",
+      "stageLevel": 3,
+      "element": "VOID",
+      "secondaryElement": "EARTH",
+      "maxHp": 108,
+      "atk": 34,
+      "def": 18,
+      "spd": 20,
+      "ability": "Feral Frenzy",
+      "specialMove": "Feral Ambush",
+      "evolvesTo": [
+        "chaoschimera",
+        "reaperghoullion",
+        "volcanobeast"
+      ]
+    },
+    {
+      "id": "gearjaw",
+      "name": "Gearjaw",
+      "stage": "Rookie",
+      "stageLevel": 3,
+      "element": "CYBER",
+      "secondaryElement": "EARTH",
+      "maxHp": 118,
+      "atk": 28,
+      "def": 26,
+      "spd": 16,
+      "ability": "Reactive Plating",
+      "specialMove": "Gatling Bite",
+      "evolvesTo": [
+        "dreadpanzer",
+        "cyberronin",
+        "mechagora"
+      ]
+    },
+    {
+      "id": "glitchphantom",
+      "name": "Glitchphantom",
+      "stage": "Rookie",
+      "stageLevel": 3,
+      "element": "VOID",
+      "secondaryElement": "CYBER",
+      "maxHp": 98,
+      "atk": 31,
+      "def": 19,
+      "spd": 24,
+      "ability": "Bug Injection",
+      "specialMove": "Kernel Panic",
+      "evolvesTo": [
+        "synthstalker",
+        "reaperghoullion",
+        "cosmogargoyle"
+      ]
+    },
+    {
+      "id": "grizzlestone",
+      "name": "Grizzlestone",
+      "stage": "Rookie",
+      "stageLevel": 3,
+      "element": "EARTH",
+      "secondaryElement": "FIRE",
+      "maxHp": 122,
+      "atk": 29,
+      "def": 25,
+      "spd": 16,
+      "ability": "Rock Claws",
+      "specialMove": "Seismic Maul",
+      "evolvesTo": [
+        "titancrag",
+        "volcanobeast",
+        "stormgryphon"
+      ]
+    },
+    {
+      "id": "hellpup",
+      "name": "Hellpup",
+      "stage": "Rookie",
+      "stageLevel": 3,
+      "element": "VOID",
+      "secondaryElement": "FIRE",
+      "maxHp": 106,
+      "atk": 33,
+      "def": 17,
+      "spd": 22,
+      "ability": "Hellfire Bite",
+      "specialMove": "Underworld Fang",
+      "evolvesTo": [
+        "chaoschimera",
+        "ignisrex",
+        "volcanobeast"
+      ]
+    },
+    {
+      "id": "hydrakith",
+      "name": "Hydrakith",
+      "stage": "Rookie",
+      "stageLevel": 3,
+      "element": "WATER",
+      "secondaryElement": "VOID",
+      "maxHp": 108,
+      "atk": 26,
+      "def": 22,
+      "spd": 20,
+      "ability": "Tidal Veil",
+      "specialMove": "Tidal Wave",
+      "evolvesTo": [
+        "abyssalnaga",
+        "tideleviathan",
+        "glacierdrake"
+      ]
+    },
+    {
+      "id": "luminor",
+      "name": "Luminor",
+      "stage": "Rookie",
+      "stageLevel": 3,
+      "element": "ASTRAL",
+      "secondaryElement": "EARTH",
+      "maxHp": 110,
+      "atk": 28,
+      "def": 24,
+      "spd": 22,
+      "ability": "Righteous Aegis",
+      "specialMove": "Holy Ray",
+      "evolvesTo": [
+        "aurapaladin",
+        "starseraph",
+        "solleon"
+      ]
+    },
+    {
+      "id": "magmasaur",
+      "name": "Magmasaur",
+      "stage": "Rookie",
+      "stageLevel": 3,
+      "element": "FIRE",
+      "secondaryElement": "EARTH",
+      "maxHp": 120,
+      "atk": 28,
+      "def": 24,
+      "spd": 14,
+      "ability": "Magma Core",
+      "specialMove": "Lava Burst",
+      "evolvesTo": [
+        "volcanobeast",
+        "titancrag",
+        "ignisrex"
+      ]
+    },
+    {
+      "id": "manekit",
+      "name": "Manekit",
+      "stage": "Rookie",
+      "stageLevel": 3,
+      "element": "FIRE",
+      "secondaryElement": "ASTRAL",
+      "maxHp": 100,
+      "atk": 27,
+      "def": 17,
+      "spd": 27,
+      "ability": "Solar Flare",
+      "specialMove": "Solar Scratch",
+      "evolvesTo": [
+        "solleon",
+        "ignisrex",
+        "sabrevolt"
+      ]
+    },
+    {
+      "id": "mossback",
+      "name": "Mossback",
+      "stage": "Rookie",
+      "stageLevel": 3,
+      "element": "EARTH",
+      "secondaryElement": "WATER",
+      "maxHp": 130,
+      "atk": 23,
+      "def": 32,
+      "spd": 11,
+      "ability": "Photosynthesis",
+      "specialMove": "Stone Fortress",
+      "evolvesTo": [
+        "titancrag",
+        "ancienttreant",
+        "reefgargantua"
+      ]
+    },
+    {
+      "id": "photonwasp",
+      "name": "Photonwasp",
+      "stage": "Rookie",
+      "stageLevel": 3,
+      "element": "CYBER",
+      "secondaryElement": "ASTRAL",
+      "maxHp": 94,
+      "atk": 29,
+      "def": 18,
+      "spd": 28,
+      "ability": "Laser Stinger",
+      "specialMove": "Photon Dart",
+      "evolvesTo": [
+        "cyberronin",
+        "starseraph",
+        "chronosphinx"
+      ]
+    },
+    {
+      "id": "pyrodrake",
+      "name": "Pyrodrake",
+      "stage": "Rookie",
+      "stageLevel": 3,
+      "element": "FIRE",
+      "secondaryElement": "VOID",
+      "maxHp": 110,
+      "atk": 30,
+      "def": 19,
+      "spd": 18,
+      "ability": "Blazing Aura",
+      "specialMove": "Blaze Breath",
+      "evolvesTo": [
+        "ignisrex",
+        "solarwyvern",
+        "volcanobeast"
+      ]
+    },
+    {
+      "id": "specterling",
+      "name": "Specterling",
+      "stage": "Rookie",
+      "stageLevel": 3,
+      "element": "VOID",
+      "secondaryElement": "ASTRAL",
+      "maxHp": 94,
+      "atk": 32,
+      "def": 15,
+      "spd": 24,
+      "ability": "Phase Shift",
+      "specialMove": "Haunt Phase",
+      "evolvesTo": [
+        "reaperghoullion",
+        "shadowhydra",
+        "synthstalker"
+      ]
+    },
+    {
+      "id": "stellafish",
+      "name": "Stellafish",
+      "stage": "Rookie",
+      "stageLevel": 3,
+      "element": "ASTRAL",
+      "secondaryElement": "WATER",
+      "maxHp": 102,
+      "atk": 26,
+      "def": 22,
+      "spd": 26,
+      "ability": "Nebula Current",
+      "specialMove": "Comet Stream",
+      "evolvesTo": [
+        "starseraph",
+        "tideleviathan",
+        "aurapaladin"
+      ]
+    },
+    {
+      "id": "sylvanoc",
+      "name": "Sylvanoc",
+      "stage": "Rookie",
+      "stageLevel": 3,
+      "element": "EARTH",
+      "secondaryElement": "VOID",
+      "maxHp": 115,
+      "atk": 27,
+      "def": 24,
+      "spd": 18,
+      "ability": "Deep Roots",
+      "specialMove": "Dark Thorn",
+      "evolvesTo": [
+        "ancienttreant",
+        "shadowhydra",
+        "titancrag"
+      ]
+    },
+    {
+      "id": "torchhound",
+      "name": "Torchhound",
+      "stage": "Rookie",
+      "stageLevel": 3,
+      "element": "FIRE",
+      "secondaryElement": "CYBER",
+      "maxHp": 105,
+      "atk": 29,
+      "def": 18,
+      "spd": 24,
+      "ability": "Thermal Laser",
+      "specialMove": "Laser Howl",
+      "evolvesTo": [
+        "sabrevolt",
+        "cyberronin",
+        "solleon"
+      ]
+    },
+    {
+      "id": "torpedon",
+      "name": "Torpedon",
+      "stage": "Rookie",
+      "stageLevel": 3,
+      "element": "WATER",
+      "secondaryElement": "CYBER",
+      "maxHp": 106,
+      "atk": 29,
+      "def": 21,
+      "spd": 22,
+      "ability": "Sonar Target",
+      "specialMove": "Hydro Rocket",
+      "evolvesTo": [
+        "siegekarkinos",
+        "dreadpanzer",
+        "cyberronin"
+      ]
+    },
+    {
+      "id": "toxicgunk",
+      "name": "Toxic-Gunk",
+      "stage": "Rookie",
+      "stageLevel": 3,
+      "element": "POISON",
+      "secondaryElement": "EARTH",
+      "maxHp": 120,
+      "atk": 27,
+      "def": 19,
+      "spd": 14,
+      "ability": "Toxic Residue",
+      "specialMove": "Sludge Bomb",
+      "evolvesTo": [
+        "bioabomination",
+        "nuclearslag",
+        "plaguetitan"
+      ]
+    },
+    {
+      "id": "voltstrike",
+      "name": "Voltstrike",
+      "stage": "Rookie",
+      "stageLevel": 3,
+      "element": "CYBER",
+      "secondaryElement": "FIRE",
+      "maxHp": 102,
+      "atk": 30,
+      "def": 20,
+      "spd": 25,
+      "ability": "Overclock",
+      "specialMove": "Plasma Blade",
+      "evolvesTo": [
+        "cyberronin",
+        "tempestfalcon",
+        "synthstalker"
+      ]
+    },
+    {
+      "id": "zephyrwing",
+      "name": "Zephyrwing",
+      "stage": "Rookie",
+      "stageLevel": 3,
+      "element": "EARTH",
+      "secondaryElement": "ASTRAL",
+      "maxHp": 96,
+      "atk": 28,
+      "def": 17,
+      "spd": 28,
+      "ability": "Gale Force",
+      "specialMove": "Aero Dive",
+      "evolvesTo": [
+        "stormgryphon",
+        "tempestfalcon",
+        "solarwyvern"
+      ]
+    },
+    {
+      "id": "abyssalnaga",
+      "name": "Abyssal-Naga",
+      "stage": "Champion",
+      "stageLevel": 4,
+      "element": "WATER",
+      "secondaryElement": "VOID",
+      "maxHp": 250,
+      "atk": 58,
+      "def": 50,
+      "spd": 44,
+      "ability": "Vortex Sovereign",
+      "specialMove": "Maelstrom Vortex",
+      "evolvesTo": [
+        "apex_leviathan",
+        "apex_kraken",
+        "apex_poseidon"
+      ]
+    },
+    {
+      "id": "ancienttreant",
+      "name": "Ancient-Treant",
+      "stage": "Champion",
+      "stageLevel": 4,
+      "element": "EARTH",
+      "secondaryElement": "ASTRAL",
+      "maxHp": 310,
+      "atk": 50,
+      "def": 70,
+      "spd": 20,
+      "ability": "World Tree Sap",
+      "specialMove": "Elder Roots",
+      "evolvesTo": [
+        "apex_yggdrasil",
+        "apex_valkyrie",
+        "apex_continental"
+      ]
+    },
+    {
+      "id": "aurapaladin",
+      "name": "Aura-Paladin",
+      "stage": "Champion",
+      "stageLevel": 4,
+      "element": "ASTRAL",
+      "secondaryElement": "EARTH",
+      "maxHp": 255,
+      "atk": 65,
+      "def": 58,
+      "spd": 46,
+      "ability": "Aegis of Light",
+      "specialMove": "Aegis of Light",
+      "evolvesTo": [
+        "apex_valkyrie",
+        "apex_poseidon",
+        "apex_aetherwyrm"
+      ]
+    },
+    {
+      "id": "bioabomination",
+      "name": "Bio-Abomination",
+      "stage": "Champion",
+      "stageLevel": 4,
+      "element": "POISON",
+      "secondaryElement": "VOID",
+      "maxHp": 300,
+      "atk": 62,
+      "def": 48,
+      "spd": 32,
+      "ability": "Meltdown",
+      "specialMove": "Biohazard Meltdown",
+      "evolvesTo": [
+        "apex_kingsludge",
+        "apex_chernobyl",
+        "apex_glitchender"
+      ]
+    },
+    {
+      "id": "chaoschimera",
+      "name": "Chaos-Chimera",
+      "stage": "Champion",
+      "stageLevel": 4,
+      "element": "VOID",
+      "secondaryElement": "FIRE",
+      "maxHp": 260,
+      "atk": 72,
+      "def": 44,
+      "spd": 44,
+      "ability": "Tri-Calamity",
+      "specialMove": "Tri-Disaster Breath",
+      "evolvesTo": [
+        "apex_voidharbinger",
+        "apex_cerberus",
+        "apex_thanatos"
+      ]
+    },
+    {
+      "id": "chronosphinx",
+      "name": "Chrono-Sphinx",
+      "stage": "Champion",
+      "stageLevel": 4,
+      "element": "ASTRAL",
+      "secondaryElement": "CYBER",
+      "maxHp": 265,
+      "atk": 58,
+      "def": 60,
+      "spd": 46,
+      "ability": "Temporal Stasis",
+      "specialMove": "Temporal Stasis",
+      "evolvesTo": [
+        "apex_aetherwyrm",
+        "apex_deusex",
+        "apex_omninexus"
+      ]
+    },
+    {
+      "id": "cosmogargoyle",
+      "name": "Cosmo-Gargoyle",
+      "stage": "Champion",
+      "stageLevel": 4,
+      "element": "ASTRAL",
+      "secondaryElement": "VOID",
+      "maxHp": 260,
+      "atk": 65,
+      "def": 58,
+      "spd": 44,
+      "ability": "Event Horizon",
+      "specialMove": "Graviton Crush",
+      "evolvesTo": [
+        "apex_aetherwyrm",
+        "apex_thanatos",
+        "apex_voidharbinger"
+      ]
+    },
+    {
+      "id": "cyberronin",
+      "name": "Cyber-Ronin",
+      "stage": "Champion",
+      "stageLevel": 4,
+      "element": "CYBER",
+      "secondaryElement": "FIRE",
+      "maxHp": 235,
+      "atk": 70,
+      "def": 46,
+      "spd": 52,
+      "ability": "Omni Blade 2.0",
+      "specialMove": "Omni Slash 2.0",
+      "evolvesTo": [
+        "apex_omninexus",
+        "apex_deusex",
+        "apex_cerberus"
+      ]
+    },
+    {
+      "id": "dreadpanzer",
+      "name": "Dread-Panzer",
+      "stage": "Champion",
+      "stageLevel": 4,
+      "element": "CYBER",
+      "secondaryElement": "EARTH",
+      "maxHp": 280,
+      "atk": 67,
+      "def": 62,
+      "spd": 30,
+      "ability": "Titanium Hull",
+      "specialMove": "Heavy Siege Barrage",
+      "evolvesTo": [
+        "apex_dreadfortress",
+        "apex_omninexus",
+        "apex_continental"
+      ]
+    },
+    {
+      "id": "glacierdrake",
+      "name": "Glacier-Drake",
+      "stage": "Champion",
+      "stageLevel": 4,
+      "element": "WATER",
+      "secondaryElement": "EARTH",
+      "maxHp": 280,
+      "atk": 59,
+      "def": 60,
+      "spd": 32,
+      "ability": "Frostbite Armor",
+      "specialMove": "Glacial Breath",
+      "evolvesTo": [
+        "apex_glacier",
+        "apex_leviathan",
+        "apex_poseidon"
+      ]
+    },
+    {
+      "id": "ignisrex",
+      "name": "Ignis-Rex",
+      "stage": "Champion",
+      "stageLevel": 4,
+      "element": "FIRE",
+      "secondaryElement": "DRAGON",
+      "maxHp": 255,
+      "atk": 66,
+      "def": 44,
+      "spd": 34,
+      "ability": "Molten Tyrant",
+      "specialMove": "Supernova Roar",
+      "evolvesTo": [
+        "apex_solemperor",
+        "apex_phoenix",
+        "apex_volcano"
+      ]
+    },
+    {
+      "id": "mechagora",
+      "name": "Mecha-Gora",
+      "stage": "Champion",
+      "stageLevel": 4,
+      "element": "CYBER",
+      "secondaryElement": "DRAGON",
+      "maxHp": 275,
+      "atk": 68,
+      "def": 58,
+      "spd": 38,
+      "ability": "Cybernetic Core",
+      "specialMove": "Giga Particle Cannon",
+      "evolvesTo": [
+        "apex_omninexus",
+        "apex_dreadfortress",
+        "apex_deusex"
+      ]
+    },
+    {
+      "id": "nuclearslag",
+      "name": "Nuclear-Slag",
+      "stage": "Champion",
+      "stageLevel": 4,
+      "element": "POISON",
+      "secondaryElement": "FIRE",
+      "maxHp": 290,
+      "atk": 65,
+      "def": 50,
+      "spd": 30,
+      "ability": "Radiation Burn",
+      "specialMove": "Radioactive Ash",
+      "evolvesTo": [
+        "apex_chernobyl",
+        "apex_kingsludge",
+        "apex_volcano"
+      ]
+    },
+    {
+      "id": "plaguetitan",
+      "name": "Plague-Titan",
+      "stage": "Champion",
+      "stageLevel": 4,
+      "element": "POISON",
+      "secondaryElement": "EARTH",
+      "maxHp": 320,
+      "atk": 58,
+      "def": 64,
+      "spd": 24,
+      "ability": "Toxic Bulwark",
+      "specialMove": "Noxious Earthquake",
+      "evolvesTo": [
+        "apex_kingsludge",
+        "apex_chernobyl",
+        "apex_continental"
+      ]
+    },
+    {
+      "id": "reaperghoullion",
+      "name": "Reaper-Ghoullion",
+      "stage": "Champion",
+      "stageLevel": 4,
+      "element": "VOID",
+      "secondaryElement": "ASTRAL",
+      "maxHp": 230,
+      "atk": 76,
+      "def": 38,
+      "spd": 48,
+      "ability": "Soul Harvester",
+      "specialMove": "Soul Harvester",
+      "evolvesTo": [
+        "apex_thanatos",
+        "apex_voidharbinger",
+        "apex_cthulhu"
+      ]
+    },
+    {
+      "id": "reefgargantua",
+      "name": "Reef-Gargantua",
+      "stage": "Champion",
+      "stageLevel": 4,
+      "element": "WATER",
+      "secondaryElement": "EARTH",
+      "maxHp": 295,
+      "atk": 54,
+      "def": 66,
+      "spd": 28,
+      "ability": "Coral Shield",
+      "specialMove": "Living Reef Barrier",
+      "evolvesTo": [
+        "apex_leviathan",
+        "apex_glacier",
+        "apex_continental"
+      ]
+    },
+    {
+      "id": "sabrevolt",
+      "name": "Sabre-Volt",
+      "stage": "Champion",
+      "stageLevel": 4,
+      "element": "FIRE",
+      "secondaryElement": "CYBER",
+      "maxHp": 235,
+      "atk": 68,
+      "def": 42,
+      "spd": 50,
+      "ability": "Plasma Claws",
+      "specialMove": "Hyper Plasma Swipe",
+      "evolvesTo": [
+        "apex_cerberus",
+        "apex_omninexus",
+        "apex_solemperor"
+      ]
+    },
+    {
+      "id": "shadowhydra",
+      "name": "Shadow-Hydra",
+      "stage": "Champion",
+      "stageLevel": 4,
+      "element": "VOID",
+      "secondaryElement": "WATER",
+      "maxHp": 270,
+      "atk": 68,
+      "def": 48,
+      "spd": 38,
+      "ability": "Regenerative Heads",
+      "specialMove": "Abyssal Dark Breath",
+      "evolvesTo": [
+        "apex_cthulhu",
+        "apex_leviathan",
+        "apex_voidharbinger"
+      ]
+    },
+    {
+      "id": "siegekarkinos",
+      "name": "Siege-Karkinos",
+      "stage": "Champion",
+      "stageLevel": 4,
+      "element": "WATER",
+      "secondaryElement": "CYBER",
+      "maxHp": 290,
+      "atk": 55,
+      "def": 68,
+      "spd": 26,
+      "ability": "Hydro Cannon Fortress",
+      "specialMove": "Abyssal Cannon",
+      "evolvesTo": [
+        "apex_leviathan",
+        "apex_dreadfortress",
+        "apex_poseidon"
+      ]
+    },
+    {
+      "id": "solleon",
+      "name": "Sol-Leon",
+      "stage": "Champion",
+      "stageLevel": 4,
+      "element": "FIRE",
+      "secondaryElement": "ASTRAL",
+      "maxHp": 245,
+      "atk": 62,
+      "def": 46,
+      "spd": 48,
+      "ability": "Corona Pounce",
+      "specialMove": "Corona Pounce",
+      "evolvesTo": [
+        "apex_solemperor",
+        "apex_phoenix",
+        "apex_cerberus"
+      ]
+    },
+    {
+      "id": "solarwyvern",
+      "name": "Solar-Wyvern",
+      "stage": "Champion",
+      "stageLevel": 4,
+      "element": "FIRE",
+      "secondaryElement": "ASTRAL",
+      "maxHp": 240,
+      "atk": 64,
+      "def": 42,
+      "spd": 52,
+      "ability": "Sky Scorcher",
+      "specialMove": "Solar Dive",
+      "evolvesTo": [
+        "apex_solemperor",
+        "apex_phoenix",
+        "apex_aetherwyrm"
+      ]
+    },
+    {
+      "id": "starseraph",
+      "name": "Star-Seraph",
+      "stage": "Champion",
+      "stageLevel": 4,
+      "element": "ASTRAL",
+      "secondaryElement": "FIRE",
+      "maxHp": 250,
+      "atk": 62,
+      "def": 55,
+      "spd": 54,
+      "ability": "Supernova Halo",
+      "specialMove": "Supernova Halo",
+      "evolvesTo": [
+        "apex_aetherwyrm",
+        "apex_valkyrie",
+        "apex_phoenix"
+      ]
+    },
+    {
+      "id": "stormgryphon",
+      "name": "Storm-Gryphon",
+      "stage": "Champion",
+      "stageLevel": 4,
+      "element": "EARTH",
+      "secondaryElement": "ASTRAL",
+      "maxHp": 240,
+      "atk": 64,
+      "def": 42,
+      "spd": 56,
+      "ability": "Razor Tempest",
+      "specialMove": "Tempest Talon",
+      "evolvesTo": [
+        "apex_valkyrie",
+        "apex_thunderbird",
+        "apex_phoenix"
+      ]
+    },
+    {
+      "id": "synthstalker",
+      "name": "Synth-Stalker",
+      "stage": "Champion",
+      "stageLevel": 4,
+      "element": "CYBER",
+      "secondaryElement": "VOID",
+      "maxHp": 240,
+      "atk": 72,
+      "def": 42,
+      "spd": 54,
+      "ability": "Thermal Camouflage",
+      "specialMove": "Shadow Circuit Kill",
+      "evolvesTo": [
+        "apex_warpinfiltrator",
+        "apex_deusex",
+        "apex_voidharbinger"
+      ]
+    },
+    {
+      "id": "tempestfalcon",
+      "name": "Tempest-Falcon",
+      "stage": "Champion",
+      "stageLevel": 4,
+      "element": "EARTH",
+      "secondaryElement": "CYBER",
+      "maxHp": 230,
+      "atk": 66,
+      "def": 40,
+      "spd": 60,
+      "ability": "Sonic Boom",
+      "specialMove": "Mach 3 Dive",
+      "evolvesTo": [
+        "apex_thunderbird",
+        "apex_valkyrie",
+        "apex_omninexus"
+      ]
+    },
+    {
+      "id": "tideleviathan",
+      "name": "Tide-Leviathan",
+      "stage": "Champion",
+      "stageLevel": 4,
+      "element": "WATER",
+      "secondaryElement": "DRAGON",
+      "maxHp": 270,
+      "atk": 63,
+      "def": 52,
+      "spd": 40,
+      "ability": "Tsunami Surge",
+      "specialMove": "Tsunami Crash",
+      "evolvesTo": [
+        "apex_leviathan",
+        "apex_kraken",
+        "apex_glacier"
+      ]
+    },
+    {
+      "id": "titancrag",
+      "name": "Titan-Crag",
+      "stage": "Champion",
+      "stageLevel": 4,
+      "element": "EARTH",
+      "secondaryElement": "FIRE",
+      "maxHp": 305,
+      "atk": 52,
+      "def": 74,
+      "spd": 22,
+      "ability": "Seismic Slam",
+      "specialMove": "Earthquake Trample",
+      "evolvesTo": [
+        "apex_continental",
+        "apex_volcano",
+        "apex_yggdrasil"
+      ]
+    },
+    {
+      "id": "volcanobeast",
+      "name": "Volcanobeast",
+      "stage": "Champion",
+      "stageLevel": 4,
+      "element": "FIRE",
+      "secondaryElement": "EARTH",
+      "maxHp": 275,
+      "atk": 60,
+      "def": 58,
+      "spd": 28,
+      "ability": "Eruption",
+      "specialMove": "Magma Geyser",
+      "evolvesTo": [
+        "apex_volcano",
+        "apex_solemperor",
+        "apex_continental"
+      ]
+    },
+    {
+      "id": "apex_valkyrie",
+      "name": "Aelos-Valkyrie Supreme",
+      "stage": "Ascendant (Mega)",
+      "stageLevel": 5,
+      "element": "EARTH",
+      "secondaryElement": "ASTRAL",
+      "maxHp": 490,
+      "atk": 138,
+      "def": 110,
+      "spd": 112,
+      "ability": "Sanctuary Aegis",
+      "specialMove": "Sanctuary Judgment",
+      "evolvesTo": [],
+      "convergenceDesc": "Towering emerald battle-maiden with 4 radiant feathered gale wings and diamond spear."
+    },
+    {
+      "id": "apex_glacier",
+      "name": "Borealis-Behemoth",
+      "stage": "Ascendant (Mega)",
+      "stageLevel": 5,
+      "element": "WATER",
+      "secondaryElement": "EARTH",
+      "maxHp": 590,
+      "atk": 128,
+      "def": 138,
+      "spd": 62,
+      "ability": "Absolute Zero",
+      "specialMove": "Glacial Extinction",
+      "evolvesTo": [],
+      "convergenceDesc": "Armored ice-age mastodon with crystalline aurora tusks and glacier back plates."
+    },
+    {
+      "id": "apex_chernobyl",
+      "name": "Chernobyl Gunk-Goliath",
+      "stage": "Ascendant (Mega)",
+      "stageLevel": 5,
+      "element": "POISON",
+      "secondaryElement": "FIRE",
+      "maxHp": 570,
+      "atk": 162,
+      "def": 88,
+      "spd": 68,
+      "ability": "Core Meltdown",
+      "specialMove": "Thermonuclear Cataclysm",
+      "evolvesTo": [],
+      "convergenceDesc": "Grotesque walking nuclear slag furnace with 3 cooling towers venting radioactive green fire."
+    },
+    {
+      "id": "apex_continental",
+      "name": "Continental-Crusher Golem",
+      "stage": "Ascendant (Mega)",
+      "stageLevel": 5,
+      "element": "EARTH",
+      "secondaryElement": "FIRE",
+      "maxHp": 600,
+      "atk": 140,
+      "def": 144,
+      "spd": 54,
+      "ability": "Continental Crush",
+      "specialMove": "Tectonic World Break",
+      "evolvesTo": [],
+      "convergenceDesc": "Massive tectonic titan composed of shifting tectonic plates with glowing magma cracks."
+    },
+    {
+      "id": "apex_cthulhu",
+      "name": "Cosmic Cthulhu-Sovereign",
+      "stage": "Ascendant (Mega)",
+      "stageLevel": 5,
+      "element": "VOID",
+      "secondaryElement": "WATER",
+      "maxHp": 560,
+      "atk": 144,
+      "def": 114,
+      "spd": 78,
+      "ability": "Madness Aura",
+      "specialMove": "Cosmic Insanity Rift",
+      "evolvesTo": [],
+      "convergenceDesc": "Eldritch bat-winged octopus god hovering over swirling dark cosmic nebula rifts."
+    },
+    {
+      "id": "apex_kraken",
+      "name": "Cthulhuan Abyssal-Kraken",
+      "stage": "Ascendant (Mega)",
+      "stageLevel": 5,
+      "element": "WATER",
+      "secondaryElement": "VOID",
+      "maxHp": 540,
+      "atk": 142,
+      "def": 110,
+      "spd": 82,
+      "ability": "Crushing Constriction",
+      "specialMove": "Deep Trenches Doom",
+      "evolvesTo": [],
+      "convergenceDesc": "Colossal bioluminescent octopus titan with shadowy void tentacles."
+    },
+    {
+      "id": "apex_deusex",
+      "name": "Deus-Ex-Machina Archon",
+      "stage": "Ascendant (Mega)",
+      "stageLevel": 5,
+      "element": "CYBER",
+      "secondaryElement": "ASTRAL",
+      "maxHp": 490,
+      "atk": 144,
+      "def": 112,
+      "spd": 104,
+      "ability": "System Overwrite",
+      "specialMove": "Divine Code Execution",
+      "evolvesTo": [],
+      "convergenceDesc": "Sleek humanoid cybernetic god with halo of fiber-optic conduits and floating laser bits."
+    },
+    {
+      "id": "apex_dreadfortress",
+      "name": "Dread-Fortress Dreadnought",
+      "stage": "Ascendant (Mega)",
+      "stageLevel": 5,
+      "element": "CYBER",
+      "secondaryElement": "EARTH",
+      "maxHp": 610,
+      "atk": 142,
+      "def": 145,
+      "spd": 52,
+      "ability": "Impenetrable Citadel",
+      "specialMove": "Orbital Railgun Salvo",
+      "evolvesTo": [],
+      "convergenceDesc": "Tracked land-cruiser battleship titan with quadruple heavy siege railguns."
+    },
+    {
+      "id": "apex_aetherwyrm",
+      "name": "Eternity Aether-Wyrm",
+      "stage": "Ascendant (Mega)",
+      "stageLevel": 5,
+      "element": "ASTRAL",
+      "secondaryElement": "VOID",
+      "maxHp": 580,
+      "atk": 150,
+      "def": 122,
+      "spd": 102,
+      "ability": "Genesis Ouroboros",
+      "specialMove": "Genesis Starlight",
+      "evolvesTo": [],
+      "convergenceDesc": "Infinite cosmic ouroboros dragon coiling around entire miniature star clusters."
+    },
+    {
+      "id": "apex_glitchender",
+      "name": "Glitch-Virus World-Ender",
+      "stage": "Ascendant (Mega)",
+      "stageLevel": 5,
+      "element": "POISON",
+      "secondaryElement": "CYBER",
+      "maxHp": 520,
+      "atk": 165,
+      "def": 82,
+      "spd": 125,
+      "ability": "Code Corruption",
+      "specialMove": "Fatal BSOD Crash",
+      "evolvesTo": [],
+      "convergenceDesc": "Corrupted tangle of inverted LCD matrix pixels, bleeding glitch error codes and binary chaos."
+    },
+    {
+      "id": "apex_kingsludge",
+      "name": "King-Sludge Septiclord",
+      "stage": "Ascendant (Mega)",
+      "stageLevel": 5,
+      "element": "POISON",
+      "secondaryElement": "VOID",
+      "maxHp": 650,
+      "atk": 130,
+      "def": 128,
+      "spd": 50,
+      "ability": "Toxageddon",
+      "specialMove": "Septic Tidal Wave",
+      "evolvesTo": [],
+      "convergenceDesc": "Towering mountain of sewer sludge wearing a rusty crown, born of 15+ mistakes & zero cleanings."
+    },
+    {
+      "id": "apex_leviathan",
+      "name": "Leviathan Typhoon",
+      "stage": "Ascendant (Mega)",
+      "stageLevel": 5,
+      "element": "WATER",
+      "secondaryElement": "VOID",
+      "maxHp": 560,
+      "atk": 125,
+      "def": 132,
+      "spd": 80,
+      "ability": "Abyssal Maelstrom",
+      "specialMove": "Abyssal Cataclysm",
+      "evolvesTo": [],
+      "convergenceDesc": "Primordial deep-sea world serpent coiled around a glowing oceanic maelstrom pearl."
+    },
+    {
+      "id": "apex_volcano",
+      "name": "Magma-Juggernaut Behemoth",
+      "stage": "Ascendant (Mega)",
+      "stageLevel": 5,
+      "element": "FIRE",
+      "secondaryElement": "EARTH",
+      "maxHp": 580,
+      "atk": 138,
+      "def": 130,
+      "spd": 60,
+      "ability": "Tectonic Hearth",
+      "specialMove": "Pyroclastic Apocalypse",
+      "evolvesTo": [],
+      "convergenceDesc": "Walking volcanic caldera with twin lava chimneys and magma plating."
+    },
+    {
+      "id": "apex_omninexus",
+      "name": "Omni-Nexus Prime",
+      "stage": "Ascendant (Mega)",
+      "stageLevel": 5,
+      "element": "CYBER",
+      "secondaryElement": "FIRE",
+      "maxHp": 500,
+      "atk": 148,
+      "def": 108,
+      "spd": 95,
+      "ability": "Quantum Singularity",
+      "specialMove": "Zero-Point Annihilation",
+      "evolvesTo": [],
+      "convergenceDesc": "Floating quantum mecha titan surrounded by rotating geometric polyhedral shields."
+    },
+    {
+      "id": "apex_cerberus",
+      "name": "Plasma-Cerberus Overlord",
+      "stage": "Ascendant (Mega)",
+      "stageLevel": 5,
+      "element": "FIRE",
+      "secondaryElement": "CYBER",
+      "maxHp": 500,
+      "atk": 152,
+      "def": 98,
+      "spd": 96,
+      "ability": "Tri-Beam Execution",
+      "specialMove": "Hellfire Railgun Maw",
+      "evolvesTo": [],
+      "convergenceDesc": "Three-headed bionic hound with triple plasma flamethrowers and carbon chassis."
+    },
+    {
+      "id": "apex_poseidon",
+      "name": "Poseidon-Seraph of the Deep",
+      "stage": "Ascendant (Mega)",
+      "stageLevel": 5,
+      "element": "WATER",
+      "secondaryElement": "ASTRAL",
+      "maxHp": 510,
+      "atk": 136,
+      "def": 118,
+      "spd": 92,
+      "ability": "Divine Deluge",
+      "specialMove": "Oceanic Judgment",
+      "evolvesTo": [],
+      "convergenceDesc": "Armored oceanic archangel holding a starlight coral trident with flowing wave robes."
+    },
+    {
+      "id": "apex_solemperor",
+      "name": "Sol-Emperor Drakon",
+      "stage": "Ascendant (Mega)",
+      "stageLevel": 5,
+      "element": "FIRE",
+      "secondaryElement": "ASTRAL",
+      "maxHp": 520,
+      "atk": 145,
+      "def": 102,
+      "spd": 90,
+      "ability": "Apex Solar Dominion",
+      "specialMove": "Cosmic Solar Ray",
+      "evolvesTo": [],
+      "convergenceDesc": "Golden draconic solar emperor crowned with floating corona halo."
+    },
+    {
+      "id": "apex_thunderbird",
+      "name": "Tempest-Thunderbird Prime",
+      "stage": "Ascendant (Mega)",
+      "stageLevel": 5,
+      "element": "EARTH",
+      "secondaryElement": "CYBER",
+      "maxHp": 480,
+      "atk": 146,
+      "def": 98,
+      "spd": 115,
+      "ability": "High-Voltage Gale",
+      "specialMove": "Giga Voltage Storm",
+      "evolvesTo": [],
+      "convergenceDesc": "Legendary raptor with wings made of electromagnetic lightning sheets and razor talons."
+    },
+    {
+      "id": "apex_thanatos",
+      "name": "Thanatos-Grimlord",
+      "stage": "Ascendant (Mega)",
+      "stageLevel": 5,
+      "element": "VOID",
+      "secondaryElement": "ASTRAL",
+      "maxHp": 500,
+      "atk": 155,
+      "def": 96,
+      "spd": 98,
+      "ability": "Soul Harvest",
+      "specialMove": "Epoch Scythe Cleave",
+      "evolvesTo": [],
+      "convergenceDesc": "Skeletal cosmic reaper with dark starlight robes wielding a galaxy-cleaving scythe."
+    },
+    {
+      "id": "apex_phoenix",
+      "name": "Vermilion-Phoenix Sovereign",
+      "stage": "Ascendant (Mega)",
+      "stageLevel": 5,
+      "element": "FIRE",
+      "secondaryElement": "ASTRAL",
+      "maxHp": 490,
+      "atk": 140,
+      "def": 95,
+      "spd": 108,
+      "ability": "Radiant Retribution",
+      "specialMove": "Resurrection Prominence",
+      "evolvesTo": [],
+      "convergenceDesc": "Blazing rainbow avian goddess of eternal resurrection and solar fire."
+    },
+    {
+      "id": "apex_voidharbinger",
+      "name": "Void-Harbinger Oblivion",
+      "stage": "Ascendant (Mega)",
+      "stageLevel": 5,
+      "element": "VOID",
+      "secondaryElement": "FIRE",
+      "maxHp": 530,
+      "atk": 158,
+      "def": 94,
+      "spd": 90,
+      "ability": "Eclipse Horizon",
+      "specialMove": "Dimensional Eclipse",
+      "evolvesTo": [],
+      "convergenceDesc": "Dark matter demonic deity crowned with black-hole horns and bleeding violet solar flares."
+    },
+    {
+      "id": "apex_warpinfiltrator",
+      "name": "Warp-Infiltrator Zero",
+      "stage": "Ascendant (Mega)",
+      "stageLevel": 5,
+      "element": "CYBER",
+      "secondaryElement": "VOID",
+      "maxHp": 470,
+      "atk": 156,
+      "def": 90,
+      "spd": 120,
+      "ability": "Ghost Protocol",
+      "specialMove": "Dimensional Severance",
+      "evolvesTo": [],
+      "convergenceDesc": "Translucent stealth mecha assassin with digital glitch distortions and energy scythes."
+    },
+    {
+      "id": "apex_yggdrasil",
+      "name": "Yggdrasil World-Titan",
+      "stage": "Ascendant (Mega)",
+      "stageLevel": 5,
+      "element": "EARTH",
+      "secondaryElement": "ASTRAL",
+      "maxHp": 620,
+      "atk": 120,
+      "def": 140,
+      "spd": 50,
+      "ability": "Roots of Eternity",
+      "specialMove": "Genesis World Seed",
+      "evolvesTo": [],
+      "convergenceDesc": "Colossal walking ancient world-tree with golden fruit and floating runic ley-lines."
+    }
+  ],
+  "zones": [
+    {
+      "id": "sunlit_plains",
+      "name": "Sunlit Plains",
+      "element": "EARTH",
+      "description": "Breezy grassy plains bathed in radiant solar daylight. Gentle foraging ground.",
+      "difficulty": 1,
+      "floorCount": 5,
+      "wildEncounters": [
+        "puffil",
+        "emberpup",
+        "scaleling",
+        "floraling"
+      ],
+      "bossId": "titancrag",
+      "dropWeights": {
+        "meat": 35,
+        "energyBerry": 35,
+        "shards": 20,
+        "ancientRune": 10
+      },
+      "wildEncounterNames": [
+        "Puffil",
+        "Emberpup",
+        "Scaleling",
+        "Floraling"
+      ],
+      "bossName": "Titan-Crag"
+    },
+    {
+      "id": "ember_ridge",
+      "name": "Ember Ridge",
+      "element": "FIRE",
+      "description": "Volcanic crags and smoking fissures testing physical fortitude.",
+      "difficulty": 2,
+      "floorCount": 6,
+      "wildEncounters": [
+        "emberpup",
+        "pyrodrake",
+        "magmasaur",
+        "torchhound"
+      ],
+      "bossId": "volcanobeast",
+      "dropWeights": {
+        "meat": 30,
+        "energyBerry": 25,
+        "shards": 30,
+        "ancientRune": 15
+      },
+      "wildEncounterNames": [
+        "Emberpup",
+        "Pyrodrake",
+        "Magmasaur",
+        "Torchhound"
+      ],
+      "bossName": "Volcanobeast"
+    },
+    {
+      "id": "abyssal_reef",
+      "name": "Abyssal Reef",
+      "element": "WATER",
+      "description": "Submerged coral trenches pulsing with bioluminescent tides.",
+      "difficulty": 3,
+      "floorCount": 6,
+      "wildEncounters": [
+        "droplette",
+        "tidefin",
+        "craboroc",
+        "aerofin",
+        "abysswalker"
+      ],
+      "bossId": "tideleviathan",
+      "dropWeights": {
+        "meat": 25,
+        "energyBerry": 25,
+        "shards": 30,
+        "ancientRune": 20
+      },
+      "wildEncounterNames": [
+        "Droplette",
+        "Tidefin",
+        "Craboroc",
+        "Aerofin",
+        "Abysswalker"
+      ],
+      "bossName": "Tide-Leviathan"
+    },
+    {
+      "id": "cyber_grid",
+      "name": "Cyber Grid",
+      "element": "CYBER",
+      "description": "Digital matrix highways constructed of neon flux pathways.",
+      "difficulty": 4,
+      "floorCount": 7,
+      "wildEncounters": [
+        "bitling",
+        "bytebug",
+        "voltstrike",
+        "gearjaw",
+        "photonwasp"
+      ],
+      "bossId": "dreadpanzer",
+      "dropWeights": {
+        "meat": 20,
+        "energyBerry": 20,
+        "shards": 35,
+        "ancientRune": 25
+      },
+      "wildEncounterNames": [
+        "Bitling",
+        "Bytebug",
+        "Voltstrike",
+        "Gearjaw",
+        "Photonwasp"
+      ],
+      "bossName": "Dread-Panzer"
+    },
+    {
+      "id": "void_nexus",
+      "name": "Void Nexus",
+      "element": "VOID",
+      "description": "Gravity-defying dimensional rift at the boundary of spacetime.",
+      "difficulty": 5,
+      "floorCount": 8,
+      "wildEncounters": [
+        "gloomkin",
+        "spookat",
+        "specterling",
+        "fangclaw",
+        "hellpup"
+      ],
+      "bossId": "chaoschimera",
+      "dropWeights": {
+        "meat": 15,
+        "energyBerry": 15,
+        "shards": 40,
+        "ancientRune": 30
+      },
+      "wildEncounterNames": [
+        "Gloomkin",
+        "Spookat",
+        "Specterling",
+        "Fangclaw",
+        "Hellpup"
+      ],
+      "bossName": "Chaos-Chimera"
+    }
+  ],
+  "rooms": [
+    {
+      "type": "spawn",
+      "name": "Sanctuary Gateway",
+      "icon": "🚪",
+      "color": "#38bdf8"
+    },
+    {
+      "type": "forage",
+      "name": "Foraging Glade",
+      "icon": "🌿",
+      "color": "#22c55e"
+    },
+    {
+      "type": "mine",
+      "name": "Crystal Quarry",
+      "icon": "💎",
+      "color": "#06b6d4"
+    },
+    {
+      "type": "shrine",
+      "name": "Ancient Shrine",
+      "icon": "🏛️",
+      "color": "#a855f7"
+    },
+    {
+      "type": "chest",
+      "name": "Treasure Vault",
+      "icon": "🎁",
+      "color": "#eab308"
+    },
+    {
+      "type": "campfire",
+      "name": "Warm Campfire",
+      "icon": "⛺",
+      "color": "#f97316"
+    },
+    {
+      "type": "fountain",
+      "name": "Celestial Spring",
+      "icon": "⛲",
+      "color": "#38bdf8"
+    },
+    {
+      "type": "mystery",
+      "name": "Spacetime Rift",
+      "icon": "🌀",
+      "color": "#ec4899"
+    },
+    {
+      "type": "trap",
+      "name": "Trapped Hall",
+      "icon": "⚠️",
+      "color": "#f43f5e"
+    },
+    {
+      "type": "elite",
+      "name": "Elite Arena",
+      "icon": "💀",
+      "color": "#fb7185"
+    },
+    {
+      "type": "battle",
+      "name": "Combat Arena",
+      "icon": "⚔️",
+      "color": "#ef4444"
+    },
+    {
+      "type": "boss",
+      "name": "Guardian Lair",
+      "icon": "👑",
+      "color": "#fbbf24"
+    }
+  ],
+  "arena": [
+    {
+      "name": "Wild Emberpup",
+      "speciesName": "Emberpup",
+      "speciesId": "emberpup",
+      "element": "FIRE",
+      "hp": 45,
+      "maxHp": 45,
+      "atk": 14,
+      "def": 8,
+      "spd": 11,
+      "specialMove": "Flame Bark"
+    },
+    {
+      "name": "Gladiator Pyrodrake",
+      "speciesName": "Pyrodrake",
+      "speciesId": "pyrodrake",
+      "element": "FIRE",
+      "hp": 105,
+      "maxHp": 105,
+      "atk": 28,
+      "def": 18,
+      "spd": 16,
+      "specialMove": "Blaze Breath"
+    },
+    {
+      "name": "Abyssal Craboroc",
+      "speciesName": "Craboroc",
+      "speciesId": "craboroc",
+      "element": "WATER",
+      "hp": 115,
+      "maxHp": 115,
+      "atk": 22,
+      "def": 28,
+      "spd": 12,
+      "specialMove": "Iron Vise"
+    },
+    {
+      "name": "Cyber Voltstrike",
+      "speciesName": "Voltstrike",
+      "speciesId": "voltstrike",
+      "element": "CYBER",
+      "hp": 95,
+      "maxHp": 95,
+      "atk": 27,
+      "def": 19,
+      "spd": 22,
+      "specialMove": "Plasma Blade"
+    },
+    {
+      "name": "Guardian Titan-Crag",
+      "speciesName": "Titan-Crag",
+      "speciesId": "titancrag",
+      "element": "EARTH",
+      "hp": 285,
+      "maxHp": 285,
+      "atk": 48,
+      "def": 70,
+      "spd": 20,
+      "specialMove": "Earthquake Trample"
+    },
+    {
+      "name": "Sovereign Ignis-Rex",
+      "speciesName": "Ignis-Rex",
+      "speciesId": "ignisrex",
+      "element": "FIRE",
+      "hp": 240,
+      "maxHp": 240,
+      "atk": 62,
+      "def": 42,
+      "spd": 32,
+      "specialMove": "Supernova Roar"
+    },
+    {
+      "name": "Reaper Ghoullion",
+      "speciesName": "Reaper-Ghoullion",
+      "speciesId": "reaperghoullion",
+      "element": "VOID",
+      "hp": 215,
+      "maxHp": 215,
+      "atk": 72,
+      "def": 36,
+      "spd": 45,
+      "specialMove": "Soul Harvester"
+    },
+    {
+      "name": "APEX Sol-Emperor",
+      "speciesName": "Sol-Emperor Drakon",
+      "speciesId": "apex_solemperor",
+      "element": "FIRE",
+      "hp": 480,
+      "maxHp": 480,
+      "atk": 135,
+      "def": 95,
+      "spd": 82,
+      "specialMove": "Cosmic Solar Ray"
+    },
+    {
+      "name": "APEX Omni-Nexus",
+      "speciesName": "Omni-Nexus Prime",
+      "speciesId": "apex_omninexus",
+      "element": "CYBER",
+      "hp": 470,
+      "maxHp": 470,
+      "atk": 140,
+      "def": 100,
+      "spd": 90,
+      "specialMove": "Zero-Point Annihilation"
+    }
+  ],
+  "legacyNodes": [
+    {
+      "id": "forage",
+      "name": "Forage Glade",
+      "icon": "🌿",
+      "desc": "Lush terrain with edible berries and herbs"
+    },
+    {
+      "id": "shrine",
+      "name": "Ancient Shrine",
+      "icon": "🏛️",
+      "desc": "Runic monument holding ancient relic blessings"
+    },
+    {
+      "id": "mine",
+      "name": "Crystal Geode",
+      "icon": "💎",
+      "desc": "Rich crystal deposit with elemental shards"
+    },
+    {
+      "id": "campfire",
+      "name": "Warm Campfire",
+      "icon": "⛺",
+      "desc": "Rest site to restore energy and warm carrier eggs"
+    },
+    {
+      "id": "battle",
+      "name": "Territorial Beast",
+      "icon": "⚔️",
+      "desc": "Wild resident guarding the pathway"
+    },
+    {
+      "id": "chest",
+      "name": "Relic Cache",
+      "icon": "🎁",
+      "desc": "Hidden chest containing ancient equipment and resources"
+    },
+    {
+      "id": "boss",
+      "name": "Zone Guardian",
+      "icon": "👑",
+      "desc": "Colossal apex guardian blocking extraction"
+    }
+  ],
+  "systems": [
+    {
+      "term": "Element",
+      "meaning": "Seven elemental identities: FIRE, WATER, EARTH, CYBER, VOID, ASTRAL, POISON. Species may have one primary and one secondary element."
+    },
+    {
+      "term": "Stage epoch",
+      "meaning": "Real-world growth window per life stage. Egg 2h, Baby I 36h, In-Training 7d, Rookie 35d, Champion 90d, Ascendant eternal."
+    },
+    {
+      "term": "Stage milestone",
+      "meaning": "One-time 25/50/75/100% epoch rewards: supplies, shards, runes and Bond XP."
+    },
+    {
+      "term": "Care streak",
+      "meaning": "A persistent daily care habit with 3/7/14/30-day supply and shard milestones."
+    },
+    {
+      "term": "Warden Sigil",
+      "meaning": "The floor objective that unseals the guardian gate."
+    },
+    {
+      "term": "Guardian",
+      "meaning": "The floor boss. Defeat it to open descent or extraction."
+    },
+    {
+      "term": "Extraction",
+      "meaning": "End a dungeon run and keep the full haul. Retreat keeps half of the run shards and runes."
+    },
+    {
+      "term": "Focus",
+      "meaning": "Battle resource. Attack +1, Guard +2, Special costs 3."
+    },
+    {
+      "term": "Guard",
+      "meaning": "Defensive battle action: +2 Focus and 65% reduction on the next incoming hit."
+    },
+    {
+      "term": "Hex / Burn",
+      "meaning": "A rival intent that applies a two-turn burn unless guarded."
+    },
+    {
+      "term": "Brace",
+      "meaning": "A rival stance that halves the next damaging hit; it persists through a guard."
+    },
+    {
+      "term": "Enrage",
+      "meaning": "Below 35% HP, a rival gains +25% damage and an accelerated intent cycle."
+    },
+    {
+      "term": "Lantern fuel",
+      "meaning": "Per-floor dungeon movement resource; campfires and springs refill it."
+    },
+    {
+      "term": "Prong link",
+      "meaning": "P2P WebRTC link vocabulary for duels and trust allowlisting."
+    },
+    {
+      "term": "Konfabulator desklet",
+      "meaning": "A compact, draggable desktop widget skin for the companion."
+    },
+    {
+      "term": "Companion bubble",
+      "meaning": "A mobile-style floating orb / Android conversation bubble for the companion."
+    }
+  ],
+  "warnings": []
+}

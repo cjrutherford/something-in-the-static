@@ -44,6 +44,23 @@ are in [`docs/deployment.md`](docs/deployment.md).
   HABITAT READINGS telemetry rail, and a persistent SANCTUARY LOG of recent
   care, training and expedition events.
 
+## World reference
+
+The canonical inventory for worldbuilding and branding is generated from the
+live data:
+
+- [`docs/world-reference.md`](docs/world-reference.md) — elements, stages, eggs,
+  all 113 creatures with evolution targets, zones, dungeon rooms and arena
+  challengers.
+- [`docs/world-reference.json`](docs/world-reference.json) — the same data in a
+  machine-readable form.
+
+Refresh it after changing species, zones, rooms or challengers:
+
+```bash
+npm run docs:world
+```
+
 ## Architecture
 
 | Module | Responsibility |
