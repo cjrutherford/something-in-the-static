@@ -28,7 +28,8 @@
     "build:desktop": "npm run build:desktop:web && electron-builder --linux AppImage deb",
     "build:android": "node scripts/build-android.mjs",
     "package:release": "node scripts/package-release.mjs",
-    "rebrand:inventory": "node scripts/rebrand-inventory.mjs"
+    "rebrand:inventory": "node scripts/rebrand-inventory.mjs",
+    "audit:content": "node scripts/content-graph-audit.mjs"
   },
   "devDependencies": {
     "@capacitor/cli": "^8.6.0",

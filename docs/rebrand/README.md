@@ -10,6 +10,8 @@ Audit and execution record for the product rebrand. **No rebrand code has been a
 | [`slice-plan.md`](slice-plan.md) | R00–R07 and C00–C08 slices, gates, screenshot plan |
 | [`rebrand-inventory.csv`](rebrand-inventory.csv) | Pre-change baseline, 346 rows captured at `3f66bf1` (0 unknown) |
 | [`rebrand-inventory.post-migration.csv`](rebrand-inventory.post-migration.csv) | Current tree, 279 rows, all `preserve` (0 unknown) |
+| [`content-graph-audit.md`](content-graph-audit.md) | C00 graph audit: reachability, cycles, orphans, roster gaps |
+| [`02-r02-r05-report.md`](02-r02-r05-report.md) | Implemented display rebrand and package verification |
 
 ## Regenerate the inventory
 
@@ -49,11 +51,12 @@ The scanner reads only `git ls-files`, so generated bundles (`dist-desktop/`, `a
 | R05 desktop/Android | ✅ done, `userData` pinned |
 | R06 narrative | ⏸ |
 | R07 acceptance | ⏸ |
-| C00–C08 | ⏸ separate content track |
+| C00 graph audit | ✅ done |
+| C01–C08 | ⏸ separate content track |
 
 ## Next action
 
 1. Read [`02-r02-r05-report.md`](02-r02-r05-report.md) for the implemented display rebrand and its evidence.
 2. Approve R03 art so the exploratory icons can be replaced, or keep them for launch.
 3. Capture `tests/fixtures/legacy-save-v2.0.0.aether` for the R07 acceptance gate.
-4. Start C00 (113-form graph audit) when content expansion is approved.
+4. Approve C01 (versioned lineage model) to begin content augmentation.

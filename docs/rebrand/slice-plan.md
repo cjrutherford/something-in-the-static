@@ -183,7 +183,7 @@ Baseline the same 12 frames before R02, then diff after each slice; intentional 
 
 | Slice | Deliverable | Gate | Depends on |
 |---|---|---|---|
-| C00 | Live 113-form graph audit | no hidden evolution targets, no unreachable forms, DRAGON handled | — |
+| C00 | Live 113-form graph audit | ✅ **done** — 113/113 reachable, 0 dangling, 0 cycles, 0 orphans, DRAGON lineage-only | — |
 | C01 | Versioned content + lineage model | schema migration tests, behavior parity, `ELEMENTS.length === 7` regression | R01 |
 | C02 | Driftfall fairness prototype | seeded simulation, repeat/diversity tests, pending-egg safety | C01 |
 | C03 | Six dungeon family registry | existing five parity; Astral schema + placeholder tests | C01 |

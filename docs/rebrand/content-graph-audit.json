@@ -1,0 +1,93 @@
+{
+  "generatedAt": "2026-11-08T18:52:05.435Z",
+  "totalForms": 113,
+  "eggs": 6,
+  "reachable": 113,
+  "unreachable": 0,
+  "danglingTargets": 0,
+  "orphans": 0,
+  "cycles": 0,
+  "stages": {
+    "Egg": 6,
+    "Baby I": 6,
+    "In-Training": 19,
+    "Rookie": 31,
+    "Champion": 28,
+    "Ascendant (Mega)": 23
+  },
+  "elements": {
+    "FIRE": 18,
+    "WATER": 19,
+    "EARTH": 18,
+    "CYBER": 18,
+    "VOID": 15,
+    "ASTRAL": 15,
+    "POISON": 10
+  },
+  "secondary": {
+    "CYBER": 13,
+    "EARTH": 16,
+    "VOID": 16,
+    "FIRE": 15,
+    "ASTRAL": 18,
+    "WATER": 6,
+    "POISON": 1,
+    "DRAGON": 3
+  },
+  "terminalByStage": {
+    "Ascendant (Mega)": 23
+  },
+  "dragon": [
+    {
+      "id": "ignisrex",
+      "name": "Ignis-Rex",
+      "element": "FIRE",
+      "secondary": "DRAGON"
+    },
+    {
+      "id": "tideleviathan",
+      "name": "Tide-Leviathan",
+      "element": "WATER",
+      "secondary": "DRAGON"
+    },
+    {
+      "id": "mechagora",
+      "name": "Mecha-Gora",
+      "element": "CYBER",
+      "secondary": "DRAGON"
+    }
+  ],
+  "rosterAgainstTarget": {
+    "Egg": {
+      "current": 6,
+      "target": 12,
+      "gap": 6
+    },
+    "Baby I": {
+      "current": 6,
+      "target": 12,
+      "gap": 6
+    },
+    "In-Training": {
+      "current": 19,
+      "target": 42,
+      "gap": 23
+    },
+    "Rookie": {
+      "current": 31,
+      "target": 70,
+      "gap": 39
+    },
+    "Champion": {
+      "current": 28,
+      "target": 62,
+      "gap": 34
+    },
+    "Ascendant (Mega)": {
+      "current": 23,
+      "target": 42,
+      "gap": 19
+    }
+  },
+  "problems": []
+}
