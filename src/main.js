@@ -5,6 +5,8 @@ import { EGG_ORIGIN_THEORIES, EGG_ORIGIN_NOTE } from './lore.js';
 import { spectrumGlyph } from './ui/glyphs.js';
 import { scanDrift, acceptArrival, discardArrival, driftfallCooldown } from './driftfall.js';
 import { driftfallMenuOptions } from './ui/driftfall_menu.js';
+import { mountDungeonTouchControls } from './ui/touch_controls.js';
+import { applyRendererViewport, setDungeonMode } from './ui/layout.js';
 import { Pet } from './pet.js';
 import { LCDRenderer } from './renderer.js';
 import { spriteEngine } from './highres_sprites.js';
@@ -321,6 +323,7 @@ if (startupModeParam === 'konfab' || startupModeParam === 'bubble') {
 
 // UI Modes & Interactive View State
 let screenMode = 'room';
+let touchControls = null;
 let runtimeStatus = null;
 let lastFocusedBeforeDrawer = null;
 let pendingDrawerFocusSelector = null;
@@ -557,6 +560,7 @@ function setScreenMode(mode) {
   updateCompanionCard();
   renderDOMDrawer();
   announce(describeScreen());
+  updateTouchControls();
   runtimeStatus?.updateRunResumeBanner();
   const isGameCanvasMode = ['expedition', 'battle', 'nursery', 'target_toss', 'meditation', 'training', 'guard_drill', 'combo_drill', 'evolution_ceremony'].includes(mode);
   if (isGameCanvasMode) {
@@ -568,14 +572,11 @@ function setScreenMode(mode) {
     requestAnimationFrame(() => returnTarget?.focus?.({ preventScroll: true }));
   }
 }
-
 function handleResize() {
-  renderer.resize(window.innerWidth, window.innerHeight);
-  updateCompanionCard();
+  applyRendererViewport(renderer, touchControls); updateCompanionCard();
 }
 window.addEventListener('resize', handleResize);
 handleResize();
-
 function updateKeyLabels() {
   document.getElementById('subKeyA').textContent = userKeyMap.btnA.toUpperCase();
   document.getElementById('subKeyB').textContent = userKeyMap.btnB === ' ' ? 'SPC' : userKeyMap.btnB.toUpperCase();
@@ -1564,6 +1565,12 @@ const expedition = new ExpeditionEngine(pet, (event) => {
     announce(event.text || describeScreen());
   }
 });
+touchControls = mountDungeonTouchControls({
+  getExpedition: () => expedition, getScreenMode: () => screenMode
+});
+function updateTouchControls() {
+  if (setDungeonMode(Boolean(screenMode === 'expedition' && expedition.inDungeonRun))) handleResize(); else touchControls?.refresh();
+}
 expedition.initAccelerometer();
 
 // Optional read-only debug handle for automated visual/E2E inspection.
@@ -2961,6 +2968,7 @@ function render() {
     renderer.renderExpeditionScene(pet, expedition.currentZone, expeditionLog, animFrame, expedition.isStepping, expedition);
   }
 
+  updateTouchControls();
   requestAnimationFrame(render);
 }
 requestAnimationFrame(render);

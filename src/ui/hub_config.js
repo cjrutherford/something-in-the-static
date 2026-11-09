@@ -1,6 +1,8 @@
 // Data-driven CARE / TRAIN / EXPLORE hub cards.
 // The caller supplies the live pet plus the action callbacks, keeping this
 // module free of module-level globals and easy to test.
+import { EXPEDITION_ZONES } from '../adventure.js';
+
 export function getHubConfig(mode, ctx) {
   const { pet, expedition, deviceLink, showToast, updateStageActivityUI, setScreenMode, triggerStageActivity, startTraining, startTargetTossActivity, startGuardDrill, startComboDrill, openMenu, showProngLinkModal, sound } = ctx;
   if (mode === 'hub_care') {
@@ -258,8 +260,8 @@ export function getHubConfig(mode, ctx) {
         {
           icon: '🌍',
           title: 'SELECT BIOME ZONE',
-          subtitle: 'Choose from 5 elemental expedition regions',
-          badge: '5 ZONES',
+          subtitle: `Choose from ${EXPEDITION_ZONES.length} elemental expedition regions`,
+          badge: `${EXPEDITION_ZONES.length} ZONES`,
           badgeColor: '#38bdf8',
           action: () => {
             openMenu('menu_expedition_zones');

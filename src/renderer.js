@@ -18,6 +18,9 @@ export class LCDRenderer {
     this.width = canvas.width;
     this.height = canvas.height;
     this.animationTick = 0;
+    this.touchMode = typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches;
+    this.safeTop = 0;
+    this.safeBottom = 0;
 
     // Interactive clickable bounding boxes cached per frame
     this.hitboxes = {
@@ -314,7 +317,7 @@ export class LCDRenderer {
     this.hitboxes.dungeonExtract = null;
 
     // Header: zone, floor, objective. Start below the DOM status bar.
-    const headerY = 128;
+    const headerY = Math.max(12, (this.safeTop || 0) + 8);
     ctx.fillStyle = 'rgba(7, 10, 18, 0.94)';
     ctx.fillRect(12, headerY, w - 24, 40);
     ctx.strokeStyle = palette.door;
@@ -324,7 +327,13 @@ export class LCDRenderer {
     ctx.textAlign = 'left';
     ctx.fillStyle = palette.glow;
     ctx.font = 'bold 13px Courier New, monospace';
-    ctx.fillText(`${zone.name.toUpperCase()}  ·  FLOOR ${map.floorIndex + 1}/${map.totalFloors}`, 26, headerY + 17);
+    ctx.fillText(
+      compact
+        ? `${zone.name.toUpperCase()} · F${map.floorIndex + 1}/${map.totalFloors}`
+        : `${zone.name.toUpperCase()}  ·  FLOOR ${map.floorIndex + 1}/${map.totalFloors}`,
+      26,
+      headerY + 17
+    );
 
     ctx.fillStyle = '#e2e8f0';
     ctx.font = '11px Courier New, monospace';
@@ -333,7 +342,14 @@ export class LCDRenderer {
     ctx.textAlign = 'right';
     ctx.fillStyle = room.isBoss && !map.sigilFound ? '#f87171' : '#94a3b8';
     ctx.font = 'bold 10px Courier New, monospace';
-    ctx.fillText(room.isBoss && !map.sigilFound ? '🔒 WARDEN GATE SEALED' : 'ROOM ' + (map.getExploredCount?.() || 0) + '/' + map.rooms.size + ' EXPLORED', w - 26, headerY + 17);
+    const explored = map.getExploredCount?.() || 0;
+    ctx.fillText(
+      room.isBoss && !map.sigilFound
+        ? (compact ? '🔒 SEALED' : '🔒 WARDEN GATE SEALED')
+        : (compact ? `${explored}/${map.rooms.size}` : `ROOM ${explored}/${map.rooms.size} EXPLORED`),
+      w - 26,
+      headerY + 17
+    );
 
     // Resource strip: torch pips, loot, explored.
     const resY = headerY + 46;
@@ -381,7 +397,8 @@ export class LCDRenderer {
     const marginX = compact ? 14 : Math.min(34, w * 0.04);
     const arenaY = resY + 34;
     const arenaW = w - marginX * 2;
-    const arenaH = Math.max(120, Math.min(h * 0.42, compact ? 320 : 390, (h - arenaY - 24) * 0.62));
+    const usableH = h - (this.safeBottom || 0);
+    const arenaH = Math.max(110, Math.min(usableH * 0.46, compact ? 330 : 390, (usableH - arenaY - 24) * 0.66));
     const arenaBottom = arenaY + arenaH;
 
     ctx.fillStyle = palette.floor;
@@ -418,7 +435,18 @@ export class LCDRenderer {
       if (dir === 'S') ctx.fillText('▼ [S]', x + width / 2, y + height + 16);
       if (dir === 'W') ctx.fillText('◀ [W]', x - 5, y + height / 2 + 4);
       if (dir === 'E') ctx.fillText('[E] ▶', x + width + 5, y + height / 2 + 4);
-      this.hitboxes.dungeonDoors.push({ dir, x: x - 12, y: y - 14, width: width + 24, height: height + 28 });
+      // Touch targets must be at least 48px even when the drawn door is 8px.
+      const padX = this.touchMode || compact ? 20 : 12;
+      const padY = this.touchMode || compact ? 20 : 14;
+      const hitW = Math.max(width + padX * 2, 48);
+      const hitH = Math.max(height + padY * 2, 48);
+      this.hitboxes.dungeonDoors.push({
+        dir,
+        x: x - (hitW - width) / 2,
+        y: y - (hitH - height) / 2,
+        width: hitW,
+        height: hitH
+      });
     };
     if (room.doors.N) addDoor('N', marginX + arenaW * 0.5 - doorSize / 2, arenaY - 4, doorSize, 8, 'N', 'center');
     if (room.doors.S) addDoor('S', marginX + arenaW * 0.5 - doorSize / 2, arenaBottom - 4, doorSize, 8, 'S', 'center');
@@ -461,7 +489,8 @@ export class LCDRenderer {
           : 'TAP TO ENGAGE';
       const badgeW = locked || isElite ? Math.min(arenaW * 0.7, 230) : Math.min(arenaW * 0.58, 170);
       const badgeX = entX + entSize / 2 - badgeW / 2;
-      const badgeY = entY - 30;
+      let badgeY = entY - 30;
+      if (badgeY < arenaY + 24) badgeY = Math.min(arenaY + arenaH - 26, entY + entSize + 6);
 
       if (isElite) {
         ctx.save();
@@ -515,7 +544,7 @@ export class LCDRenderer {
 
     // Bottom command panel.
     const panelY = arenaBottom + 12;
-    const panelH = Math.max(56, Math.min(104, h - panelY - 110));
+    const panelH = Math.max(56, Math.min(104, usableH - panelY - 8));
     const panelX = marginX;
     const panelW = arenaW;
     ctx.fillStyle = 'rgba(7, 10, 18, 0.92)';
@@ -529,7 +558,9 @@ export class LCDRenderer {
     const mapY = panelY + 10;
     const textW = panelW - mapW - 34;
 
-    let prompt = 'WASD / ARROWS TO MOVE  ·  [E] INTERACT';
+    let prompt = this.touchMode || compact
+      ? 'TAP A DOOR TO MOVE  ·  TAP AN OBJECT TO INTERACT'
+      : 'WASD / ARROWS TO MOVE  ·  [E] INTERACT';
     let promptColor = '#e2e8f0';
     if (room.isBoss && !map.sigilFound) {
       prompt = '🔒 WARDEN GATE SEALED — FIND THE WARDEN SIGIL';

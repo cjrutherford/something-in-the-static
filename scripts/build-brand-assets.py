@@ -24,7 +24,9 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "art-source/something-in-the-static/assets/icons/png/brand/driftfall-512.png"
-SVG = ROOT / "art-source/something-in-the-static/assets/icons/svg/brand/driftfall-color.svg"
+FULL = ROOT / "art-source/something-in-the-static/icons/icon-source-1024.png"
+MARK_SRC = ROOT / "art-source/something-in-the-static/icons/icon-mark-1024.png"
+SVG = ROOT / "art-source/something-in-the-static/icon-source.svg"
 SPECTRA = ROOT / "art-source/something-in-the-static/assets/icons/svg/spectra"
 LINEAGES = ROOT / "art-source/something-in-the-static/assets/icons/svg/lineages"
 
@@ -32,17 +34,18 @@ MIDNIGHT = (16, 28, 43, 255)
 CREAM = (241, 236, 221, 255)
 
 
-def load_mark():
-    if not SRC.exists():
-        sys.exit(f"missing approved master: {SRC}")
-    im = Image.open(SRC).convert("RGBA")
+def load_mark(path):
+    if not path.exists():
+        sys.exit(f"missing approved master: {path}")
+    im = Image.open(path).convert("RGBA")
     bbox = im.getbbox()
     if not bbox:
-        sys.exit("brand master is empty")
+        sys.exit(f"brand master is empty: {path}")
     return im.crop(bbox)
 
 
-MARK = load_mark()
+MARK = load_mark(MARK_SRC if MARK_SRC.exists() else SRC)
+FULL_IMG = Image.open(FULL).convert("RGBA") if FULL.exists() else None
 
 
 def fit(mark, box):
@@ -70,6 +73,28 @@ def icon(size, fraction, *, background=MIDNIGHT, radius=0.0, transparent=False):
     return base
 
 
+def full_bleed(size, radius=0.0):
+    """Resize the full-bleed master; optionally mask rounded corners."""
+    if FULL_IMG is None:
+        return icon(size, 0.78, radius=radius)
+    image = FULL_IMG.resize((size, size), Image.LANCZOS).convert("RGBA")
+    if radius > 0:
+        mask = Image.new("L", (size, size), 0)
+        ImageDraw.Draw(mask).rounded_rectangle([0, 0, size - 1, size - 1], radius=int(size * radius), fill=255)
+        image.putalpha(mask)
+    return image
+
+
+def circle_full(size):
+    if FULL_IMG is None:
+        return circle_icon(size, 0.70)
+    image = FULL_IMG.resize((size, size), Image.LANCZOS).convert("RGBA")
+    mask = Image.new("L", (size, size), 0)
+    ImageDraw.Draw(mask).ellipse([0, 0, size - 1, size - 1], fill=255)
+    image.putalpha(mask)
+    return image
+
+
 def circle_icon(size, fraction):
     base = canvas(size, MIDNIGHT)
     mask = Image.new("L", (size, size), 0)
@@ -91,18 +116,18 @@ written = []
 
 # --- favicon ladder --------------------------------------------------------
 for size in (16, 24, 32, 48):
-    written.append(save(icon(size, 0.78, radius=0.22), f"public/favicon-{size}x{size}.png"))
-written.append(save(icon(180, 0.76, radius=0.22), "public/apple-touch-icon.png"))
+    written.append(save(full_bleed(size, radius=0.22), f"public/favicon-{size}x{size}.png"))
+written.append(save(full_bleed(180, radius=0.22), "public/apple-touch-icon.png"))
 shutil.copyfile(SVG, ROOT / "public/favicon.svg")
 written.append("public/favicon.svg")
 
 # --- PWA -------------------------------------------------------------------
-written.append(save(icon(192, 0.78, radius=0.22), "public/pwa-192x192.png"))
-written.append(save(icon(512, 0.78, radius=0.22), "public/pwa-512x512.png"))
-written.append(save(icon(512, 0.58, radius=0.0), "public/pwa-maskable-512x512.png"))
+written.append(save(full_bleed(192, radius=0.22), "public/pwa-192x192.png"))
+written.append(save(full_bleed(512, radius=0.22), "public/pwa-512x512.png"))
+written.append(save(full_bleed(512, radius=0.0), "public/pwa-maskable-512x512.png"))
 
 # --- desktop ---------------------------------------------------------------
-written.append(save(icon(512, 0.78, radius=0.22), "build/icon.png"))
+written.append(save(full_bleed(512, radius=0.22), "build/icon.png"))
 
 # --- glyph libraries -------------------------------------------------------
 glyphs = ROOT / "public/glyphs"
@@ -118,8 +143,8 @@ RES = ROOT / "android/app/src/main/res"
 DENSITY = {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}
 FG_DENSITY = {"mdpi": 108, "hdpi": 162, "xhdpi": 216, "xxhdpi": 324, "xxxhdpi": 432}
 for density, size in DENSITY.items():
-    written.append(save(icon(size, 0.74, radius=0.22), f"android/app/src/main/res/mipmap-{density}/ic_launcher.png"))
-    written.append(save(circle_icon(size, 0.70), f"android/app/src/main/res/mipmap-{density}/ic_launcher_round.png"))
+    written.append(save(full_bleed(size, radius=0.22), f"android/app/src/main/res/mipmap-{density}/ic_launcher.png"))
+    written.append(save(circle_full(size), f"android/app/src/main/res/mipmap-{density}/ic_launcher_round.png"))
 for density, size in FG_DENSITY.items():
     written.append(save(
         icon(size, 0.56, transparent=True),
@@ -146,6 +171,6 @@ for splash in sorted(RES.glob("drawable*/splash.png")):
     base.convert("RGB").save(splash)
     written.append(str(splash.relative_to(ROOT)))
 
-print(f"built {len(written)} assets from {SRC.relative_to(ROOT)}")
+print(f"built {len(written)} assets from {(FULL if FULL_IMG is not None else SRC).relative_to(ROOT)}")
 for rel in written:
     print(" ", rel)

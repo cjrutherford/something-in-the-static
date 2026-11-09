@@ -24,8 +24,8 @@
 | Min / target / compile SDK | 24 / 36 / 36 |
 | Capacitor | 8.6.0 |
 | Debug APK | `android/app/build/outputs/apk/debug/app-debug.apk` |
-| APK size | 4.7 MB |
-| APK SHA-256 | `484640c7bed1722c4a9acc4a9fcbea7e9a384224c12609d41ff32e0226ff94ba` |
+| APK size | 5.1 MB |
+| APK SHA-256 | `c383340d7b944467cfaa66edaa8ed6760cf16a7562d815f4a758f5959814c428` |
 
 ## Verification gate
 
@@ -85,8 +85,8 @@
 
 | Artifact | Size | SHA-256 |
 | --- | ---: | --- |
-| `release/desktop/SomethingInTheStatic-1.0.0-x86_64.AppImage` | 126,099,145 B (~120 MiB) | `0012442ef76d4dd26d962d097e307ebc651a4b4994ed9d91d4c6f211a972e916` |
-| `release/desktop/SomethingInTheStatic-1.0.0-amd64.deb` | 101,490,560 B (~97 MiB) | `c390a6e2f55961a5e05af058ebb6bf69cb5225bb1802f9263d013566d4218d84` |
+| `release/desktop/SomethingInTheStatic-1.0.0-x86_64.AppImage` | 126,099,145 B (~120 MiB) | `d2f22ea02849ecf2f6cfae2ada5b421a08fac05323e0b811ca28ff8a23e681d2` |
+| `release/desktop/SomethingInTheStatic-1.0.0-amd64.deb` | 101,490,560 B (~97 MiB) | `9d9aa28baaae34652f127ad45179ecefe4db7b89d1ce97df36511bc32a8662b3` |
 
 - Built with Electron 45.2.3 and electron-builder 26.18.0.
 - The actual AppImage was launched on a local Wayland/Xwayland session; the HUD

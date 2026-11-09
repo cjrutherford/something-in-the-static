@@ -16,6 +16,7 @@ Audit and execution record for the product rebrand. **No rebrand code has been a
 | [`04-r06-r07-c01-art-report.md`](04-r06-r07-c01-art-report.md) | Lore, save acceptance, lineages, icons and 113 design sheets |
 | [`05-a06-c02-c06-report.md`](05-a06-c02-c06-report.md) | Glyph wiring, Driftfall engine, dungeon families, seasons, validator |
 | [`07-c02-c04-c07-report.md`](07-c02-c04-c07-report.md) | Driftfall persistence, Prism Reach, six-form branch, Season 1 manifest |
+| [`08-mobile-and-icon-report.md`](08-mobile-and-icon-report.md) | Touch dungeon controls, mobile layout and the new app icon |
 | [`06-content-authoring.md`](06-content-authoring.md) | How to add forms, instances and seasons without breaking invariants |
 
 ## Regenerate the inventory

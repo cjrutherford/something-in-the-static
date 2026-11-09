@@ -55,9 +55,9 @@
 
 | Artifact | Size | SHA-256 |
 |---|---:|---|
-| `release/android/SomethingInTheStatic-1.0.0-debug.apk` | 4,903,780 B | `484640c7bed1722c4a9acc4a9fcbea7e9a384224c12609d41ff32e0226ff94ba` |
-| `release/desktop/SomethingInTheStatic-1.0.0-x86_64.AppImage` | 126,099,145 B | `0012442ef76d4dd26d962d097e307ebc651a4b4994ed9d91d4c6f211a972e916` |
-| `release/desktop/SomethingInTheStatic-1.0.0-amd64.deb` | 101,490,560 B | `c390a6e2f55961a5e05af058ebb6bf69cb5225bb1802f9263d013566d4218d84` |
+| `release/android/SomethingInTheStatic-1.0.0-debug.apk` | 4,903,780 B | `c383340d7b944467cfaa66edaa8ed6760cf16a7562d815f4a758f5959814c428` |
+| `release/desktop/SomethingInTheStatic-1.0.0-x86_64.AppImage` | 126,099,145 B | `d2f22ea02849ecf2f6cfae2ada5b421a08fac05323e0b811ca28ff8a23e681d2` |
+| `release/desktop/SomethingInTheStatic-1.0.0-amd64.deb` | 101,490,560 B | `9d9aa28baaae34652f127ad45179ecefe4db7b89d1ce97df36511bc32a8662b3` |
 
 APK label: `Something in the Static`; applicationId unchanged `com.aetheria.vpet`.
 
