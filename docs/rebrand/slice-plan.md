@@ -27,7 +27,7 @@ Each slice is independently shippable and reversible. A slice does not start unt
 
 ---
 
-## R02 — Centralized brand copy and tokens
+## R02 — Centralized brand copy and tokens ✅ done
 
 **Deliverable**
 
@@ -52,7 +52,7 @@ Each slice is independently shippable and reversible. A slice does not start unt
 
 ---
 
-## R03 — Brand asset pilot
+## R03 — Brand asset pilot ✅ done
 
 **Deliverable**
 
@@ -98,7 +98,7 @@ Baseline the same 12 frames before R02, then diff after each slice; intentional 
 
 ---
 
-## R04 — Web / PWA migration
+## R04 — Web / PWA migration ✅ done
 
 **Deliverable:** display-only rename shipped to `index.html`, `public/manifest.json`, `public/sw.js` offline page.
 
@@ -121,7 +121,7 @@ Baseline the same 12 frames before R02, then diff after each slice; intentional 
 
 ---
 
-## R05 — Desktop and Android migration
+## R05 — Desktop and Android migration ✅ done
 
 **Deliverable:** display labels on Electron + Capacitor.
 
@@ -146,7 +146,7 @@ Baseline the same 12 frames before R02, then diff after each slice; intentional 
 
 ---
 
-## R06 — Narrative integration
+## R06 — Narrative integration ✅ done
 
 **Deliverable:** The Static / The Drift / Driftfall / Resonance / Warden / Sanctuary vocabulary in discoverable lore, with the three competing egg-origin explanations coexisting.
 
@@ -163,7 +163,7 @@ Baseline the same 12 frames before R02, then diff after each slice; intentional 
 
 ---
 
-## R07 — Rebrand acceptance release
+## R07 — Rebrand acceptance release ⚠️ partial
 
 **Deliverable:** proof the rebrand is save-safe and distribution-safe.
 
@@ -184,14 +184,14 @@ Baseline the same 12 frames before R02, then diff after each slice; intentional 
 | Slice | Deliverable | Gate | Depends on |
 |---|---|---|---|
 | C00 | Live 113-form graph audit | ✅ **done** — 113/113 reachable, 0 dangling, 0 cycles, 0 orphans, DRAGON lineage-only | — |
-| C01 | Versioned content + lineage model | schema migration tests, behavior parity, `ELEMENTS.length === 7` regression | R01 |
-| C02 | Driftfall fairness prototype | seeded simulation, repeat/diversity tests, pending-egg safety | C01 |
-| C03 | Six dungeon family registry | existing five parity; Astral schema + placeholder tests | C01 |
-| C04 | One Astral vertical slice | reachable sigil, Warden, extraction, reward/lore, a11y | C03 |
-| C05 | Season manifests + challenge rules | post-season access, rollback, earlier companions unaffected | C03 |
-| C06 | Species asset/content pipeline | per-species validation, graph reachability, batch checklist | R03 |
-| C07 | First small roster batch | end-to-end playable branch, design-sheet-consistent sprite + lore | C06 |
-| C08 | Season 1 plan | capacity estimate, asset QA, no fabricated dates | C05, C07 |
+| C01 | Versioned content + lineage model | ✅ **done** — eight lineages, Dragon lineage-only, content version | R01 |
+| C02 | Driftfall fairness prototype | ✅ **done** — engine, persistence, inbox UI, seeded tests | C01 |
+| C03 | Six dungeon family registry | ✅ **done** — six families, all zones mapped | C01 |
+| C04 | One Astral vertical slice | ⚠️ **partial** — Prism Reach, sigil/guardian, extraction; reward/lore and balance sign-off open | C03 |
+| C05 | Season manifests + challenge rules | ✅ **done** — schema, validator, draft Season 1; rollback drill open | C03 |
+| C06 | Species asset/content pipeline | ✅ **done** — validator, 119 sheets, checklist, CI | R03 |
+| C07 | First small roster batch | ⚠️ **partial** — six-form Astral branch playable; art is procedural, balance untuned | C06 |
+| C08 | Season 1 plan | ❌ **not started** — capacity, art QA and batch cadence | C05, C07 |
 
 **Roster note:** expansion target is 240 forms at 12/12/42/70/62/42. Current 113 is frozen in place; no bulk generation of 127 species or 240 images. Every new form needs a design sheet before its sprite.
 

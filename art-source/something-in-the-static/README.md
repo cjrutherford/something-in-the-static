@@ -1,6 +1,8 @@
 # Art Source — Something in the Static
 
-Vendored from the supplied **asset-production-pack v1.0 / addendum v1.1**.
+Vendored from the supplied **visual asset production kit v1.1** (docs/templates synced 2026-11-09). The v1.1 asset binaries are byte-identical to the earlier pack; only documentation and templates were added.
+
+**App icon note:** the shipped app icon is a hand-authored master (`icons/icon-source.svg` + `icon-mark.svg`) because the pack marks are explicitly exploratory. The pack's 18 glyph masters remain the source for spectra, lineages and brand motifs.
 
 ## Contents
 
