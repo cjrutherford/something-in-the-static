@@ -24,8 +24,8 @@
 | Min / target / compile SDK | 24 / 36 / 36 |
 | Capacitor | 8.6.0 |
 | Debug APK | `android/app/build/outputs/apk/debug/app-debug.apk` |
-| APK size | 6.8 MB |
-| APK SHA-256 | `dcc4a97c54f741e72b83e8c6e970a72095c9a83488cbc8d29d081506d3e77321` |
+| APK size | 7.1 MB |
+| APK SHA-256 | `8d8d05f6c3dd7a5215cc3aaeba7d964607981840d35ace1f92320087f0879b58` |
 
 ## Verification gate
 

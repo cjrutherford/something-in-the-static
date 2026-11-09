@@ -14,7 +14,8 @@
     },
     "StatusBar": {
       "style": "DARK",
-      "backgroundColor": "#07090e"
+      "backgroundColor": "#07090e",
+      "overlaysWebView": false
     },
     "LocalNotifications": {
       "smallIcon": "ic_stat_aetheria",

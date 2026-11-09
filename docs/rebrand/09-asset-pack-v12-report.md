@@ -43,6 +43,7 @@ All six environment paintings are now live:
 - The gateway card text now wraps on narrow screens instead of overflowing.
 - Service worker precache updated: `favicon.svg` replaced by PNG favicons; cache version bumped to `v7`.
 - PWA check updated to assert the PNG favicon.
+- Android 12+ splash theme and status bar corrected to the brand background with light icons.
 
 ---
 
@@ -66,7 +67,7 @@ Android `install -r` kept `app_webview` storage. The APK includes the new launch
 
 | Artifact | Size | SHA-256 |
 |---|---:|---|
-| `release/android/SomethingInTheStatic-1.0.0-debug.apk` | 7,170,428 B | `dcc4a97c54f741e72b83e8c6e970a72095c9a83488cbc8d29d081506d3e77321` |
+| `release/android/SomethingInTheStatic-1.0.0-debug.apk` | 7,461,667 B | `8d8d05f6c3dd7a5215cc3aaeba7d964607981840d35ace1f92320087f0879b58` |
 | `release/desktop/SomethingInTheStatic-1.0.0-x86_64.AppImage` | 128,255,871 B | `835e607e323293a93eefde9c22f794c7ee8bec11b2f4d46cfed4f3a46980ef6f` |
 | `release/desktop/SomethingInTheStatic-1.0.0-amd64.deb` | 103,682,992 B | `aef068b39764968e9960fffceffb74647cd8641c4c7371966aaee611ab4cd1b0` |
 
