@@ -869,7 +869,7 @@ async function main() {
     if (!cacheInfo || cacheInfo.aetheria?.length !== 1) {
       cacheProblems.push(`expected exactly one aetheria cache, found ${JSON.stringify(cacheInfo?.aetheria)}`);
     }
-    const requiredShell = [`${BASE_PATH}index.html`, BASE_PATH, `${BASE_PATH}manifest.json`, `${BASE_PATH}favicon.svg`];
+    const requiredShell = [`${BASE_PATH}index.html`, BASE_PATH, `${BASE_PATH}manifest.json`, `${BASE_PATH}favicon-32x32.png`];
     for (const required of requiredShell) {
       if (!cacheInfo?.urls?.includes(required)) cacheProblems.push(`cache is missing ${required}`);
     }

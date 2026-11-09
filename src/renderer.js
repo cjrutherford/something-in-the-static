@@ -2,6 +2,8 @@ import { spriteEngine } from './highres_sprites.js';
 import { SPRITES } from './sprites.js';
 import { ELEMENTS } from './creatures.js';
 import { renderBattleScene, renderGuardDrillScene } from './render/combat.js';
+import { preloadZoneArt, renderZoneBackground } from './render/zone_background.js';
+import { wrapLines } from './render/text.js';
 import { renderComboDrillScene } from './render/combo_drill.js';
 import {
   renderElementBackground as drawElementBackground,
@@ -9,7 +11,6 @@ import {
   renderHabitatForeground as drawHabitatForeground,
   renderVignette as drawVignette
 } from './render/habitat.js';
-
 export class LCDRenderer {
   constructor(canvas) {
     this.canvas = canvas;
@@ -19,9 +20,9 @@ export class LCDRenderer {
     this.height = canvas.height;
     this.animationTick = 0;
     this.touchMode = typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches;
+    this.zoneArt = preloadZoneArt();
     this.safeTop = 0;
     this.safeBottom = 0;
-
     // Interactive clickable bounding boxes cached per frame
     this.hitboxes = {
       pet: null,
@@ -38,19 +39,16 @@ export class LCDRenderer {
       statusTabs: [],
       hubCards: []
     };
-
     // Ambient floating love heart particles
     this.petHearts = [];
     // Ambient floating Zzz sleep bubbles
     this.sleepBubbles = [];
     // Active personality quirk emote bubble state
     this.activeQuirk = null;
-
     // Screen Shake juice parameters
     this.shakeAmount = 0;
     this.shakeDuration = 0;
     this.shakeStartTime = 0;
-
     // Habitat dynamic rain & star particles
     this.rainDrops = [];
     for (let i = 0; i < 40; i++) {
@@ -436,8 +434,8 @@ export class LCDRenderer {
       if (dir === 'W') ctx.fillText('◀ [W]', x - 5, y + height / 2 + 4);
       if (dir === 'E') ctx.fillText('[E] ▶', x + width + 5, y + height / 2 + 4);
       // Touch targets must be at least 48px even when the drawn door is 8px.
-      const padX = this.touchMode || compact ? 20 : 12;
-      const padY = this.touchMode || compact ? 20 : 14;
+      const padX = this.touchMode || this.width < 620 ? 20 : 12;
+      const padY = this.touchMode || this.width < 620 ? 20 : 14;
       const hitW = Math.max(width + padX * 2, 48);
       const hitH = Math.max(height + padY * 2, 48);
       this.hitboxes.dungeonDoors.push({
@@ -664,7 +662,7 @@ export class LCDRenderer {
   // FULLSCREEN ROGUE-LITE EXPEDITION (FLOOR PROGRESSION, TIMING BAR & NODE CHOICES)
   renderExpeditionScene(pet, zone, logText = '', animFrame = 0, isWalking = false, expeditionEngine = null) {
     this.clear();
-    this.renderElementBackground(zone?.element || 'EARTH');
+    renderZoneBackground(this, zone);
 
     const isEgg = pet.species.stageLevel === 0;
     const inDungeon = Boolean(expeditionEngine?.inDungeonRun && expeditionEngine.dungeonMap);
@@ -957,17 +955,36 @@ export class LCDRenderer {
       this.ctx.textAlign = 'center';
       this.ctx.fillText('WARDEN DUNGEON READY', this.width * 0.5, by + 24);
 
+      const maxTextW = cardW - 28;
       this.ctx.fillStyle = '#e2e8f0';
-      this.ctx.font = '11px Courier New, monospace';
-      this.ctx.fillText('Find the Warden Sigil → unseal the guardian → descend or extract.', this.width * 0.5, by + 48);
+      const bodyFont = '11px Courier New, monospace';
+      const bodyLines = wrapLines(this.ctx, 
+        'Find the Warden Sigil → unseal the guardian → descend or extract.',
+        maxTextW,
+        bodyFont
+      );
+      this.ctx.font = bodyFont;
+      bodyLines.slice(0, 2).forEach((line, index) => {
+        this.ctx.fillText(line, this.width * 0.5, by + 46 + index * 14);
+      });
 
       this.ctx.fillStyle = '#94a3b8';
       this.ctx.font = '10px Courier New, monospace';
-      this.ctx.fillText(`Difficulty D${zone.difficulty}  ·  ${zone.floorCount || 5} floors  ·  12 lantern fuel per floor`, this.width * 0.5, by + 68);
+      this.ctx.fillText(
+        `Difficulty D${zone.difficulty}  ·  ${zone.floorCount || 5} floors  ·  12 lantern fuel per floor`,
+        this.width * 0.5,
+        by + 78,
+        maxTextW
+      );
 
       this.ctx.fillStyle = '#22c55e';
       this.ctx.font = 'bold 11px Courier New, monospace';
-      this.ctx.fillText('[B / SPACE] START DUNGEON  ·  [C / ESC] EXIT', this.width * 0.5, by + 94);
+      this.ctx.fillText(
+        this.touchMode || this.width < 620 ? '[B] START DUNGEON  ·  [C] EXIT' : '[B / SPACE] START DUNGEON  ·  [C / ESC] EXIT',
+        this.width * 0.5,
+        by + 98,
+        maxTextW
+      );
     }
   }
 

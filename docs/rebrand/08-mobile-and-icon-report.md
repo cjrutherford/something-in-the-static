@@ -2,7 +2,7 @@
 
 **Executed:** 2026-11-08
 **Scope:** mobile dungeon controls, touch layout, icon redesign
-**Verdict:** dungeon runs are playable by touch; the app icon is replaced with a hand-authored signal-egg mark.
+**Verdict:** dungeon runs are playable by touch. The hand-authored icon described here was superseded by the approved v1.2 asset — see [`09-asset-pack-v12-report.md`](09-asset-pack-v12-report.md).
 
 ---
 
@@ -100,9 +100,9 @@ To replace it: overwrite the two SVGs, re-render the 1024px PNGs, then run `npm 
 
 | Artifact | Size | SHA-256 |
 |---|---:|---|
-| `release/android/SomethingInTheStatic-1.0.0-debug.apk` | 5,359,295 B | `c383340d7b944467cfaa66edaa8ed6760cf16a7562d815f4a758f5959814c428` |
-| `release/desktop/SomethingInTheStatic-1.0.0-x86_64.AppImage` | 126,595,203 B | `d2f22ea02849ecf2f6cfae2ada5b421a08fac05323e0b811ca28ff8a23e681d2` |
-| `release/desktop/SomethingInTheStatic-1.0.0-amd64.deb` | 101,982,724 B | `9d9aa28baaae34652f127ad45179ecefe4db7b89d1ce97df36511bc32a8662b3` |
+| `release/android/SomethingInTheStatic-1.0.0-debug.apk` | 5,359,295 B | `dcc4a97c54f741e72b83e8c6e970a72095c9a83488cbc8d29d081506d3e77321` |
+| `release/desktop/SomethingInTheStatic-1.0.0-x86_64.AppImage` | 126,595,203 B | `835e607e323293a93eefde9c22f794c7ee8bec11b2f4d46cfed4f3a46980ef6f` |
+| `release/desktop/SomethingInTheStatic-1.0.0-amd64.deb` | 101,982,724 B | `aef068b39764968e9960fffceffb74647cd8641c4c7371966aaee611ab4cd1b0` |
 
 Android `install -r` over the previous build kept `app_webview` storage.
 

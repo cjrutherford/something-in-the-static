@@ -9,7 +9,7 @@
 // Bump CACHE_VERSION whenever the routing/precache logic changes. The activate
 // handler deletes older app caches, so a stale shell cannot survive a deploy.
 const CACHE_PREFIX = 'aetheria-vpet-';
-const CACHE_VERSION = 'v6';
+const CACHE_VERSION = 'v7';
 const CACHE_NAME = `${CACHE_PREFIX}${CACHE_VERSION}`;
 
 // Derive the deployment base from the worker's own URL. This keeps the same
@@ -32,7 +32,8 @@ const SW_PATH = appPath('sw.js');
 const STATIC_ASSETS = [
   BASE_PATH,
   INDEX_PATH,
-  appPath('favicon.svg'),
+  appPath('favicon-16x16.png'),
+  appPath('favicon-32x32.png'),
   appPath('boot-guard.js'),
   appPath('manifest.json'),
   appPath('pwa-192x192.png'),

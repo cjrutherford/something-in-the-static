@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-11-07T00:16:09.918Z",
+  "generatedAt": "2026-11-09T01:53:24.230Z",
   "generatedWith": {
     "node": "v22.22.1",
     "chrome": "Chrome/156.0.8078.47",
@@ -70,7 +70,7 @@
         "cssHeight": 900
       },
       "tick": 24,
-      "virtualTimeMs": 9818.6,
+      "virtualTimeMs": 9836.2,
       "frameSync": {
         "method": "synchronous RAF flush until two consecutive canvas hashes match",
         "flushes": 2,
@@ -95,8 +95,8 @@
         "mobile": false
       },
       "image": "desktop-expedition.png",
-      "imageSha256": "c453498056590625580811bb0de010ff135e63e9d325b3fd72ae5611ed99890c",
-      "imageBytes": 90848,
+      "imageSha256": "327871a026b5cb5da2b66b27736eb3d3febac30b53d7d2d632d9180f91758f00",
+      "imageBytes": 1236770,
       "width": 1440,
       "height": 900,
       "canvas": {
@@ -106,7 +106,7 @@
         "cssHeight": 900
       },
       "tick": 28,
-      "virtualTimeMs": 11418.6,
+      "virtualTimeMs": 11435.2,
       "frameSync": {
         "method": "synchronous RAF flush until two consecutive canvas hashes match",
         "flushes": 2,
@@ -138,8 +138,8 @@
       "fingerprint": {
         "size": 16,
         "encoding": "base64",
-        "data": "IiIiIiIiIiIiIiIiIiIiIiUlJSUlJSUlJSUlJSUlJSUxHR0ODg4ODg4ODg4ODhMkJSopJCQkJCcnJCQkJCQkJCYjICAgICAgICAgICAgICQkICAgICAgICAgICAgICAkKSAgISEgICAgICAgICAgKC0gICgmICAgICAgICAgICwlICAfHyAgICAgICAgICAkJiAgICAgICAgICAgICAgJCYhIB8fHx8fHx8fHx8fIiUcFBMUEg4ODg4ODg4ODhkWLCUlJSUlJSUlJSUlJSUSHhgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGA==",
-        "meanLuma": 30.2
+        "data": "Ew0RGx0VHxscHBsfGRcUFg0ZGzE3ICsqKCcmKCchHCIiHC4sKyklJiUkJSUjJCIkIVdRKRwbGRkZGRoXFhUVHigoICAgICAgICAgICAgICQlICAgICAgICAgICAgICAmKSAgICAgICAgICAgICAgKTYgIComICAgICAgICAgIDUlICAgICAgICAgICAgICAlJSAgICAgICAgICAgICAgJCIhIyMiJCMnJiQlJiYmIyceIRoRDQsLCwwNDQ0MDB4XEQ8QEBAQEBAQEBAPDw8NEx0bISEhISklICUmJSQkFxUPEg8QEBMXFBETEhQUEQ4PCQsMDQ4QDgwKCwsMCwsMDg==",
+        "meanLuma": 28.97
       }
     },
     {
@@ -163,7 +163,7 @@
         "cssHeight": 844
       },
       "tick": 24,
-      "virtualTimeMs": 20803.1,
+      "virtualTimeMs": 19408.6,
       "frameSync": {
         "method": "synchronous RAF flush until two consecutive canvas hashes match",
         "flushes": 2,
