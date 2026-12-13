@@ -1,4 +1,5 @@
 import { activateModal } from './overlays.js';
+import { pinHabitat } from '../companion_surface.js';
 import { PRODUCT } from '../brand.js';
 
 // Desktop widget / Android bubble launcher hub modal.
@@ -29,7 +30,7 @@ export function showWidgetHubModal(ctx) {
           <div style="padding:12px;border:1px solid #62dfcd;border-radius:12px">
             <strong style="color:#6ee7b7">✦ Adaptive companion</strong>
             <p>Allow “Display over other apps” for Something in the Static. Your companion wanders when things are quiet and steps aside when you tap elsewhere.</p>
-            <p>Tap for care, double-tap to return, or drag down to dismiss.</p>
+            <p>Tap for the live DigiVice. Use − to collapse, Full to return to the sanctuary, or drag the roaming pet down to dismiss.</p>
             <button class="link-connect-btn" id="hubBtnPiP">FLOAT COMPANION</button>
           </div>` : `
           <div style="background:rgba(15,23,42,0.85); border:1px solid rgba(56,189,248,0.35); border-radius:12px; padding:10px; display:flex; justify-content:space-between; align-items:center; gap:10px;">
@@ -61,6 +62,12 @@ export function showWidgetHubModal(ctx) {
 
           `}
 
+          ${widgetCtrl.launchOverlay ? `
+          <div style="padding:12px;border:1px solid #9b805d;border-radius:12px">
+            <strong style="color:#ffe4a4">Twilight habitat</strong>
+            <p>Watch your companion under the stars on your home screen. Tap the habitat to open the DigiVice.</p>
+            <button class="tutorial-btn-secondary" id="hubBtnHabitat">ADD HABITAT</button>
+          </div>` : `
           <div style="background:rgba(15,23,42,0.85); border:1px solid rgba(250,204,21,0.35); border-radius:12px; padding:10px; display:flex; justify-content:space-between; align-items:center; gap:10px;">
             <div>
               <div style="font-size:0.84rem; font-weight:800; color:#fde047;">Home screen &amp; installation</div>
@@ -68,6 +75,7 @@ export function showWidgetHubModal(ctx) {
             </div>
             <button class="tutorial-btn-secondary" id="hubBtnInstallPwa">${installPromptRef.value ? 'INSTALL NOW' : 'HOW TO INSTALL'}</button>
           </div>
+          `}
         </div>
         <div class="tutorial-modal-actions">
           <button class="tutorial-btn-secondary" id="btnCloseWidgetHub">CLOSE</button>
@@ -98,6 +106,15 @@ export function showWidgetHubModal(ctx) {
       showToast(sent ? 'Test alert sent.' : 'Unable to send an alert on this device.');
     } else {
       showToast('⚠️ Enable browser notifications to receive background Care Bubble alerts.');
+    }
+  });
+
+  document.getElementById('hubBtnHabitat')?.addEventListener('click', async () => {
+    container.innerHTML = '';
+    try {
+      await pinHabitat();
+    } catch {
+      showToast('Press and hold your home screen, choose Widgets and find Something in the Static.', 5000);
     }
   });
 

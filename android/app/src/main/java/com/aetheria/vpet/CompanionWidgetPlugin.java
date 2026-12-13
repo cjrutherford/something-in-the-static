@@ -11,6 +11,18 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 @CapacitorPlugin(name = "CompanionWidget")
 public class CompanionWidgetPlugin extends Plugin {
     @PluginMethod
+    public void pin(PluginCall call) {
+        Context context = getContext();
+        AppWidgetManager manager = AppWidgetManager.getInstance(context);
+        if (android.os.Build.VERSION.SDK_INT >= 26 && manager.isRequestPinAppWidgetSupported()
+            && manager.requestPinAppWidget(new ComponentName(context, CompanionProvider.class), null, null)) {
+            call.resolve();
+        } else {
+            call.reject("Use the launcher widget gallery");
+        }
+    }
+
+    @PluginMethod
     public void update(PluginCall call) {
         Context context = getContext();
         String image = call.getString("image", "");

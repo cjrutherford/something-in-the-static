@@ -12,13 +12,18 @@ import android.util.DisplayMetrics;
 import android.view.*;
 import android.widget.*;
 import java.util.UUID;
+import java.lang.ref.WeakReference;
 
 public class FloatingCompanion extends Service {
     private final Handler handler = new Handler(Looper.getMainLooper());
     private SharedPreferences care;
     private String waitingFor;
-    private TextView feedback;
-    private final Runnable hideResult = this::clearFeedback;
+    private static WeakReference<FloatingCompanion> active = new WeakReference<>(null);
+    private DigiVicePanel panel;
+    static void restoreGame() {
+        FloatingCompanion service = active.get();
+        if (service != null) service.collapse();
+    }
     private final Runnable delayed = () -> showFeedback("Waiting for game…");
     private final SharedPreferences.OnSharedPreferenceChangeListener results = (store, key) -> {
         if (!"receipt".equals(key) || waitingFor == null || !waitingFor.equals(store.getString(key, ""))) return;
@@ -32,7 +37,7 @@ public class FloatingCompanion extends Service {
     private WindowManager windows;
     private WindowManager.LayoutParams pos;
     private ImageView sprite;
-    private View target, tray;
+    private View target;
     private SharedPreferences prefs;
     private Bitmap first, second;
     private int width, height, size, startX, startY;
@@ -57,7 +62,12 @@ public class FloatingCompanion extends Service {
             stopSelf();
             return START_NOT_STICKY;
         }
-        if (sprite != null) return START_NOT_STICKY;
+        boolean expand = MainActivity.EXPAND.equals(intent.getAction());
+        if (sprite != null) {
+            if (expand) expand();
+            return START_NOT_STICKY;
+        }
+        active = new WeakReference<>(this);
         NotificationManager manager = getSystemService(NotificationManager.class);
         Notification.Builder note;
         if (Build.VERSION.SDK_INT >= 26) {
@@ -66,7 +76,7 @@ public class FloatingCompanion extends Service {
         } else note = new Notification.Builder(this);
         PendingIntent stop = PendingIntent.getService(this, 0, new Intent(this, getClass()).setAction("stop"), PendingIntent.FLAG_IMMUTABLE);
         startForeground(4103, note.setSmallIcon(R.mipmap.ic_launcher).setContentTitle("Companion nearby")
-            .setContentText("Tap for care · Double-tap to return · Drag down to dismiss")
+            .setContentText("Tap for DigiVice · Double-tap to return · Drag down to dismiss")
             .setOngoing(true).setShowWhen(false).setPriority(Notification.PRIORITY_LOW)
             .addAction(android.R.drawable.ic_menu_close_clear_cancel, "Dismiss", stop).build());
 
@@ -83,7 +93,7 @@ public class FloatingCompanion extends Service {
         pos.y = height / 3;
         sprite = new ImageView(this);
         sprite.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        sprite.setOnClickListener(v -> toggleTray());
+        sprite.setOnClickListener(v -> expand());
         taps = new GestureDetector(this, new GestureDetector.SimpleOnGestureListener() {
             @Override public boolean onDown(MotionEvent e) { return true; }
             @Override public boolean onSingleTapConfirmed(MotionEvent e) {
@@ -99,6 +109,7 @@ public class FloatingCompanion extends Service {
         loadSprite();
         motion.placed(now());
         handler.post(tick);
+        if (expand) expand();
         return START_NOT_STICKY;
     }
 
@@ -142,7 +153,12 @@ public class FloatingCompanion extends Service {
     private void loadSprite() {
         first = decode("image");
         second = decode("second");
-        if (first == null) { stopSelf(); return; }
+        if (first == null) {
+            sprite.setImageResource(R.mipmap.ic_launcher);
+            still = true;
+            return;
+        }
+        if (panel != null) panel.update(prefs.getBoolean("egg", false));
         still = prefs.getBoolean("still", false);
         sprite.setImageBitmap(first);
         sprite.setContentDescription(prefs.getString("name", "Companion") + " · " + prefs.getString("status", ""));
@@ -154,7 +170,7 @@ public class FloatingCompanion extends Service {
     private final Runnable tick = new Runnable() {
         @Override public void run() {
             if (!Settings.canDrawOverlays(FloatingCompanion.this)) { stopSelf(); return; }
-            if (!power.isInteractive() || held || tray != null || feedback != null) {
+            if (!power.isInteractive() || held || panel != null) {
                 handler.postDelayed(this, power.isInteractive() ? 250 : 1000);
                 return;
             }
@@ -181,13 +197,12 @@ public class FloatingCompanion extends Service {
     private boolean touch(View v, MotionEvent e) {
         if (e.getActionMasked() == MotionEvent.ACTION_OUTSIDE) {
             // A single activity signal. Never inspect or store outside coordinates.
-            if (tray == null) motion.outside(now());
+            if (panel == null) motion.outside(now());
             return true;
         }
         taps.onTouchEvent(e);
         switch (e.getActionMasked()) {
             case MotionEvent.ACTION_DOWN:
-                clearFeedback();
                 held = true;
                 dragging = false;
                 startX = pos.x; startY = pos.y;
@@ -248,39 +263,44 @@ public class FloatingCompanion extends Service {
         attach(target, p);
     }
 
-    private void toggleTray() {
-        if (tray != null) { clearControls(); return; }
-        LinearLayout row = new LinearLayout(this);
-        boolean egg = prefs.getBoolean("egg", false);
-        String petId = prefs.getString("petId", "");
-        String[] titles = {egg ? "Warm" : "Feed", "Clean", "Home", "Hide"};
-        String[] actions = {egg ? "warm" : "feed", "clean", "home", "hide"};
-        for (int i = 0; i < titles.length; i++) {
-            TextView button = label(titles[i]);
-            String action = actions[i];
-            button.setOnClickListener(v -> {
-                if ("hide".equals(action)) stopSelf();
-                else if ("home".equals(action)) open();
-                else requestCare(action, petId);
-            });
-            row.addView(button, new LinearLayout.LayoutParams(0, dp(48), 1));
+    private void expand() {
+        MainActivity activity = MainActivity.current.get();
+        if (activity == null || activity.isFinishing() || activity.isDestroyed()) {
+            startActivity(MainActivity.deviceIntent(this));
+            return;
         }
-        WindowManager.LayoutParams p = layout(Math.min(width, dp(266)), dp(48));
-        p.x = Math.max(0, Math.min(width - p.width, pos.x + size / 2 - p.width / 2));
-        p.y = pos.y < p.height ? pos.y + size : pos.y - p.height;
+        if (panel != null) {
+            activity.moveTaskToBack(true);
+            return;
+        }
+        DigiVicePanel device = new DigiVicePanel(activity, this::collapse, this::open, () ->
+            requestCare(prefs.getBoolean("egg", false) ? "warm" : "feed", prefs.getString("petId", "")));
+        int w = Math.min(dp(430), width - dp(24));
+        int h = Math.min(dp(740), Math.min(height - dp(16), Math.max(dp(565), height * 4 / 5)));
+        WindowManager.LayoutParams p = layout(w, h);
+        p.flags &= ~WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE;
         p.flags |= WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH;
-        row.setOnTouchListener((view, event) -> {
-            if (event.getActionMasked() != MotionEvent.ACTION_OUTSIDE) return false;
-            motion.outside(now());
-            clearControls();
-            return true;
-        });
-        tray = row;
-        attach(row, p);
+        p.softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE;
+        p.x = (width - w) / 2;
+        p.y = (height - h) / 2;
+        if (!attach(device, p)) return;
+        panel = device;
+        sprite.setVisibility(View.GONE);
+        device.update(prefs.getBoolean("egg", false));
+        device.showGame();
+        activity.moveTaskToBack(true);
+    }
+
+    private void collapse() {
+        if (panel == null) return;
+        panel.restore();
+        if (panel.isAttachedToWindow()) windows.removeView(panel);
+        panel = null;
+        sprite.setVisibility(View.VISIBLE);
+        motion.placed(now());
     }
 
     private void requestCare(String action, String petId) {
-        clearControls();
         motion.placed(now());
         if (care.contains("request") && System.currentTimeMillis() - care.getLong("time", 0) < 60000) {
             waitingFor = care.getString("request", "");
@@ -293,40 +313,25 @@ public class FloatingCompanion extends Service {
             .putString("petId", petId).putLong("time", System.currentTimeMillis()).apply();
     }
 
-    private void clearFeedback() {
-        handler.removeCallbacks(hideResult);
-        if (feedback != null && feedback.isAttachedToWindow()) windows.removeView(feedback);
-        feedback = null;
-    }
-
     private void showFeedback(String message) {
-        if (held || tray != null || sprite == null || !sprite.isAttachedToWindow()) return;
-        clearFeedback();
-        feedback = label(message);
-        feedback.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
-        WindowManager.LayoutParams p = layout(Math.min(width, dp(196)), dp(48));
-        p.flags |= WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE;
-        p.alpha = 0.8f;
-        p.x = Math.max(0, Math.min(width - p.width, pos.x + size / 2 - p.width / 2));
-        p.y = pos.y < p.height ? pos.y + size : pos.y - p.height;
-        attach(feedback, p);
-        handler.postDelayed(hideResult, 2000);
+        if (panel != null) panel.feedback(message);
     }
 
     private void open() {
+        collapse();
         startActivity(new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP));
         stopSelf();
     }
 
     private void clearControls() {
-        if (tray != null && tray.isAttachedToWindow()) windows.removeView(tray);
+        collapse();
         if (target != null && target.isAttachedToWindow()) windows.removeView(target);
-        tray = target = null;
+        target = null;
     }
 
     @Override public void onDestroy() {
         handler.removeCallbacksAndMessages(null);
-        clearFeedback();
+        active.clear();
         if (care != null) care.unregisterOnSharedPreferenceChangeListener(results);
         if (prefs != null) prefs.unregisterOnSharedPreferenceChangeListener(changes);
         clearControls();

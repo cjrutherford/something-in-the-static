@@ -5,6 +5,8 @@ import { prefersReducedMotion } from './a11y.js';
 import { waitingFind } from './finds.js';
 
 const widget = registerPlugin('CompanionWidget');
+export function pinHabitat() { return widget.pin(); }
+
 let previous;
 export function publishCompanion(pet, speech) {
   if (!window.desktopPet && !isNativeApp()) return;

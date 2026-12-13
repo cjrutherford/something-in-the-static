@@ -61,7 +61,9 @@ the Android SDK, then uploads the APK artifact.
 
 ### Home-screen widget
 
-Open the game once to publish a snapshot. Long-press the launcher background, choose Widgets, and add **Something in the Static**. Tap the widget to return to the sanctuary. It requires no overlay or notification permission. The APK was built and the game opened on an Android 14 emulator. Widget placement and notification delivery still need device checks.
+Open **Tools → Install / Widget Hub → Add Habitat** and confirm placement. Launchers without pinning support can use **Widgets → Something in the Static**. The 3×2 twilight habitat shows the current companion under the moon. The launcher alternates two frames, with a still scene during sleep and reduced motion. It needs no background polling.
+
+Tap the habitat to open the live DigiVice. The first launch may ask for Android’s **Display over other apps** permission. Without it the sanctuary remains available full screen.
 
 ### Floating companion on Android
 
@@ -69,11 +71,11 @@ In the installed APK, choose **Tools → Float Companion**. Select Something in 
 
 The foreground service displays the last two sprite frames shared by the sanctuary. After 12 quiet seconds it walks along the row where you placed it. An outside touch sends it to the nearest edge. The service ignores outside touch coordinates and never reads other apps. Sleep and reduced motion suspend wandering. Some Android screens hide overlays.
 
-Drag to place, tap for care, double-tap to return or drag onto **Dismiss**. Warm, Feed and Clean leave the foreground app in place. Warm gives the same 30-second acceleration as warming in the sanctuary. Feed uses one meat when eligible. The pet displays a brief result after the game checks the save. Home and double-tap open the sanctuary.
+Drag to place, tap to open the DigiVice, double-tap to return to the full app or drag onto **Dismiss**. The DigiVice borrows the live sanctuary WebView, including menus and expeditions. Use **−** or tap outside to collapse it. **Full** restores the game to its normal window. The quick Warm or Feed button applies the usual care rules and shows the result in the header.
 
 The overlay sends one care request at a time to the game. If Android suspends the game, the pet may show “Waiting for game…” until the sanctuary resumes. Requests expire after one minute. Each request targets the displayed companion and includes an ID so reconnecting cannot apply it twice.
 
-Hide or the notification’s Dismiss action ends the service. Restart it manually after a reboot.
+Dragging onto Dismiss or using the notification’s Dismiss action ends the service. Restart it manually after a reboot.
 
 ## Not delivered
 

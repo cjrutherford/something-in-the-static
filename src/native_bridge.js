@@ -34,7 +34,7 @@ export async function bindFloatingCare(getPet, refresh) {
 export async function floatCompanion(showToast) {
   try {
     await AetheriaBubble.show();
-    showToast('Drag to move · Tap for care · Double-tap to return');
+    showToast('Drag to move · Tap for DigiVice · Double-tap to return');
     return { method: 'android-overlay' };
   } catch (error) {
     showToast(error.message || 'Could not start the floating companion.');
