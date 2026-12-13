@@ -23,8 +23,8 @@ npm run build
 Subpath hosting (for example a GitHub Pages project site):
 
 ```bash
-BASE_PATH=/agy-digipet/ npm run build
-# publish dist/ at https://example.com/agy-digipet/
+BASE_PATH=/something-in-the-static/ npm run build
+# publish dist/ at https://example.com/something-in-the-static/
 ```
 
 `BASE_PATH` is normalized and must end with `/`. The build rewrites Vite assets,
@@ -32,7 +32,17 @@ the manifest links, the boot guard, and icon URLs. The service worker derives it
 own scope from where it is served, so the same `sw.js` works at `/` and at a
 subpath.
 
+## GitHub Releases
+
+Run **Actions → Release → Run workflow** against main to rehearse packaging. Download the `release-downloads` artifact from that run. Manual runs leave the public Releases list unchanged.
+
+To ship a version, align the version in the npm manifest, lockfile and Android Gradle configuration. Increment the Android version code for updates. Push a tag matching the package version exactly, for example `v1.0.0`. The tag triggers the same web checks, Android signature and metadata checks, and Linux builds as the rehearsal. Only the final publishing job can write a release.
+
+The release contains the root-hosted web ZIP, Android debug APK, Linux AppImage and Debian package. Download all four files alongside `SHA256SUMS.txt` and run `sha256sum --check SHA256SUMS.txt` in that directory. Export saves before switching APKs because the debug signing key can change between runners. Store signing and iOS distribution remain separate.
+
 ## GitHub Pages
+
+[Play the deployed game](https://cjrutherford.github.io/something-in-the-static/). This browser origin has separate storage from the tailnet site. Use **System → Export/Restore** to move a companion across.
 
 `.github/workflows/pages.yml` builds and deploys the app. By default it uses
 `/<repository-name>/`, which is correct for project sites.

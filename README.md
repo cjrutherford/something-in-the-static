@@ -1,5 +1,7 @@
 # Something in the Static
 
+[Play on GitHub Pages](https://cjrutherford.github.io/something-in-the-static/) · [Builds](https://github.com/cjrutherford/something-in-the-static/actions) · [Releases](https://github.com/cjrutherford/something-in-the-static/releases)
+
 Something in the Static is a long-running virtual pet and monster-raising companion built as a
 vanilla ES-module web app with an HTML5 canvas habitat, a deep conditional
 evolution web across 119 species, rogue-lite expeditions, arena battles, and
@@ -231,7 +233,7 @@ The app builds to static files and supports both root and subpath hosting:
 
 ```bash
 npm run build                       # root
-BASE_PATH=/agy-digipet/ npm run build  # GitHub Pages project site
+BASE_PATH=/something-in-the-static/ npm run build  # GitHub Pages project site
 ```
 
 `public/_headers` and `vercel.json` provide CSP and security headers for Netlify
@@ -249,7 +251,7 @@ For installation details, see [`docs/native-status.md`](docs/native-status.md).
 `.github/workflows/ci.yml` runs lint, unit tests, build, startup smoke, E2E and
 root plus subpath PWA/offline checks on Node 22 for every push and pull request.
 `.github/workflows/pages.yml` builds with the correct Pages base path and deploys
-the artifact.
+the artifact. The [Release workflow](https://github.com/cjrutherford/something-in-the-static/actions/workflows/release.yml) can build a downloadable test bundle on demand. A version tag publishes verified files to GitHub Releases. See [release instructions](docs/deployment.md#github-releases).
 
 ## Browser support
 

@@ -44,13 +44,13 @@ async function main() {
   const sw = await read('public/sw.js');
   const webManifest = await read('public/manifest.json');
 
-  expect('release-version', pkg.version === '1.0.0', `package.json version is ${pkg.version}, expected 1.0.0`);
+  expect('release-version', /^\d+\.\d+\.\d+$/.test(pkg.version), `Invalid package version ${pkg.version}`);
   expect('lock-version', lock.version === pkg.version && lock.packages?.['']?.version === pkg.version,
     'package-lock version does not match package.json');
   expect('node-engine', /(?:>=|\^)22/.test(pkg.engines?.node || ''),
     `engine ${pkg.engines?.node || 'missing'} does not require Node 22`);
-  expect('android-version', /versionName\s+"1\.0\.0"/.test(gradle),
-    'Android versionName is not 1.0.0');
+  expect('android-version', /versionName\s+"([^"]+)"/.exec(gradle)?.[1] === pkg.version,
+    'Android versionName does not match package.json');
   expect('capacitor-app-id', capacitor.appId === 'com.aetheria.vpet',
     `appId ${capacitor.appId} does not match com.aetheria.vpet`);
   expect('capacitor-webdir', capacitor.webDir === 'dist', 'webDir is not dist');
@@ -114,8 +114,8 @@ async function main() {
     expect('android-apk', info.size > 1024 * 1024, `APK is only ${info.size} bytes`);
     expect('android-apk-id', metadata?.applicationId === capacitor.appId,
       `APK applicationId ${metadata?.applicationId || 'unknown'} does not match ${capacitor.appId}`);
-    expect('android-apk-version', metadata?.versionName === '1.0.0',
-      `APK versionName ${metadata?.versionName || 'unknown'} is not 1.0.0`);
+    expect('android-apk-version', metadata?.versionName === pkg.version,
+      `APK versionName ${metadata?.versionName || 'unknown'} does not match ${pkg.version}`);
     notes.push({
       apk: {
         path: 'android/app/build/outputs/apk/debug/app-debug.apk',
