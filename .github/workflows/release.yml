@@ -21,6 +21,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
+      - name: Verify signed release tag
+        if: github.event_name == 'push'
+        run: |
+          git -c gpg.ssh.allowedSignersFile="$PWD/release-keys/allowed_signers" verify-tag "$GITHUB_REF_NAME"
+          test "$(git rev-parse "$GITHUB_REF^{commit}")" = "$(git rev-parse HEAD)"
       - id: check
         name: Match release tag to package version
         run: |
@@ -41,13 +47,47 @@ jobs:
   android:
     needs: version
     uses: ./.github/workflows/android.yml
+    with:
+      release_build: true
+
+  sign:
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: [version, android, web, linux]
+    runs-on: ubuntu-latest
+    environment: android-release
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: android-release-unsigned
+          path: candidate
+      - name: Prepare Android Build Tools
+        run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;36.0.0"'
+      - name: Sign and verify official APK
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          export VERSION_CODE=$(awk '$1 == "versionCode" {print $2}' android/app/build.gradle)
+          bash scripts/sign-android.sh candidate/app-release-unsigned.apk app-release.apk
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android-release-signed
+          path: app-release.apk
+          if-no-files-found: error
 
   linux:
     needs: version
     uses: ./.github/workflows/desktop.yml
 
   package:
-    needs: [version, web, android, linux]
+    needs: [version, web, android, linux, sign]
+    if: >-
+      !cancelled() && needs.web.result == 'success' && needs.android.result == 'success' &&
+      needs.linux.result == 'success' && (needs.sign.result == 'success' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
     env:
       VERSION: ${{ needs.version.outputs.version }}
@@ -58,7 +98,7 @@ jobs:
           path: web
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: aetheria-debug-apk
+          name: ${{ github.event_name == 'push' && 'android-release-signed' || 'android-release-unsigned' }}
           path: android
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -71,8 +111,10 @@ jobs:
           test -s web/sw.js
           test -s web/manifest.json
           (cd web && zip -qr "../downloads/SomethingInTheStatic-$VERSION-web.zip" .)
-          unzip -tq android/app-debug.apk
-          cp android/app-debug.apk "downloads/SomethingInTheStatic-$VERSION-debug.apk"
+          suffix=""
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then suffix="-unsigned"; fi
+          unzip -tq "android/app-release$suffix.apk"
+          cp "android/app-release$suffix.apk" "downloads/SomethingInTheStatic-$VERSION$suffix.apk"
           cp "linux/SomethingInTheStatic-$VERSION-x86_64.AppImage" downloads/
           cp "linux/SomethingInTheStatic-$VERSION-amd64.deb" downloads/
           cd downloads
@@ -89,7 +131,7 @@ jobs:
 
   publish:
     if: github.event_name == 'push' && github.ref_type == 'tag'
-    needs: package
+    needs: [version, package, sign]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -101,10 +143,11 @@ jobs:
       - name: Publish verified downloads
         env:
           GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.version.outputs.version }}
         working-directory: downloads
         run: |
           sha256sum --check SHA256SUMS.txt
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
             --title "Something in the Static $GITHUB_REF_NAME" --generate-notes \
-            --notes "Play at https://cjrutherford.github.io/something-in-the-static/. The web ZIP serves from a site root. The APK is debug-signed and the Linux builds are unsigned. Export your sanctuary before changing Android builds because signing keys can differ." \
-            ./*.apk ./*.AppImage ./*.deb ./*.zip SHA256SUMS.txt
+            --notes "Play at https://cjrutherford.github.io/something-in-the-static/. The web ZIP serves from a site root. Android users should download SomethingInTheStatic-$VERSION.apk. This APK is release-signed. Linux packages are unsigned. If you have a debug build, use System → Export Save Backup and confirm the .aether file is safe outside the app BEFORE uninstalling. Then install the official APK and use Restore Save Backup. Android cannot upgrade a debug build in place." \
+            "SomethingInTheStatic-$VERSION.apk" ./*.AppImage ./*.deb ./*.zip SHA256SUMS.txt

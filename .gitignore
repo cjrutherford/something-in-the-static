@@ -26,3 +26,9 @@ dist-ssr
 dist-desktop/
 
 release/
+
+# Local signing material
+*.p12
+*.jks
+*.keystore
+*.pass

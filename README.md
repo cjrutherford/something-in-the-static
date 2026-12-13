@@ -242,7 +242,7 @@ GitHub Pages deploys through `.github/workflows/pages.yml`. Full instructions,
 cache policy and hosting caveats are in [`docs/deployment.md`](docs/deployment.md).
 
 The supported web install path is the **installable PWA**. A real Capacitor 8
-Android debug shell now ships in `android/`, including the native companion
+Android app ships as a [signed APK](https://github.com/cjrutherford/something-in-the-static/releases/latest), including the native companion
 bubble plugin and an Android CI build. The iPhone project includes a WidgetKit extension and requires Xcode. Store-signed builds are pending.
 For installation details, see [`docs/native-status.md`](docs/native-status.md).
 
@@ -251,7 +251,7 @@ For installation details, see [`docs/native-status.md`](docs/native-status.md).
 `.github/workflows/ci.yml` runs lint, unit tests, build, startup smoke, E2E and
 root plus subpath PWA/offline checks on Node 22 for every push and pull request.
 `.github/workflows/pages.yml` builds with the correct Pages base path and deploys
-the artifact. The [Release workflow](https://github.com/cjrutherford/something-in-the-static/actions/workflows/release.yml) can build a downloadable test bundle on demand. A version tag publishes verified files to GitHub Releases. See [release instructions](docs/deployment.md#github-releases).
+the artifact. The [Release workflow](https://github.com/cjrutherford/something-in-the-static/actions/workflows/release.yml) can build a downloadable test bundle on demand. A signed version tag publishes verified files to GitHub Releases. See [release instructions](docs/deployment.md#github-releases).
 
 ## Browser support
 

@@ -6,6 +6,10 @@ on:
   pull_request:
   workflow_dispatch:
   workflow_call:
+    inputs:
+      release_build:
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -16,7 +20,7 @@ concurrency:
 
 jobs:
   build:
-    name: Capacitor Android debug build
+    name: Capacitor Android build
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -47,11 +51,11 @@ jobs:
       - name: Sync Capacitor Android project
         run: npx cap sync android
 
-      - name: Build debug APK
+      - name: Build Android APKs
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          ./gradlew assembleDebug ${{ inputs.release_build && ':app:assembleRelease' || '' }} --no-daemon
 
       - name: Verify APK signature
         run: '"$ANDROID_HOME/build-tools/36.0.0/apksigner" verify android/app/build/outputs/apk/debug/app-debug.apk'
@@ -64,4 +68,12 @@ jobs:
         with:
           name: aetheria-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+
+      - name: Upload unsigned release for isolated signing
+        if: inputs.release_build
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android-release-unsigned
+          path: android/app/build/outputs/apk/release/app-release-unsigned.apk
           if-no-files-found: error

@@ -3,8 +3,8 @@
 ## Supported today
 
 - **Web/PWA**: root and subpath hosting, installable, offline boot.
-- **Android debug shell**: a real Capacitor 8 project in `android/` with a
-  buildable debug APK and a native companion-bubble plugin and a home-screen widget.
+- **Android release APK**: a real Capacitor 8 project in `android/` with a
+  [signed APK](https://github.com/cjrutherford/something-in-the-static/releases/latest) and a native companion-bubble plugin and a home-screen widget.
 - **Linux desktop shell**: an Electron client with AppImage and deb installers,
   loading the offline build through a secure `aetheria://` protocol.
 - **iPhone** has a [Capacitor project and WidgetKit extension](ios-setup.md) ready for Xcode validation.
@@ -92,7 +92,7 @@ implementation; the shipped plugin is the Java Capacitor plugin in
 
 ## Not delivered
 
-- Release signing, Play Store AAB, store listing and privacy policy.
+- Play Store AAB, store listing and privacy policy.
 - Xcode build verification, provisioning and App Store packaging.
 - Physical Android/iOS device-lab sign-off.
 - Windows/macOS desktop installers and desktop code signing.
@@ -100,5 +100,5 @@ implementation; the shipped plugin is the Java Capacitor plugin in
 
 ## Honest claim
 
-Something in the Static is a **web/PWA release candidate with buildable Android and Linux desktop shells**.
+Something in the Static is a **web/PWA game with signed Android and unsigned Linux downloads**.
 It is not a store-ready native app yet.

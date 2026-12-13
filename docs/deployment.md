@@ -34,11 +34,24 @@ subpath.
 
 ## GitHub Releases
 
-Run **Actions → Release → Run workflow** against main to rehearse packaging. Download the `release-downloads` artifact from that run. Manual runs leave the public Releases list unchanged.
+Run **Actions → Release → Run workflow** against main to rehearse packaging. Download the `release-downloads` artifact from that run. Manual runs include an unsigned release APK and leave the public Releases list unchanged.
 
-To ship a version, align the version in the npm manifest, lockfile and Android Gradle configuration. Increment the Android version code for updates. Push a tag matching the package version exactly, for example `v1.0.0`. The tag triggers the same web checks, Android signature and metadata checks, and Linux builds as the rehearsal. Only the final publishing job can write a release.
+To ship a version, align the version in the npm manifest, lockfile and Android Gradle configuration. Increment the Android version code for updates. Sign a matching tag with the release SSH key and push it after the commit lands on main.
 
-The release contains the root-hosted web ZIP, Android debug APK, Linux AppImage and Debian package. Download all four files alongside `SHA256SUMS.txt` and run `sha256sum --check SHA256SUMS.txt` in that directory. Export saves before switching APKs because the debug signing key can change between runners. Store signing and iOS distribution remain separate.
+```bash
+keys="$HOME/.local/share/something-in-the-static/signing"
+git -c gpg.format=ssh -c user.signingkey="$keys/release" tag -s v1.0.0 -m "Something in the Static 1.0.0"
+git push origin refs/tags/v1.0.0
+```
+
+Actions checks the tag against `release-keys/allowed_signers`. After the builds pass, an isolated job gets the PKCS12 keystore (alias `static`) and password from the `android-release` environment. Restrict that environment to tags matching `v*`. Keep encrypted offline backups of the signing directory. Android updates require the same signing identity. To restore those environment secrets from a backup, run the following from this checkout.
+
+```bash
+base64 -w0 "$keys/android.p12" | gh secret set ANDROID_KEYSTORE_BASE64 --env android-release
+gh secret set ANDROID_KEYSTORE_PASSWORD --env android-release < "$keys/android.pass"
+```
+
+The job verifies alignment, package, version, non-debuggable status and the certificate fingerprint in `release-keys/android.sha256`. Only the publishing job can write releases. Download the web ZIP, signed APK, unsigned Linux AppImage and Debian package alongside `SHA256SUMS.txt` and run `sha256sum --check SHA256SUMS.txt`.
 
 ## GitHub Pages
 
@@ -144,5 +157,5 @@ Chrome, and verify:
   merge.
 - **PeerJS uses the public broker.** Strict NAT or firewall environments may need
   a relay/TURN deployment; that is not configured here.
-- **Native Android/iOS shells are not packaged.** See
+- **Android ships via GitHub Releases. iOS packaging is pending.** See
   [`native-status.md`](native-status.md).
