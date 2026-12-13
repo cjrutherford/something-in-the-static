@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  workflow_run:
+    workflows: [Release]
+    types: [completed]
 
 permissions:
   contents: read
@@ -14,6 +17,7 @@ concurrency:
 
 jobs:
   build:
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
     permissions:
       contents: read
       pages: read
@@ -34,10 +38,16 @@ jobs:
       # to "/" when the site is served from a custom domain at the root.
       - name: Build for the Pages base path
         env:
+          GH_TOKEN: ${{ github.token }}
           BASE_PATH: ${{ vars.BASE_PATH || format('/{0}/', github.event.repository.name) }}
         run: |
           echo "Building with BASE_PATH=$BASE_PATH"
-          BASE_PATH="$BASE_PATH" npm run build
+          # A main push may precede signing. Link only a published APK.
+          tag=$(gh release view --json tagName --jq .tagName)
+          export APK_VERSION="${tag#v}"
+          gh release view "$tag" --json assets --jq '.assets[].name' | grep -Fx "SomethingInTheStatic-$APK_VERSION.apk"
+          npm run build:pages
+          node scripts/check-pages.mjs
 
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
         with:

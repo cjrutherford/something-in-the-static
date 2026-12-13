@@ -1,6 +1,6 @@
 # Something in the Static
 
-[Play on GitHub Pages](https://cjrutherford.github.io/something-in-the-static/) · [Builds](https://github.com/cjrutherford/something-in-the-static/actions) · [Releases](https://github.com/cjrutherford/something-in-the-static/releases)
+[Explore the field journal](https://cjrutherford.github.io/something-in-the-static/) · [Play on GitHub Pages](https://cjrutherford.github.io/something-in-the-static/play.html) · [Builds](https://github.com/cjrutherford/something-in-the-static/actions) · [Releases](https://github.com/cjrutherford/something-in-the-static/releases)
 
 Something in the Static is a long-running virtual pet and monster-raising companion built as a
 vanilla ES-module web app with an HTML5 canvas habitat, a deep conditional

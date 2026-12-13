@@ -55,7 +55,9 @@ The job verifies alignment, package, version, non-debuggable status and the cert
 
 ## GitHub Pages
 
-[Play the deployed game](https://cjrutherford.github.io/something-in-the-static/). This browser origin has separate storage from the tailnet site. Use **System → Export/Restore** to move a companion across.
+[Read the field journal](https://cjrutherford.github.io/something-in-the-static/) or [play directly](https://cjrutherford.github.io/something-in-the-static/play.html). This browser origin has separate storage from the tailnet site. Use **System → Export/Restore** to move a companion across.
+
+Run `BASE_PATH=/something-in-the-static/ npm run build:pages` to build the illustrated journal at the site root and the game at `play.html`. The Pages manifest keeps the existing app ID and opens the game. Legacy game query links forward to the same save. The service worker caches the game for offline use. Other builds still launch the game at the root.
 
 `.github/workflows/pages.yml` builds and deploys the app. By default it uses
 `/<repository-name>/`, which is correct for project sites.

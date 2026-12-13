@@ -9,7 +9,7 @@
 // Bump CACHE_VERSION whenever the routing/precache logic changes. The activate
 // handler deletes older app caches, so a stale shell cannot survive a deploy.
 const CACHE_PREFIX = 'aetheria-vpet-';
-const CACHE_VERSION = 'v7';
+const CACHE_VERSION = 'v8';
 const CACHE_NAME = `${CACHE_PREFIX}${CACHE_VERSION}`;
 
 // Derive the deployment base from the worker's own URL. This keeps the same
@@ -21,7 +21,10 @@ function appPath(relative = '') {
   return `${BASE_PATH}${String(relative).replace(/^\.?\//, '')}`;
 }
 
-const INDEX_PATH = appPath('index.html');
+// GitHub Pages also hosts a journal at the root. Its HTML must never
+// replace the offline game, even when visited after installation.
+const INDEX_PATH = appPath(self.GAME_FILE || 'index.html');
+const GAME_URL = self.GAME_FILE ? INDEX_PATH : BASE_PATH;
 const ASSETS_PATH = appPath('assets/');
 const SW_PATH = appPath('sw.js');
 
@@ -200,7 +203,7 @@ async function networkFirstNavigation(request) {
   const cache = await caches.open(CACHE_NAME);
   try {
     const response = await fetch(request);
-    if (isCacheable(response)) {
+    if (isCacheable(response) && (!self.GAME_FILE || new URL(request.url).pathname === INDEX_PATH)) {
       // Await the write: the worker may be stopped as soon as the response is
       // returned, so a fire-and-forget put could leave the shell stale.
       await cache.put(INDEX_PATH, response.clone()).catch(() => {});
@@ -285,6 +288,7 @@ self.addEventListener('notificationclick', (event) => {
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
       for (const client of clientList) {
+        if (self.GAME_FILE && new URL(client.url).pathname !== INDEX_PATH) continue;
         if ('focus' in client) {
           client.focus();
           client.postMessage({
@@ -295,9 +299,9 @@ self.addEventListener('notificationclick', (event) => {
         }
       }
       if (self.clients.openWindow) {
-        const targetUrl = action === 'sanctuary' ? BASE_PATH : action === 'open_bubble'
-          ? `${BASE_PATH}?mode=bubble`
-          : `${BASE_PATH}?mode=bubble&care=${encodeURIComponent(action)}`;
+        const targetUrl = action === 'sanctuary' ? GAME_URL : action === 'open_bubble'
+          ? `${GAME_URL}?mode=bubble`
+          : `${GAME_URL}?mode=bubble&care=${encodeURIComponent(action)}`;
         return self.clients.openWindow(targetUrl);
       }
     })
