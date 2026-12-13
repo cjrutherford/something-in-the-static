@@ -31,6 +31,7 @@ public class MainActivity extends BridgeActivity {
 
     @Override public void onCreate(Bundle savedInstanceState) {
         registerPlugin(AetheriaBubblePlugin.class);
+        registerPlugin(SanctuaryAuthPlugin.class);
         registerPlugin(CompanionWidgetPlugin.class);
         super.onCreate(savedInstanceState);
         current = new WeakReference<>(this);

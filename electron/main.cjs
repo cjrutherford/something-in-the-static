@@ -105,6 +105,7 @@ function createWindow() {
 }
 
 let mainWindow = null;
+require('./sanctuary.cjs')(() => mainWindow);
 
 app.whenReady().then(() => {
   protocol.handle(APP_SCHEME, (request) => {

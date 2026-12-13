@@ -1,3 +1,4 @@
+import { mountSync } from '../sync/ui.js';
 import { alertsEnabled, setAlerts } from '../quiet_alerts.js';
 import { isNativeApp, nativePlatform, requestNativeNotificationPermission, checkNativeNotificationPermission } from '../native_bridge.js';
 import './runtime_status.css';
@@ -34,6 +35,10 @@ export function createRuntimeStatusUI({
     document.getElementById('petSlotsBar').after(shortcut);
   }
   let nativeAlertStatus = 'prompt';
+  mountSync(() => {
+    const { conflict, knownRevision, revision } = getSaveCoordinatorState();
+    return getExpedition()?.inDungeonRun || conflict || (knownRevision !== null && revision > knownRevision);
+  }, () => setToolsMenuOpen(false), showToast);
 
   function setToolsMenuOpen(open) {
     if (!toolsPanel || !toolsToggle) return;

@@ -474,7 +474,11 @@ export function setActiveSlotIndex(idx) {
 }
 
 export function serializePet(pet) {
-  const codex = updateStoredCodex(pet.discoveredSpecies || {});
+  return portablePet(pet, updateStoredCodex(pet.discoveredSpecies || {}));
+}
+
+// A pure projection for sync. Reading an inactive slot must never update the codex.
+export function portablePet(pet, codex) {
   return {
     speciesId: pet.speciesId,
     originEggId: pet.originEggId || null,

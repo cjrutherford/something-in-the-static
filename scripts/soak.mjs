@@ -25,6 +25,7 @@
  * has WebSocket enabled by default; Node 20 needs --experimental-websocket).
  */
 import { createServer } from 'node:http';
+import { localStartFixture } from './local-start.mjs';
 import { readFile, rm, stat, mkdtemp } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { spawn, spawnSync } from 'node:child_process';
@@ -162,7 +163,7 @@ function startServer() {
           return;
         }
 
-        const body = await readFile(filePath);
+        const body = localStartFixture(filePath, await readFile(filePath));
         const ext = path.extname(filePath).toLowerCase();
         res.writeHead(200, {
           'Content-Type': MIME[ext] || 'application/octet-stream',

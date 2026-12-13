@@ -11,6 +11,7 @@
 //
 // Node.js 22+ required. Set CHROME_BIN if Chrome is not at /usr/bin/google-chrome.
 import { createServer } from 'node:http';
+import { localStartFixture } from './local-start.mjs';
 import { mkdtemp, readFile, rm, stat } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { spawn, spawnSync } from 'node:child_process';
@@ -114,7 +115,7 @@ function startServer() {
         return;
       }
 
-      let body = await readFile(filePath);
+      let body = localStartFixture(filePath, await readFile(filePath));
       const ext = path.extname(filePath).toLowerCase();
       const headers = { 'Content-Type': MIME[ext] || 'application/octet-stream' };
 

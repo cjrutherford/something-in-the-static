@@ -7,6 +7,8 @@ vanilla ES-module web app with an HTML5 canvas habitat, a deep conditional
 evolution web across 119 species, rogue-lite expeditions, arena battles, and
 desktop/mobile companion modes.
 
+[Sanctuary sync and recovery](docs/sanctuary-sync.md) covers optional Optimistic Tanuki sign-in, offline play and server setup.
+
 ## Quick start
 
 ```bash
@@ -18,7 +20,7 @@ npm run smoke    # headless Chrome startup smoke test (uses dist/)
 npm run preview  # preview the production build
 ```
 
-Node.js **22+** is required. The app has no backend; saves live in `localStorage`
+Node.js **22+** is required. Local play works offline. Saves live in `localStorage`
 and can be exported/imported as `.aether` files from **SYSTEM → Export/Restore**.
 Hosting instructions for root, subpath, GitHub Pages, Netlify, Vercel and Docker
 are in [`docs/deployment.md`](docs/deployment.md).

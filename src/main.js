@@ -1,3 +1,4 @@
+import { chooseStart } from './sync/start.js';
 import { seedPlaytest } from './playtest.js';
 import { moveBed } from './habits.js';
 import { sitterActive } from './sitter.js';
@@ -94,11 +95,12 @@ window.addEventListener('beforeinstallprompt', (e) => {
   deferredInstallPrompt = e;
 });
 
+if (import.meta.env.DEV && import.meta.env.MODE === 'playtest') seedPlaytest();
+await chooseStart();
 // User-configurable Keymap
 let userKeyMap = getKeyMap();
 
 // Multi-Pet Sanctuary Management
-if (import.meta.env.DEV && import.meta.env.MODE === 'playtest') seedPlaytest();
 let sanctuaryList = getSanctuaryPets();
 let activeSlot = getActiveSlotIndex();
 
@@ -575,9 +577,7 @@ function handleWidgetCareAction(actionId) {
 if ('serviceWorker' in navigator) {
   const swBase = import.meta.env.BASE_URL || '/';
   if (!window.location.host.includes('localhost:5173')) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register(`${swBase}sw.js`, { scope: swBase }).catch(() => {});
-    });
+    navigator.serviceWorker.register(`${swBase}sw.js`, { scope: swBase }).catch(() => {});
   }
 
   navigator.serviceWorker.addEventListener('message', (event) => {
@@ -1683,12 +1683,10 @@ if (urlParams.get('debug') === '1') {
   };
 }
 
-let soundEnabled = true;
 const soundToggle = document.getElementById('soundToggle');
 soundToggle.addEventListener('click', () => {
-  soundEnabled = !soundEnabled;
-  sound.muted = !soundEnabled;
-  soundToggle.textContent = soundEnabled ? '🔊 SFX' : '🔇 MUTED';
+  sound.muted = !sound.muted;
+  soundToggle.textContent = sound.muted ? '🔇 MUTED' : '🔊 SFX';
   sound.switchClick('light');
   if (sound.muted && sound.bgmPlaying) {
     sound.stopBGM();
@@ -1703,7 +1701,6 @@ if (bgmToggle) {
     sound.switchClick('light');
     if (sound.muted) {
       sound.muted = false;
-      soundEnabled = true;
       soundToggle.textContent = '🔊 SFX';
     }
     const isPlaying = sound.toggleBGM();

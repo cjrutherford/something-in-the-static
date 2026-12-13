@@ -1,0 +1,16 @@
+#syncLayer:not([hidden]) {
+  position: fixed; inset: 0; z-index: 99999; display: grid; place-items: center;
+  padding: 12px; background: #020716cf; color: #dbf8ff; font: 14px/1.55 monospace;
+}
+#syncLayer article {
+  width: min(100%, 440px); max-height: 88dvh; overflow: auto; padding: 18px;
+  background: #09162b; border: 1px solid #66ecff; border-radius: 14px; box-shadow: 0 0 36px #00f2ff25;
+}
+#syncLayer header { display: flex; align-items: center; justify-content: space-between; letter-spacing: .1em; color: #76efff; }
+#syncLayer section { background: #102844; padding: 12px; margin-bottom: 10px; border-radius: 8px; }
+#syncLayer ul { padding: 0; list-style: none; overflow-wrap: anywhere; }
+#syncLayer fieldset { padding: 0; margin: 0; border: 0; min-width: 0; }
+#syncLayer summary { cursor: pointer; color: #ffda91; padding: 10px 0; }
+#syncLayer button { cursor: pointer; color: #99fff1; font: inherit; border: 1px solid #438590; background: #0c2938; border-radius: 6px; padding: 8px 12px; min-height: 42px; }
+#syncLayer fieldset button { display: block; width: 100%; margin-top: 9px; }
+#syncLayer button:hover, #syncLayer button:focus-visible { background: #14516b; }

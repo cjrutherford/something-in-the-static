@@ -4,6 +4,7 @@
 // verifies that the HUD mounted (data-booted + live vitals content) instead of
 // showing the fatal boot overlay. Exits non-zero on failure.
 import { createServer } from 'node:http';
+import { localStartFixture } from './local-start.mjs';
 import { readFile, rm, stat } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { spawn, spawnSync } from 'node:child_process';
@@ -88,7 +89,7 @@ function startServer() {
           return;
         }
 
-        const body = await readFile(filePath);
+        const body = localStartFixture(filePath, await readFile(filePath));
         const ext = path.extname(filePath).toLowerCase();
         res.writeHead(200, {
           'Content-Type': MIME[ext] || 'application/octet-stream',
@@ -163,6 +164,7 @@ async function main() {
     const booted = dom.includes('data-booted="true"');
     const hasVitals = dom.includes('WARMTH') || dom.includes('HATCH') || dom.includes('FOOD');
     const a11y = {
+      firstVisit: dom.includes('data-start-choice="local"'),
       viewportZoomable: !/maximum-scale|user-scalable=no/.test(dom),
       canvasLabel: dom.includes('id="lcdCanvas"') && dom.includes('aria-label="Something in the Static habitat canvas"'),
       drawerNoLive: !/id="hudPanelDrawer"[^>]*aria-live/.test(dom),
