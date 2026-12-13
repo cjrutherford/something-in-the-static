@@ -72,7 +72,7 @@ npm run package:release  # collect installers in release/ with checksums
 
 The desktop client is Electron with a dedicated `aetheria://` app protocol (kept
 stable across the rebrand so packaged installs and saves continue to work). The
-Android client is a Capacitor 8 shell. In the signed APK, choose **Tools → Float Companion** and allow display over other apps to let your companion wander. Tap to open the DigiVice with the full game over other apps. Double-tap to return to the sanctuary. **Tools → Install / Widget Hub → Add Habitat** adds an animated home-screen shortcut. For local test builds, see [`docs/native-status.md`](docs/native-status.md).
+Android client is a Capacitor 8 shell. In the signed APK, tap **✦ Float** beside the companion slots and allow display over other apps to let your companion wander. Tap to open the DigiVice with the full game over other apps. Double-tap to return to the sanctuary. **Tools → Install / Widget Hub → Add Habitat** adds an animated home-screen shortcut. For local test builds, see [`docs/native-status.md`](docs/native-status.md).
 
 ## Quick playtest
 

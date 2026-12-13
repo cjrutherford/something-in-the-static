@@ -22,6 +22,17 @@ export function createRuntimeStatusUI({
     launch.textContent = '✦ FLOAT COMPANION';
     launch.title = 'Allow display over other apps to keep your companion nearby';
   }
+  if (nativePlatform() === 'android' || window.desktopPet) {
+    const shortcut = document.createElement('button');
+    shortcut.id = 'floatCompanion';
+    shortcut.className = 'action-pill-btn';
+    shortcut.textContent = '✦ FLOAT';
+    shortcut.title = 'Float your roaming companion over other apps';
+    shortcut.addEventListener('click', () => {
+      document.getElementById(window.desktopPet ? 'btnRoam' : 'btnFloatOnTop').click();
+    });
+    document.getElementById('petSlotsBar').after(shortcut);
+  }
   let nativeAlertStatus = 'prompt';
 
   function setToolsMenuOpen(open) {

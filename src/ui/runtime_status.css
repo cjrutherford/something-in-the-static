@@ -177,3 +177,14 @@ body.has-runtime-banner .hud-panel-drawer {
 #btnRoam[hidden], #sitterBadge[hidden] { display: none; }
 #sitterBadge { color: #a3ebcd; }
 #btnSitter[aria-pressed="true"] { border-color: #8bdda5; color: #a3ebcd; }
+
+#floatCompanion {
+  color: #a7ffea;
+  border-color: #60dbc1aa;
+  background: #102e35;
+  min-height: 36px;
+  padding-inline: 12px;
+  white-space: nowrap;
+}
+body.canvas-focus #floatCompanion,
+body.dungeon-active #floatCompanion { display: none; }

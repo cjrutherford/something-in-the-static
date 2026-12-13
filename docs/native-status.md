@@ -67,7 +67,7 @@ Tap the habitat to open the live DigiVice. The first launch may ask for Android�
 
 ### Floating companion on Android
 
-In the installed APK, choose **Tools → Float Companion**. Select Something in the Static in Android’s **Display over other apps** list, allow access and return to the game. The same control is in the widget hub. Declining leaves the game usable. This permission is optional and separate from alerts.
+In the installed APK, tap **✦ Float** beside the companion slots or choose **Tools → Float Companion**. Select Something in the Static in Android’s **Display over other apps** list, allow access and return to the game. The same control is in the widget hub. Declining leaves the game usable. This permission is optional and separate from alerts.
 
 The foreground service displays the last two sprite frames shared by the sanctuary. After 12 quiet seconds it walks along the row where you placed it. An outside touch sends it to the nearest edge. The service ignores outside touch coordinates and never reads other apps. Sleep and reduced motion suspend wandering. Some Android screens hide overlays.
 
