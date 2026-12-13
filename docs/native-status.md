@@ -32,8 +32,8 @@ localStorage to behave like a normal origin; `file://` is not used.
 
 ```bash
 npm run build:desktop
-# release/desktop/SomethingInTheStatic-1.0.1-x86_64.AppImage
-# release/desktop/SomethingInTheStatic-1.0.1-amd64.deb
+# release/desktop/SomethingInTheStatic-1.0.2-x86_64.AppImage
+# release/desktop/SomethingInTheStatic-1.0.2-amd64.deb
 ```
 
 The AppImage was launched on a local Wayland/Xwayland session and the game HUD
@@ -69,7 +69,11 @@ In the installed APK, choose **Tools → Float Companion**. Select Something in 
 
 The foreground service displays the last two sprite frames shared by the sanctuary. After 12 quiet seconds it walks along the row where you placed it. An outside touch sends it to the nearest edge. The service ignores outside touch coordinates and never reads other apps. Sleep and reduced motion suspend wandering. Some Android screens hide overlays.
 
-Drag to place, tap for care, double-tap to return or drag onto **Dismiss**. Feed (Warm for eggs) and Clean return to the game to apply care through the active save. Hide or the notification’s Dismiss action ends the service. Restart it manually after a reboot.
+Drag to place, tap for care, double-tap to return or drag onto **Dismiss**. Warm, Feed and Clean leave the foreground app in place. Warm gives the same 30-second acceleration as warming in the sanctuary. Feed uses one meat when eligible. The pet displays a brief result after the game checks the save. Home and double-tap open the sanctuary.
+
+The overlay sends one care request at a time to the game. If Android suspends the game, the pet may show “Waiting for game…” until the sanctuary resumes. Requests expire after one minute. Each request targets the displayed companion and includes an ID so reconnecting cannot apply it twice.
+
+Hide or the notification’s Dismiss action ends the service. Restart it manually after a reboot.
 
 ## Not delivered
 

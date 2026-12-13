@@ -130,6 +130,7 @@ export class Pet {
 
       // Stage activity milestone counters
       this.eggCarrierSteps = initialData.eggCarrierSteps || 0;
+      this.lastFloatingCare = initialData.lastFloatingCare;
       this.eggWarmthTaps = initialData.eggWarmthTaps || 0;
       this.nurseryGamesPlayed = initialData.nurseryGamesPlayed || 0;
       this.lullabiesSung = initialData.lullabiesSung || 0;

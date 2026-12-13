@@ -4,6 +4,8 @@ import { LocalNotifications as NativeLocalNotifications } from '@capacitor/local
 // and LocalNotifications plugin through Capacitor.
 import { Capacitor, registerPlugin } from '@capacitor/core';
 
+import { applyFloatingCare } from './floating_care.js';
+
 const AetheriaBubble = registerPlugin('AetheriaBubble');
 
 export function nativePlatform() {
@@ -15,12 +17,18 @@ export function isNativeApp() {
   return nativePlatform() !== 'web';
 }
 
-export function bindFloatingCare(onCare) {
-  if (nativePlatform() === 'android') {
-    AetheriaBubble.addListener('care', ({ action }) => {
-      if (action === 'feed' || action === 'clean') onCare(action);
-    });
-  }
+export async function bindFloatingCare(getPet, refresh) {
+  if (nativePlatform() !== 'android') return;
+  await AetheriaBubble.addListener('care', async request => {
+    let message = 'Check your save';
+    try {
+      message = applyFloatingCare(getPet(), request);
+      refresh();
+    } finally {
+      await AetheriaBubble.finishCare({ id: request.id, message });
+    }
+  });
+  await AetheriaBubble.careReady();
 }
 
 export async function floatCompanion(showToast) {

@@ -20,6 +20,7 @@ public class CompanionWidgetPlugin extends Plugin {
             return;
         }
         context.getSharedPreferences("sill", Context.MODE_PRIVATE).edit()
+            .putString("petId", call.getString("petId", ""))
             .putString("name", call.getString("name", "Companion"))
             .putString("status", call.getString("status", ""))
             .putString("second", second.substring(second.indexOf(',') + 1))

@@ -12,11 +12,11 @@ export function publishCompanion(pet, speech) {
   const status = pet.isDead ? 'In memory' : found ? 'Something is waiting on the sill.' : speech.text;
   const reducedMotion = prefersReducedMotion();
   const still = pet.isDead || pet.isSleeping || reducedMotion;
-  const signature = JSON.stringify([pet.name, pet.speciesId, status, still, reducedMotion, pet.isDead, pet.isSleeping]);
+  const signature = JSON.stringify([pet.social.id, pet.name, pet.speciesId, status, still, reducedMotion, pet.isDead, pet.isSleeping]);
   if (signature === previous) return;
   previous = signature;
   const image = frame => spriteEngine.getSprite(pet.speciesId, frame, pet.species.element).toDataURL();
-  const snapshot = { name: pet.name, status, image: image(0), second: image(1), still, reducedMotion, sleeping: pet.isSleeping, egg: pet.species.stageLevel === 0 };
+  const snapshot = { petId: pet.social.id, name: pet.name, status, image: image(0), second: image(1), still, reducedMotion, sleeping: pet.isSleeping, egg: pet.species.stageLevel === 0 };
   window.desktopPet?.update({ ...snapshot, found, dead: pet.isDead, sleeping: pet.isSleeping });
   if (isNativeApp()) widget.update(snapshot).catch(error => {
     previous = null;

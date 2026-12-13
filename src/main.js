@@ -1714,7 +1714,7 @@ if (bgmToggle) {
   });
 }
 
-if (androidOverlay) bindFloatingCare(handleWidgetCareAction);
+if (androidOverlay) bindFloatingCare(() => pet, () => { updateStageActivityUI(); updateCompanionCard(); });
 
 // Top-bar Widget & Bubble Mode Launchers
 document.getElementById('btnKonfabMode')?.addEventListener('click', () => {

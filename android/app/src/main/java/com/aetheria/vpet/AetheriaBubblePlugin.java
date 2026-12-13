@@ -1,6 +1,7 @@
 package com.aetheria.vpet;
 
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.net.Uri;
 import android.provider.Settings;
 import androidx.activity.result.ActivityResult;
@@ -51,15 +52,47 @@ public class AetheriaBubblePlugin extends Plugin {
         }
     }
 
-    @Override protected void handleOnResume() { deliverCare(); }
-    @Override protected void handleOnNewIntent(Intent intent) { deliverCare(); }
+    private SharedPreferences care;
+    private final SharedPreferences.OnSharedPreferenceChangeListener listener = (prefs, key) -> {
+        if ("request".equals(key)) deliverCare();
+    };
+
+    @PluginMethod
+    public void careReady(PluginCall call) {
+        care = getContext().getSharedPreferences("floatingCare", 0);
+        care.registerOnSharedPreferenceChangeListener(listener);
+        deliverCare();
+        call.resolve();
+    }
+
+    @Override protected void handleOnDestroy() {
+        if (care != null) care.unregisterOnSharedPreferenceChangeListener(listener);
+    }
 
     private void deliverCare() {
-        // Only the local overlay can enqueue care. Never accept actions from external intents.
-        String action = FloatingCompanion.pendingCare.getAndSet(null);
-        if (action == null) return;
+        String id = care.getString("request", null);
+        if (id == null) return;
+        if (System.currentTimeMillis() - care.getLong("time", 0) > 60000) {
+            complete(id, "Care expired · Try again");
+            return;
+        }
         JSObject event = new JSObject();
-        event.put("action", action);
-        notifyListeners("care", event, true);
+        event.put("time", care.getLong("time", 0));
+        event.put("id", id);
+        event.put("action", care.getString("action", ""));
+        event.put("petId", care.getString("petId", ""));
+        notifyListeners("care", event);
+    }
+
+    @PluginMethod
+    public void finishCare(PluginCall call) {
+        String id = call.getString("id", "");
+        complete(id, call.getString("message", "Check your save"));
+        call.resolve();
+    }
+
+    private void complete(String id, String message) {
+        if (care == null || !id.equals(care.getString("request", null))) return;
+        care.edit().remove("request").putString("message", message).putString("receipt", id).apply();
     }
 }
