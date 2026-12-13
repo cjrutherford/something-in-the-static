@@ -1,4 +1,6 @@
 import './style.css';
+import { journalMarkup } from './ui/journal.js';
+import { dailyProgress } from './ui/nursery_progress.js';
 import './ui/sanctuary.css';
 import confetti from 'canvas-confetti';
 import { PRODUCT, LABELS, MUSIC_TRACKS } from './brand.js';
@@ -568,6 +570,10 @@ if (initialCareParam === 'feed') {
 }
 
 function setScreenMode(mode) {
+  if (screenMode === 'nursery' && mode !== 'nursery') {
+    clearTimeout(nurseryState.timer);
+    nurseryState.active = false;
+  }
   if (screenMode === 'evolution_ceremony' && mode === 'room' && ceremonyState.fromSpecies?.stageLevel === 0) {
     showToast(`The shell opens. ${pet.name} hears you. ${observation(pet.species)}`, 6000);
   }
@@ -934,7 +940,7 @@ function activateFirstLight() {
   saveSanctuaryPets(sanctuaryList);
   renderSanctuaryTabs();
   updateStageActivityUI();
-  showToast('✨ First Light surges through the shell! Open EVOLVE to hatch.');
+  showToast('✨ The shell is ready. Choose Ascend Now to meet your companion.');
   openEvolutionTree();
 }
 
@@ -980,7 +986,7 @@ function updateStageActivityUI() {
       if (stage === 0) {
         hint.textContent = `🥚 INCUBATION (${hours.toFixed(1)}h/2.0h | Steps: ${pet.stepsWalked}/25) — Tap Egg or TRAIN to warm!`;
       } else if (stage === 1) {
-        hint.textContent = `🧸 BABY I (${hours.toFixed(1)}h/36.0h | Peek: ${pet.nurseryGamesPlayed}/3 | Lullaby: ${pet.lullabiesSung || 0}/2) — Active care speeds growth!`;
+        hint.textContent = `🧸 BABY I (${hours.toFixed(1)}h/36.0h | Peek: ${dailyProgress(pet, 'nursery_peek')} | Lullaby: ${dailyProgress(pet, 'baby_lullaby')}) — Active care speeds growth!`;
       } else if (stage === 2) {
         hint.textContent = `🎯 IN-TRAINING (${days.toFixed(1)}d/7.0d | Bullseyes: ${pet.targetDrillsHit || 0}/5) — Train & explore to steer evolution!`;
       } else if (stage === 3) {
@@ -1247,6 +1253,7 @@ function renderDOMDrawer() {
         <button class="drawer-close-btn" id="drawerCloseBtn">◀ SYSTEM</button>
       </div>
       <div class="drawer-body">
+        ${journalMarkup(pet)}
         <details class="codex-egg-origins">
           <summary class="codex-egg-origins-title">Field guide · Words from the Static</summary>
           <dl>${WORLD_GLOSSARY.map(({ term, text }) => `<dt><strong>${term}</strong></dt><dd>${text}</dd>`).join('')}</dl>
@@ -1394,11 +1401,13 @@ function startNurseryActivity() {
 }
 
 function triggerPeekABoo() {
-  if (!nurseryState.active) return;
+  if (!nurseryState.active || nurseryState.isPeeking) return;
   nurseryState.isPeeking = true;
   pet.playNurseryGame();
   renderer.addPetHeart(window.innerWidth / 2, window.innerHeight * 0.4);
-  nurseryState.bannerText = `🎉 PEEK-A-BOO! +15 HAP, +6 DISCIPLINE & -15m EPOCH! (${pet.nurseryGamesPlayed}/3)`;
+  nurseryState.bannerText = pet.nurseryGamesPlayed === 3
+    ? 'Two taps! A new memory is in Signal Codex.'
+    : 'Peek-a-boo! +15 happiness · +6 discipline';
   announce(nurseryState.bannerText);
   sound.victory();
   updateStageActivityUI();
@@ -1580,6 +1589,7 @@ let expeditionLog = '';
 const expedition = new ExpeditionEngine(pet, (event) => {
   if (event) {
     pet.updateQuestProgress('expedition', 1);
+    if (event.discovery) showToast(event.discovery + ' · Signal Codex', 5500);
     if (event.dossierTitle) {
       showToast(`🎼 The passage keeps humming. Open Signal Codex to read ${event.dossierTitle}.`, 6500);
       sound.victory();
@@ -2052,15 +2062,17 @@ function openMenu(type) {
       return;
     }
     menuOptions = [
-      { text: `🧸 Peek-a-Boo Bonding (${pet.nurseryGamesPlayed}/3)`, subtext: '+15% Happiness, +6 Discipline & -15m Epoch', action: () => startNurseryActivity() },
-      { text: `🎶 Gentle Lullaby Rocking (${pet.lullabiesSung || 0}/2)`, subtext: '+20% Energy, +Bond XP & -15m Epoch', action: () => {
+      { text: `🧸 Peek-a-Boo Bonding (${dailyProgress(pet, 'nursery_peek')})`, subtext: '+15% Happiness, +6 Discipline & -15m Epoch', action: () => startNurseryActivity() },
+      { text: `🎶 Gentle Lullaby Rocking (${dailyProgress(pet, 'baby_lullaby')})`, subtext: '+20% Energy, +Bond XP & -15m Epoch', action: () => {
         pet.singLullaby();
         renderer.addPetHeart(window.innerWidth / 2, window.innerHeight * 0.44);
         updateStageActivityUI();
-        showToast('🎶 Soft lullaby sang! Energy restored & -15m Epoch!');
+        showToast(pet.lullabiesSung === 2
+          ? '🎶 A little voice finishes your song. A new memory is in Signal Codex.'
+          : '🎶 Your companion settles into the tune. +20 energy · 15 minutes of growth.');
         setScreenMode('room');
       }},
-      { text: `🚼 Tummy Crawl Drill (${pet.crawlsCompleted || 0}/2)`, subtext: '+1 Speed, +Discipline & -15m Epoch', action: () => {
+      { text: `🚼 Tummy Crawl Drill (${dailyProgress(pet, 'crawl_exercise')})`, subtext: '+1 Speed, +Discipline & -15m Epoch', action: () => {
         pet.performCrawlExercise();
         renderer.addPetHeart(window.innerWidth / 2, window.innerHeight * 0.44);
         updateStageActivityUI();

@@ -1,3 +1,4 @@
+import { arrivals } from '../journal.js';
 import { activateModal } from './overlays.js';
 import { PRODUCT } from '../brand.js';
 
@@ -100,7 +101,7 @@ export function createTutorial({ sound, setSeen, canFirstLight, onFirstLight }) 
           <div class="tutorial-modal-header"><span class="tutorial-modal-title" id="arrivalTitle">A ripple in the Static</span></div>
           <div class="tutorial-modal-body">
             <img src="${sprite}" alt="${species.name}" width="96" height="96" style="display:block;margin:auto;image-rendering:pixelated">
-            <p>The hum of the screen skips a beat. Something small has drifted ashore.</p>
+            <p>${arrivals[species.id]}</p>
             <p>The <strong>${species.name}</strong> rests in your sanctuary. When you lean closer, it stirs. Will it answer a little warmth?</p>
           </div>
           <div class="tutorial-modal-actions">

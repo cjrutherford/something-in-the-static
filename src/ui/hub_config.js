@@ -15,7 +15,7 @@ export function getHubConfig(mode, ctx) {
         {
           icon: '🍖',
           title: 'PROTEIN MEAT',
-          subtitle: '+30% Satiety, +2g Weight, +Bond XP & -10m Epoch',
+          subtitle: `+30% Satiety, +${pet.personality === 'Glutton' ? 3 : 2}g Weight, +Bond XP & -10m Epoch`,
           badge: `x${meatCount}`,
           badgeColor: '#f97316',
           action: () => {

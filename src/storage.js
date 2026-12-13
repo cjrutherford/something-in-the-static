@@ -201,6 +201,7 @@ export function sanitizePetRecord(data) {
     ...data,
     speciesId,
     previousStageSpeciesId,
+    originEggId: ALL_SPECIES[data.originEggId]?.stageLevel === 0 ? data.originEggId : null,
     name: sanitizeText(data.name, DEFAULT_COMPANION_NAME, 24),
     personality: sanitizeText(data.personality, 'Brave', 24),
     deathReason: sanitizeText(data.deathReason, '', 120),
@@ -468,6 +469,7 @@ export function serializePet(pet) {
   const codex = updateStoredCodex(pet.discoveredSpecies || {});
   return {
     speciesId: pet.speciesId,
+    originEggId: pet.originEggId || null,
     previousStageSpeciesId: pet.previousStageSpeciesId || null,
     name: pet.name,
     personality: pet.personality,

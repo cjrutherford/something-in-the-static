@@ -1,3 +1,4 @@
+import { thresholds } from './journal.js';
 import { DungeonMap } from './dungeon_generator.js';
 import { sound } from './sound.js';
 import { autoSave } from './storage.js';
@@ -348,13 +349,16 @@ export class ExpeditionEngine {
       return retry;
     }
 
+    let discovery;
     if (claimSigil || room.isSigil) {
+      const id = this.currentZone.id;
+      if (thresholds[id] && this.pet.unlockLore?.('sigil-' + id)) discovery = thresholds[id][1];
       this.dungeonMap.claimSigil();
       summaryText = `🏛️ WARDEN SIGIL CLAIMED! ${summaryText} The guardian gate is now unsealed.`;
     }
     room.isCleared = true;
     autoSave(this.pet);
-    const result = { type: 'room_cleared', room, text: summaryText };
+    const result = { type: 'room_cleared', room, text: summaryText, discovery };
     this.onEvent(result);
     return result;
   }
@@ -368,13 +372,14 @@ export class ExpeditionEngine {
         this.dungeonMap.defeatBoss();
         room.isCleared = true;
         const zone = this.currentZone;
-        if (typeof this.pet.recordWardenVictory === 'function') this.pet.recordWardenVictory(zone.id);
+        const firstVictory = this.pet.recordWardenVictory?.(zone.id);
         const dossier = WARDEN_DOSSIERS.find((entry) => entry.zoneId === zone.id);
         const recovered = dossier && this.pet.unlockLore?.(dossier.id);
         autoSave(this.pet);
         const result = {
           type: 'boss_defeated',
           dossierTitle: recovered ? dossier.title : null,
+          discovery: firstVictory && !recovered ? thresholds[zone.id]?.[2] : undefined,
           text: '👑 GUARDIAN DEFEATED! The stairs are open — press [B] to descend or [X] to extract with your loot.'
         };
         this.onEvent(result);
@@ -487,12 +492,13 @@ export class ExpeditionEngine {
     this.pet.recordExpeditionSteps(12);
     this.pet.addBondXp(80);
     autoSave(this.pet);
+    const bonus = challengeCleared ? SEASON_CHALLENGES[challengeId]?.reward : null;
     const rewardItems = [
       { name: 'Elemental Shards', count: this.lootCollected.shards, icon: '💎' },
       { name: 'Ancient Runes', count: this.lootCollected.runes, icon: '📜' },
       { name: 'Protein Meat', count: this.lootCollected.meat, icon: '🍖' },
       { name: 'Energy Berries', count: this.lootCollected.berries, icon: '🫐' },
-      { name: 'Tamer Bond XP', count: '+80 XP', icon: '💖' }
+      { name: 'Tamer Bond XP', count: `+${80 + (bonus?.bond || 0)} XP`, icon: '💖' }
     ];
     if (challengeCleared) {
       const reward = SEASON_CHALLENGES[challengeId]?.reward || {};

@@ -64,6 +64,8 @@ export class Pet {
     if (initialData) {
       this.speciesId = initialData.speciesId || 'egg_solar';
       this.previousStageSpeciesId = initialData.previousStageSpeciesId || null;
+      this.originEggId = [this.speciesId, this.previousStageSpeciesId, initialData.originEggId]
+        .find(id => ALL_SPECIES[id]?.stageLevel === 0) || null;
       this.name = initialData.name || DEFAULT_COMPANION_NAME;
       this.personality = initialData.personality || 'Brave';
 
@@ -155,6 +157,7 @@ export class Pet {
   reset(eggId = 'egg_solar', personality = null) {
     const now = Date.now();
     this.speciesId = eggId;
+    this.originEggId = eggId;
     this.previousStageSpeciesId = null;
     this.name = DEFAULT_COMPANION_NAME;
     this.personality = personality || EGG_PERSONALITIES[eggId] || getRandomPersonality();
@@ -304,6 +307,9 @@ export class Pet {
     if (!challenge) return false;
     if (!setRecord(this.seasonRecords, 'challenges', id)) return false;
 
+    if (id === 'harmonic-resonance' && this.lullabiesSung >= 2) {
+      setRecord(this.seasonRecords, 'lore', 'harmonic-lullaby');
+    }
     const reward = challenge.reward || {};
     this.inventory = this.inventory || {};
     if (reward.shards) this.inventory.elementalShards = (this.inventory.elementalShards || 0) + reward.shards;

@@ -77,6 +77,7 @@ test('extracting with the lantern still burning clears Harmonic Resonance', () =
 
   const result = engine.extractRun('test clear');
   assert.equal(result.challengeCleared, true);
+  assert.equal(engine.nodeResult.items.find(item => item.name === 'Tamer Bond XP').count, '+140 XP');
   assert.equal(pet.hasSeasonRecord('challenges', 'harmonic-resonance'), true);
 });
 

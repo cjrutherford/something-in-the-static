@@ -1,3 +1,4 @@
+import { dailyProgress } from './ui/nursery_progress.js';
 import { drawSanctuary } from './render/sanctuary.js';
 import { familyForZone } from './dungeon_families.js';
 import { spriteEngine } from './highres_sprites.js';
@@ -731,7 +732,7 @@ export class LCDRenderer {
       // Narrative subtitle
       this.ctx.fillStyle = '#cbd5e1';
       this.ctx.font = '11px Courier New, monospace';
-      this.ctx.fillText(res.subtitle, this.width * 0.5, by + 48);
+      this.ctx.fillText(res.subtitle, this.width * 0.5, by + 48, cardW - 24);
 
       // Items / Rewards List
       this.ctx.textAlign = 'left';
@@ -739,14 +740,14 @@ export class LCDRenderer {
         const iy = by + 76 + idx * 24;
         this.ctx.fillStyle = '#ffffff';
         this.ctx.font = 'bold 12px Courier New, monospace';
-        this.ctx.fillText(`${item.icon} ${item.name}:`, bx + 24, iy);
+        this.ctx.fillText(`${item.icon} ${item.name}:`, bx + 24, iy, (cardW - 56) * 0.48);
 
         const rawCount = String(item.count);
         const isNegative = rawCount.startsWith('-');
         this.ctx.fillStyle = isNegative ? '#f87171' : '#4ade80';
         this.ctx.font = 'bold 13px Courier New, monospace';
         this.ctx.textAlign = 'right';
-        this.ctx.fillText(isNegative ? rawCount : `+${rawCount}`, bx + cardW - 24, iy);
+        this.ctx.fillText(/^\d/.test(rawCount) ? `+${rawCount}` : rawCount, bx + cardW - 24, iy, (cardW - 56) * 0.52);
         this.ctx.textAlign = 'left';
       });
 
@@ -1731,9 +1732,12 @@ export class LCDRenderer {
     this.clear();
     this.renderElementBackground(pet.species.element || 'FIRE');
 
-    const size = Math.min(150, Math.floor(this.height * 0.32));
+    const top = this.safeTop + 8;
+    const bottom = this.height - this.safeBottom - 116;
+    const tall = bottom - top >= 230;
+    const size = Math.max(32, Math.min(150, bottom - top - (tall ? 144 : 94), this.width * 0.65));
     const cx = Math.floor((this.width - size) / 2);
-    const cy = Math.floor(this.height * 0.44) - Math.floor(size / 2);
+    const cy = Math.floor((top + 94 + bottom - (tall ? 50 : 0) - size) / 2);
 
     // Bounding box for baby
     this.hitboxes.pet = { x: cx, y: cy, width: size, height: size };
@@ -1771,24 +1775,19 @@ export class LCDRenderer {
       this.ctx.fillText('\ud83d\ude48 PEEK-A-...', this.width * 0.5, cushionY + cushionH * 0.55);
     }
 
-    // In-game instruction banner (No native alerts!)
     this.ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
-    this.ctx.fillRect(this.width * 0.15, 70, this.width * 0.7, 44);
+    this.ctx.fillRect(this.width * 0.05, top, this.width * 0.9, 38);
     this.ctx.strokeStyle = '#38bdf8';
-    this.ctx.lineWidth = 2;
-    this.ctx.strokeRect(this.width * 0.15, 70, this.width * 0.7, 44);
-
+    this.ctx.strokeRect(this.width * 0.05, top, this.width * 0.9, 38);
     this.ctx.fillStyle = '#00f0ff';
     this.ctx.font = 'bold 15px Courier New, monospace';
     this.ctx.textAlign = 'center';
-    this.ctx.fillText(nurseryState.bannerText || '\ud83e\uddf8 TAP BABY OR PRESS [B] TO PEEK-A-BOO!', this.width * 0.5, 98);
-
-    // Score / Bond Progress indicator
-    this.ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
-    this.ctx.fillRect(this.width * 0.25, this.height * 0.74, this.width * 0.5, 34);
-    this.ctx.fillStyle = '#f472b6';
-    this.ctx.font = 'bold 13px Courier New, monospace';
-    this.ctx.fillText(`NURSERY SESSIONS TODAY: ${pet.nurseryGamesPlayed} / 3 TARGET`, this.width * 0.5, this.height * 0.74 + 22);
+    this.ctx.fillText(nurseryState.bannerText || 'Tap baby or press [B]', this.width / 2, top + 24, this.width * 0.85);
+    if (tall) {
+      this.ctx.fillStyle = '#f472b6';
+      this.ctx.font = 'bold 13px Courier New, monospace';
+      this.ctx.fillText(`Today's games · ${dailyProgress(pet, 'nursery_peek')}`, this.width / 2, bottom - 12);
+    }
 
     this.renderPetHearts();
   }

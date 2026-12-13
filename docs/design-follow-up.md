@@ -51,3 +51,23 @@ These are reproducible scenarios, not player win rates. The intended entry point
 ## Evidence
 
 The focused Node batches covered all test files. Browser checks covered warming, naming, canceling release, reload, First Light, evolution, retreat, widget care, mobile layout, accessibility, legacy saves, nine emulated viewports, startup and offline use at root and a subpath. The refreshed HUD and canvas baselines passed comparison. The production build and repository policy checks passed. Vite flagged the main JavaScript chunk at approximately 564 kB minified. No physical device, native release build or longitudinal human playtest was included.
+
+## Playtest · 13 December 2026
+
+I used a separate browser profile. A moss egg arrived, I named it Fern, and First Light let me meet a Sproutlet. Feeding and playing changed its evolution forecast. The most interesting decision was whether to pursue Barkub by gaining weight and practicing crawls or let Fern keep growing toward Floraling. A reload kept Fern.
+
+I inspected the debug map and puzzle target to reach the Prism Reach Warden. I gave the test companion Harmonic Sovereign's base combat stats for the fight. Two attacks won it. I extracted with 9 of 12 lantern charges, earned Harmonic Resonance and found the dossier in Signal Codex. This checks the reward path. It leaves unaided navigation, the months of growth and the experience of playing through six floors open for a longer playtest.
+
+The nursery now ignores repeated presses during a reveal, keeps the prompt clear of the HUD and shows daily quest progress. Food previews account for Glutton. The extraction card includes the one-time bond bonus and shows signed amounts once.
+
+### How to see the story
+
+1. Warm the arriving shell and give the companion a name. Choose First Light and then Ascend Now for a short visit, or let the egg incubate.
+2. Use Train → Stage Bonding. Play three games and sing twice. Look under System → Signal Codex → Life with your companion. Compare the entries with the new evolution forecast under Evolve.
+3. In Explore, find a sigil, solve its puzzle and defeat the Warden. Check the journal after each discovery. In Prism Reach, extract after winning without letting the lantern go out. The return remembers whether you had sung together before that first successful extraction.
+
+The journal gives the six locations a clue and an aftermath each. It also recognizes a week of care and revisits a familiar tune at 35 days. Older saves without an identifiable starting egg omit that memory. A shared collection cannot reliably tell us which egg belonged to which companion.
+
+### Story assessment
+
+The [writing briefs](../art-source/something-in-the-static/docs/writers-v0.4.md) describe creative possibilities. I used them to judge depth, without counting proposed word lengths or extra shells as release requirements. The seven arrivals have distinct sensory details, and the three origin theories remain open. Most species observations are still shared across individuals. The three competing Bio-Hazard field notes are missing. The five original Wardens have hints of duties, with much less development than the Prism Reach dossier. Most discoveries live in a menu. A stronger next scene would let the companion anticipate a familiar care ritual in the room, then use the same behavior to draw attention to a clue on an expedition.
