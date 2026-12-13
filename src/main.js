@@ -3,6 +3,7 @@ import { moveBed } from './habits.js';
 import { sitterActive } from './sitter.js';
 import { bindSitter } from './ui/sitter.js';
 import { bindQuietAlerts } from './quiet_alerts.js';
+import { bindFloatingCare, floatCompanion, nativePlatform } from './native_bridge.js';
 import { publishCompanion } from './companion_surface.js';
 import { bindSill } from './ui/sill.js';
 import { waitingFind } from './finds.js';
@@ -160,7 +161,6 @@ app.innerHTML = `
             <button class="action-pill-btn tools-wide" id="btnNotificationPermission" title="Toggle quiet discoveries, at most once a day between 9 am and 8 pm">🔔 ENABLE ALERTS</button>
             <div class="tools-status" id="permissionStatus">MOTION: PROMPT · ALERTS: DEFAULT</div>
             <div class="tools-panel-title">NATIVE APP</div>
-            <button class="action-pill-btn tools-wide" id="btnNativeBubble" title="Pin the Android companion bubble">📌 PIN NATIVE BUBBLE</button>
             <div class="tools-status" id="nativeStatus">NATIVE: WEB / PWA</div>
           </div>
         </div>
@@ -313,7 +313,9 @@ telemetry.init();
 bindQuietAlerts(() => pet);
 
 // Initialize Konfabulator Desklet + Magnetic Mobile Bubble Controller
+const androidOverlay = nativePlatform() === 'android';
 const widgetCtrl = new WidgetController({
+  launchOverlay: androidOverlay ? () => floatCompanion(showToast) : null,
   getPet: () => pet,
   getTelemetry: () => telemetry.snapshot,
   onQuickAction: (actionId) => handleWidgetCareAction(actionId),
@@ -1711,6 +1713,8 @@ if (bgmToggle) {
     showToast(isPlaying ? `🎶 Ambient Track: ${currentTrackName}` : '🔇 Ambient BGM Paused');
   });
 }
+
+if (androidOverlay) bindFloatingCare(handleWidgetCareAction);
 
 // Top-bar Widget & Bubble Mode Launchers
 document.getElementById('btnKonfabMode')?.addEventListener('click', () => {

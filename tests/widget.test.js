@@ -106,3 +106,11 @@ test('browser fallback moves the live controls, reports a blocked window and res
     [globalThis.window, globalThis.document] = original;
   }
 });
+
+test('Android overlay owns pop-out even if permission is declined', async () => {
+  let calls = 0;
+  const ctrl = new WidgetController({ launchOverlay: async () => ++calls === 1 ? false : { method: 'android-overlay' } });
+  assert.equal(await ctrl.launchAlwaysOnTopWidget(), false);
+  assert.deepEqual(await ctrl.launchAlwaysOnTopWidget(), { method: 'android-overlay' });
+  assert.equal(ctrl.pipWindow, null);
+});

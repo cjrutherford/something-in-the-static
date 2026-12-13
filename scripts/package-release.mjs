@@ -56,7 +56,7 @@ These are unsigned local test builds, not store releases.
 1. Copy \`android/${apkName}\` to the device.
 2. Allow installs from the file manager/browser you use.
 3. Install and open **Something in the Static**.
-4. Optional: open **TOOLS → PIN NATIVE BUBBLE** after granting notifications.
+4. Optional: open **TOOLS → FLOAT COMPANION** and allow display over other apps.
 
 Requires Android 7.0+ (minSdk 24). The APK is debug-signed.
 
@@ -99,7 +99,7 @@ sha256sum -c SHA256SUMS.txt
 - The actual AppImage was launched under a local Wayland/Xwayland session; the
   game HUD booted and rendered at aetheria://bundle/index.html.
 - The Android debug APK was installed and launched on an Android 36 emulator,
-  including the native companion bubble.
+  including the adaptive floating companion.
 `;
 
 await writeFile(path.join(release, 'README.md'), installGuide);
@@ -136,7 +136,7 @@ const landing = `<!doctype html>
     <p>Version ${pkg.version} · Android 7.0+ · debug-signed. Allow installs from your browser/file manager when prompted.</p>
     <a class="button" href="${apkName}">DOWNLOAD APK (${apkMb} MB)</a>
     <p>SHA-256<br><code>${apkSha}</code></p>
-    <small>Temporary local/Tailscale test server. Includes the native companion bubble plugin. Application ID <code>com.aetheria.vpet</code> is unchanged so this updates over the previous build.</small>
+    <small>Temporary local/Tailscale test server. Includes the adaptive floating companion. Application ID <code>com.aetheria.vpet</code> is unchanged so this updates over the previous build.</small>
   </main>
 </body>
 </html>

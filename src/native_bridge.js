@@ -15,15 +15,22 @@ export function isNativeApp() {
   return nativePlatform() !== 'web';
 }
 
-export async function showNativeCompanionBubble({ name, status, autoExpand = false } = {}) {
-  if (!isNativeApp()) {
-    return { supported: false, reason: 'not-native' };
+export function bindFloatingCare(onCare) {
+  if (nativePlatform() === 'android') {
+    AetheriaBubble.addListener('care', ({ action }) => {
+      if (action === 'feed' || action === 'clean') onCare(action);
+    });
   }
+}
+
+export async function floatCompanion(showToast) {
   try {
-    const result = await AetheriaBubble.show({ name, status, autoExpand });
-    return { supported: true, ...result };
+    await AetheriaBubble.show();
+    showToast('Drag to move · Tap for care · Double-tap to return');
+    return { method: 'android-overlay' };
   } catch (error) {
-    return { supported: true, error: error?.message || String(error) };
+    showToast(error.message || 'Could not start the floating companion.');
+    return false;
   }
 }
 

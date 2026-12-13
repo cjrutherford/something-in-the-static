@@ -4,7 +4,7 @@
 
 - **Web/PWA**: root and subpath hosting, installable, offline boot.
 - **Android release APK**: a real Capacitor 8 project in `android/` with a
-  [signed APK](https://github.com/cjrutherford/something-in-the-static/releases/latest) and a native companion-bubble plugin and a home-screen widget.
+  [signed APK](https://github.com/cjrutherford/something-in-the-static/releases/latest) and an adaptive floating companion and a home-screen widget.
 - **Linux desktop shell**: an Electron client with AppImage and deb installers,
   loading the offline build through a secure `aetheria://` protocol.
 - **iPhone** has a [Capacitor project and WidgetKit extension](ios-setup.md) ready for Xcode validation.
@@ -32,8 +32,8 @@ localStorage to behave like a normal origin; `file://` is not used.
 
 ```bash
 npm run build:desktop
-# release/desktop/SomethingInTheStatic-1.0.0-x86_64.AppImage
-# release/desktop/SomethingInTheStatic-1.0.0-amd64.deb
+# release/desktop/SomethingInTheStatic-1.0.1-x86_64.AppImage
+# release/desktop/SomethingInTheStatic-1.0.1-amd64.deb
 ```
 
 The AppImage was launched on a local Wayland/Xwayland session and the game HUD
@@ -63,32 +63,13 @@ the Android SDK, then uploads the APK artifact.
 
 Open the game once to publish a snapshot. Long-press the launcher background, choose Widgets, and add **Something in the Static**. Tap the widget to return to the sanctuary. It requires no overlay or notification permission. The APK was built and the game opened on an Android 14 emulator. Widget placement and notification delivery still need device checks.
 
-### Native companion bubble
+### Floating companion on Android
 
-`AetheriaBubblePlugin.java` is registered by `MainActivity` and exposes:
+In the installed APK, choose **Tools → Float Companion**. Select Something in the Static in Android’s **Display over other apps** list, allow access and return to the game. The same control is in the widget hub. Declining leaves the game usable. This permission is optional and separate from alerts.
 
-- `isSupported` — Android 11+ check,
-- `show` — creates the conversation channel, shortcut, BubbleMetadata and
-  MessagingStyle notification,
-- `hide` — cancels the notification.
+The foreground service displays the last two sprite frames shared by the sanctuary. After 12 quiet seconds it walks along the row where you placed it. An outside touch sends it to the nearest edge. The service ignores outside touch coordinates and never reads other apps. Sleep and reduced motion suspend wandering. Some Android screens hide overlays.
 
-The web app detects the native shell through `src/native_bridge.js` and exposes
-**TOOLS → PIN NATIVE BUBBLE** with `NATIVE: ANDROID APP` status. Notification
-permission is requested through Capacitor LocalNotifications.
-
-The previous `android-bubble/AetheriaBubbleHelper.kt` is kept as a reference
-implementation; the shipped plugin is the Java Capacitor plugin in
-`android/app/src/main/java/com/aetheria/vpet/`.
-
-### Verified
-
-- Debug APK built with Gradle 8.14.3 and Java 21.
-- Installed on an Android 36 emulator; `MainActivity` resumed.
-- Full HUD rendered in the WebView.
-- Native bubble plugin call returned `{"shown":true,"api":36}` and posted the
-  notification.
-- Tools panel reported `NATIVE: ANDROID APP`, `ALERTS: ON`,
-  `ALERTS: NATIVE GRANTED`.
+Drag to place, tap for care, double-tap to return or drag onto **Dismiss**. Feed (Warm for eggs) and Clean return to the game to apply care through the active save. Hide or the notification’s Dismiss action ends the service. Restart it manually after a reboot.
 
 ## Not delivered
 

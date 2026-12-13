@@ -72,8 +72,7 @@ npm run package:release  # collect installers in release/ with checksums
 
 The desktop client is Electron with a dedicated `aetheria://` app protocol (kept
 stable across the rebrand so packaged installs and saves continue to work). The
-Android client is a Capacitor 8 shell with the native bubble plugin. Both are
-unsigned test builds; see [`docs/native-status.md`](docs/native-status.md).
+Android client is a Capacitor 8 shell. In the signed APK, choose **Tools → Float Companion** and allow display over other apps to let your companion wander. For local test builds, see [`docs/native-status.md`](docs/native-status.md).
 
 ## Quick playtest
 
@@ -242,8 +241,7 @@ GitHub Pages deploys through `.github/workflows/pages.yml`. Full instructions,
 cache policy and hosting caveats are in [`docs/deployment.md`](docs/deployment.md).
 
 The supported web install path is the **installable PWA**. A real Capacitor 8
-Android app ships as a [signed APK](https://github.com/cjrutherford/something-in-the-static/releases/latest), including the native companion
-bubble plugin and an Android CI build. The iPhone project includes a WidgetKit extension and requires Xcode. Store-signed builds are pending.
+Android app ships as a [signed APK](https://github.com/cjrutherford/something-in-the-static/releases/latest), with an adaptive floating companion and home-screen widget. The iPhone project includes a WidgetKit extension and requires Xcode. Store-signed builds are pending.
 For installation details, see [`docs/native-status.md`](docs/native-status.md).
 
 ## CI

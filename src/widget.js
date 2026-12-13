@@ -67,6 +67,7 @@ export function computeRadialPetalPositions(count = 6, radius = 135) {
 
 export class WidgetController {
   constructor(options = {}) {
+    this.launchOverlay = options.launchOverlay;
     this.onQuickAction = options.onQuickAction || options.onAction || (() => {});
     this.onModeChange = options.onModeChange || (() => {});
     this.onToast = options.onToast || (() => {});
@@ -556,6 +557,7 @@ export class WidgetController {
 
   // Share the desklet with Document PiP or an ordinary browser window.
   async launchAlwaysOnTopWidget() {
+    if (this.launchOverlay) return this.launchOverlay();
     if (typeof window === 'undefined') return false;
 
     if (this.pipWindow) {

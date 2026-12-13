@@ -14,13 +14,18 @@ public class CompanionWidgetPlugin extends Plugin {
     public void update(PluginCall call) {
         Context context = getContext();
         String image = call.getString("image", "");
-        if (!image.startsWith("data:image/png;base64,") || image.length() > 65536) {
+        String second = call.getString("second", image);
+        if (!second.startsWith("data:image/png;base64,") || second.length() > 65536 || !image.startsWith("data:image/png;base64,") || image.length() > 65536) {
             call.reject("Expected a small companion sprite");
             return;
         }
         context.getSharedPreferences("sill", Context.MODE_PRIVATE).edit()
             .putString("name", call.getString("name", "Companion"))
             .putString("status", call.getString("status", ""))
+            .putString("second", second.substring(second.indexOf(',') + 1))
+            .putBoolean("still", call.getBoolean("still", false))
+            .putBoolean("sleeping", call.getBoolean("sleeping", false))
+            .putBoolean("egg", call.getBoolean("egg", false))
             .putString("image", image.substring(image.indexOf(',') + 1)).apply();
         AppWidgetManager manager = AppWidgetManager.getInstance(context);
         int[] ids = manager.getAppWidgetIds(new ComponentName(context, CompanionProvider.class));

@@ -25,6 +25,13 @@ export function showWidgetHubModal(ctx) {
             Keep <strong>${PRODUCT.name}</strong> nearby. All windows in this session share your active companion.
           </p>
 
+          ${widgetCtrl.launchOverlay ? `
+          <div style="padding:12px;border:1px solid #62dfcd;border-radius:12px">
+            <strong style="color:#6ee7b7">✦ Adaptive companion</strong>
+            <p>Allow “Display over other apps” for Something in the Static. Your companion wanders when things are quiet and steps aside when you tap elsewhere.</p>
+            <p>Tap for care, double-tap to return, or drag down to dismiss.</p>
+            <button class="link-connect-btn" id="hubBtnPiP">FLOAT COMPANION</button>
+          </div>` : `
           <div style="background:rgba(15,23,42,0.85); border:1px solid rgba(56,189,248,0.35); border-radius:12px; padding:10px; display:flex; justify-content:space-between; align-items:center; gap:10px;">
             <div>
               <div style="font-size:0.84rem; font-weight:800; color:#38bdf8;">📟 1. Konfabulator Hardware Desklet</div>
@@ -52,9 +59,11 @@ export function showWidgetHubModal(ctx) {
             </div>
           </div>
 
+          `}
+
           <div style="background:rgba(15,23,42,0.85); border:1px solid rgba(250,204,21,0.35); border-radius:12px; padding:10px; display:flex; justify-content:space-between; align-items:center; gap:10px;">
             <div>
-              <div style="font-size:0.84rem; font-weight:800; color:#fde047;">💻 4. Install Borderless Desktop / Mobile App</div>
+              <div style="font-size:0.84rem; font-weight:800; color:#fde047;">Home screen &amp; installation</div>
               <div style="font-size:0.73rem; color:#94a3b8;">Install from your browser, or add the native app’s companion from your home screen widget gallery. In the desktop app, choose Tools → Desktop Pet to roam.</div>
             </div>
             <button class="tutorial-btn-secondary" id="hubBtnInstallPwa">${installPromptRef.value ? 'INSTALL NOW' : 'HOW TO INSTALL'}</button>

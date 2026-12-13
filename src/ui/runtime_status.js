@@ -1,6 +1,5 @@
 import { alertsEnabled, setAlerts } from '../quiet_alerts.js';
-import { isNativeApp, nativePlatform, showNativeCompanionBubble, requestNativeNotificationPermission, checkNativeNotificationPermission } from '../native_bridge.js';
-import { DEFAULT_COMPANION_NAME } from '../brand.js';
+import { isNativeApp, nativePlatform, requestNativeNotificationPermission, checkNativeNotificationPermission } from '../native_bridge.js';
 import './runtime_status.css';
 
 // Runtime HUD: tools menu, save status, permission prompts and persistent
@@ -8,7 +7,6 @@ import './runtime_status.css';
 // rather than a second rendering layer.
 export function createRuntimeStatusUI({
   getExpedition,
-  getPet,
   isRunPaused,
   setScreenMode,
   telemetry,
@@ -18,6 +16,12 @@ export function createRuntimeStatusUI({
   const toolsMenu = document.getElementById('toolsMenu');
   const toolsToggle = document.getElementById('btnToolsMenu');
   const toolsPanel = document.getElementById('toolsMenuPanel');
+  if (nativePlatform() === 'android') {
+    for (const id of ['btnKonfabMode', 'btnBubbleMode']) document.getElementById(id).style.display = 'none';
+    const launch = document.getElementById('btnFloatOnTop');
+    launch.textContent = '✦ FLOAT COMPANION';
+    launch.title = 'Allow display over other apps to keep your companion nearby';
+  }
   let nativeAlertStatus = 'prompt';
 
   function setToolsMenuOpen(open) {
@@ -212,22 +216,6 @@ export function createRuntimeStatusUI({
     else if (result === 'denied') showToast('📱 Motion permission denied. Enable it in browser settings to use step tracking.');
     else if (result === 'unsupported') showToast('📱 This browser does not expose device motion; tap/step buttons still work.');
     else showToast('📱 Motion permission was not granted.');
-  });
-
-  document.getElementById('btnNativeBubble')?.addEventListener('click', async () => {
-    const pet = getPet();
-    const result = await showNativeCompanionBubble({
-      name: pet?.name || DEFAULT_COMPANION_NAME,
-      status: `${pet?.species?.name || 'Companion'} · Satiety ${Math.round(pet?.satiety || 0)}%`,
-      autoExpand: true
-    });
-    if (!result.supported) {
-      showToast('📱 The native bubble is available in the packaged Android app.');
-    } else if (result.error) {
-      showToast(`📱 Native bubble unavailable: ${result.error}`);
-    } else {
-      showToast('📌 Native Android bubble pinned. Tap it to open Companion mode.');
-    }
   });
 
   document.getElementById('btnNotificationPermission')?.addEventListener('click', async () => {
