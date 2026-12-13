@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2048" height="2048" viewBox="0 0 1024 1024" role="img" aria-label="Glintling, a tiny orchid-and-pearl astral hatchling with a prism shard horn">
+  <defs>
+    <linearGradient id="body" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f9a8d4"/>
+      <stop offset="0.32" stop-color="#e879f9"/>
+      <stop offset="0.68" stop-color="#a855f7"/>
+      <stop offset="1" stop-color="#6d28d9"/>
+    </linearGradient>
+    <radialGradient id="belly" cx="0.45" cy="0.35" r="0.8">
+      <stop offset="0" stop-color="#fffbeb"/>
+      <stop offset="0.55" stop-color="#fce7f3"/>
+      <stop offset="1" stop-color="#d8b4fe"/>
+    </radialGradient>
+    <linearGradient id="crystal" x1="0" y1="0" x2="0.7" y2="1">
+      <stop offset="0" stop-color="#fff7ed"/>
+      <stop offset="0.35" stop-color="#fde68a"/>
+      <stop offset="0.7" stop-color="#f0abfc"/>
+      <stop offset="1" stop-color="#7e22ce"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fef3c7"/>
+      <stop offset="0.45" stop-color="#fbbf24"/>
+      <stop offset="1" stop-color="#d97706"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#67e8f9" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#22d3ee" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="18" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="soft" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="7"/>
+    </filter>
+  </defs>
+
+  <g opacity="0.55" fill="none" stroke-linecap="round">
+    <ellipse cx="512" cy="610" rx="352" ry="96" stroke="#67e8f9" stroke-width="3" opacity="0.42" transform="rotate(-9 512 610)"/>
+    <ellipse cx="512" cy="610" rx="300" ry="72" stroke="#fbbf24" stroke-width="2.5" opacity="0.34" transform="rotate(7 512 610)"/>
+    <ellipse cx="512" cy="610" rx="404" ry="120" stroke="#c084fc" stroke-width="2" opacity="0.22" transform="rotate(-3 512 610)"/>
+  </g>
+
+  <g fill="#fde68a">
+    <circle cx="170" cy="300" r="4" opacity="0.8"/>
+    <circle cx="222" cy="220" r="2.5" opacity="0.55"/>
+    <circle cx="812" cy="268" r="3.5" opacity="0.7"/>
+    <circle cx="884" cy="380" r="2.5" opacity="0.5"/>
+    <circle cx="118" cy="690" r="3" opacity="0.55"/>
+    <circle cx="918" cy="742" r="3.5" opacity="0.6"/>
+    <circle cx="300" cy="900" r="2.5" opacity="0.45"/>
+    <circle cx="748" cy="906" r="3" opacity="0.5"/>
+    <circle cx="400" cy="160" r="2" opacity="0.4"/>
+    <circle cx="660" cy="150" r="2.5" opacity="0.45"/>
+  </g>
+
+  <ellipse cx="512" cy="900" rx="238" ry="30" fill="#05030d" opacity="0.55"/>
+
+  <g filter="url(#glow)" opacity="0.5">
+    <ellipse cx="512" cy="640" rx="212" ry="224" fill="#d946ef"/>
+  </g>
+
+  <g stroke="#1a0b2e" stroke-width="11" stroke-linejoin="round" stroke-linecap="round">
+    <!-- feet -->
+    <ellipse cx="424" cy="836" rx="66" ry="34" fill="#8b5cf6"/>
+    <ellipse cx="600" cy="836" rx="66" ry="34" fill="#8b5cf6"/>
+    <!-- arms -->
+    <ellipse cx="326" cy="712" rx="44" ry="70" fill="#c084fc" transform="rotate(20 326 712)"/>
+    <ellipse cx="698" cy="712" rx="44" ry="70" fill="#a855f7" transform="rotate(-20 698 712)"/>
+    <!-- body -->
+    <ellipse cx="512" cy="628" rx="208" ry="218" fill="url(#body)"/>
+    <!-- belly -->
+    <ellipse cx="512" cy="700" rx="132" ry="128" fill="url(#belly)" stroke="none"/>
+    <!-- shard horn -->
+    <path d="M478 438 L512 258 L548 438 L512 470 Z" fill="url(#crystal)"/>
+    <!-- side crystal nubs -->
+    <path d="M312 566 L356 514 L372 598 Z" fill="url(#crystal)"/>
+    <path d="M712 566 L668 514 L652 598 Z" fill="url(#crystal)"/>
+    <!-- top facets -->
+    <path d="M512 412 L598 470 L512 522 L426 470 Z" fill="#fbcfe8" opacity="0.5" stroke="none"/>
+    <path d="M426 470 L512 522 L512 600 L386 548 Z" fill="#ffffff" opacity="0.14" stroke="none"/>
+    <path d="M598 470 L512 522 L512 600 L638 548 Z" fill="#22d3ee" opacity="0.16" stroke="none"/>
+  </g>
+
+  <!-- rim light -->
+  <path d="M690 490 C 740 560 748 690 700 786" fill="none" stroke="url(#rim)" stroke-width="16" stroke-linecap="round" opacity="0.65"/>
+
+  <!-- face -->
+  <g>
+    <ellipse cx="444" cy="620" rx="43" ry="58" fill="#1b1030"/>
+    <ellipse cx="580" cy="620" rx="43" ry="58" fill="#1b1030"/>
+    <circle cx="430" cy="600" r="16" fill="#ffffff"/>
+    <circle cx="566" cy="600" r="16" fill="#ffffff"/>
+    <circle cx="456" cy="644" r="6" fill="#67e8f9" opacity="0.9"/>
+    <circle cx="592" cy="644" r="6" fill="#67e8f9" opacity="0.9"/>
+    <path d="M496 692 Q512 706 528 692" fill="none" stroke="#1a0b2e" stroke-width="8" stroke-linecap="round"/>
+    <ellipse cx="386" cy="676" rx="30" ry="16" fill="#fb7185" opacity="0.45"/>
+    <ellipse cx="638" cy="676" rx="30" ry="16" fill="#fb7185" opacity="0.45"/>
+  </g>
+
+  <!-- three-note chevron signature -->
+  <g fill="none" stroke="url(#gold)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M486 764 L512 776 L538 764"/>
+    <path d="M486 790 L512 802 L538 790"/>
+    <path d="M486 816 L512 828 L538 816"/>
+  </g>
+
+  <!-- floating note -->
+  <g filter="url(#glow)">
+    <g fill="url(#gold)" stroke="#1a0b2e" stroke-width="6">
+      <ellipse cx="794" cy="474" rx="34" ry="24" fill="url(#gold)" transform="rotate(-20 794 474)"/>
+      <rect x="820" y="330" width="13" height="146" rx="6" fill="url(#gold)"/>
+      <path d="M833 330 C 872 344 884 372 878 404 C 864 382 850 372 833 368 Z" fill="url(#gold)"/>
+    </g>
+  </g>
+  <g fill="#fef3c7" opacity="0.9">
+    <circle cx="754" cy="546" r="5"/>
+    <circle cx="870" cy="430" r="4"/>
+    <circle cx="706" cy="404" r="3.5"/>
+  </g>
+</svg>

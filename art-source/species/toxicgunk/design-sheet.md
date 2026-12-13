@@ -41,7 +41,7 @@
 
 ## Lore
 
-_Pending writer pass (R06). No invented lore in this sheet._
+It lines up the empty medicine bottles by the pitch of their clink.
 
 ## Review checklist
 

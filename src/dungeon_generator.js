@@ -78,16 +78,18 @@ export class DungeonMap {
       }
     }
 
-    // 2. Find furthest room from spawn for Boss / Exit
-    let maxDist = -1;
-    let bossCoord = coords[coords.length - 1];
-    for (const c of coords) {
-      const dist = Math.abs(c.x - this.spawnX) + Math.abs(c.y - this.spawnY);
-      if (dist > maxDist) {
-        maxDist = dist;
-        bossCoord = c;
+    // Pick a farthest room by actual walking distance. A shortest path
+    // to any other room cannot pass through this locked threshold.
+    const queue = [coords[0]];
+    const reachable = new Set(queue);
+    for (const room of queue) {
+      for (const next of coords) {
+        if (reachable.has(next) || Math.abs(next.x - room.x) + Math.abs(next.y - room.y) !== 1) continue;
+        reachable.add(next);
+        queue.push(next);
       }
     }
+    const bossCoord = queue[queue.length - 1];
 
     // 3. Pick a sigil room and assign meaningful room types.
     const candidates = coords.filter(c =>

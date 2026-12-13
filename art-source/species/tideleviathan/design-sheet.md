@@ -41,7 +41,7 @@
 
 ## Lore
 
-_Pending writer pass (R06). No invented lore in this sheet._
+It circles the reef as the water rises. Inside the circle the current is still.
 
 ## Review checklist
 

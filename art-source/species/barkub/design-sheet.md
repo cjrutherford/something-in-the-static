@@ -41,7 +41,7 @@
 
 ## Lore
 
-_Pending writer pass (R06). No invented lore in this sheet._
+A trail of bark crumbs gives away its hiding place.
 
 ## Review checklist
 

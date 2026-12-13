@@ -32,8 +32,11 @@
     "audit:content": "node scripts/content-graph-audit.mjs",
     "assets:build": "python3 scripts/build-brand-assets.py",
     "sheets:build": "node scripts/build-design-sheets.mjs",
+    "illustrations:build": "node scripts/render-illustrations.mjs",
+    "illustrations:sheet": "python3 scripts/build-illustration-contact-sheet.py",
     "fixture:legacy": "node scripts/make-legacy-save-fixture.mjs",
     "validate:content": "node scripts/validate-content.mjs",
+    "balance:prism": "node scripts/prism-balance.mjs",
     "validate:seasons": "node scripts/validate-seasons.mjs"
   },
   "devDependencies": {

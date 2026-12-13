@@ -41,7 +41,7 @@
 
 ## Lore
 
-_Pending writer pass (R06). No invented lore in this sheet._
+It can keep two different rhythms going in the same pool.
 
 ## Review checklist
 

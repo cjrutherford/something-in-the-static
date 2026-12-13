@@ -41,7 +41,7 @@
 
 ## Lore
 
-_Pending writer pass (R06). No invented lore in this sheet._
+It draws a wobbly circle around the place where you last sat.
 
 ## Review checklist
 

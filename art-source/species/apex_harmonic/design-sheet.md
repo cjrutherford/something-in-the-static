@@ -37,7 +37,11 @@
 - **Canvas:** 32×32, nearest-neighbour, frame 0
 - **Lineage glyph:** `public/glyphs/lineages/celestial.svg`
 - **Spectrum glyph:** `public/glyphs/spectra/astral.svg`
-- **Approved illustration:** pending — do not replace the silhouette without a reviewed sheet
+- **Illustration status:** draft — owner review required before it replaces the silhouette
+- **Illustration master:** `art-source/species/apex_harmonic/illustration.png` (2048×2048)
+- **Illustration artist:** Hand-authored SVG vector, OpenCode agent
+- **Illustration licence:** Project-owned
+- **Illustration provenance:** Original SVG vector master authored for the Season 1 art pass; rasterised at 2048×2048 with headless Chrome. No third-party art used.
 
 ## Lore
 

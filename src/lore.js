@@ -24,16 +24,32 @@ export const EGG_ORIGIN_THEORIES = Object.freeze([
     id: 'drift-confluence',
     title: 'The Drift Confluence',
     summary:
-      'The eggs did not begin here. They arrive through the Drift from somewhere the sanctuary cannot observe, and the Drift keeps no record of the journey.'
+      'The Drift runs through the ruins of a vanished civilization. Perhaps the eggs are the last of what its people left behind.'
+  })
+]);
+
+// Warden dossiers are season discoveries. They are additive lore: defeating a
+// guardian records the dossier, but nothing in the core loop depends on it.
+export const WARDEN_DOSSIERS = Object.freeze([
+  Object.freeze({
+    id: 'far-harmonics',
+    seasonId: 's1-far-harmonics',
+    title: 'The Far Harmonics',
+    wardenId: 'apex_aetherwyrm',
+    zoneId: 'prism_reach',
+    requirement: 'Find the Warden Sigil and defeat the guardian of Prism Reach to recover this dossier.',
+    summary:
+      'Prism Reach rings at a pitch the sanctuary cannot record. The Aether-Wyrm has been holding that note for longer than the Drift has carried eggs. When it falls silent, the corridor keeps the shape of the sound. Whatever the Wardens were keeping out, this one was keeping it tuned.',
+    quote: 'A warden does not guard a door. A warden decides which note the door is allowed to make.'
   })
 ]);
 
 export const WORLD_GLOSSARY = Object.freeze([
   Object.freeze({ term: 'The Static', text: 'The signal-saturated layer of reality the sanctuary sits inside.' }),
   Object.freeze({ term: 'The Drift', text: 'The currents that carry signal, weather and arriving eggs.' }),
-  Object.freeze({ term: 'Driftfall', text: 'Provisional term for an egg arriving at a sanctuary.' }),
+  Object.freeze({ term: 'Driftfall', text: 'The moment an egg washes up at a sanctuary.' }),
   Object.freeze({ term: 'Signal Spectra', text: 'The seven combat spectra: Ignis, Terra, Abyssal, Volt, Void, Astral, Bio-Hazard.' }),
-  Object.freeze({ term: 'Resonance', text: 'The bond between a companion and its Warden-tamer.' }),
+  Object.freeze({ term: 'Resonance', text: 'The way a companion and its caretaker learn to answer each other.' }),
   Object.freeze({ term: 'Warden', text: 'A keeper of a dungeon and its sigil.' }),
   Object.freeze({ term: 'Sanctuary', text: 'Home habitat and the place a companion is raised.' })
 ]);

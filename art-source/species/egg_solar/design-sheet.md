@@ -41,7 +41,7 @@
 
 ## Lore
 
-_Pending writer pass (R06). No invented lore in this sheet._
+Warm and ember-flecked shell. Radiates dragon and beast potential.
 
 ## Review checklist
 

@@ -41,7 +41,7 @@
 
 ## Lore
 
-_Pending writer pass (R06). No invented lore in this sheet._
+Its light softens until it matches the glow of the bedside lamp.
 
 ## Review checklist
 

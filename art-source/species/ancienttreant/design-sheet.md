@@ -41,7 +41,7 @@
 
 ## Lore
 
-_Pending writer pass (R06). No invented lore in this sheet._
+A familiar song makes new leaves unfurl along its oldest branch.
 
 ## Review checklist
 

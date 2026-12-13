@@ -41,7 +41,7 @@
 
 ## Lore
 
-_Pending writer pass (R06). No invented lore in this sheet._
+Each morning it polishes one scale against the glass until you notice.
 
 ## Review checklist
 

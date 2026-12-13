@@ -41,7 +41,7 @@
 
 ## Lore
 
-_Pending writer pass (R06). No invented lore in this sheet._
+It makes a little hollow in the cooling ground for its favorite stone.
 
 ## Review checklist
 

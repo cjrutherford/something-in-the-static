@@ -41,7 +41,7 @@
 
 ## Lore
 
-_Pending writer pass (R06). No invented lore in this sheet._
+When it gets excited, the air smells like rain on warm stone.
 
 ## Review checklist
 

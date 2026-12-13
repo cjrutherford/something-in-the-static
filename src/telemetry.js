@@ -1,3 +1,5 @@
+import { observation } from './observations.js';
+
 // Ambient Living Telemetry & Organic Companion Speech Engine
 // Connects real host hardware telemetry (Battery API, Network state, Circadian Clock)
 // to companion mood, symbiosis buffs, speech bubbles, and OS/PWA notifications.
@@ -111,7 +113,7 @@ export function getContextualSpeech(pet, envSnapshot = {}) {
   if (pet.isDead) {
     return {
       icon: '💀',
-      text: `In Memoriam: ${pet.deathReason || 'Neglect'}. Tap CARE or STATUS to rebirth a new DigiEgg.`,
+      text: `In Memoriam: ${pet.deathReason || 'Neglect'}. Tap the memorial to welcome another egg.`,
       priority: 'urgent',
       moodTag: 'DECEASED',
       env
@@ -163,7 +165,7 @@ export function getContextualSpeech(pet, envSnapshot = {}) {
   if (pet.isSleeping) {
     return {
       icon: '💤',
-      text: '🌙 Resting peacefully in low-metabolism stasis (-70% decay, +Energy recovery)...',
+      text: 'The lamp dims. A slow, steady breath fogs the glass.',
       priority: 'calm',
       moodTag: 'SLEEPING',
       env
@@ -173,14 +175,14 @@ export function getContextualSpeech(pet, envSnapshot = {}) {
   if (pet.species.stageLevel === 0) {
     return {
       icon: '🥚',
-      text: `🔥 Incubating — ${forecast?.remainingText || '2h'} — Tap shell or walk steps to warm!`,
+      text: pet.eggWarmthTaps ? 'A little tap answers yours. Keep warming the shell or try First Light.' : 'The shell stirs. Tap it gently to share some warmth.',
       priority: 'normal',
       moodTag: 'INCUBATING',
       env
     };
   }
 
-  if (env.isCharging || env.lowBatteryAlert || !env.isOnline) {
+  if (env.lowBatteryAlert || !env.isOnline) {
     return {
       icon: env.isCharging ? '⚡' : env.lowBatteryAlert ? '🪫' : '📡',
       text: env.speechText,
@@ -190,20 +192,10 @@ export function getContextualSpeech(pet, envSnapshot = {}) {
     };
   }
 
-  if (forecast?.projectedBranch) {
-    const projName = forecast.projectedBranch.targetSpecies?.name || forecast.projectedBranch.targetId;
-    return {
-      icon: '🔮',
-      text: `${env.speechText} Trajectory locked on ${projName} (${forecast.remainingText} left).`,
-      priority: 'normal',
-      moodTag: env.moodTag,
-      env
-    };
-  }
-
+  const quietMoment = observation(pet.species);
   return {
     icon: '✨',
-    text: env.speechText,
+    text: quietMoment || env.speechText,
     priority: 'normal',
     moodTag: env.moodTag,
     env

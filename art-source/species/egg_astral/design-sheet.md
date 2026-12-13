@@ -41,7 +41,7 @@
 
 ## Lore
 
-_Pending writer pass (R06). No invented lore in this sheet._
+Glittering with cosmic star dust. Celestial and temporal powers.
 
 ## Review checklist
 

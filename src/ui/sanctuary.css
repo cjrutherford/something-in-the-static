@@ -1,0 +1,42 @@
+/* Keep the glass controls at the edges of the sanctuary window. */
+body:not(.canvas-focus) .hud-top-bar {
+  background: linear-gradient(#080d1bee, #080d1b88 68%, transparent);
+}
+#toggleReadings[aria-pressed="true"] { color: #ffdc9a; border-color: currentColor; }
+@media (max-width: 1199px) { #toggleReadings { display: none; } }
+#habitatCompanionCard {
+  width: max-content;
+  max-width: min(90vw, 410px);
+  gap: 7px;
+  pointer-events: none;
+}
+#companionNameplatePill {
+  color: #fff1cd;
+  background: #141323e6;
+  border-color: #f8cb8b70;
+  padding: 6px 14px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+#companionSpeechBubble {
+  background: #101525e8;
+  color: #fff5dc;
+  font: 500 14px/1.4 system-ui, sans-serif;
+  border: 1px solid #fee2ab50;
+  padding: 7px 14px;
+  border-radius: 15px;
+}
+#companionSpeechBubble.urgent { border-color: #ff9984; }
+#companionSpeechBubble.evolution { border-color: #ffdf83; }
+@media (max-width: 600px) {
+  body:not(.canvas-focus) .brand-badge { display: none; }
+  #companionSpeechBubble { font-size: 13px; }
+  #companionNameplatePill { font-size: 12px; }
+}
+@media (max-height: 620px) {
+  #companionSpeechBubble:not(.urgent):not(.evolution) { display: none; }
+}
+details.codex-egg-origins summary { cursor: pointer; padding: 8px 0; }
+details.codex-egg-origins dt { margin-top: 10px; color: #ffdc9a; }
+details.codex-egg-origins dd { margin: 3px 0; line-height: 1.45; }

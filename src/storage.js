@@ -2,6 +2,7 @@
 import { ALL_SPECIES } from './creatures.js';
 import { DEFAULT_COMPANION_NAME, PRODUCT } from './brand.js';
 import { createDrillMastery, rankForScore, DRILL_RANKS } from './training_mastery.js';
+import { normalizeSeasonRecords } from './season_records.js';
 
 export const SAVE_KEY = 'AETHERIA_VPET_SAVE';
 export const SANCTUARY_KEY = 'AETHERIA_SANCTUARY_PETS';
@@ -40,15 +41,18 @@ function readSaveRevision() {
 }
 
 export function getDriftfallState() {
-  if (!hasStorage()) return { pending: [], lastScanAt: 0 };
+  if (!hasStorage()) return { pending: [], history: [], lastScanAt: 0 };
   try {
     const raw = JSON.parse(localStorage.getItem(DRIFTFALL_KEY) || '{}');
     const pending = Array.isArray(raw.pending)
-      ? raw.pending.filter((entry) => entry && typeof entry.id === 'string' && typeof entry.eggId === 'string')
+      ? raw.pending.filter((entry) => entry && typeof entry.id === 'string' && typeof entry.eggId === 'string' && ALL_SPECIES[entry.eggId]?.stageLevel === 0).slice(0, 3)
       : [];
-    return { pending, lastScanAt: Number.isFinite(raw.lastScanAt) ? raw.lastScanAt : 0 };
+    const history = Array.isArray(raw.history)
+      ? raw.history.filter(id => ALL_SPECIES[id]?.stageLevel === 0).slice(0, 32)
+      : [];
+    return { pending, history, lastScanAt: Number.isFinite(raw.lastScanAt) ? raw.lastScanAt : 0 };
   } catch {
-    return { pending: [], lastScanAt: 0 };
+    return { pending: [], history: [], lastScanAt: 0 };
   }
 }
 
@@ -56,6 +60,7 @@ export function saveDriftfallState(state) {
   if (!hasStorage()) return false;
   try {
     localStorage.setItem(DRIFTFALL_KEY, JSON.stringify({
+      history: state?.history?.slice(0, 32) || [],
       pending: Array.isArray(state?.pending) ? state.pending.slice(0, 3) : [],
       lastScanAt: Number.isFinite(state?.lastScanAt) ? state.lastScanAt : 0
     }));
@@ -250,7 +255,9 @@ export function sanitizePetRecord(data) {
     // Booleans imported as the string "false" must not become truthy.
     isDead: data.isDead === true,
     isSick: data.isSick === true,
-    isSleeping: data.isSleeping === true
+    isSleeping: data.isSleeping === true,
+    firstLightUsed: data.firstLightUsed === true,
+    seasonRecords: normalizeSeasonRecords(data.seasonRecords)
   };
 
   const inventory = data.inventory && typeof data.inventory === 'object' ? data.inventory : {};
@@ -509,6 +516,8 @@ export function serializePet(pet) {
     currentZoneIndex: pet.currentZoneIndex || 0,
     inventory: pet.inventory || { meat: 6, energyBerries: 6, ancientRunes: 0, elementalShards: 0 },
     careStreak: pet.careStreak || { days: 0, lastDay: null, best: 0 },
+    firstLightUsed: pet.firstLightUsed === true,
+    seasonRecords: normalizeSeasonRecords(pet.seasonRecords),
     stageMilestones: pet.stageMilestones || { stageStartedAt: pet.stageStartedTimestamp, claimed: [] },
     drillMastery: pet.drillMastery || createDrillMastery(),
     eggCarrierSteps: pet.eggCarrierSteps || 0,

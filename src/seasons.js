@@ -15,6 +15,19 @@ export const SEASON_STATUS = Object.freeze(['draft', 'active', 'retired']);
 // "expiring" mode.
 export const POST_SEASON_ACCESS = Object.freeze(['permanent', 'equivalent-route']);
 
+// Season 1 challenge rules. A challenge is a recorded feat, never an expiring
+// requirement: losing it later cannot remove the companion's access to content.
+export const SEASON_CHALLENGES = Object.freeze({
+  'harmonic-resonance': Object.freeze({
+    id: 'harmonic-resonance',
+    seasonId: 's1-far-harmonics',
+    name: 'Harmonic Resonance',
+    description:
+      'Defeat a Prism Reach guardian and extract without letting the lantern go out, even once.',
+    reward: Object.freeze({ shards: 4, runes: 2, bond: 60 })
+  })
+});
+
 const SEASON_ID_RE = /^[a-z0-9][a-z0-9-]{1,63}$/;
 const REF_ID_RE = /^[a-z0-9][a-z0-9_-]{1,63}$/;
 
@@ -63,6 +76,18 @@ export function validateSeasonManifest(manifest, context = {}) {
     for (const dep of manifest.dependencies) {
       if (context.knownSeasonIds && !context.knownSeasonIds.has(dep)) push(`unknown season dependency ${dep}`);
       if (dep === manifest.id) push('season cannot depend on itself');
+    }
+  }
+
+  if (Array.isArray(manifest.challengeIds) && context.knownChallengeIds) {
+    for (const id of manifest.challengeIds) {
+      if (!context.knownChallengeIds.has(id)) push(`unknown challenge id ${id}`);
+    }
+  }
+
+  if (Array.isArray(manifest.loreEntryIds) && context.knownLoreIds) {
+    for (const id of manifest.loreEntryIds) {
+      if (!context.knownLoreIds.has(id)) push(`unknown lore entry ${id}`);
     }
   }
 

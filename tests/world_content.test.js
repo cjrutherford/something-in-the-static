@@ -11,10 +11,12 @@ import {
 } from '../src/dungeon_families.js';
 import {
   SEASON_SCHEMA_VERSION,
+  SEASON_CHALLENGES,
   emptySeasonManifest,
   validateSeasonManifest,
   validateSeasonSet
 } from '../src/seasons.js';
+import { WARDEN_DOSSIERS } from '../src/lore.js';
 import { ELEMENTS, ALL_SPECIES } from '../src/creatures.js';
 
 test('six dungeon families are registered with valid spectra', () => {
@@ -70,12 +72,29 @@ test('a season cannot depend on itself', () => {
   assert.match(result.errors.join(' '), /depend on itself/);
 });
 
+test('season challenges and lore dossiers must resolve', () => {
+  const manifest = {
+    ...emptySeasonManifest('s1-test', 'Test'),
+    challengeIds: ['missing-challenge'],
+    loreEntryIds: ['missing-lore']
+  };
+  const result = validateSeasonManifest(manifest, {
+    knownChallengeIds: new Set(Object.keys(SEASON_CHALLENGES)),
+    knownLoreIds: new Set(WARDEN_DOSSIERS.map((entry) => entry.id))
+  });
+  assert.equal(result.ok, false);
+  assert.match(result.errors.join(' '), /unknown challenge id missing-challenge/);
+  assert.match(result.errors.join(' '), /unknown lore entry missing-lore/);
+});
+
 test('the Season 1 manifest references live content', async () => {
   const { readFileSync } = await import('node:fs');
   const url = new URL('../content/seasons/s1-far-harmonics.json', import.meta.url);
   const manifest = JSON.parse(readFileSync(url, 'utf8'));
   const result = validateSeasonManifest(manifest, {
-    knownSpecies: new Set(Object.keys(ALL_SPECIES))
+    knownSpecies: new Set(Object.keys(ALL_SPECIES)),
+    knownChallengeIds: new Set(Object.keys(SEASON_CHALLENGES)),
+    knownLoreIds: new Set(WARDEN_DOSSIERS.map((entry) => entry.id))
   });
   assert.deepEqual(result.errors, []);
   assert.equal(manifest.postSeasonAccess, 'permanent');

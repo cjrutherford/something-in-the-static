@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-11-09T01:53:24.230Z",
+  "generatedAt": "2026-12-13T14:44:28.616Z",
   "generatedWith": {
-    "node": "v22.22.1",
-    "chrome": "Chrome/156.0.8078.47",
-    "chromeRevision": "@1d17a2e2ee147bb7d6ae2ab6abdb3a2510c17775",
+    "node": "v24.22.1",
+    "chrome": "Chrome/158.0.8127.107",
+    "chromeRevision": "@03768130ff041b65ae5b9ec12e4f1902756ffb44",
     "platform": "linux-x64",
     "timezone": "UTC",
     "fixedClock": "2026-06-15T12:00:00.000Z",
@@ -59,8 +59,8 @@
         "mobile": false
       },
       "image": "desktop-room.png",
-      "imageSha256": "50bbc69cc9e2d15bca85441143a6264bc561a1b5031fb50a3a10521cd1b110cd",
-      "imageBytes": 506864,
+      "imageSha256": "3b6dcfd73954bd78107cb0a4095f233d1a9940df119b24a698a58cac38b66c32",
+      "imageBytes": 1695479,
       "width": 1440,
       "height": 900,
       "canvas": {
@@ -70,7 +70,7 @@
         "cssHeight": 900
       },
       "tick": 24,
-      "virtualTimeMs": 9836.2,
+      "virtualTimeMs": 9819.4,
       "frameSync": {
         "method": "synchronous RAF flush until two consecutive canvas hashes match",
         "flushes": 2,
@@ -81,8 +81,8 @@
       "fingerprint": {
         "size": 16,
         "encoding": "base64",
-        "data": "CwwMDAwMDAwMDAwMDAwMCw0NDQ4ODg4ODg4ODg4NDQ0PDw8PDw8QEBAQEA8PDw8PEBAQERERERERERERERAQEBERERISEhITFBMSEhIRERETExMUFBQUISEUFBQUExMTFRUVFRYWF5F6FxYWFRUVFRYXFxcYGBx8ZhwYGBcXFxYXFxcYGBkZRkIZGRkYFxcXGBkZGRoaJSQkJRoaGRkZGBkaGxscHCYoKCccGxsbGhkeHx8gISIhISEhISAgIiAdFw0HBwcHBwcHBwgHBwcGBwcGBwUHBwcHBwcHBwUHBgcGBgUGBgcHBwcHBwYGBQYHBgYGBgYICAgICAgGBgYGBg==",
-        "meanLuma": 19.67
+        "data": "CQoJCQsKCgoJCgwMCwoJDAwNDwwODg8MDhETExANDRITEBYUEREREREVHxEZFRwWJhgfGBopGRwaHhgaFiEqHhcaERksMR0kICQlGiAbHR8PLhMTGB4lJyUgIyYmHBodFScZIRsXGjo5LTIuHyAcNxc2HRgbHSKfhCYpLzUzHxQWNjgnJSc9hm9FPh8rN04SJj43LyQhLGVTPDItLj5QJS0uLi8wMTNAQTQxMC8wMi0lJicnKCkoHx8nKSgnJyYlHh8fICAgISEhISAgIB8fHhoaGhsbGxsbGxsbGxsaGhoUFBUVFhYWFhYWFhYVFRQUDxAQEBAQERERERAQEBAQDw==",
+        "meanLuma": 32.44
       }
     },
     {
@@ -95,8 +95,8 @@
         "mobile": false
       },
       "image": "desktop-expedition.png",
-      "imageSha256": "327871a026b5cb5da2b66b27736eb3d3febac30b53d7d2d632d9180f91758f00",
-      "imageBytes": 1236770,
+      "imageSha256": "78e9cb1ee4f9192c73f63cf39c977a7bd6aaef619fd7547f89e13fc423257c4e",
+      "imageBytes": 2162508,
       "width": 1440,
       "height": 900,
       "canvas": {
@@ -106,7 +106,7 @@
         "cssHeight": 900
       },
       "tick": 28,
-      "virtualTimeMs": 11435.2,
+      "virtualTimeMs": 11419.4,
       "frameSync": {
         "method": "synchronous RAF flush until two consecutive canvas hashes match",
         "flushes": 2,
@@ -138,8 +138,8 @@
       "fingerprint": {
         "size": 16,
         "encoding": "base64",
-        "data": "Ew0RGx0VHxscHBsfGRcUFg0ZGzE3ICsqKCcmKCchHCIiHC4sKyklJiUkJSUjJCIkIVdRKRwbGRkZGRoXFhUVHigoICAgICAgICAgICAgICQlICAgICAgICAgICAgICAmKSAgICAgICAgICAgICAgKTYgIComICAgICAgICAgIDUlICAgICAgICAgICAgICAlJSAgICAgICAgICAgICAgJCIhIyMiJCMnJiQlJiYmIyceIRoRDQsLCwwNDQ0MDB4XEQ8QEBAQEBAQEBAPDw8NEx0bISEhISklICUmJSQkFxUPEg8QEBMXFBETEhQUEQ4PCQsMDQ4QDgwKCwsMCwsMDg==",
-        "meanLuma": 28.97
+        "data": "Ew0RGx0VHxscHBsfGRcUFg0ZGzE3ICsqKCcmKCchHCIiHC4sKyklJiUkJSUjJCIkIVdRKRwbGRoZGRsXFhUVHzQ8LT1BPzo/Ojs7ODYzMTI1Pi4/Pjg/QD08PTw5OTg7OkIxPT05OT8/QUI8PTw7QUc6ND46PDg4OTY1Mjw6MUQ3LzMyOzw4OTg3PTg4MjI0MzIsLjk2MS82NjcxOTM3OictLSssNS8zMjQ0NTo4MjEeIRoRDQsLCwwNDQ0MDB4XEQ8QEBAQEBAQEBAPDw8NEx0bISEhISklICUmJSQkFxUPEg8QEBMXFBETEhQUEQ4PCQsMDQ4QDgwKCwsMCwsMDg==",
+        "meanLuma": 38.54
       }
     },
     {
@@ -152,8 +152,8 @@
         "mobile": true
       },
       "image": "mobile-room.png",
-      "imageSha256": "94e3719de1965f67bb2de73ef6cb57877f451379e0409eff2066e120b612d3c7",
-      "imageBytes": 153101,
+      "imageSha256": "1fea84c26930a95d6cdff2e0513363850ccbbd68a5b6037b4d6a8188a7a063f6",
+      "imageBytes": 416181,
       "width": 390,
       "height": 844,
       "canvas": {
@@ -163,7 +163,7 @@
         "cssHeight": 844
       },
       "tick": 24,
-      "virtualTimeMs": 19408.6,
+      "virtualTimeMs": 20150.3,
       "frameSync": {
         "method": "synchronous RAF flush until two consecutive canvas hashes match",
         "flushes": 2,
@@ -174,8 +174,8 @@
       "fingerprint": {
         "size": 16,
         "encoding": "base64",
-        "data": "DAwMDAwMDAwMDAwMDAwMDA0NDQ0NDQ0ODg0NDQ0NDQ0PDw8PDw8QDw8PDw8PDw8PERERERERERERERERERERERISEhISEhISEhISEhISEhIUFBQUFBQUFhYUFBQUFBQUFRUWFhYcNqGQMh8WFhYVFRcXGBgYMGiAWGEvGBgYFxcYGRomKiciJCMiJykrGRkYGhoaGhobGxsbGxsaGhoaGhscHBwcHBwcHBwcHBwcHBshISEhISEhISEhISEhISEiEAwKBwcHBwgICAkJBwcHCAYFBgUGBwcHBwcHBgUGBQgGBQYGBgcHBwcHBwYGBgUHBQYGBgUHBwcHBwcFBgYGBw==",
-        "meanLuma": 20.8
+        "data": "CgoJCQkJCgoJCgoJCgoKChIQDwwLCwsLDA0ODhARDg4SEg8QEA8QDw8REREUFBUWGhYYGRsdGhkZGRseGyAeFh0cGSMlJSMeIiIdGxwlMyogKxwnLSopLCgkHB4eHB0aFBwZIyM2MCAhLDgyMi4qKB0bGyIfL1Sej0k0JCEgJiMxSko6NDSTc1aBPUhBX3E+MjIyM0lbYFRTYF1KNDM0MiwtLjhENyomJio3RTouLSwkJSUlJSUlJSUlJSUlJSUkHh4eHh4eHh4eHh4eHh4eHhkZGRkaGhoaGhoaGhkZGRkUFBQUFRUVFRUVFRUUFBQUEBAQEBAQEBAQEBAQEBAQEA==",
+        "meanLuma": 34.93
       }
     }
   ]

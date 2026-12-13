@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2048" height="2048" viewBox="0 0 1024 1024" role="img" aria-label="Harmonic Sovereign, a colossal astral conductor whose lower body dissolves into standing waves inside three orbital rings">
+  <defs>
+    <linearGradient id="robe" x1="0.15" y1="0" x2="0.9" y2="1">
+      <stop offset="0" stop-color="#fff7ed"/>
+      <stop offset="0.18" stop-color="#f0abfc"/>
+      <stop offset="0.46" stop-color="#a855f7"/>
+      <stop offset="0.74" stop-color="#6d28d9"/>
+      <stop offset="1" stop-color="#2e1065"/>
+    </linearGradient>
+    <linearGradient id="wave" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#67e8f9" stop-opacity="0"/>
+      <stop offset="0.25" stop-color="#67e8f9" stop-opacity="0.7"/>
+      <stop offset="0.55" stop-color="#f0abfc" stop-opacity="0.85"/>
+      <stop offset="0.8" stop-color="#fbbf24" stop-opacity="0.7"/>
+      <stop offset="1" stop-color="#fbbf24" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="crystal" x1="0" y1="0" x2="0.7" y2="1">
+      <stop offset="0" stop-color="#fff7ed"/>
+      <stop offset="0.35" stop-color="#fde68a"/>
+      <stop offset="0.7" stop-color="#f0abfc"/>
+      <stop offset="1" stop-color="#7e22ce"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fef3c7"/>
+      <stop offset="0.45" stop-color="#fbbf24"/>
+      <stop offset="1" stop-color="#d97706"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#f0abfc" stop-opacity="0.34"/>
+      <stop offset="0.55" stop-color="#a855f7" stop-opacity="0.14"/>
+      <stop offset="1" stop-color="#2e1065" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="16" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="soft" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="10"/>
+    </filter>
+  </defs>
+
+  <!-- orbital rings and shards -->
+  <g opacity="0.5" fill="none" stroke-linecap="round">
+    <ellipse cx="512" cy="520" rx="452" ry="150" stroke="#67e8f9" stroke-width="3" opacity="0.35" transform="rotate(-12 512 520)"/>
+    <ellipse cx="512" cy="520" rx="392" ry="114" stroke="#fbbf24" stroke-width="2.5" opacity="0.3" transform="rotate(9 512 520)"/>
+    <ellipse cx="512" cy="520" rx="490" ry="202" stroke="#c084fc" stroke-width="2" opacity="0.2" transform="rotate(-3 512 520)"/>
+  </g>
+  <g fill="url(#crystal)" stroke="#1a0b2e" stroke-width="6">
+    <path d="M856 300 L 892 260 L 906 316 L 874 342 Z"/>
+    <path d="M150 620 L 112 584 L 140 546 L 176 578 Z"/>
+    <path d="M860 690 L 898 664 L 918 706 L 884 732 Z"/>
+    <path d="M266 272 L 292 240 L 322 274 L 296 306 Z"/>
+  </g>
+
+  <!-- standing wave crown -->
+  <g fill="none" stroke="url(#wave)" stroke-width="7" stroke-linecap="round" opacity="0.9">
+    <path d="M372 250 Q 386 190 404 250 Q 422 310 440 250"/>
+    <path d="M440 238 Q 456 164 476 238 Q 496 312 516 238"/>
+    <path d="M516 238 Q 536 164 556 238 Q 576 312 592 238"/>
+    <path d="M584 250 Q 604 190 622 250 Q 640 310 654 250"/>
+  </g>
+
+  <!-- lower body dissolves into waves -->
+  <g fill="none" stroke="url(#wave)" stroke-width="24" stroke-linecap="round" opacity="0.8">
+    <path d="M420 740 C 300 780 220 860 150 900"/>
+    <path d="M470 790 C 360 860 300 900 250 940"/>
+    <path d="M554 790 C 664 860 724 900 774 940"/>
+    <path d="M604 740 C 724 780 804 860 874 900"/>
+  </g>
+
+  <!-- outer robe -->
+  <g stroke="#1a0b2e" stroke-width="12" stroke-linejoin="round">
+    <path d="M512 330 C 640 330 704 430 704 520 L 820 780 L 676 900 L 512 830 L 348 900 L 204 780 L 320 520 C 320 430 384 330 512 330 Z" fill="url(#robe)"/>
+    <path d="M512 360 L 668 470 L 760 758 L 650 842 L 512 790 Z" fill="#22d3ee" opacity="0.1" stroke="none"/>
+    <path d="M512 360 L 356 470 L 264 758 L 374 842 L 512 790 Z" fill="#ffffff" opacity="0.1" stroke="none"/>
+  </g>
+
+  <!-- inner torso -->
+  <g stroke="#1a0b2e" stroke-width="11" stroke-linejoin="round">
+    <path d="M512 350 C 606 350 646 430 642 510 L 606 700 L 512 746 L 418 700 L 382 510 C 378 430 418 350 512 350 Z" fill="#7e22ce"/>
+    <path d="M512 420 L 592 492 L 512 578 L 432 492 Z" fill="#f0abfc" opacity="0.35" stroke="none"/>
+    <path d="M432 492 L 512 578 L 512 730 L 400 690 L 390 544 Z" fill="#4c1d95" opacity="0.4" stroke="none"/>
+    <path d="M592 492 L 512 578 L 512 730 L 624 690 L 634 544 Z" fill="#67e8f9" opacity="0.12" stroke="none"/>
+  </g>
+
+  <!-- arms -->
+  <g stroke="#1a0b2e" stroke-width="11" stroke-linejoin="round">
+    <path d="M388 470 C 300 520 246 630 250 720 L 300 756 C 320 660 360 570 430 520 Z" fill="#9333ea"/>
+    <path d="M262 700 C 230 724 224 770 244 798 C 280 792 302 762 306 728 Z" fill="#f0abfc"/>
+    <path d="M636 470 C 724 520 778 630 774 720 L 724 756 C 704 660 664 570 594 520 Z" fill="#7e22ce"/>
+    <path d="M762 700 C 794 724 800 770 780 798 C 744 792 722 762 718 728 Z" fill="#c084fc"/>
+  </g>
+
+  <!-- far harmonic focus between the hands -->
+  <g filter="url(#glow)">
+    <circle cx="512" cy="760" r="30" fill="#fef3c7"/>
+  </g>
+  <g fill="none" stroke="#67e8f9" stroke-width="4" opacity="0.6">
+    <ellipse cx="512" cy="760" rx="96" ry="26"/>
+    <ellipse cx="512" cy="760" rx="150" ry="42" opacity="0.35"/>
+    <ellipse cx="512" cy="760" rx="204" ry="58" opacity="0.2"/>
+  </g>
+
+  <!-- head and crown -->
+  <g stroke="#1a0b2e" stroke-width="12" stroke-linejoin="round">
+    <path d="M512 236 C 600 236 646 300 646 372 C 646 438 594 478 512 478 C 430 478 378 438 378 372 C 378 300 424 236 512 236 Z" fill="url(#robe)"/>
+    <path d="M432 252 L 408 168 L 462 232 Z" fill="url(#crystal)"/>
+    <path d="M592 252 L 616 168 L 562 232 Z" fill="url(#crystal)"/>
+    <path d="M474 232 L 512 122 L 550 232 L 512 256 Z" fill="url(#crystal)"/>
+  </g>
+
+  <!-- serene face: two eyes and a signal eye -->
+  <g>
+    <path d="M436 360 Q 466 338 494 360" fill="none" stroke="#67e8f9" stroke-width="7" stroke-linecap="round"/>
+    <path d="M530 360 Q 558 338 588 360" fill="none" stroke="#67e8f9" stroke-width="7" stroke-linecap="round"/>
+    <path d="M498 410 Q 512 422 526 410" fill="none" stroke="#1a0b2e" stroke-width="6" stroke-linecap="round"/>
+    <ellipse cx="418" cy="394" rx="22" ry="10" fill="#fb7185" opacity="0.32"/>
+    <ellipse cx="606" cy="394" rx="22" ry="10" fill="#fb7185" opacity="0.32"/>
+    <path d="M512 300 L 536 322 L 512 344 L 488 322 Z" fill="#67e8f9" opacity="0.85" stroke="#1a0b2e" stroke-width="5"/>
+  </g>
+
+  <!-- chest chevrons -->
+  <g fill="none" stroke="url(#gold)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M480 628 L512 648 L544 628"/>
+    <path d="M480 664 L512 684 L544 664"/>
+    <path d="M480 700 L512 720 L544 700"/>
+  </g>
+
+  <!-- stave ribbons -->
+  <g fill="none" stroke="#fbbf24" stroke-width="3" opacity="0.35" stroke-linecap="round">
+    <path d="M120 470 C 200 420 284 430 340 480"/>
+    <path d="M120 494 C 200 444 284 454 340 504"/>
+    <path d="M684 480 C 740 430 824 420 904 470"/>
+    <path d="M684 504 C 740 454 824 444 904 494"/>
+  </g>
+</svg>

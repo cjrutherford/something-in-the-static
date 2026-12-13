@@ -187,11 +187,11 @@ Baseline the same 12 frames before R02, then diff after each slice; intentional 
 | C01 | Versioned content + lineage model | ✅ **done** — eight lineages, Dragon lineage-only, content version | R01 |
 | C02 | Driftfall fairness prototype | ✅ **done** — engine, persistence, inbox UI, seeded tests | C01 |
 | C03 | Six dungeon family registry | ✅ **done** — six families, all zones mapped | C01 |
-| C04 | One Astral vertical slice | ⚠️ **partial** — Prism Reach, sigil/guardian, extraction; reward/lore and balance sign-off open | C03 |
+| C04 | One Astral vertical slice | ✅ **done** — Prism Reach, sigil/guardian, extraction, Warden dossier and Harmonic Resonance challenge | C03 |
 | C05 | Season manifests + challenge rules | ✅ **done** — schema, validator, draft Season 1; rollback drill open | C03 |
 | C06 | Species asset/content pipeline | ✅ **done** — validator, 119 sheets, checklist, CI | R03 |
-| C07 | First small roster batch | ⚠️ **partial** — six-form Astral branch playable; art is procedural, balance untuned | C06 |
-| C08 | Season 1 plan | ❌ **not started** — capacity, art QA and batch cadence | C05, C07 |
+| C07 | First small roster batch | ✅ **done** — six-form Astral branch playable; procedural silhouettes by decision | C06 |
+| C08 | Season 1 plan | ✅ **done** — capacity, art, QA and localization plan | C05, C07 |
 
 **Roster note:** expansion target is 240 forms at 12/12/42/70/62/42. Current 113 is frozen in place; no bulk generation of 127 species or 240 images. Every new form needs a design sheet before its sprite.
 

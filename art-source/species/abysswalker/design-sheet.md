@@ -41,7 +41,7 @@
 
 ## Lore
 
-_Pending writer pass (R06). No invented lore in this sheet._
+It feels its way home by the low hum beneath the floor.
 
 ## Review checklist
 

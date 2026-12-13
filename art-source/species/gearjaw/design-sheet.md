@@ -41,7 +41,7 @@
 
 ## Lore
 
-_Pending writer pass (R06). No invented lore in this sheet._
+When it purrs, the loose screws in the window frame hum along.
 
 ## Review checklist
 

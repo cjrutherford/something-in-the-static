@@ -1,9 +1,12 @@
 import './style.css';
+import './ui/sanctuary.css';
 import confetti from 'canvas-confetti';
 import { PRODUCT, LABELS, MUSIC_TRACKS } from './brand.js';
-import { EGG_ORIGIN_THEORIES, EGG_ORIGIN_NOTE } from './lore.js';
+import { homecoming, observation } from './observations.js';
+import { seasonArchive } from './ui/season_archive.js';
+import { WORLD_GLOSSARY, EGG_ORIGIN_THEORIES, EGG_ORIGIN_NOTE } from './lore.js';
 import { spectrumGlyph } from './ui/glyphs.js';
-import { scanDrift, acceptArrival, discardArrival, driftfallCooldown } from './driftfall.js';
+import { welcomeEgg, scanDrift, acceptArrival, discardArrival, driftfallCooldown } from './driftfall.js';
 import { driftfallMenuOptions } from './ui/driftfall_menu.js';
 import { mountDungeonTouchControls } from './ui/touch_controls.js';
 import { applyRendererViewport, setDungeonMode } from './ui/layout.js';
@@ -38,7 +41,7 @@ import { CompanionTelemetry, getContextualSpeech } from './telemetry.js';
 import { WidgetController, KONFAB_SKINS } from './widget.js';
 import { normalizeWidgetAction } from './widget_actions.js';
 import { focusFirst, trapFocus, prefersReducedMotion } from './a11y.js';
-import { escapeHtml, activateModal } from './ui/overlays.js';
+import { escapeHtml } from './ui/overlays.js';
 import { createToastController } from './ui/toast.js';
 import { HabitatRails } from './ui/habitat_rails.js';
 import { getHubConfig as buildHubConfig } from './ui/hub_config.js';
@@ -52,12 +55,19 @@ import { createRuntimeStatusUI } from './ui/runtime_status.js';
 import { COMBO_SYMBOLS } from './combo_drill.js';
 import { createTrainingDrills } from './training_drills.js';
 import { evolutionTreeMarkup } from './ui/evolution_view.js';
+import { mountGoalStrip, renderGoalStrip } from './ui/goal_strip.js';
+import { openRenameModal } from './ui/rename_modal.js';
+import { isDevToolsEnabled, devToolsMenuOptions } from './ui/system_dev_tools.js';
+import { buildAwaySummary } from './ui/away_summary.js';
+import { createConfirmModal } from './ui/confirm_modal.js';
+import './ui/goal_strip.css';
 
 // Check URL parameters for startup mode (`?mode=konfab`, `?mode=bubble`, or `?popout=minimal`)
 const urlParams = new URLSearchParams(window.location.search);
 const startupModeParam = urlParams.get('mode');
 const initialCareParam = urlParams.get('care');
 const isMinimalPopout = urlParams.get('popout') === 'minimal';
+const devToolsEnabled = isDevToolsEnabled(window.location.search);
 if (isMinimalPopout) {
   document.body.classList.add('minimal-popout');
 }
@@ -82,7 +92,7 @@ let activeSlot = getActiveSlotIndex();
 
 if (!sanctuaryList || sanctuaryList.length === 0) {
   const initial = loadSavedPet();
-  sanctuaryList = [initial || serializePet(new Pet())];
+  sanctuaryList = [initial || serializePet(new Pet(null, welcomeEgg()))];
   saveSanctuaryPets(sanctuaryList);
 }
 
@@ -90,6 +100,10 @@ if (activeSlot >= sanctuaryList.length) {
   activeSlot = 0;
   setActiveSlotIndex(0);
 }
+
+const bootSlot = activeSlot;
+const bootPetRecord = sanctuaryList[bootSlot];
+const bootAwayMs = Math.max(0, Date.now() - (Number(bootPetRecord?.lastSimTimestamp) || Date.now()));
 
 let pet = new Pet(sanctuaryList[activeSlot]);
 window.pet = pet;
@@ -127,6 +141,7 @@ app.innerHTML = `
             <button class="action-pill-btn tools-wide" id="btnBubbleMode" title="Switch to Magnetic Edge-Snapping Mobile Bubble Orb">🫧 BUBBLE ORB</button>
             <button class="action-pill-btn tools-wide" id="btnFloatOnTop" title="Pop Out Always-On-Top Frameless OS Companion Window (Document PiP)">📌 FLOAT ON TOP</button>
             <button class="action-pill-btn tools-wide" id="btnWidgetHub" title="Widget, Desktop Install & Companion Bubble Setup">📲 INSTALL / WIDGET HUB</button>
+            <button class="action-pill-btn tools-wide" id="toggleReadings" aria-pressed="false">HABITAT READINGS</button>
             <div class="tools-panel-title">SENSORS &amp; ALERTS</div>
             <button class="action-pill-btn tools-wide" id="btnMotionPermission" title="Request device-motion access (required by iOS)">📱 ENABLE MOTION</button>
             <button class="action-pill-btn tools-wide" id="btnNotificationPermission" title="Request notification permission for evolution and care alerts">🔔 ENABLE ALERTS</button>
@@ -145,6 +160,9 @@ app.innerHTML = `
 
     <!-- LIVE VITALS, HOST TELEMETRY & EPOCH TRAJECTORY STRIP -->
     <div class="live-vitals-strip" id="liveVitalsStrip"></div>
+
+    <!-- NEXT GOAL / BOUNTY / SUPPLY RAIL -->
+    <div class="daily-goal-strip" id="dailyGoalStrip" aria-label="Next goals and care supplies"></div>
 
     <!-- RUN RESUME / SAVE CONFLICT BANNERS -->
     <div class="runtime-banner-stack" id="runtimeBannerStack" aria-live="polite"></div>
@@ -178,7 +196,7 @@ app.innerHTML = `
       <span class="stage-chip" id="companionStageChip">${pet.species.stage}</span>
     </div>
     <div class="companion-speech-bubble" id="companionSpeechBubble">
-      ✨ Synchronizing with your device telemetry...
+      ✨ Listening for a sound in the Static…
     </div>
   </div>
 
@@ -248,6 +266,13 @@ app.innerHTML = `
 `;
 
 const habitatRails = new HabitatRails();
+const readings = document.getElementById('toggleReadings');
+readings.onclick = () => {
+  const enabled = readings.getAttribute('aria-pressed') !== 'true';
+  readings.setAttribute('aria-pressed', String(enabled));
+  sound.select();
+  updateCompanionCard();
+};
 const { showToast } = createToastController({ onLog: (message) => habitatRails.push(message) });
 
 const canvas = document.getElementById('lcdCanvas');
@@ -369,13 +394,6 @@ function positionCompanionCard() {
   const card = document.getElementById('habitatCompanionCard');
   const headerEl = document.querySelector('.hud-top-bar');
   if (!card || !headerEl) return;
-  // Phones use a fixed safe position below the wrapped top bar (CSS owns it);
-  // desktop/tablet use the measured header edge so wide utility decks never
-  // collide with the companion nameplate.
-  if (window.innerWidth < 600) {
-    card.style.top = '';
-    return;
-  }
   card.style.top = `${Math.ceil(headerEl.getBoundingClientRect().bottom + 10)}px`;
 }
 
@@ -390,7 +408,7 @@ function updateCompanionCard() {
   const showCard = screenMode === 'room' && widgetCtrl.mode === 'sanctuary';
   card.style.display = showCard ? 'flex' : 'none';
   positionCompanionCard();
-  const showRails = showCard && window.innerWidth >= 1200;
+  const showRails = showCard && window.innerWidth >= 1200 && readings.getAttribute('aria-pressed') === 'true';
   habitatRails.setVisible(showRails);
 
   const speechObj = getContextualSpeech(pet, telemetry.snapshot);
@@ -422,7 +440,7 @@ function handleWidgetCareAction(actionId) {
     if (pet.species.stageLevel === 0) {
       pet.warmEgg();
       sound.victory();
-      showToast('🔥 Warmed DigiEgg shell! (-30s Incubation Epoch)');
+      showToast('🔥 Warmed egg shell! (-30s Incubation Epoch)');
     } else if ((pet.inventory?.meat || 0) <= 0) {
       sound.cancel();
       showToast('❌ Out of Protein Meat! Forage in a dungeon or wait for the daily supply drop.');
@@ -437,7 +455,7 @@ function handleWidgetCareAction(actionId) {
     if (pet.species.stageLevel === 0) {
       pet.warmEgg();
       sound.victory();
-      showToast('🔥 Warmed DigiEgg shell! (-30s Incubation Epoch)');
+      showToast('🔥 Warmed egg shell! (-30s Incubation Epoch)');
     } else if ((pet.inventory?.energyBerries || 0) <= 0) {
       sound.cancel();
       showToast('❌ Out of Agility Berries! Forage in a dungeon or wait for the daily supply drop.');
@@ -460,7 +478,7 @@ function handleWidgetCareAction(actionId) {
     if (pet.species.stageLevel === 0) {
       pet.warmEgg();
       sound.victory();
-      showToast('🔥 Warmed DigiEgg shell! (-30s Incubation Epoch)');
+      showToast('🔥 Warmed egg shell! (-30s Incubation Epoch)');
     } else if (pet.train(true)) {
       showToast('🏋️ Quick power drill complete! +ATK/SPD & -30m Epoch');
     } else {
@@ -471,7 +489,7 @@ function handleWidgetCareAction(actionId) {
     if (pet.species.stageLevel === 0) {
       pet.warmEgg();
       sound.victory();
-      showToast('🔥 Warmed DigiEgg shell! (-30s Epoch)');
+      showToast('🔥 Warmed egg shell! (-30s Epoch)');
     } else {
       pet.scoldOrPraise('praise');
       pet.applyCareAcceleration(15);
@@ -499,7 +517,7 @@ function handleWidgetCareAction(actionId) {
     if (pet.species.stageLevel === 0) {
       pet.warmEgg();
       sound.victory();
-      showToast('🔥 Warmed DigiEgg shell! (-30s Epoch)');
+      showToast('🔥 Warmed egg shell! (-30s Epoch)');
     } else {
       pet.scoldOrPraise('praise');
       sound.select();
@@ -550,6 +568,9 @@ if (initialCareParam === 'feed') {
 }
 
 function setScreenMode(mode) {
+  if (screenMode === 'evolution_ceremony' && mode === 'room' && ceremonyState.fromSpecies?.stageLevel === 0) {
+    showToast(`The shell opens. ${pet.name} hears you. ${observation(pet.species)}`, 6000);
+  }
   const wasDrawer = isDomDrawerMode(screenMode);
   const willDrawer = isDomDrawerMode(mode);
   if (!wasDrawer && willDrawer) {
@@ -563,6 +584,11 @@ function setScreenMode(mode) {
   updateTouchControls();
   runtimeStatus?.updateRunResumeBanner();
   const isGameCanvasMode = ['expedition', 'battle', 'nursery', 'target_toss', 'meditation', 'training', 'guard_drill', 'combo_drill', 'evolution_ceremony'].includes(mode);
+  const wasCanvasMode = document.body.classList.contains('canvas-focus');
+  if (wasCanvasMode !== isGameCanvasMode) {
+    document.body.classList.toggle('canvas-focus', isGameCanvasMode);
+    requestAnimationFrame(handleResize);
+  }
   if (isGameCanvasMode) {
     lastFocusedBeforeDrawer = null;
     canvas.focus({ preventScroll: true });
@@ -624,7 +650,6 @@ function updateDockBadges() {
     menu_boutique_shaders: 'ic-system',
     menu_boutique_biomes: 'ic-system',
     menu_sanctuary: 'ic-system',
-    menu_eggs: 'ic-system',
     menu_keymap: 'ic-system',
     menu_guide: 'ic-system'
   };
@@ -644,6 +669,7 @@ function updateLiveBars() {
   const hadTrajectoryFocus = document.activeElement?.id === 'topTrajectoryPill';
 
   updateDockBadges();
+  renderGoalStrip(pet);
 
   if (pet.isDead) {
     strip.innerHTML = `
@@ -679,6 +705,9 @@ function updateLiveBars() {
         <span>🥚 HATCH: ${forecast.remainingText}</span>
       </div>
       ${envBadge}
+      ${pet.canUseFirstLight
+        ? '<button class="trajectory-pill first-light-pill" id="topFirstLightPill" title="One-time First Light ritual: finish the first incubation immediately">✨ FIRST LIGHT · HATCH</button>'
+        : ''}
       <button class="trajectory-pill ${isReady ? 'ready' : ''}" id="topTrajectoryPill" title="Open Evolution Tree">
         ${isReady ? `✨ HATCH READY → ${projName}` : `🔮 NEXT: ${projName}`}
       </button>
@@ -724,6 +753,7 @@ function updateLiveBars() {
     });
     if (hadTrajectoryFocus) pill.focus({ preventScroll: true });
   }
+  document.getElementById('topFirstLightPill')?.addEventListener('click', activateFirstLight);
 }
 
 function renderSanctuaryTabs() {
@@ -737,7 +767,9 @@ function renderSanctuaryTabs() {
     const isDeceased = pData.isDead;
     tab.className = `pet-slot-tab ${idx === activeSlot ? 'active' : ''}`;
     tab.setAttribute('aria-current', idx === activeSlot ? 'true' : 'false');
-    tab.textContent = `${idx + 1}. ${isDeceased ? '✝ ' : ''}${sp.name.substring(0, 8)}`;
+    const shortName = sp.name.length > 10 ? sp.name.split(' ')[0] : sp.name;
+    tab.textContent = `${idx + 1}. ${isDeceased ? '✝ ' : ''}${shortName}`;
+    tab.title = `${sp.name}${isDeceased ? ' (deceased)' : ''} — switch to sanctuary slot ${idx + 1}`;
     tab.addEventListener('click', () => switchPetSlot(idx));
     bar.appendChild(tab);
   });
@@ -746,13 +778,21 @@ function renderSanctuaryTabs() {
     const addBtn = document.createElement('button');
     addBtn.className = 'pet-slot-tab add-slot-btn';
     addBtn.textContent = '➕ EGG';
-    addBtn.title = 'Incubate a new DigiEgg in Sanctuary (Up to 4 pets)';
-    addBtn.addEventListener('click', () => openMenu('menu_eggs'));
+    addBtn.title = 'Scan the Drift or welcome a waiting egg';
+    addBtn.addEventListener('click', () => openMenu('menu_sanctuary'));
     bar.appendChild(addBtn);
   }
 }
 
+function canChangeCompanion() {
+  if (!expedition.inDungeonRun && !battleEngine.inProgress && screenMode !== 'battle') return true;
+  sound.cancel();
+  showToast('Finish the battle or leave the expedition before changing companions.');
+  return false;
+}
+
 function switchPetSlot(slotIdx) {
+  if (!canChangeCompanion()) return;
   if (slotIdx === activeSlot || slotIdx < 0 || slotIdx >= sanctuaryList.length) return;
   sanctuaryList[activeSlot] = serializePet(pet);
   saveSanctuaryPets(sanctuaryList);
@@ -761,6 +801,7 @@ function switchPetSlot(slotIdx) {
   setActiveSlotIndex(slotIdx);
   pet = new Pet(sanctuaryList[activeSlot]);
   window.pet = pet;
+  expedition.pet = pet;
   autoSave(pet);
 
   sound.select();
@@ -769,15 +810,6 @@ function switchPetSlot(slotIdx) {
   updateLiveBars();
   updateCompanionCard();
   setScreenMode('room');
-}
-
-function addNewPet(eggId) {
-  const newPet = new Pet();
-  newPet.reset(eggId);
-  sanctuaryList.push(serializePet(newPet));
-  saveSanctuaryPets(sanctuaryList);
-  switchPetSlot(sanctuaryList.length - 1);
-  sound.evolve();
 }
 
 // Screen-reader mirror of canvas-only game state.
@@ -841,41 +873,7 @@ function describeScreen() {
   return '';
 }
 
-function showConfirmModal(title, message, onConfirm, confirmText = 'CONFIRM', cancelText = 'CANCEL') {
-  const container = document.getElementById('confirmModalContainer');
-  sound.callAlert();
-
-  container.innerHTML = `
-    <div class="confirm-modal-backdrop">
-      <div class="confirm-modal-card" role="dialog" aria-modal="true" aria-label="${title}">
-        <div class="tutorial-modal-header">
-          <span class="icon">⚠️</span>
-          <span class="tutorial-modal-title">${title}</span>
-        </div>
-        <div class="tutorial-modal-body">
-          <p>${message}</p>
-        </div>
-        <div class="tutorial-modal-actions">
-          <button class="tutorial-btn-secondary" id="btnConfirmCancel">${cancelText}</button>
-          <button class="tutorial-btn-primary" id="btnConfirmOk">${confirmText}</button>
-        </div>
-      </div>
-    </div>
-  `;
-
-  document.getElementById('btnConfirmCancel').addEventListener('click', () => {
-    container.innerHTML = '';
-    sound.cancel();
-  });
-
-  document.getElementById('btnConfirmOk').addEventListener('click', () => {
-    container.innerHTML = '';
-    sound.select();
-    if (onConfirm) onConfirm();
-  });
-
-  activateModal(container);
-}
+const showConfirmModal = createConfirmModal({ sound });
 
 // WIDGET & ANDROID BUBBLE LAUNCHER HUB MODAL
 function showWidgetHubModal() {
@@ -883,19 +881,21 @@ function showWidgetHubModal() {
 }
 
 function releaseCurrentPet() {
+  if (!canChangeCompanion()) return;
   if (sanctuaryList.length <= 1) {
     showConfirmModal(
       'RELEASE COMPANION',
-      `Are you sure you want to release <strong>${pet.name}</strong> (${pet.species.name}) into the digital wilderness?<br><br>Your sanctuary habitat will hatch a fresh new DigiEgg.`,
+      `Are you sure you want to release <strong>${pet.name}</strong> (${pet.species.name}) into the digital wilderness?<br><br>The Drift will bring a new egg to this slot.`,
       () => {
-        pet.reset('egg_solar');
+        const departedName = pet.name;
+        pet.reset(welcomeEgg());
         sanctuaryList[0] = serializePet(pet);
         saveSanctuaryPets(sanctuaryList);
         sound.evolve();
         renderSanctuaryTabs();
         updateStageActivityUI();
         setScreenMode('room');
-        showToast(`🕊️ Farewell, ${pet.name}! Companion peacefully released into the wild.`);
+        showToast(`🕊️ Farewell, ${departedName}! Companion peacefully released into the wild.`);
       },
       'RELEASE PET'
     );
@@ -912,6 +912,7 @@ function releaseCurrentPet() {
       saveSanctuaryPets(sanctuaryList);
       pet = new Pet(sanctuaryList[activeSlot]);
       window.pet = pet;
+      expedition.pet = pet;
       autoSave(pet);
       sound.evolve();
       renderSanctuaryTabs();
@@ -921,6 +922,20 @@ function releaseCurrentPet() {
     },
     'RELEASE PET'
   );
+}
+
+function activateFirstLight() {
+  if (!pet.useFirstLight()) {
+    sound.cancel();
+    showToast('✨ First Light was already spent. This egg must finish its epoch.');
+    return;
+  }
+  sanctuaryList[activeSlot] = serializePet(pet);
+  saveSanctuaryPets(sanctuaryList);
+  renderSanctuaryTabs();
+  updateStageActivityUI();
+  showToast('✨ First Light surges through the shell! Open EVOLVE to hatch.');
+  openEvolutionTree();
 }
 
 function updateStageActivityUI() {
@@ -953,7 +968,7 @@ function updateStageActivityUI() {
   const hint = document.getElementById('statusHint');
   if (hint) {
     if (pet.isDead) {
-      hint.textContent = `💀 DECEASED: ${pet.deathReason || 'Starvation / Sickness'} — Click here to Rebirth DigiEgg`;
+      hint.textContent = `💀 DECEASED: ${pet.deathReason || 'Starvation / Sickness'} — Click here to Rebirth egg`;
     } else if (pet.evolutionReady) {
       const forecast = pet.getEvolutionForecast();
       const nextName = forecast.projectedBranch?.targetSpecies?.name || 'Next Stage';
@@ -1214,6 +1229,8 @@ function renderDOMDrawer() {
         renderDOMDrawer();
       });
     });
+
+    document.getElementById('btnRenamePet')?.addEventListener('click', nameCompanion);
     return;
   }
 
@@ -1230,6 +1247,10 @@ function renderDOMDrawer() {
         <button class="drawer-close-btn" id="drawerCloseBtn">◀ SYSTEM</button>
       </div>
       <div class="drawer-body">
+        <details class="codex-egg-origins">
+          <summary class="codex-egg-origins-title">Field guide · Words from the Static</summary>
+          <dl>${WORLD_GLOSSARY.map(({ term, text }) => `<dt><strong>${term}</strong></dt><dd>${text}</dd>`).join('')}</dl>
+        </details>
         <section class="codex-egg-origins" aria-labelledby="eggOriginsTitle">
           <div class="codex-egg-origins-head">
             <div class="codex-egg-origins-title" id="eggOriginsTitle">🥚 EGG ORIGINS // THREE ACCOUNTS</div>
@@ -1244,6 +1265,7 @@ function renderDOMDrawer() {
             `).join('')}
           </div>
         </section>
+        ${seasonArchive(pet)}
         <div class="codex-grid">
           ${speciesList.map(sp => {
             const isDisc = !!pet.discoveredSpecies[sp.id];
@@ -1301,7 +1323,6 @@ function renderDOMDrawer() {
   if (screenMode === 'menu_egg_activity') title = '🥚 EGG INCUBATION & WARMTH';
   if (screenMode === 'menu_baby_activities') title = '🧸 BABY I NURSERY ACTIVITIES';
   if (screenMode === 'menu_battle') title = '⚔️ COLOSSEUM ARENA CHALLENGERS';
-  if (screenMode === 'menu_eggs') title = '🥚 PRIMORDIAL HEARTH INCUBATOR';
   if (screenMode === 'menu_expedition_zones') title = '🌍 EXPEDITION BIOME DESTINATIONS';
   if (screenMode === 'menu_boutique') title = '💎 THE CYBER BOUTIQUE';
   if (screenMode === 'menu_boutique_shells') title = '🎨 DEVICE SHELL CASINGS';
@@ -1493,7 +1514,7 @@ function channelCelestialEnergy() {
 
 function triggerStageActivity() {
   if (pet.isDead) {
-    openMenu('menu_eggs');
+    releaseCurrentPet();
     return;
   }
 
@@ -1514,11 +1535,44 @@ function triggerStageActivity() {
   }
 }
 
-const tutorial = createTutorial({ sound, setSeen: setTutorialSeen });
+function nameCompanion() {
+  sound.select();
+  openRenameModal({
+    container: document.getElementById('confirmModalContainer'),
+    currentName: pet.name,
+    sound,
+    onSave: (name) => {
+      pet.name = name;
+      sanctuaryList[activeSlot] = serializePet(pet);
+      saveSanctuaryPets(sanctuaryList);
+      autoSave(pet);
+      renderSanctuaryTabs();
+      updateCompanionCard();
+      if (isDomDrawerMode(screenMode)) renderDOMDrawer();
+      showToast(`✏️ Companion renamed to ${name}.`);
+    }
+  });
+}
+
+const tutorial = createTutorial({
+  sound,
+  setSeen: setTutorialSeen,
+  canFirstLight: () => pet.canUseFirstLight,
+  onFirstLight: () => activateFirstLight()
+});
 function showTutorialDialog(stepIndex = 0) { tutorial.show(stepIndex); }
 
 if (!getTutorialSeen() && !startupModeParam) {
-  setTimeout(() => showTutorialDialog(0), 400);
+  if (pet.species.stageLevel === 0 && !pet.isDead) {
+    tutorial.arrival(pet.species, spriteEngine.getSprite(pet.speciesId, 0, pet.species.element).toDataURL(), () => {
+      pet.warmEgg();
+      updateLiveBars();
+      showToast('The shell answers with a tiny pulse. Tap it for warmth or use First Light to hatch.');
+      nameCompanion();
+    });
+  } else {
+    showTutorialDialog(0);
+  }
 }
 
 // Expedition Engine
@@ -1526,6 +1580,10 @@ let expeditionLog = '';
 const expedition = new ExpeditionEngine(pet, (event) => {
   if (event) {
     pet.updateQuestProgress('expedition', 1);
+    if (event.dossierTitle) {
+      showToast(`🎼 The passage keeps humming. Open Signal Codex to read ${event.dossierTitle}.`, 6500);
+      sound.victory();
+    }
     if (event.type === 'item') {
       expeditionLog = `Found ${event.count || 1}x ${event.item}!`;
       sound.victory();
@@ -1649,6 +1707,23 @@ runtimeStatus = createRuntimeStatusUI({
   showToast,
   getSaveCoordinatorState
 });
+
+// Home goal rail: route each chip to the matching STATUS dashboard tab.
+mountGoalStrip({
+  openBounties: () => { statusTab = 1; setScreenMode('status_dashboard'); },
+  openMilestones: () => { statusTab = 0; setScreenMode('status_dashboard'); },
+  openStatus: () => setScreenMode('status_dashboard')
+});
+
+const awaySummary = buildAwaySummary(bootPetRecord, pet, bootAwayMs);
+if (awaySummary && getTutorialSeen()) {
+  const greeting = pet.isDead || pet.needsAttention ? '' : homecoming(pet);
+  setTimeout(() => {
+    if (pet.speciesId === bootPetRecord.speciesId && activeSlot === bootSlot) {
+      showToast([greeting, awaySummary].filter(Boolean).join(' '), 6500);
+    }
+  }, 900);
+}
 
 // BATTLE ENGINE
 let battleActionP1 = 'idle';
@@ -1917,7 +1992,7 @@ function openMenu(type) {
       ...driftfallMenuOptions({
         getDriftfallState, driftfallCooldown, scanDrift, acceptArrival, discardArrival,
         getSanctuaryPets, allSpecies: ALL_SPECIES, eggs: EGGS, sound, showToast, openMenu,
-        onSanctuaryChange: () => { sanctuaryList = getSanctuaryPets(); }
+        onSanctuaryChange: () => { sanctuaryList = getSanctuaryPets(); renderSanctuaryTabs(); }
       }),
       ...sanctuaryList.map((pData, idx) => {
         const sp = ALL_SPECIES[pData.speciesId] || ALL_SPECIES.egg_solar;
@@ -1927,11 +2002,6 @@ function openMenu(type) {
           action: () => switchPetSlot(idx)
         };
       }),
-      ...(sanctuaryList.length < 4 ? [{
-        text: '➕ Incubate New DigiEgg (New Slot)',
-        subtext: 'Raise up to 4 companions simultaneously in your Sanctuary',
-        action: () => openMenu('menu_eggs')
-      }] : []),
       {
         text: '🕊️ Release Active Companion',
         subtext: 'Peacefully return current creature to the digital wild',
@@ -1961,7 +2031,7 @@ function openMenu(type) {
       return;
     }
     menuOptions = [
-      { text: '🔥 Gentle Hearth Warmth Tap', subtext: 'Warm the DigiEgg shell (-30s Incubation Epoch)', action: () => {
+      { text: '🔥 Gentle Hearth Warmth Tap', subtext: 'Warm the egg shell (-30s Incubation Epoch)', action: () => {
         pet.warmEgg();
         renderer.addPetHeart(window.innerWidth / 2, window.innerHeight * 0.44);
         updateStageActivityUI();
@@ -2099,7 +2169,9 @@ function openMenu(type) {
     }
     menuOptions = EXPEDITION_ZONES.map((zone, idx) => ({
       text: `🗺️ ${idx + 1}. ${zone.name}`,
-      subtext: `Element: ${zone.element} • Difficulty Tier ${zone.difficulty}`,
+      subtext: zone.guardianScale
+        ? 'Astral · Champion to Ascendant · Keep the lantern lit through extraction.'
+        : `Element: ${zone.element} • Difficulty Tier ${zone.difficulty}`,
       action: () => {
         expedition.setZone(idx);
         expeditionLog = `Arrived at ${zone.name}!`;
@@ -2147,7 +2219,7 @@ function openMenu(type) {
           'CANCEL'
         );
       }},
-      { text: `📖 ${LABELS.codex} Encyclopedia`, subtext: `View all 113 virtual monster species (${Object.keys(pet.discoveredSpecies || {}).length} discovered)`, action: () => openMenu('menu_codex') },
+      { text: `📖 ${LABELS.codex} Encyclopedia`, subtext: `View all ${Object.keys(ALL_SPECIES).length} virtual monster species (${Object.keys(pet.discoveredSpecies || {}).length} discovered)`, action: () => openMenu('menu_codex') },
       { text: '💎 The Cyber Boutique', subtext: 'Unlock custom shells, LCD shaders & habitat biomes', action: () => openMenu('menu_boutique') },
       { text: '🏛️ Sanctuary Multi-Pet Manager', subtext: 'Switch between up to 4 active pet slots or incubate eggs', action: () => openMenu('menu_sanctuary') },
       { text: '🎓 Replay Interactive Tutorial', subtext: `Step-by-step introduction to ${PRODUCT.name}`, action: () => showTutorialDialog(0) },
@@ -2180,64 +2252,32 @@ function openMenu(type) {
         }
       }},
       { text: '📥 Restore Save Backup (.aether)', subtext: 'Import a previously saved .aether Sanctuary file', action: () => openBackupRestoreDialog() },
-      { text: '⏩ Dev Fast-Forward (+2 Hours)', subtext: 'Advance current stage epoch by 2 hours (+25 steps)', action: () => {
-        pet.stageStartedTimestamp -= (2 * 3600 * 1000);
-        pet.ageDays += 2 / 24;
-        pet.stepsWalked += 25;
-        pet.tick();
-        updateStageActivityUI();
-        showToast('⏩ Fast-forwarded +2 Hours! Check EVOLVE tree.');
-        openEvolutionTree();
-      }},
-      { text: '⏩ Dev Fast-Forward (+1 Day)', subtext: 'Advance current stage epoch by 24 hours', action: () => {
-        pet.stageStartedTimestamp -= (24 * 3600 * 1000);
-        pet.ageDays += 1.0;
-        pet.tick();
-        updateStageActivityUI();
-        showToast('⏩ Fast-forwarded +1 Day!');
-        openEvolutionTree();
-      }},
-      { text: '⏩ Dev Fast-Forward (+7 Days)', subtext: 'Advance current stage epoch by 7 days (168 hours)', action: () => {
-        pet.stageStartedTimestamp -= (7 * 24 * 3600 * 1000);
-        pet.ageDays += 7.0;
-        pet.tick();
-        updateStageActivityUI();
-        showToast('⏩ Fast-forwarded +7 Days!');
-        openEvolutionTree();
-      }},
+      ...devToolsMenuOptions({
+        enabled: devToolsEnabled,
+        getPet: () => pet,
+        showToast,
+        updateStageActivityUI,
+        openEvolutionTree
+      }),
       { text: '🕊️ Release Active Companion', subtext: 'Peacefully release current pet into the wild', action: () => releaseCurrentPet() },
-      { text: '🥚 Reset / Rebirth Active Pet', subtext: 'Reset current slot back to a fresh DigiEgg', action: () => {
+      { text: '🥚 Reset / Rebirth Active Pet', subtext: 'Reset current slot back to a fresh egg', action: () => {
+        if (!canChangeCompanion()) return;
         showConfirmModal(
-          'REBIRTH DIGIEGG',
-          'Rebirth current habitat slot as a brand new DigiEgg?',
+          'WELCOME ANOTHER EGG',
+          'Replace this companion with an unexpected egg from the Drift?',
           () => {
-            pet.reset();
+            pet.reset(welcomeEgg());
+            sanctuaryList[activeSlot] = serializePet(pet);
+            renderSanctuaryTabs();
             updateStageActivityUI();
             setScreenMode('room');
-            showToast('🥚 Primordial Hearth reset! New DigiEgg incubating.');
+            showToast('🥚 A new egg drifted ashore.');
           },
           'REBIRTH'
         );
       }}
     ];
-  } else if (type === 'menu_eggs') {
-    menuOptions = EGGS.map(egg => ({
-      text: `🥚 ${egg.name}`,
-      subtext: `Elemental Lineage: ${egg.element} • ${egg.lore || 'Primordial DigiEgg'}`,
-      action: () => {
-        if (sanctuaryList.length < 4 && !pet.isDead) {
-          addNewPet(egg.id);
-        } else {
-          pet.reset(egg.id);
-          sanctuaryList[activeSlot] = serializePet(pet);
-          saveSanctuaryPets(sanctuaryList);
-          renderSanctuaryTabs();
-          sound.evolve();
-          updateStageActivityUI();
-          setScreenMode('room');
-        }
-      }
-    }));
+
   }
 
   setScreenMode(type);
@@ -2343,16 +2383,17 @@ function handleCanvasClickCoords(mx, my) {
   if (screenMode === 'room') {
     if (pointInRect(mx, my, renderer.hitboxes.pet)) {
       if (pet.isDead) {
-        openMenu('menu_eggs');
+        releaseCurrentPet();
         return;
       }
       renderer.addPetHeart(mx, my);
       if (pet.species.stageLevel === 0) {
         pet.warmEgg();
-        showToast('🔥 Warmed DigiEgg shell! (-30s Incubation Epoch)');
+        showToast('🔥 Warmed egg shell! (-30s Incubation Epoch)');
         updateStageActivityUI();
       } else {
         pet.scoldOrPraise('praise');
+        showToast(pet.isSleeping ? 'A sleepy chirp answers your touch.' : homecoming(pet));
         updateStageActivityUI();
       }
       sound.select();
@@ -2866,7 +2907,7 @@ let petWalkOffset = 0;
 let petWalkDir = 1;
 
 setInterval(() => {
-  animFrame = (animFrame === 0) ? 1 : 0;
+  animFrame = prefersReducedMotion() ? 0 : 1 - animFrame;
   renderer.animationTick++;
   if ((screenMode === 'room' || isDomDrawerMode(screenMode)) && pet.species.stageLevel > 0 && !pet.isSleeping && !pet.isDead && !prefersReducedMotion()) {
     petWalkOffset += petWalkDir * 1.5;
@@ -2906,6 +2947,7 @@ function render() {
   if (screenMode === 'room' || isDomDrawerMode(screenMode)) {
     // Keep the animated pet & habitat alive behind the glassmorphic DOM drawer!
     renderer.clear();
+    renderer.biome = boutique.data.activeBiome;
     renderer.renderPet(pet, animFrame, petWalkOffset, 0);
   } else if (screenMode === 'evolution_ceremony') {
     const elapsed = performance.now() - ceremonyState.startTime;

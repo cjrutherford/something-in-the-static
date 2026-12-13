@@ -41,7 +41,7 @@
 
 ## Lore
 
-_Pending writer pass (R06). No invented lore in this sheet._
+It counts the seconds between lightning and thunder with bright little clicks.
 
 ## Review checklist
 

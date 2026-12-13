@@ -41,7 +41,7 @@
 
 ## Lore
 
-_Pending writer pass (R06). No invented lore in this sheet._
+It carries a smooth stone on every trip and brings the very same one home.
 
 ## Review checklist
 

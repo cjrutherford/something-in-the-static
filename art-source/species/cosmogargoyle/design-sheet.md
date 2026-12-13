@@ -41,7 +41,7 @@
 
 ## Lore
 
-_Pending writer pass (R06). No invented lore in this sheet._
+It keeps watch from the highest ledge, facing the darkest patch of sky.
 
 ## Review checklist
 

@@ -41,7 +41,7 @@
 
 ## Lore
 
-_Pending writer pass (R06). No invented lore in this sheet._
+It saves the warmest spot on the sill for your hand.
 
 ## Review checklist
 

@@ -41,7 +41,7 @@
 
 ## Lore
 
-_Pending writer pass (R06). No invented lore in this sheet._
+It sets out a ring of little lights before going to sleep.
 
 ## Review checklist
 

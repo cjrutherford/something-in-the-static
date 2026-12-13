@@ -2,18 +2,18 @@
 // A09 — generate one source-of-truth design sheet per species.
 //
 // Sheets document the *existing* silhouettes and exact live stats. They do not
-// replace art, and they contain no invented lore: `convergenceDesc` is copied
-// when present, otherwise the lore field is explicitly marked pending.
+// replace art. Field notes mirror the live Codex and remain reviewable.
 //
 // Output:
 //   art-source/species/<id>/design-sheet.md
 //   art-source/species/INDEX.md
 //   art-source/species/species-index.json
 
-import { mkdirSync, writeFileSync, rmSync, existsSync } from 'node:fs';
+import { mkdirSync, writeFileSync, existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { observation } from '../src/observations.js';
 import { ALL_SPECIES, LINEAGES, CONTENT_VERSION, ELEMENTS } from '../src/creatures.js';
 
 const SPECTRUM_GLYPH = {
@@ -30,6 +30,14 @@ const root = path.resolve(fileURLToPath(new URL('..', import.meta.url)));
 const outDir = path.join(root, 'art-source/species');
 const species = Object.values(ALL_SPECIES);
 
+// Art provenance lives outside the generated tree so rebuilding sheets never
+// deletes illustration masters. Entries are optional; missing art keeps the
+// procedural-only wording.
+const illustrationRegistryPath = path.join(root, 'art-source/illustrations.json');
+const illustrationRegistry = existsSync(illustrationRegistryPath)
+  ? JSON.parse(readFileSync(illustrationRegistryPath, 'utf8'))
+  : { illustrations: {} };
+
 // Reverse edges keep each sheet self-contained.
 const parents = new Map();
 for (const s of species) {
@@ -39,7 +47,6 @@ for (const s of species) {
   }
 }
 
-if (existsSync(outDir)) rmSync(outDir, { recursive: true, force: true });
 mkdirSync(outDir, { recursive: true });
 
 const rows = [];
@@ -55,6 +62,19 @@ for (const s of species) {
     const t = ALL_SPECIES[id];
     return t ? `${t.name} (${id})` : id;
   });
+
+  const artEntry = illustrationRegistry.illustrations?.[s.id] || null;
+  const artMasterExists = Boolean(artEntry?.master && existsSync(path.join(root, artEntry.master)));
+  const artStatus = artMasterExists ? (artEntry.status || 'draft') : null;
+  const illustrationLines = artStatus
+    ? [
+        `- **Illustration status:** ${artStatus}${artStatus === 'approved' ? '' : ' — owner review required before it replaces the silhouette'}`,
+        `- **Illustration master:** \`${artEntry.master}\` (${artEntry.width || '?'}×${artEntry.height || '?'})`,
+        `- **Illustration artist:** ${artEntry.artist || 'TBD'}`,
+        `- **Illustration licence:** ${artEntry.license || 'TBD'}`,
+        `- **Illustration provenance:** ${artEntry.provenance || 'TBD'}`
+      ]
+    : ['- **Approved illustration:** pending — do not replace the silhouette without a reviewed sheet'];
 
   const md = [
     `# ${s.name}`,
@@ -96,11 +116,11 @@ for (const s of species) {
     `- **Canvas:** 32×32, nearest-neighbour, frame 0`,
     `- **Lineage glyph:** ${lineageTags.map((t) => `\`public/glyphs/lineages/${LINEAGES[t]?.glyph || t.toLowerCase()}.svg\``).join(', ') || '—'}`,
     `- **Spectrum glyph:** \`public/glyphs/spectra/${SPECTRUM_GLYPH[s.element] || s.element.toLowerCase()}.svg\``,
-    '- **Approved illustration:** pending — do not replace the silhouette without a reviewed sheet',
+    ...illustrationLines,
     '',
     '## Lore',
     '',
-    s.convergenceDesc ? s.convergenceDesc : '_Pending writer pass (R06). No invented lore in this sheet._',
+    observation(s),
     '',
     '## Review checklist',
     '',
@@ -123,7 +143,9 @@ for (const s of species) {
     lineages: lineageTags,
     evolvesTo: s.evolvesTo || [],
     maxHp: s.maxHp,
-    art: 'procedural',
+    art: artStatus ? `illustration-${artStatus}` : 'procedural',
+    illustration: artMasterExists ? artEntry.master : null,
+    illustrationStatus: artStatus,
     sheet: `art-source/species/${s.id}/design-sheet.md`
   });
 }
@@ -140,13 +162,16 @@ const index = [
   'They are the source of truth for identity, stats, lineages and evolution edges.',
   'Replacing a silhouette requires an approved illustration and a sheet update.',
   '',
+  'Season 1 Astral illustrations are draft vector masters (`art-source/species/<id>/illustration.svg` + PNG).',
+  'Review them together in `season1-astral-contact-sheet.png`; they do not replace the in-game sprites until approved.',
+  '',
   '| Stage | Forms |',
   '| --- | ---: |',
   ...Object.entries(byStage).map(([stage, count]) => `| ${stage} | ${count} |`),
   '',
-  '| Id | Name | Stage | Spectrum | Lineages |',
-  '| --- | --- | --- | --- | --- |',
-  ...rows.map((r) => `| [\`${r.id}\`](${r.id}/design-sheet.md) | ${r.name} | ${r.stage} | ${r.spectrum} | ${r.lineages.join(', ')} |`),
+  '| Id | Name | Stage | Spectrum | Lineages | Art |',
+  '| --- | --- | --- | --- | --- | --- |',
+  ...rows.map((r) => `| [\`${r.id}\`](${r.id}/design-sheet.md) | ${r.name} | ${r.stage} | ${r.spectrum} | ${r.lineages.join(', ')} | ${r.art} |`),
   ''
 ].join('\n');
 

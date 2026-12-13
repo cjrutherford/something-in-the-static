@@ -41,7 +41,7 @@
 
 ## Lore
 
-_Pending writer pass (R06). No invented lore in this sheet._
+It leaves a faint handprint on the far side of a mirror.
 
 ## Review checklist
 

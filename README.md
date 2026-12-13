@@ -2,7 +2,7 @@
 
 Something in the Static is a long-running virtual pet and monster-raising companion built as a
 vanilla ES-module web app with an HTML5 canvas habitat, a deep conditional
-evolution web across 113 species, rogue-lite expeditions, arena battles, and
+evolution web across 119 species, rogue-lite expeditions, arena battles, and
 desktop/mobile companion modes.
 
 ## Quick start
@@ -21,12 +21,25 @@ and can be exported/imported as `.aether` files from **SYSTEM → Export/Restore
 Hosting instructions for root, subpath, GitHub Pages, Netlify, Vercel and Docker
 are in [`docs/deployment.md`](docs/deployment.md).
 
+Developer time controls are hidden from the normal menu. Append `?dev=1` to the
+URL (or run the e2e harness, which exercises the player-facing First Light path
+instead) to expose the +2h/+1d/+7d fast-forward cards; `?dev=0` hides them again.
+
 ## Game loop
 
 - Egg → Baby I → In-Training → Rookie → Champion → Ascendant, with real-world
   epochs of 2h → 36h → 7d → 35d → 90d → eternal.
+- **Driftfall.** Warm and name the egg that reaches your window, or leave it to rest.
+  Use **+ Egg → Scan the Drift** to find more companions. Pending eggs wait
+  without aging. Claiming a shell affects later arrivals even after it evolves.
+- **First Light.** A brand-new companion can spend a one-time ritual to hatch
+  its egg immediately instead of waiting out the two-hour incubation. It never
+  changes the stage table, and later stage epochs are untouched.
+- **Rename your companion** from **STATUS → ✏️**; the name is stored in the
+  slot and carried through every evolution.
 - Care for satiety, energy, happiness and hygiene; sleep slows metabolism by 70%.
 - **Warden Dungeons** are real floor crawls: find the sigil, unseal the guardian, defeat it, then descend or extract. Lantern fuel drains with movement; campfires and springs refill it. A retreat or defeat keeps half of the run's shards and runes and **deducts the lost half from inventory**; extraction keeps the full haul.
+- **Season 1 — Far Harmonics.** Prism Reach adds a six-form Astral branch, the Aether-Wyrm guardian, the *Far Harmonics* Warden dossier and the **Harmonic Resonance** challenge: extract after defeating a guardian without ever extinguishing the lantern. Season records are additive save data.
 - **Food is consumable.** Protein Meat and Agility Berries decrement on each feed; a daily supply drop (+4 each) and dungeon forage prevent soft-lock.
 - **Daily care streak.** The first care action of each local day advances a persistent streak with milestone rewards at 3, 7, 14 and 30 days. The care hub and status panel show the current and best streak.
 - **Stage milestones.** 25/50/75/100% of each stage epoch grant one-time supplies, shards and Bond XP. The status dashboard tracks claimed / next / locked milestones.
@@ -40,9 +53,12 @@ are in [`docs/deployment.md`](docs/deployment.md).
 - Evolution requires both a completed epoch **and** the visible branch recipe
   (diet, stats, care, training, exploration, bond). Neglect can trigger penalty
   mutations; failed forms can rewind to the previous checkpoint.
-- On wide screens a live habitat cockpit adds an elemental holo-pedestal,
-  HABITAT READINGS telemetry rail, and a persistent SANCTUARY LOG of recent
-  care, training and expedition events.
+- The sanctuary window follows the companion’s spectrum. On wide screens,
+  **Tools → Habitat Readings** shows detailed telemetry and the activity log.
+  **System → Signal Codex** holds the field guide and individual observations.
+- The home HUD keeps the next daily bounty, the next stage milestone and your
+  care inventory visible at a glance; tapping either chip opens the matching
+  STATUS dashboard.
 
 ## Desktop and Android test builds
 
@@ -63,7 +79,7 @@ The canonical inventory for worldbuilding and branding is generated from the
 live data:
 
 - [`docs/world-reference.md`](docs/world-reference.md) — elements, stages, eggs,
-  all 113 creatures with evolution targets, zones, dungeon rooms and arena
+  all 119 creatures with evolution targets, zones, dungeon rooms and arena
   challengers.
 - [`docs/world-reference.json`](docs/world-reference.json) — the same data in a
   machine-readable form.
@@ -74,6 +90,20 @@ Refresh it after changing species, zones, rooms or challengers:
 npm run docs:world
 ```
 
+Season 1 illustration masters are editable SVG files with transparent 2048×2048
+renders. Rebuild them and the review contact sheet with:
+
+```bash
+npm run illustrations:build
+npm run illustrations:sheet
+npm run sheets:build
+```
+
+Run `npm run balance:prism` for the seeded route and combat checks. See the [design follow-up](docs/design-follow-up.md) for their limits.
+
+The drafts and the approval flow are documented in
+[`docs/rebrand/11-season1-illustration-pass.md`](docs/rebrand/11-season1-illustration-pass.md).
+
 ## Architecture
 
 | Module | Responsibility |
@@ -81,10 +111,14 @@ npm run docs:world
 | `src/main.js` | App shell, HUD, pointer/keyboard input, screen routing, orchestration |
 | `src/pet.js` | Deterministic metabolism, care actions, quests, evolution execution |
 | `src/evolution.js` | Declarative evolution branches + live forecast for all species |
-| `src/creatures.js` | 113 species definitions and the six starter eggs |
+| `src/creatures.js` | 119 species definitions and seven eggs across six arrival families |
 | `src/renderer.js` | Canvas habitat, minigames, battle, ceremony and dashboard renderers |
 | `src/highres_sprites.js` | Procedural 32×32 pixel-art sprite engine |
 | `src/adventure.js`, `src/dungeon_generator.js` | Expeditions, dungeon rooms, trap/elite verbs and the loot ledger |
+| `src/dungeon_families.js` | Six family registry, zone mapping and Bio-Hazard anomaly overlay |
+| `src/seasons.js` | Season manifests, challenge registry and access validation |
+| `src/season_records.js` | Bounded Warden/dossier/challenge discovery records |
+| `src/lore.js` | Egg-origin accounts, Warden dossiers and world glossary |
 | `src/motion.js` | Permission-gated device motion and stride detection |
 | `src/battle.js` | Turn-based combat engine, Focus/guard/telegraph/hex/brace/enrage rules and NPC challengers |
 | `src/guard_drill.js` | Guard Timing Drill round flow, scoring and reward tiers |
@@ -104,7 +138,12 @@ npm run docs:world
 | `src/ui/status_view.js` | Status, vitals, bounty and lineage dashboard markup |
 | `src/ui/evolution_view.js` | Evolution-tree branch/recipe markup |
 | `src/ui/codex_view.js` | Codex species-detail markup |
-| `src/ui/tutorial.js` | Four-step tamer tutorial flow |
+| `src/ui/tutorial.js` | Driftfall introduction and replayable guide |
+| `src/ui/goal_strip.js` | Home bounty, milestone and care-supply rail |
+| `src/ui/rename_modal.js` | In-game companion rename card |
+| `src/ui/away_summary.js` | "While you were away" return brief |
+| `src/ui/system_dev_tools.js` | URL-gated developer time controls |
+| `src/ui/confirm_modal.js` | Shared destructive-action confirmation card |
 | `src/ui/runtime_status.js` | Tools menu, save status, permission prompts and run/sync banners |
 | `src/ui/p2p_panel.js` | Prong communicator and incoming-challenge modals |
 | `src/p2p_trust.js` | Bounded 90-day trusted-peer allowlist |
@@ -137,10 +176,10 @@ node scripts/visual.mjs     # 4-scene visual regression against committed baseli
 
 ## Verification gates
 
-- `npm test` — 142 unit tests (metabolism, evolution, telemetry, dungeon sigil/boss/floor flow, compass bearings, trap/elite verbs, daily streak and stage milestones, Focus/guard/telegraph combat, hex/burn/brace/enrage intents, Guard and Combo Drill scoring, training mastery ranks, motion permission gates, loot-ledger/retreat invariants, save conflict guard, widget geometry, save/sanitize round-trips, P2P protocol + trust store, soak invariants, accessibility contracts).
+- `npm test` — unit tests (metabolism, evolution, telemetry, dungeon sigil/boss/floor flow, compass bearings, trap/elite verbs, daily streak and stage milestones, Focus/guard/telegraph combat, hex/burn/brace/enrage intents, Guard and Combo Drill scoring, training mastery ranks, motion permission gates, loot-ledger/retreat invariants, save conflict guard, widget geometry, save/sanitize round-trips, P2P protocol + trust store, soak invariants, First Light, home goal rail, away brief, season records, challenge rewards, illustration masters, accessibility contracts).
 - `npm run lint` — release policy checks (no native dialogs/eval, source budgets, required artifacts, bundle budgets).
 - `npm run smoke` — startup and accessibility-contract smoke test.
-- `npm run e2e` — 8 interaction tests: boot, tutorial, hatch, evolution tree, dungeon resume/retreat, widget feed, 390px geometry and AX-tree names.
+- `npm run e2e` — 8 interaction tests: boot, arrival and naming, First Light hatch, evolution tree, dungeon resume/retreat, widget feed, 390px geometry and AX-tree names.
 - `npm run pwa:check` — 14 checks: manifest, precache, network-first, offline boot, 503 fallback.
 - `npm run pwa:check:subpath` — the same 14 checks against a `/aetheria-test/` build, including scoped worker and subpath manifest URLs.
 - `npm run soak` — 25s browser soak; heap budget 12 MiB, branch growth and heartbeat checks.
@@ -151,7 +190,7 @@ node scripts/visual.mjs     # 4-scene visual regression against committed baseli
 - `npm run verify` — all of the above in sequence.
 - `npm run audit:release` — version, Capacitor, Android plugin, CSP, manifest and APK artifact audit (run after the Android build).
 
-Phase 3 evidence lives in `docs/phase3-performance-report.md`, `docs/phase3-visual-report.md`, and `docs/phase3-icon-report.md`. Phase 4 evidence lives in `docs/phase4-device-matrix.md`, `docs/phase4-save-report.md`, and `docs/phase4-canvas-visual-report.md`. Phase 5 dungeon/release notes live in `docs/phase5-dungeon-release.md`; the consumable-food objective is in `docs/phase6-food-economy.md`, the retreat/loot-ledger objective is in `docs/phase6-retreat-ledger.md`, the deployment/base-path objective is in `docs/phase6-deployment.md`, the UX/portability objective is in `docs/phase6-ux-portability.md`, the dungeon-verb/retention objective is in `docs/phase6-content-retention.md`, the combat/training objective is in `docs/phase6-combat-training.md` (including the hex/burn/brace and Combo Drill follow-up), the final milestone/mastery/enrage slices are in `docs/phase6-final-gaps.md`, and the release audit is in `docs/release-audit.md`.
+Phase 3 evidence lives in `docs/phase3-performance-report.md`, `docs/phase3-visual-report.md`, and `docs/phase3-icon-report.md`. Phase 4 evidence lives in `docs/phase4-device-matrix.md`, `docs/phase4-save-report.md`, and `docs/phase4-canvas-visual-report.md`. Phase 5 dungeon/release notes live in `docs/phase5-dungeon-release.md`; the consumable-food objective is in `docs/phase6-food-economy.md`, the retreat/loot-ledger objective is in `docs/phase6-retreat-ledger.md`, the deployment/base-path objective is in `docs/phase6-deployment.md`, the UX/portability objective is in `docs/phase6-ux-portability.md`, the dungeon-verb/retention objective is in `docs/phase6-content-retention.md`, the combat/training objective is in `docs/phase6-combat-training.md` (including the hex/burn/brace and Combo Drill follow-up), the final milestone/mastery/enrage slices are in `docs/phase6-final-gaps.md`, the first-run, goal-rail and rename work is in `docs/phase7-usability.md`, the Season 1 Warden dossier/challenge and C08 plan are in `docs/phase8-season1.md` and `docs/rebrand/10-c08-season1-plan.md`, and the release audit is in `docs/release-audit.md`.
 
 ## P2P safety
 

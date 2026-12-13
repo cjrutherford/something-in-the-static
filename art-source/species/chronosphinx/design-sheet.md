@@ -41,7 +41,7 @@
 
 ## Lore
 
-_Pending writer pass (R06). No invented lore in this sheet._
+It waits beside the clock for a minute that only it remembers.
 
 ## Review checklist
 

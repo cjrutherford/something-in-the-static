@@ -1,4 +1,6 @@
+import { drawSpeciesMarks } from './render/species_marks.js';
 // 32x32 High-Detail Pixel Art Sprites with Dynamic Aura Shaders & Limited Palette Matrix
+import { drawPrism } from './render/prism.js';
 import { ALL_SPECIES, ELEMENTS } from './creatures.js';
 
 export function createPixelCanvas(width, height, drawFn) {
@@ -25,11 +27,13 @@ export class HighResSpriteEngine {
     const ctx = canvas.getContext('2d');
 
     this.drawMonsterWithAura(ctx, speciesId, frame, element);
+    drawSpeciesMarks(ctx, speciesId, frame);
     this.cache[key] = canvas;
     return canvas;
   }
 
   drawMonsterWithAura(ctx, speciesId, frame, element) {
+    if (drawPrism(ctx, speciesId, frame)) return;
     const bob = frame === 1 ? 1 : 0;
     const isApex = speciesId.startsWith('apex_');
     const isEgg = speciesId.startsWith('egg_');

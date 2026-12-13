@@ -41,7 +41,7 @@
 
 ## Lore
 
-_Pending writer pass (R06). No invented lore in this sheet._
+Its greeting has acquired a tiny pause, just long enough for you to answer.
 
 ## Review checklist
 

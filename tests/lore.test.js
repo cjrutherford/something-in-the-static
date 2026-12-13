@@ -24,3 +24,24 @@ test('world glossary covers the approved vocabulary', () => {
     assert.ok(terms.includes(expected), `missing ${expected}`);
   }
 });
+
+import { ALL_SPECIES } from '../src/creatures.js';
+import { observation, homecoming } from '../src/observations.js';
+import { codexDetailMarkup } from '../src/ui/codex_view.js';
+
+test('every discovered Codex card tells a distinct story while sealed cards keep it hidden', () => {
+  const lines = new Set();
+  for (const sp of Object.values(ALL_SPECIES)) {
+    const line = observation(sp);
+    assert.ok(line && !lines.has(line), sp.id);
+    lines.add(line);
+    assert.ok(codexDetailMarkup({ sp, isDisc: true }).includes(line));
+    assert.ok(!codexDetailMarkup({ sp, isDisc: false }).includes(line));
+  }
+});
+
+test('homecoming follows personality and sleeping state', () => {
+  const pet = { species: ALL_SPECIES.puffil, personality: 'Agile' };
+  assert.notEqual(homecoming(pet), homecoming({ ...pet, personality: 'Stoic' }));
+  assert.match(homecoming({ ...pet, isSleeping: true }), /sleepy/);
+});

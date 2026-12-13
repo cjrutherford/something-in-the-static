@@ -42,6 +42,7 @@ export function renderBattleScene(renderer, p1, p2, p1Action = 'idle', p2Action 
     renderer.ctx.fillRect(40, 118, (barW * p1.hp) / p1.maxHp, 22);
     renderer.ctx.fillStyle = '#ffffff';
     renderer.ctx.font = 'bold 12px Courier New, monospace';
+    renderer.ctx.textAlign = 'left';
     renderer.ctx.fillText(`${p1.name}: ${p1.hp} HP`, 45, 134);
 
     const p2BarX = renderer.width - barW - 40;
@@ -50,7 +51,8 @@ export function renderBattleScene(renderer, p1, p2, p1Action = 'idle', p2Action 
     renderer.ctx.fillStyle = '#ef4444';
     renderer.ctx.fillRect(p2BarX, 118, (barW * p2.hp) / p2.maxHp, 22);
     renderer.ctx.fillStyle = '#ffffff';
-    renderer.ctx.fillText(`${p2.name}: ${p2.hp} HP`, p2BarX + 8, 134);
+    renderer.ctx.textAlign = 'right';
+    renderer.ctx.fillText(`${p2.name}: ${p2.hp} HP`, p2BarX + barW - 8, 134);
 
     // Focus pips under the player bar.
     const charge = Math.max(0, Math.min(3, engine?.p1Charge ?? 0));

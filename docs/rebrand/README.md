@@ -1,6 +1,9 @@
 # Rebrand Workspace — Aetheria → Something in the Static
 
-Audit and execution record for the product rebrand. **No rebrand code has been applied yet.** This directory is the approval surface.
+Audit and execution record for the product rebrand. The display migration, save
+acceptance, glyph wiring, Season 1 content slice and usability pass are shipped;
+the remaining gates are art approval, balance sign-off and store packaging. This
+directory is the approval surface.
 
 | Document | Purpose |
 |---|---|
@@ -18,6 +21,8 @@ Audit and execution record for the product rebrand. **No rebrand code has been a
 | [`07-c02-c04-c07-report.md`](07-c02-c04-c07-report.md) | Driftfall persistence, Prism Reach, six-form branch, Season 1 manifest |
 | [`08-mobile-and-icon-report.md`](08-mobile-and-icon-report.md) | Touch dungeon controls and mobile layout |
 | [`09-asset-pack-v12-report.md`](09-asset-pack-v12-report.md) | Approved v1.2 icon, six zone backgrounds and OG image |
+| [`10-c08-season1-plan.md`](10-c08-season1-plan.md) | Season 1 capacity, batch cadence, art/QA/localization plan |
+| [`11-season1-illustration-pass.md`](11-season1-illustration-pass.md) | Six draft Astral illustration masters, review flow and limitations |
 | [`06-content-authoring.md`](06-content-authoring.md) | How to add forms, instances and seasons without breaking invariants |
 
 ## Regenerate the inventory
@@ -64,12 +69,15 @@ The scanner reads only `git ls-files`, so generated bundles (`dist-desktop/`, `a
 | C03 family registry | ✅ six families, all mapped |
 | C05 season manifests | ✅ schema + validator done |
 | C06 content validator | ✅ done |
-| C04 Astral slice | ✅ Prism Reach added |
+| C04 Astral slice | ✅ Prism Reach, dossier and challenge live |
 | C07 first batch | ✅ six-form Astral branch |
-| C08 season plan | ⏸ next |
+| C08 season plan | ✅ capacity, art, QA and localization plan |
 
 ## Next action
 
-1. Read [`04-r06-r07-c01-art-report.md`](04-r06-r07-c01-art-report.md) for the launch-blocker closure evidence.
-2. Wire the installed spectrum and lineage glyphs into the UI (A06/A07).
-3. Start C02 (Driftfall) or C03 (Astral dungeon family) when content work is approved.
+1. Review the six draft Astral masters in [`11-season1-illustration-pass.md`](11-season1-illustration-pass.md) and mark each one approved or request changes.
+2. Read [`10-c08-season1-plan.md`](10-c08-season1-plan.md) for the batch cadence
+   and Season 1 definition of done.
+3. Run the Prism Reach balance pass while art review is in flight.
+4. Promote `s1-far-harmonics` from `draft` to `active` only when every gate in
+   the plan is green.

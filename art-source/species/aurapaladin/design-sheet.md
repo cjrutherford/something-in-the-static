@@ -41,7 +41,7 @@
 
 ## Lore
 
-_Pending writer pass (R06). No invented lore in this sheet._
+It lowers its light to guide a lost spark back to the Drift.
 
 ## Review checklist
 

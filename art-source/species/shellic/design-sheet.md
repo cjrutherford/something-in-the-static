@@ -41,7 +41,7 @@
 
 ## Lore
 
-_Pending writer pass (R06). No invented lore in this sheet._
+It taps the rim of its shell to ask for another lullaby.
 
 ## Review checklist
 

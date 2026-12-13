@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2048" height="2048" viewBox="0 0 1024 1024" role="img" aria-label="Prism Shard Egg, a faceted orchid crystal egg holding a warm golden spark">
+  <defs>
+    <linearGradient id="shell" x1="0.1" y1="0" x2="0.9" y2="1">
+      <stop offset="0" stop-color="#fff1f2"/>
+      <stop offset="0.24" stop-color="#fbcfe8"/>
+      <stop offset="0.52" stop-color="#e879f9"/>
+      <stop offset="0.8" stop-color="#a855f7"/>
+      <stop offset="1" stop-color="#5b21b6"/>
+    </linearGradient>
+    <radialGradient id="core" cx="0.5" cy="0.5" r="0.55">
+      <stop offset="0" stop-color="#fffbeb"/>
+      <stop offset="0.38" stop-color="#fde68a"/>
+      <stop offset="0.72" stop-color="#f59e0b" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#b45309" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fef3c7"/>
+      <stop offset="0.45" stop-color="#fbbf24"/>
+      <stop offset="1" stop-color="#d97706"/>
+    </linearGradient>
+    <linearGradient id="facetLight" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.7"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="16" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="soft" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="8"/>
+    </filter>
+  </defs>
+
+  <g opacity="0.5" fill="none" stroke-linecap="round">
+    <ellipse cx="512" cy="560" rx="330" ry="88" stroke="#67e8f9" stroke-width="3" opacity="0.4" transform="rotate(-11 512 560)"/>
+    <ellipse cx="512" cy="560" rx="270" ry="64" stroke="#fbbf24" stroke-width="2.5" opacity="0.35" transform="rotate(8 512 560)"/>
+    <ellipse cx="512" cy="560" rx="388" ry="116" stroke="#c084fc" stroke-width="2" opacity="0.22" transform="rotate(-2 512 560)"/>
+  </g>
+
+  <g fill="#fde68a">
+    <circle cx="180" cy="330" r="4" opacity="0.75"/>
+    <circle cx="238" cy="760" r="2.5" opacity="0.5"/>
+    <circle cx="826" cy="300" r="3.5" opacity="0.65"/>
+    <circle cx="884" cy="724" r="2.5" opacity="0.55"/>
+    <circle cx="360" cy="178" r="2" opacity="0.4"/>
+    <circle cx="706" cy="180" r="3" opacity="0.5"/>
+    <circle cx="128" cy="560" r="2.5" opacity="0.45"/>
+    <circle cx="910" cy="540" r="2" opacity="0.4"/>
+  </g>
+
+  <ellipse cx="512" cy="884" rx="210" ry="28" fill="#05030d" opacity="0.55"/>
+
+  <g filter="url(#glow)" opacity="0.42">
+    <path d="M512 230 C 676 230 722 470 722 604 C 722 750 636 840 512 840 C 388 840 302 750 302 604 C 302 470 348 230 512 230 Z" fill="#e879f9"/>
+  </g>
+
+  <g stroke="#1a0b2e" stroke-width="12" stroke-linejoin="round">
+    <path d="M512 228 C 668 228 714 452 714 598 C 714 746 630 834 512 834 C 394 834 310 746 310 598 C 310 452 356 228 512 228 Z" fill="url(#shell)"/>
+
+    <!-- faceted planes -->
+    <path d="M512 244 L604 388 L512 470 L420 388 Z" fill="#fffbeb" opacity="0.36" stroke="none"/>
+    <path d="M420 388 L512 470 L512 700 L356 610 L334 500 Z" fill="#ffffff" opacity="0.16" stroke="none"/>
+    <path d="M604 388 L512 470 L512 700 L668 610 L690 500 Z" fill="#7e22ce" opacity="0.28" stroke="none"/>
+    <path d="M512 470 L512 700 L596 786 L650 706 L638 560 Z" fill="#22d3ee" opacity="0.12" stroke="none"/>
+    <path d="M512 470 L512 700 L428 786 L374 706 L386 560 Z" fill="#f0abfc" opacity="0.16" stroke="none"/>
+
+    <!-- inner core aperture -->
+    <ellipse cx="512" cy="620" rx="120" ry="138" fill="url(#core)" stroke="none"/>
+    <path d="M468 606 C 468 562 492 536 512 536 C 532 536 556 562 556 606 C 556 652 538 676 512 676 C 486 676 468 652 468 606 Z" fill="#fff7ed" opacity="0.7" stroke="none"/>
+    <path d="M512 562 L540 608 L512 650 L484 608 Z" fill="#fbbf24" opacity="0.8" stroke="none"/>
+  </g>
+
+  <!-- highlight sweeps -->
+  <path d="M386 350 C 410 292 452 264 500 256" fill="none" stroke="#ffffff" stroke-width="15" stroke-linecap="round" opacity="0.7"/>
+  <path d="M354 468 C 342 544 344 630 372 706" fill="none" stroke="#67e8f9" stroke-width="9" stroke-linecap="round" opacity="0.35"/>
+
+  <!-- three-note chevron signature, etched near the crown -->
+  <g fill="none" stroke="url(#gold)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" opacity="0.9">
+    <path d="M470 352 L512 370 L554 352"/>
+    <path d="M470 380 L512 398 L554 380"/>
+    <path d="M470 408 L512 426 L554 408"/>
+  </g>
+
+  <!-- floating notes -->
+  <g filter="url(#glow)">
+    <g transform="translate(800 400) scale(0.62) translate(-800 -400)">
+      <g fill="url(#gold)" stroke="#1a0b2e" stroke-width="8">
+        <ellipse cx="800" cy="400" rx="34" ry="24" transform="rotate(-20 800 400)" fill="url(#gold)"/>
+        <rect x="826" y="256" width="13" height="146" rx="6" fill="url(#gold)"/>
+        <path d="M839 256 C 878 270 890 298 884 330 C 870 308 856 298 839 294 Z" fill="url(#gold)"/>
+      </g>
+    </g>
+    <g transform="translate(236 604) scale(0.44) translate(-236 -604)">
+      <g fill="url(#gold)" stroke="#1a0b2e" stroke-width="8">
+        <ellipse cx="236" cy="604" rx="34" ry="24" transform="rotate(20 236 604)" fill="url(#gold)"/>
+        <rect x="270" y="470" width="13" height="136" rx="6" fill="url(#gold)"/>
+      </g>
+    </g>
+  </g>
+  <g fill="#fef3c7" opacity="0.9">
+    <circle cx="752" cy="496" r="5"/>
+    <circle cx="864" cy="346" r="4"/>
+    <circle cx="272" cy="512" r="3.5"/>
+  </g>
+</svg>

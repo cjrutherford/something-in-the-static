@@ -82,3 +82,8 @@ test('pending arrival lifecycle is safe', () => {
 test('unknown eggs are rejected', () => {
   assert.throws(() => createPendingArrival('egg_not_real'));
 });
+
+test('the two Astral forms share one starting family weight', () => {
+  const w = arrivalWeights();
+  assert.equal(w.egg_astral + w.egg_prism, w.egg_solar);
+});

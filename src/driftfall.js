@@ -1,11 +1,10 @@
-// C02 — Driftfall arrival selection (pure logic).
+// Driftfall arrival selection and inbox persistence.
 //
 // The player does not choose the species. Selection is weighted with a bounded
 // unseen boost and a recent-family penalty. Every eligible egg keeps a nonzero
 // probability, so the result is fair but never deterministic alternation.
 //
-// This module deliberately performs no persistence. Wiring pending arrivals
-// into storage adds a save key and is a separate, approved change.
+// Keep claimed shells independently of slot order, release and evolution.
 
 import { ALL_SPECIES, EGGS } from './creatures.js';
 import { DEFAULT_COMPANION_NAME } from './brand.js';
@@ -41,7 +40,7 @@ export function arrivalWeights(history = [], options = {}) {
   for (const eggId of DRIFTFALL_EGG_IDS) {
     const element = elementOf(eggId);
     const seen = history.some((entry) => entry?.eggId === eggId);
-    let weight = 1;
+    let weight = 1 / EGGS.filter(egg => egg.element === element).length;
     if (!seen) weight *= unseenBoost;
     let penalty = 1;
     recent.forEach((entry, index) => {
@@ -140,6 +139,20 @@ export function driftfallCooldown(now = Date.now()) {
   return Math.max(0, DRIFTFALL_COOLDOWN_MS - (now - lastScanAt));
 }
 
+function drawFromHistory(state, rng) {
+  const history = state.history.map(eggId => ({ eggId, element: elementOf(eggId) }));
+  return pickArrival({ rng, history });
+}
+
+// Single-slot starts and confirmed rebirths receive their shell immediately.
+export function welcomeEgg(rng = Math.random) {
+  const state = getDriftfallState();
+  const eggId = drawFromHistory(state, rng);
+  state.history.unshift(eggId);
+  saveDriftfallState(state);
+  return eggId;
+}
+
 export function scanDrift({ now = Date.now(), rng = Math.random } = {}) {
   const state = getDriftfallState();
   const remaining = Math.max(0, DRIFTFALL_COOLDOWN_MS - (now - state.lastScanAt));
@@ -149,11 +162,7 @@ export function scanDrift({ now = Date.now(), rng = Math.random } = {}) {
   if (state.pending.length >= DRIFTFALL_MAX_PENDING) {
     return { ok: false, reason: 'inbox-full' };
   }
-  const sanctuary = getSanctuaryPets() || [];
-  const history = sanctuary
-    .map((pet) => ({ eggId: pet.speciesId, element: ALL_SPECIES[pet.speciesId]?.element }))
-    .reverse();
-  const eggId = pickArrival({ rng, history });
+  const eggId = drawFromHistory(state, rng);
   const arrival = createPendingArrival(eggId, { now });
   state.pending.push(arrival);
   state.lastScanAt = now;
@@ -178,6 +187,7 @@ export function acceptArrival(id) {
     name: DEFAULT_COMPANION_NAME
   });
   sanctuary.push(record);
+  state.history.unshift(record.speciesId);
   saveSanctuaryPets(sanctuary);
   state.pending.splice(index, 1);
   saveDriftfallState(state);

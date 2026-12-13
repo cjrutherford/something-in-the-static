@@ -19,7 +19,7 @@ export function activateModal(container) {
   trapFocus(dialog, {
     onEscape: () => {
       const close = dialog.querySelector(
-        '#btnTutorialSkip, #btnConfirmCancel, #btnCloseProngModal, #btnCloseWidgetHub, #btnDeclineChallenge'
+        '#btnTutorialSkip, #btnConfirmCancel, #btnRenameCancel, #btnCloseProngModal, #btnCloseWidgetHub, #btnDeclineChallenge'
       );
       if (close) close.click();
     }

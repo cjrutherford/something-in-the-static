@@ -41,7 +41,7 @@
 
 ## Lore
 
-_Pending writer pass (R06). No invented lore in this sheet._
+It pretends to be a shadow until someone opens a berry pouch.
 
 ## Review checklist
 

@@ -1,4 +1,4 @@
-// Complete Evolutionary Database with 113 Species, Dual-Typing Matrix & Passive Abilities
+// Complete Evolutionary Database with 119 Species, Dual-Typing Matrix & Passive Abilities
 
 export const ELEMENTS = {
   FIRE: { name: 'Ignis', icon: '🔥', glyph: 'ignis', color: '#f97316' },
@@ -595,7 +595,7 @@ export const ALL_SPECIES = {
 // Lineage is descriptive metadata, not a combat type. The seven spectra above
 // remain the only combat elements; DRAGON is a lineage and has no type-table
 // entry. Tags are derived once at load so every form is covered without
-// hand-editing 113 records.
+// hand-editing 119 records.
 // ---------------------------------------------------------------------------
 export const CONTENT_VERSION = '1.0.0';
 

@@ -41,7 +41,7 @@
 
 ## Lore
 
-_Pending writer pass (R06). No invented lore in this sheet._
+It tidies stray pixels into neat piles under the sill.
 
 ## Review checklist
 

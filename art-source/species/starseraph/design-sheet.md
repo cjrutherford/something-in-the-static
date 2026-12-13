@@ -41,7 +41,7 @@
 
 ## Lore
 
-_Pending writer pass (R06). No invented lore in this sheet._
+Its quietest note makes the dust above the sill shine like stars.
 
 ## Review checklist
 

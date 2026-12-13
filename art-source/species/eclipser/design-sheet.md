@@ -41,7 +41,7 @@
 
 ## Lore
 
-_Pending writer pass (R06). No invented lore in this sheet._
+For a moment at noon, its shadow points toward the nearest sanctuary.
 
 ## Review checklist
 

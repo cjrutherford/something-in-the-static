@@ -41,7 +41,7 @@
 
 ## Lore
 
-_Pending writer pass (R06). No invented lore in this sheet._
+Cool shell carved like ocean coral. Houses oceanic serpents.
 
 ## Review checklist
 

@@ -143,12 +143,12 @@ export const SCREEN_SHADERS = [
 export const HABITAT_BIOMES = [
   {
     id: 'biome_cyber',
-    name: 'Cyber Cityscape (Default)',
+    name: 'Home Spectrum (Default)',
     category: 'biome',
     cost: 0,
     priceGems: 0,
     unlocked: true,
-    desc: 'High-tech metropolis illuminated by neon skyscrapers and data rain.'
+    desc: 'Look out onto the landscape of your companion’s spectrum.'
   },
   {
     id: 'biome_starlight',

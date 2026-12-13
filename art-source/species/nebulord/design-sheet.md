@@ -41,7 +41,7 @@
 
 ## Lore
 
-_Pending writer pass (R06). No invented lore in this sheet._
+The dust around it settles into constellations that change each night.
 
 ## Review checklist
 

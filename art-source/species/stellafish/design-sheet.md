@@ -41,7 +41,7 @@
 
 ## Lore
 
-_Pending writer pass (R06). No invented lore in this sheet._
+It swims a slow figure eight around the evening star.
 
 ## Review checklist
 

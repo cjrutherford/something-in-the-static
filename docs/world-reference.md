@@ -1,6 +1,6 @@
 # Something in the Static — World Reference
 
-Generated from the live game data on 2026-11-08T18:48:22.001Z.
+Generated from the live game data on 2026-12-13T14:46:06.808Z.
 Run `npm run docs:world` after changing species, zones, rooms or arena data.
 
 > This is the current canonical inventory for worldbuilding and branding. Product copy is now **Something in the Static**; species names and IDs are preserved as-is.
@@ -10,10 +10,10 @@ Run `npm run docs:world` after changing species, zones, rooms or arena data.
 | Category | Count |
 | --- | ---: |
 | Elemental types | 7 |
-| Starter eggs | 6 |
-| Species | 113 |
+| Starter eggs | 7 |
+| Species | 119 |
 | Evolution stages | 6 |
-| Expedition zones | 5 |
+| Expedition zones | 6 |
 | Dungeon room types | 12 |
 | Arena challengers | 9 |
 
@@ -26,19 +26,19 @@ Run `npm run docs:world` after changing species, zones, rooms or arena data.
 | EARTH | Terra | 🌿 | 18 | 16 |
 | CYBER | Volt/Cyber | ⚡ | 18 | 13 |
 | VOID | Void/Shadow | 🌑 | 15 | 16 |
-| ASTRAL | Astral/Cosmic | ✨ | 15 | 18 |
+| ASTRAL | Astral/Cosmic | ✨ | 21 | 18 |
 | POISON | Bio-Hazard | ☣️ | 10 | 1 |
 
 ## Stages and epochs
 
 | Level | Stage | Epoch | Species |
 | ---: | --- | --- | ---: |
-| 0 | Egg (Incubation) | 2 h | 6 |
-| 1 | Baby I (Micro-Sprout) | 36 h (1.5 d) | 6 |
-| 2 | In-Training (Adolescent) | 168 h (7 d) | 19 |
-| 3 | Rookie (Guardian) | 840 h (35 d) | 31 |
-| 4 | Champion (Mature) | 2160 h (90 d) | 28 |
-| 5 | Ascendant (Mega Apex) | Eternal | 23 |
+| 0 | Egg (Incubation) | 2 h | 7 |
+| 1 | Baby I (Micro-Sprout) | 36 h (1.5 d) | 7 |
+| 2 | In-Training (Adolescent) | 168 h (7 d) | 20 |
+| 3 | Rookie (Guardian) | 840 h (35 d) | 32 |
+| 4 | Champion (Mature) | 2160 h (90 d) | 29 |
+| 5 | Ascendant (Mega Apex) | Eternal | 24 |
 
 ## Starter eggs
 
@@ -50,10 +50,11 @@ Run `npm run docs:world` after changing species, zones, rooms or arena data.
 | egg_cyber | Neon Circuit Egg | CYBER | Bitling | Glows with microscopic PCB circuit conduits. Fast clock-speed. |
 | egg_void | Obsidian Eclipse Egg | VOID | Gloomkin | Pitch dark and shadowy. Forged in mysterious void anomalies. |
 | egg_astral | Nebula Stardust Egg | ASTRAL | Starlet | Glittering with cosmic star dust. Celestial and temporal powers. |
+| egg_prism | Prism Shard Egg | ASTRAL | Glintling | A faceted shard that splits light into voices. A rare Driftfall variant. |
 
 ## Creatures by stage
 
-### Egg (Incubation) (6)
+### Egg (Incubation) (7)
 
 | ID | Name | Type | HP | ATK | DEF | SPD | Ability | Special | Evolves into |
 | --- | --- | --- | ---: | ---: | ---: | ---: | --- | --- | --- |
@@ -62,26 +63,29 @@ Run `npm run docs:world` after changing species, zones, rooms or arena data.
 | egg_cyber | Neon Circuit Egg | CYBER | 10 | 1 | 1 | 1 | Micro-Conduct | — | Bitling |
 | egg_void | Obsidian Eclipse Egg | VOID | 10 | 1 | 1 | 1 | Dark Resonance | — | Gloomkin |
 | egg_terra | Overgrown Moss Egg | EARTH | 10 | 1 | 1 | 1 | Petrified Shell | — | Sproutlet |
+| egg_prism | Prism Shard Egg | ASTRAL | 10 | 1 | 1 | 1 | Refracted Warmth | — | Glintling |
 | egg_solar | Solar Hearth Egg | FIRE | 10 | 1 | 1 | 1 | Warmth Absorb | — | Puffil |
 
-### Baby I (Micro-Sprout) (6)
+### Baby I (Micro-Sprout) (7)
 
 | ID | Name | Type | HP | ATK | DEF | SPD | Ability | Special | Evolves into |
 | --- | --- | --- | ---: | ---: | ---: | ---: | --- | --- | --- |
 | bitling | Bitling | CYBER | 20 | 6 | 4 | 8 | Static Charge | Pixel Ping | Bytebug, Robopup, Voltkin, Slime-Sludge |
 | droplette | Droplette | WATER | 24 | 5 | 6 | 4 | Hydro Bubble | Splash Bubble | Tidefin, Shellic, Coralin, Slime-Sludge |
+| glintling | Glintling | ASTRAL | 24 | 8 | 5 | 7 | Prism Glimmer | Shard Flick | Chimelet |
 | gloomkin | Gloomkin | VOID | 22 | 7 | 4 | 6 | Shadow Nap | Night Sigh | Spookat, Grumble-Imp, Nebulord, Slime-Sludge |
 | puffil | Puffil | FIRE | 22 | 7 | 4 | 5 | Inner Ember | Ember Poof | Emberpup, Scaleling, Sparkit, Slime-Sludge |
 | sproutlet | Sproutlet | EARTH | 26 | 5 | 7 | 3 | Photosynthesis | Leaf Flutter | Barkub, Floraling, Shroomy, Slime-Sludge |
 | starlet | Starlet | ASTRAL | 22 | 6 | 5 | 7 | Stardust Wish | Starlight Twinkle | Astra-Moth, Comet-Slug, Solaling, Slime-Sludge |
 
-### In-Training (Adolescent) (19)
+### In-Training (Adolescent) (20)
 
 | ID | Name | Type | HP | ATK | DEF | SPD | Ability | Special | Evolves into |
 | --- | --- | --- | ---: | ---: | ---: | ---: | --- | --- | --- |
 | astramoth | Astra-Moth | ASTRAL | 46 | 14 | 11 | 15 | Prism Wing | Prism Dust | Astrolynx, Luminor, Stellafish |
 | barkub | Barkub | EARTH | 58 | 13 | 14 | 9 | Thick Bark | Bramble Swipe | Mossback, Grizzlestone, Sylvanoc |
 | bytebug | Bytebug | CYBER | 44 | 13 | 11 | 17 | Data Pulse | Static Zap | Voltstrike, Cyberspecter, Photonwasp |
+| chimelet | Chimelet | ASTRAL | 48 | 14 | 10 | 12 | Resonant Shell | Chime Pulse | Sonari |
 | cometslug | Comet-Slug | ASTRAL | 54 | 12 | 13 | 10 | Meteor Trail | Meteor Slide | Clockraven, Eclipser, Astrolynx |
 | coralin | Coralin | WATER / EARTH | 52 | 12 | 14 | 9 | Symbiosis | Coral Spike | Craboroc, Mossback, Hydrakith |
 | emberpup | Emberpup | FIRE | 48 | 15 | 9 | 12 | Flame Bark | Flame Bark | Pyrodrake, Manekit, Torchhound |
@@ -99,7 +103,7 @@ Run `npm run docs:world` after changing species, zones, rooms or arena data.
 | tidefin | Tidefin | WATER | 48 | 12 | 11 | 13 | Streamline | Aqua Jet | Hydrakith, Aerofin, Abysswalker |
 | voltkin | Voltkin | CYBER / FIRE | 46 | 16 | 10 | 15 | Overheat | Plasma Spark | Voltstrike, Torchhound, Gearjaw |
 
-### Rookie (Guardian) (31)
+### Rookie (Guardian) (32)
 
 | ID | Name | Type | HP | ATK | DEF | SPD | Ability | Special | Evolves into |
 | --- | --- | --- | ---: | ---: | ---: | ---: | --- | --- | --- |
@@ -126,6 +130,7 @@ Run `npm run docs:world` after changing species, zones, rooms or arena data.
 | mossback | Mossback | EARTH / WATER | 130 | 23 | 32 | 11 | Photosynthesis | Stone Fortress | Titan-Crag, Ancient-Treant, Reef-Gargantua |
 | photonwasp | Photonwasp | CYBER / ASTRAL | 94 | 29 | 18 | 28 | Laser Stinger | Photon Dart | Cyber-Ronin, Star-Seraph, Chrono-Sphinx |
 | pyrodrake | Pyrodrake | FIRE / VOID | 110 | 30 | 19 | 18 | Blazing Aura | Blaze Breath | Ignis-Rex, Solar-Wyvern, Volcanobeast |
+| sonari | Sonari | ASTRAL | 92 | 24 | 17 | 22 | Harmonic Sense | Echo Lance | Prismarch |
 | specterling | Specterling | VOID / ASTRAL | 94 | 32 | 15 | 24 | Phase Shift | Haunt Phase | Reaper-Ghoullion, Shadow-Hydra, Synth-Stalker |
 | stellafish | Stellafish | ASTRAL / WATER | 102 | 26 | 22 | 26 | Nebula Current | Comet Stream | Star-Seraph, Tide-Leviathan, Aura-Paladin |
 | sylvanoc | Sylvanoc | EARTH / VOID | 115 | 27 | 24 | 18 | Deep Roots | Dark Thorn | Ancient-Treant, Shadow-Hydra, Titan-Crag |
@@ -135,7 +140,7 @@ Run `npm run docs:world` after changing species, zones, rooms or arena data.
 | voltstrike | Voltstrike | CYBER / FIRE | 102 | 30 | 20 | 25 | Overclock | Plasma Blade | Cyber-Ronin, Tempest-Falcon, Synth-Stalker |
 | zephyrwing | Zephyrwing | EARTH / ASTRAL | 96 | 28 | 17 | 28 | Gale Force | Aero Dive | Storm-Gryphon, Tempest-Falcon, Solar-Wyvern |
 
-### Champion (Mature) (28)
+### Champion (Mature) (29)
 
 | ID | Name | Type | HP | ATK | DEF | SPD | Ability | Special | Evolves into |
 | --- | --- | --- | ---: | ---: | ---: | ---: | --- | --- | --- |
@@ -153,6 +158,7 @@ Run `npm run docs:world` after changing species, zones, rooms or arena data.
 | mechagora | Mecha-Gora | CYBER / DRAGON | 275 | 68 | 58 | 38 | Cybernetic Core | Giga Particle Cannon | Omni-Nexus Prime, Dread-Fortress Dreadnought, Deus-Ex-Machina Archon |
 | nuclearslag | Nuclear-Slag | POISON / FIRE | 290 | 65 | 50 | 30 | Radiation Burn | Radioactive Ash | Chernobyl Gunk-Goliath, King-Sludge Septiclord, Magma-Juggernaut Behemoth |
 | plaguetitan | Plague-Titan | POISON / EARTH | 320 | 58 | 64 | 24 | Toxic Bulwark | Noxious Earthquake | King-Sludge Septiclord, Chernobyl Gunk-Goliath, Continental-Crusher Golem |
+| prismarch | Prismarch | ASTRAL | 248 | 60 | 43 | 45 | Spectral Chorus | Prism Cascade | Harmonic Sovereign |
 | reaperghoullion | Reaper-Ghoullion | VOID / ASTRAL | 230 | 76 | 38 | 48 | Soul Harvester | Soul Harvester | Thanatos-Grimlord, Void-Harbinger Oblivion, Cosmic Cthulhu-Sovereign |
 | reefgargantua | Reef-Gargantua | WATER / EARTH | 295 | 54 | 66 | 28 | Coral Shield | Living Reef Barrier | Leviathan Typhoon, Borealis-Behemoth, Continental-Crusher Golem |
 | sabrevolt | Sabre-Volt | FIRE / CYBER | 235 | 68 | 42 | 50 | Plasma Claws | Hyper Plasma Swipe | Plasma-Cerberus Overlord, Omni-Nexus Prime, Sol-Emperor Drakon |
@@ -168,7 +174,7 @@ Run `npm run docs:world` after changing species, zones, rooms or arena data.
 | titancrag | Titan-Crag | EARTH / FIRE | 305 | 52 | 74 | 22 | Seismic Slam | Earthquake Trample | Continental-Crusher Golem, Magma-Juggernaut Behemoth, Yggdrasil World-Titan |
 | volcanobeast | Volcanobeast | FIRE / EARTH | 275 | 60 | 58 | 28 | Eruption | Magma Geyser | Magma-Juggernaut Behemoth, Sol-Emperor Drakon, Continental-Crusher Golem |
 
-### Ascendant (Mega Apex) (23)
+### Ascendant (Mega Apex) (24)
 
 | ID | Name | Type | HP | ATK | DEF | SPD | Ability | Special | Evolves into |
 | --- | --- | --- | ---: | ---: | ---: | ---: | --- | --- | --- |
@@ -182,6 +188,7 @@ Run `npm run docs:world` after changing species, zones, rooms or arena data.
 | apex_dreadfortress | Dread-Fortress Dreadnought | CYBER / EARTH | 610 | 142 | 145 | 52 | Impenetrable Citadel | Orbital Railgun Salvo | — |
 | apex_aetherwyrm | Eternity Aether-Wyrm | ASTRAL / VOID | 580 | 150 | 122 | 102 | Genesis Ouroboros | Genesis Starlight | — |
 | apex_glitchender | Glitch-Virus World-Ender | POISON / CYBER | 520 | 165 | 82 | 125 | Code Corruption | Fatal BSOD Crash | — |
+| apex_harmonic | Harmonic Sovereign | ASTRAL | 505 | 132 | 90 | 84 | Unwritten Harmony | Far Harmonic | — |
 | apex_kingsludge | King-Sludge Septiclord | POISON / VOID | 650 | 130 | 128 | 50 | Toxageddon | Septic Tidal Wave | — |
 | apex_leviathan | Leviathan Typhoon | WATER / VOID | 560 | 125 | 132 | 80 | Abyssal Maelstrom | Abyssal Cataclysm | — |
 | apex_volcano | Magma-Juggernaut Behemoth | FIRE / EARTH | 580 | 138 | 130 | 60 | Tectonic Hearth | Pyroclastic Apocalypse | — |
@@ -208,6 +215,7 @@ Run `npm run docs:world` after changing species, zones, rooms or arena data.
 - **Dread-Fortress Dreadnought** — Tracked land-cruiser battleship titan with quadruple heavy siege railguns.
 - **Eternity Aether-Wyrm** — Infinite cosmic ouroboros dragon coiling around entire miniature star clusters.
 - **Glitch-Virus World-Ender** — Corrupted tangle of inverted LCD matrix pixels, bleeding glitch error codes and binary chaos.
+- **Harmonic Sovereign** — A sovereign of standing waves that plays the Static like an instrument.
 - **King-Sludge Septiclord** — Towering mountain of sewer sludge wearing a rusty crown, born of 15+ mistakes & zero cleanings.
 - **Leviathan Typhoon** — Primordial deep-sea world serpent coiled around a glowing oceanic maelstrom pearl.
 - **Magma-Juggernaut Behemoth** — Walking volcanic caldera with twin lava chimneys and magma plating.
@@ -231,6 +239,7 @@ Run `npm run docs:world` after changing species, zones, rooms or arena data.
 | Abyssal Reef | WATER | D3 | 6 | Droplette, Tidefin, Craboroc, Aerofin, Abysswalker | Tide-Leviathan | Submerged coral trenches pulsing with bioluminescent tides. |
 | Cyber Grid | CYBER | D4 | 7 | Bitling, Bytebug, Voltstrike, Gearjaw, Photonwasp | Dread-Panzer | Digital matrix highways constructed of neon flux pathways. |
 | Void Nexus | VOID | D5 | 8 | Gloomkin, Spookat, Specterling, Fangclaw, Hellpup | Chaos-Chimera | Gravity-defying dimensional rift at the boundary of spacetime. |
+| Prism Reach | ASTRAL | D5 | 6 | Glintling, Chimelet, Sonari, Prismarch | Eternity Aether-Wyrm | A suspended causeway of refracted light. Sound carries further than sight. |
 
 ## Dungeon room types
 

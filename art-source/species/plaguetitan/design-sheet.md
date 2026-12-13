@@ -41,7 +41,7 @@
 
 ## Lore
 
-_Pending writer pass (R06). No invented lore in this sheet._
+It waits downwind of the sanctuary until you light the lamp.
 
 ## Review checklist
 

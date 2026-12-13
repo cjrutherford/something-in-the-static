@@ -41,7 +41,7 @@
 
 ## Lore
 
-_Pending writer pass (R06). No invented lore in this sheet._
+It braces itself across a crack in the ridge until the ground stops shaking.
 
 ## Review checklist
 

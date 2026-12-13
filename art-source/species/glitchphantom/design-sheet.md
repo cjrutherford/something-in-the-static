@@ -41,7 +41,7 @@
 
 ## Lore
 
-_Pending writer pass (R06). No invented lore in this sheet._
+When the picture breaks up, it moves between the missing frames.
 
 ## Review checklist
 

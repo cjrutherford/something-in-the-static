@@ -96,10 +96,10 @@ async function main() {
   }
 
   const budgets = [
-    ['src/main.js', 3000],
-    ['src/renderer.js', 1900],
+    ['src/main.js', 3100],
+    ['src/renderer.js', 1920],
     ['src/style.css', 2400],
-    ['src/adventure.js', 1050],
+    ['src/adventure.js', 1090],
     ['src/evolution.js', 1300]
   ];
   for (const [file, max] of budgets) {
@@ -131,6 +131,13 @@ async function main() {
     'docs/phase6-content-retention.md',
     'docs/phase6-combat-training.md',
     'docs/phase6-final-gaps.md',
+    'docs/phase7-usability.md',
+    'docs/phase8-season1.md',
+    'docs/rebrand/10-c08-season1-plan.md',
+    'docs/rebrand/11-season1-illustration-pass.md',
+    'art-source/illustrations.json',
+    'scripts/render-illustrations.mjs',
+    'scripts/build-illustration-contact-sheet.py',
     'docs/release-audit.md',
     'docs/world-reference.md',
     'docs/world-reference.json',

@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-11-08T18:48:22.003Z",
+  "generatedAt": "2026-12-13T14:46:06.809Z",
   "counts": {
     "elements": 7,
-    "eggs": 6,
-    "species": 113,
+    "eggs": 7,
+    "species": 119,
     "stages": 6,
-    "zones": 5,
+    "zones": 6,
     "roomTypes": 12,
     "arenaChallengers": 9
   },
@@ -13,36 +13,43 @@
     "FIRE": {
       "name": "Ignis",
       "icon": "🔥",
+      "glyph": "ignis",
       "color": "#f97316"
     },
     "WATER": {
       "name": "Abyssal",
       "icon": "💧",
+      "glyph": "abyssal",
       "color": "#06b6d4"
     },
     "EARTH": {
       "name": "Terra",
       "icon": "🌿",
+      "glyph": "terra",
       "color": "#10b981"
     },
     "CYBER": {
       "name": "Volt/Cyber",
       "icon": "⚡",
+      "glyph": "volt",
       "color": "#eab308"
     },
     "VOID": {
       "name": "Void/Shadow",
       "icon": "🌑",
+      "glyph": "void",
       "color": "#8b5cf6"
     },
     "ASTRAL": {
       "name": "Astral/Cosmic",
       "icon": "✨",
+      "glyph": "astral",
       "color": "#ec4899"
     },
     "POISON": {
       "name": "Bio-Hazard",
       "icon": "☣️",
+      "glyph": "biohazard",
       "color": "#84cc16"
     }
   },
@@ -52,7 +59,7 @@
     "EARTH": 18,
     "CYBER": 18,
     "VOID": 15,
-    "ASTRAL": 15,
+    "ASTRAL": 21,
     "POISON": 10
   },
   "secondaryCounts": {
@@ -69,32 +76,32 @@
     "0": {
       "name": "Egg (Incubation)",
       "epochHours": 2,
-      "speciesCount": 6
+      "speciesCount": 7
     },
     "1": {
       "name": "Baby I (Micro-Sprout)",
       "epochHours": 36,
-      "speciesCount": 6
+      "speciesCount": 7
     },
     "2": {
       "name": "In-Training (Adolescent)",
       "epochHours": 168,
-      "speciesCount": 19
+      "speciesCount": 20
     },
     "3": {
       "name": "Rookie (Guardian)",
       "epochHours": 840,
-      "speciesCount": 31
+      "speciesCount": 32
     },
     "4": {
       "name": "Champion (Mature)",
       "epochHours": 2160,
-      "speciesCount": 28
+      "speciesCount": 29
     },
     "5": {
       "name": "Ascendant (Mega Apex)",
       "epochHours": null,
-      "speciesCount": 23
+      "speciesCount": 24
     }
   },
   "eggs": [
@@ -151,6 +158,15 @@
       "evolvesTo": [
         "starlet"
       ]
+    },
+    {
+      "id": "egg_prism",
+      "name": "Prism Shard Egg",
+      "element": "ASTRAL",
+      "description": "A faceted shard that splits light into voices. A rare Driftfall variant.",
+      "evolvesTo": [
+        "glintling"
+      ]
     }
   ],
   "species": [
@@ -168,6 +184,9 @@
       "ability": "Hydration Core",
       "evolvesTo": [
         "droplette"
+      ],
+      "lineages": [
+        "AQUATIC"
       ]
     },
     {
@@ -184,6 +203,9 @@
       "ability": "Cosmic Shell",
       "evolvesTo": [
         "starlet"
+      ],
+      "lineages": [
+        "CELESTIAL"
       ]
     },
     {
@@ -200,6 +222,9 @@
       "ability": "Micro-Conduct",
       "evolvesTo": [
         "bitling"
+      ],
+      "lineages": [
+        "CONSTRUCT"
       ]
     },
     {
@@ -216,6 +241,9 @@
       "ability": "Dark Resonance",
       "evolvesTo": [
         "gloomkin"
+      ],
+      "lineages": [
+        "SPECTER"
       ]
     },
     {
@@ -232,6 +260,29 @@
       "ability": "Petrified Shell",
       "evolvesTo": [
         "sproutlet"
+      ],
+      "lineages": [
+        "VERDANT"
+      ]
+    },
+    {
+      "id": "egg_prism",
+      "name": "Prism Shard Egg",
+      "stage": "Egg",
+      "stageLevel": 0,
+      "element": "ASTRAL",
+      "secondaryElement": null,
+      "maxHp": 10,
+      "atk": 1,
+      "def": 1,
+      "spd": 1,
+      "ability": "Refracted Warmth",
+      "evolvesTo": [
+        "glintling"
+      ],
+      "lore": "A shard of folded light that hums when the Drift passes.",
+      "lineages": [
+        "CELESTIAL"
       ]
     },
     {
@@ -248,6 +299,9 @@
       "ability": "Warmth Absorb",
       "evolvesTo": [
         "puffil"
+      ],
+      "lineages": [
+        "BEAST"
       ]
     },
     {
@@ -268,6 +322,9 @@
         "robopup",
         "voltkin",
         "slimesludge"
+      ],
+      "lineages": [
+        "CONSTRUCT"
       ]
     },
     {
@@ -288,6 +345,30 @@
         "shellic",
         "coralin",
         "slimesludge"
+      ],
+      "lineages": [
+        "AQUATIC"
+      ]
+    },
+    {
+      "id": "glintling",
+      "name": "Glintling",
+      "stage": "Baby I",
+      "stageLevel": 1,
+      "element": "ASTRAL",
+      "secondaryElement": null,
+      "maxHp": 24,
+      "atk": 8,
+      "def": 5,
+      "spd": 7,
+      "ability": "Prism Glimmer",
+      "specialMove": "Shard Flick",
+      "evolvesTo": [
+        "chimelet"
+      ],
+      "lore": "It answers light with a single clear note, then hides.",
+      "lineages": [
+        "CELESTIAL"
       ]
     },
     {
@@ -308,6 +389,9 @@
         "grumbleimp",
         "nebulord",
         "slimesludge"
+      ],
+      "lineages": [
+        "SPECTER"
       ]
     },
     {
@@ -328,6 +412,9 @@
         "scaleling",
         "sparkit",
         "slimesludge"
+      ],
+      "lineages": [
+        "BEAST"
       ]
     },
     {
@@ -348,6 +435,9 @@
         "floraling",
         "shroomy",
         "slimesludge"
+      ],
+      "lineages": [
+        "VERDANT"
       ]
     },
     {
@@ -368,6 +458,9 @@
         "cometslug",
         "solaling",
         "slimesludge"
+      ],
+      "lineages": [
+        "CELESTIAL"
       ]
     },
     {
@@ -387,6 +480,9 @@
         "astrolynx",
         "luminor",
         "stellafish"
+      ],
+      "lineages": [
+        "CELESTIAL"
       ]
     },
     {
@@ -406,6 +502,9 @@
         "mossback",
         "grizzlestone",
         "sylvanoc"
+      ],
+      "lineages": [
+        "VERDANT"
       ]
     },
     {
@@ -425,6 +524,30 @@
         "voltstrike",
         "cyberspecter",
         "photonwasp"
+      ],
+      "lineages": [
+        "CONSTRUCT"
+      ]
+    },
+    {
+      "id": "chimelet",
+      "name": "Chimelet",
+      "stage": "In-Training",
+      "stageLevel": 2,
+      "element": "ASTRAL",
+      "secondaryElement": null,
+      "maxHp": 48,
+      "atk": 14,
+      "def": 10,
+      "spd": 12,
+      "ability": "Resonant Shell",
+      "specialMove": "Chime Pulse",
+      "evolvesTo": [
+        "sonari"
+      ],
+      "lore": "Its shell rings in chords no other hatchling can hear.",
+      "lineages": [
+        "CELESTIAL"
       ]
     },
     {
@@ -444,6 +567,9 @@
         "clockraven",
         "eclipser",
         "astrolynx"
+      ],
+      "lineages": [
+        "CELESTIAL"
       ]
     },
     {
@@ -463,6 +589,9 @@
         "craboroc",
         "mossback",
         "hydrakith"
+      ],
+      "lineages": [
+        "AQUATIC"
       ]
     },
     {
@@ -482,6 +611,9 @@
         "pyrodrake",
         "manekit",
         "torchhound"
+      ],
+      "lineages": [
+        "BEAST"
       ]
     },
     {
@@ -501,6 +633,9 @@
         "zephyrwing",
         "bramblefang",
         "mossback"
+      ],
+      "lineages": [
+        "VERDANT"
       ]
     },
     {
@@ -520,6 +655,9 @@
         "fangclaw",
         "hellpup",
         "specterling"
+      ],
+      "lineages": [
+        "SPECTER"
       ]
     },
     {
@@ -539,6 +677,9 @@
         "specterling",
         "astrolynx",
         "eclipser"
+      ],
+      "lineages": [
+        "SPECTER"
       ]
     },
     {
@@ -558,6 +699,9 @@
         "gearjaw",
         "amphibot",
         "voltstrike"
+      ],
+      "lineages": [
+        "CONSTRUCT"
       ]
     },
     {
@@ -577,6 +721,9 @@
         "pyrodrake",
         "magmasaur",
         "manekit"
+      ],
+      "lineages": [
+        "BEAST"
       ]
     },
     {
@@ -596,6 +743,9 @@
         "craboroc",
         "torpedon",
         "hydrakith"
+      ],
+      "lineages": [
+        "AQUATIC"
       ]
     },
     {
@@ -615,6 +765,9 @@
         "sylvanoc",
         "specterling",
         "bramblefang"
+      ],
+      "lineages": [
+        "VERDANT"
       ]
     },
     {
@@ -634,6 +787,9 @@
         "toxicgunk",
         "corrosivejaw",
         "biohazardbyte"
+      ],
+      "lineages": [
+        "ABERRANT"
       ]
     },
     {
@@ -653,6 +809,9 @@
         "luminor",
         "manekit",
         "astrolynx"
+      ],
+      "lineages": [
+        "CELESTIAL"
       ]
     },
     {
@@ -672,6 +831,9 @@
         "torchhound",
         "voltstrike",
         "manekit"
+      ],
+      "lineages": [
+        "BEAST"
       ]
     },
     {
@@ -691,6 +853,9 @@
         "specterling",
         "fangclaw",
         "glitchphantom"
+      ],
+      "lineages": [
+        "SPECTER"
       ]
     },
     {
@@ -710,6 +875,9 @@
         "hydrakith",
         "aerofin",
         "abysswalker"
+      ],
+      "lineages": [
+        "AQUATIC"
       ]
     },
     {
@@ -729,6 +897,9 @@
         "voltstrike",
         "torchhound",
         "gearjaw"
+      ],
+      "lineages": [
+        "CONSTRUCT"
       ]
     },
     {
@@ -748,6 +919,9 @@
         "abyssalnaga",
         "shadowhydra",
         "siegekarkinos"
+      ],
+      "lineages": [
+        "AQUATIC"
       ]
     },
     {
@@ -767,6 +941,9 @@
         "tideleviathan",
         "stormgryphon",
         "abyssalnaga"
+      ],
+      "lineages": [
+        "AQUATIC"
       ]
     },
     {
@@ -786,6 +963,9 @@
         "dreadpanzer",
         "siegekarkinos",
         "synthstalker"
+      ],
+      "lineages": [
+        "CONSTRUCT"
       ]
     },
     {
@@ -805,6 +985,9 @@
         "starseraph",
         "solleon",
         "chronosphinx"
+      ],
+      "lineages": [
+        "CELESTIAL"
       ]
     },
     {
@@ -824,6 +1007,9 @@
         "bioabomination",
         "synthstalker",
         "nuclearslag"
+      ],
+      "lineages": [
+        "ABERRANT"
       ]
     },
     {
@@ -843,6 +1029,9 @@
         "ancienttreant",
         "plaguetitan",
         "bioabomination"
+      ],
+      "lineages": [
+        "VERDANT"
       ]
     },
     {
@@ -862,6 +1051,9 @@
         "chronosphinx",
         "cosmogargoyle",
         "starseraph"
+      ],
+      "lineages": [
+        "CELESTIAL"
       ]
     },
     {
@@ -881,6 +1073,9 @@
         "bioabomination",
         "nuclearslag",
         "shadowhydra"
+      ],
+      "lineages": [
+        "ABERRANT"
       ]
     },
     {
@@ -900,6 +1095,9 @@
         "siegekarkinos",
         "reefgargantua",
         "tideleviathan"
+      ],
+      "lineages": [
+        "AQUATIC"
       ]
     },
     {
@@ -919,6 +1117,9 @@
         "synthstalker",
         "cyberronin",
         "reaperghoullion"
+      ],
+      "lineages": [
+        "CONSTRUCT"
       ]
     },
     {
@@ -938,6 +1139,9 @@
         "cosmogargoyle",
         "reaperghoullion",
         "chronosphinx"
+      ],
+      "lineages": [
+        "CELESTIAL"
       ]
     },
     {
@@ -957,6 +1161,9 @@
         "chaoschimera",
         "reaperghoullion",
         "volcanobeast"
+      ],
+      "lineages": [
+        "SPECTER"
       ]
     },
     {
@@ -976,6 +1183,9 @@
         "dreadpanzer",
         "cyberronin",
         "mechagora"
+      ],
+      "lineages": [
+        "CONSTRUCT"
       ]
     },
     {
@@ -995,6 +1205,9 @@
         "synthstalker",
         "reaperghoullion",
         "cosmogargoyle"
+      ],
+      "lineages": [
+        "SPECTER"
       ]
     },
     {
@@ -1014,6 +1227,9 @@
         "titancrag",
         "volcanobeast",
         "stormgryphon"
+      ],
+      "lineages": [
+        "VERDANT"
       ]
     },
     {
@@ -1033,6 +1249,9 @@
         "chaoschimera",
         "ignisrex",
         "volcanobeast"
+      ],
+      "lineages": [
+        "SPECTER"
       ]
     },
     {
@@ -1052,6 +1271,9 @@
         "abyssalnaga",
         "tideleviathan",
         "glacierdrake"
+      ],
+      "lineages": [
+        "AQUATIC"
       ]
     },
     {
@@ -1071,6 +1293,9 @@
         "aurapaladin",
         "starseraph",
         "solleon"
+      ],
+      "lineages": [
+        "CELESTIAL"
       ]
     },
     {
@@ -1090,6 +1315,9 @@
         "volcanobeast",
         "titancrag",
         "ignisrex"
+      ],
+      "lineages": [
+        "BEAST"
       ]
     },
     {
@@ -1109,6 +1337,9 @@
         "solleon",
         "ignisrex",
         "sabrevolt"
+      ],
+      "lineages": [
+        "BEAST"
       ]
     },
     {
@@ -1128,6 +1359,9 @@
         "titancrag",
         "ancienttreant",
         "reefgargantua"
+      ],
+      "lineages": [
+        "VERDANT"
       ]
     },
     {
@@ -1147,6 +1381,9 @@
         "cyberronin",
         "starseraph",
         "chronosphinx"
+      ],
+      "lineages": [
+        "CONSTRUCT"
       ]
     },
     {
@@ -1166,6 +1403,30 @@
         "ignisrex",
         "solarwyvern",
         "volcanobeast"
+      ],
+      "lineages": [
+        "BEAST"
+      ]
+    },
+    {
+      "id": "sonari",
+      "name": "Sonari",
+      "stage": "Rookie",
+      "stageLevel": 3,
+      "element": "ASTRAL",
+      "secondaryElement": null,
+      "maxHp": 92,
+      "atk": 24,
+      "def": 17,
+      "spd": 22,
+      "ability": "Harmonic Sense",
+      "specialMove": "Echo Lance",
+      "evolvesTo": [
+        "prismarch"
+      ],
+      "lore": "It maps a room by sound and refuses to walk a silent path.",
+      "lineages": [
+        "CELESTIAL"
       ]
     },
     {
@@ -1185,6 +1446,9 @@
         "reaperghoullion",
         "shadowhydra",
         "synthstalker"
+      ],
+      "lineages": [
+        "SPECTER"
       ]
     },
     {
@@ -1204,6 +1468,9 @@
         "starseraph",
         "tideleviathan",
         "aurapaladin"
+      ],
+      "lineages": [
+        "CELESTIAL"
       ]
     },
     {
@@ -1223,6 +1490,9 @@
         "ancienttreant",
         "shadowhydra",
         "titancrag"
+      ],
+      "lineages": [
+        "VERDANT"
       ]
     },
     {
@@ -1242,6 +1512,9 @@
         "sabrevolt",
         "cyberronin",
         "solleon"
+      ],
+      "lineages": [
+        "BEAST"
       ]
     },
     {
@@ -1261,6 +1534,9 @@
         "siegekarkinos",
         "dreadpanzer",
         "cyberronin"
+      ],
+      "lineages": [
+        "AQUATIC"
       ]
     },
     {
@@ -1280,6 +1556,9 @@
         "bioabomination",
         "nuclearslag",
         "plaguetitan"
+      ],
+      "lineages": [
+        "ABERRANT"
       ]
     },
     {
@@ -1299,6 +1578,9 @@
         "cyberronin",
         "tempestfalcon",
         "synthstalker"
+      ],
+      "lineages": [
+        "CONSTRUCT"
       ]
     },
     {
@@ -1318,6 +1600,9 @@
         "stormgryphon",
         "tempestfalcon",
         "solarwyvern"
+      ],
+      "lineages": [
+        "VERDANT"
       ]
     },
     {
@@ -1337,6 +1622,9 @@
         "apex_leviathan",
         "apex_kraken",
         "apex_poseidon"
+      ],
+      "lineages": [
+        "AQUATIC"
       ]
     },
     {
@@ -1356,6 +1644,9 @@
         "apex_yggdrasil",
         "apex_valkyrie",
         "apex_continental"
+      ],
+      "lineages": [
+        "VERDANT"
       ]
     },
     {
@@ -1375,6 +1666,9 @@
         "apex_valkyrie",
         "apex_poseidon",
         "apex_aetherwyrm"
+      ],
+      "lineages": [
+        "CELESTIAL"
       ]
     },
     {
@@ -1394,6 +1688,9 @@
         "apex_kingsludge",
         "apex_chernobyl",
         "apex_glitchender"
+      ],
+      "lineages": [
+        "ABERRANT"
       ]
     },
     {
@@ -1413,6 +1710,9 @@
         "apex_voidharbinger",
         "apex_cerberus",
         "apex_thanatos"
+      ],
+      "lineages": [
+        "SPECTER"
       ]
     },
     {
@@ -1432,6 +1732,9 @@
         "apex_aetherwyrm",
         "apex_deusex",
         "apex_omninexus"
+      ],
+      "lineages": [
+        "CELESTIAL"
       ]
     },
     {
@@ -1451,6 +1754,9 @@
         "apex_aetherwyrm",
         "apex_thanatos",
         "apex_voidharbinger"
+      ],
+      "lineages": [
+        "CELESTIAL"
       ]
     },
     {
@@ -1470,6 +1776,9 @@
         "apex_omninexus",
         "apex_deusex",
         "apex_cerberus"
+      ],
+      "lineages": [
+        "CONSTRUCT"
       ]
     },
     {
@@ -1489,6 +1798,9 @@
         "apex_dreadfortress",
         "apex_omninexus",
         "apex_continental"
+      ],
+      "lineages": [
+        "CONSTRUCT"
       ]
     },
     {
@@ -1508,6 +1820,9 @@
         "apex_glacier",
         "apex_leviathan",
         "apex_poseidon"
+      ],
+      "lineages": [
+        "AQUATIC"
       ]
     },
     {
@@ -1527,6 +1842,10 @@
         "apex_solemperor",
         "apex_phoenix",
         "apex_volcano"
+      ],
+      "lineages": [
+        "BEAST",
+        "DRAGON"
       ]
     },
     {
@@ -1546,6 +1865,10 @@
         "apex_omninexus",
         "apex_dreadfortress",
         "apex_deusex"
+      ],
+      "lineages": [
+        "CONSTRUCT",
+        "DRAGON"
       ]
     },
     {
@@ -1565,6 +1888,9 @@
         "apex_chernobyl",
         "apex_kingsludge",
         "apex_volcano"
+      ],
+      "lineages": [
+        "ABERRANT"
       ]
     },
     {
@@ -1584,6 +1910,30 @@
         "apex_kingsludge",
         "apex_chernobyl",
         "apex_continental"
+      ],
+      "lineages": [
+        "ABERRANT"
+      ]
+    },
+    {
+      "id": "prismarch",
+      "name": "Prismarch",
+      "stage": "Champion",
+      "stageLevel": 4,
+      "element": "ASTRAL",
+      "secondaryElement": null,
+      "maxHp": 248,
+      "atk": 60,
+      "def": 43,
+      "spd": 45,
+      "ability": "Spectral Chorus",
+      "specialMove": "Prism Cascade",
+      "evolvesTo": [
+        "apex_harmonic"
+      ],
+      "lore": "A walking chord of refracted light, flanked by echoes of itself.",
+      "lineages": [
+        "CELESTIAL"
       ]
     },
     {
@@ -1603,6 +1953,9 @@
         "apex_thanatos",
         "apex_voidharbinger",
         "apex_cthulhu"
+      ],
+      "lineages": [
+        "SPECTER"
       ]
     },
     {
@@ -1622,6 +1975,9 @@
         "apex_leviathan",
         "apex_glacier",
         "apex_continental"
+      ],
+      "lineages": [
+        "AQUATIC"
       ]
     },
     {
@@ -1641,6 +1997,9 @@
         "apex_cerberus",
         "apex_omninexus",
         "apex_solemperor"
+      ],
+      "lineages": [
+        "BEAST"
       ]
     },
     {
@@ -1660,6 +2019,9 @@
         "apex_cthulhu",
         "apex_leviathan",
         "apex_voidharbinger"
+      ],
+      "lineages": [
+        "SPECTER"
       ]
     },
     {
@@ -1679,6 +2041,9 @@
         "apex_leviathan",
         "apex_dreadfortress",
         "apex_poseidon"
+      ],
+      "lineages": [
+        "AQUATIC"
       ]
     },
     {
@@ -1698,6 +2063,9 @@
         "apex_solemperor",
         "apex_phoenix",
         "apex_cerberus"
+      ],
+      "lineages": [
+        "BEAST"
       ]
     },
     {
@@ -1717,6 +2085,9 @@
         "apex_solemperor",
         "apex_phoenix",
         "apex_aetherwyrm"
+      ],
+      "lineages": [
+        "BEAST"
       ]
     },
     {
@@ -1736,6 +2107,9 @@
         "apex_aetherwyrm",
         "apex_valkyrie",
         "apex_phoenix"
+      ],
+      "lineages": [
+        "CELESTIAL"
       ]
     },
     {
@@ -1755,6 +2129,9 @@
         "apex_valkyrie",
         "apex_thunderbird",
         "apex_phoenix"
+      ],
+      "lineages": [
+        "VERDANT"
       ]
     },
     {
@@ -1774,6 +2151,9 @@
         "apex_warpinfiltrator",
         "apex_deusex",
         "apex_voidharbinger"
+      ],
+      "lineages": [
+        "CONSTRUCT"
       ]
     },
     {
@@ -1793,6 +2173,9 @@
         "apex_thunderbird",
         "apex_valkyrie",
         "apex_omninexus"
+      ],
+      "lineages": [
+        "VERDANT"
       ]
     },
     {
@@ -1812,6 +2195,10 @@
         "apex_leviathan",
         "apex_kraken",
         "apex_glacier"
+      ],
+      "lineages": [
+        "AQUATIC",
+        "DRAGON"
       ]
     },
     {
@@ -1831,6 +2218,9 @@
         "apex_continental",
         "apex_volcano",
         "apex_yggdrasil"
+      ],
+      "lineages": [
+        "VERDANT"
       ]
     },
     {
@@ -1850,6 +2240,9 @@
         "apex_volcano",
         "apex_solemperor",
         "apex_continental"
+      ],
+      "lineages": [
+        "BEAST"
       ]
     },
     {
@@ -1866,7 +2259,10 @@
       "ability": "Sanctuary Aegis",
       "specialMove": "Sanctuary Judgment",
       "evolvesTo": [],
-      "convergenceDesc": "Towering emerald battle-maiden with 4 radiant feathered gale wings and diamond spear."
+      "convergenceDesc": "Towering emerald battle-maiden with 4 radiant feathered gale wings and diamond spear.",
+      "lineages": [
+        "VERDANT"
+      ]
     },
     {
       "id": "apex_glacier",
@@ -1882,7 +2278,10 @@
       "ability": "Absolute Zero",
       "specialMove": "Glacial Extinction",
       "evolvesTo": [],
-      "convergenceDesc": "Armored ice-age mastodon with crystalline aurora tusks and glacier back plates."
+      "convergenceDesc": "Armored ice-age mastodon with crystalline aurora tusks and glacier back plates.",
+      "lineages": [
+        "AQUATIC"
+      ]
     },
     {
       "id": "apex_chernobyl",
@@ -1898,7 +2297,10 @@
       "ability": "Core Meltdown",
       "specialMove": "Thermonuclear Cataclysm",
       "evolvesTo": [],
-      "convergenceDesc": "Grotesque walking nuclear slag furnace with 3 cooling towers venting radioactive green fire."
+      "convergenceDesc": "Grotesque walking nuclear slag furnace with 3 cooling towers venting radioactive green fire.",
+      "lineages": [
+        "ABERRANT"
+      ]
     },
     {
       "id": "apex_continental",
@@ -1914,7 +2316,10 @@
       "ability": "Continental Crush",
       "specialMove": "Tectonic World Break",
       "evolvesTo": [],
-      "convergenceDesc": "Massive tectonic titan composed of shifting tectonic plates with glowing magma cracks."
+      "convergenceDesc": "Massive tectonic titan composed of shifting tectonic plates with glowing magma cracks.",
+      "lineages": [
+        "VERDANT"
+      ]
     },
     {
       "id": "apex_cthulhu",
@@ -1930,7 +2335,10 @@
       "ability": "Madness Aura",
       "specialMove": "Cosmic Insanity Rift",
       "evolvesTo": [],
-      "convergenceDesc": "Eldritch bat-winged octopus god hovering over swirling dark cosmic nebula rifts."
+      "convergenceDesc": "Eldritch bat-winged octopus god hovering over swirling dark cosmic nebula rifts.",
+      "lineages": [
+        "SPECTER"
+      ]
     },
     {
       "id": "apex_kraken",
@@ -1946,7 +2354,10 @@
       "ability": "Crushing Constriction",
       "specialMove": "Deep Trenches Doom",
       "evolvesTo": [],
-      "convergenceDesc": "Colossal bioluminescent octopus titan with shadowy void tentacles."
+      "convergenceDesc": "Colossal bioluminescent octopus titan with shadowy void tentacles.",
+      "lineages": [
+        "AQUATIC"
+      ]
     },
     {
       "id": "apex_deusex",
@@ -1962,7 +2373,10 @@
       "ability": "System Overwrite",
       "specialMove": "Divine Code Execution",
       "evolvesTo": [],
-      "convergenceDesc": "Sleek humanoid cybernetic god with halo of fiber-optic conduits and floating laser bits."
+      "convergenceDesc": "Sleek humanoid cybernetic god with halo of fiber-optic conduits and floating laser bits.",
+      "lineages": [
+        "CONSTRUCT"
+      ]
     },
     {
       "id": "apex_dreadfortress",
@@ -1978,7 +2392,10 @@
       "ability": "Impenetrable Citadel",
       "specialMove": "Orbital Railgun Salvo",
       "evolvesTo": [],
-      "convergenceDesc": "Tracked land-cruiser battleship titan with quadruple heavy siege railguns."
+      "convergenceDesc": "Tracked land-cruiser battleship titan with quadruple heavy siege railguns.",
+      "lineages": [
+        "CONSTRUCT"
+      ]
     },
     {
       "id": "apex_aetherwyrm",
@@ -1994,7 +2411,10 @@
       "ability": "Genesis Ouroboros",
       "specialMove": "Genesis Starlight",
       "evolvesTo": [],
-      "convergenceDesc": "Infinite cosmic ouroboros dragon coiling around entire miniature star clusters."
+      "convergenceDesc": "Infinite cosmic ouroboros dragon coiling around entire miniature star clusters.",
+      "lineages": [
+        "CELESTIAL"
+      ]
     },
     {
       "id": "apex_glitchender",
@@ -2010,7 +2430,29 @@
       "ability": "Code Corruption",
       "specialMove": "Fatal BSOD Crash",
       "evolvesTo": [],
-      "convergenceDesc": "Corrupted tangle of inverted LCD matrix pixels, bleeding glitch error codes and binary chaos."
+      "convergenceDesc": "Corrupted tangle of inverted LCD matrix pixels, bleeding glitch error codes and binary chaos.",
+      "lineages": [
+        "ABERRANT"
+      ]
+    },
+    {
+      "id": "apex_harmonic",
+      "name": "Harmonic Sovereign",
+      "stage": "Ascendant (Mega)",
+      "stageLevel": 5,
+      "element": "ASTRAL",
+      "secondaryElement": null,
+      "maxHp": 505,
+      "atk": 132,
+      "def": 90,
+      "spd": 84,
+      "ability": "Unwritten Harmony",
+      "specialMove": "Far Harmonic",
+      "evolvesTo": [],
+      "convergenceDesc": "A sovereign of standing waves that plays the Static like an instrument.",
+      "lineages": [
+        "CELESTIAL"
+      ]
     },
     {
       "id": "apex_kingsludge",
@@ -2026,7 +2468,10 @@
       "ability": "Toxageddon",
       "specialMove": "Septic Tidal Wave",
       "evolvesTo": [],
-      "convergenceDesc": "Towering mountain of sewer sludge wearing a rusty crown, born of 15+ mistakes & zero cleanings."
+      "convergenceDesc": "Towering mountain of sewer sludge wearing a rusty crown, born of 15+ mistakes & zero cleanings.",
+      "lineages": [
+        "ABERRANT"
+      ]
     },
     {
       "id": "apex_leviathan",
@@ -2042,7 +2487,10 @@
       "ability": "Abyssal Maelstrom",
       "specialMove": "Abyssal Cataclysm",
       "evolvesTo": [],
-      "convergenceDesc": "Primordial deep-sea world serpent coiled around a glowing oceanic maelstrom pearl."
+      "convergenceDesc": "Primordial deep-sea world serpent coiled around a glowing oceanic maelstrom pearl.",
+      "lineages": [
+        "AQUATIC"
+      ]
     },
     {
       "id": "apex_volcano",
@@ -2058,7 +2506,10 @@
       "ability": "Tectonic Hearth",
       "specialMove": "Pyroclastic Apocalypse",
       "evolvesTo": [],
-      "convergenceDesc": "Walking volcanic caldera with twin lava chimneys and magma plating."
+      "convergenceDesc": "Walking volcanic caldera with twin lava chimneys and magma plating.",
+      "lineages": [
+        "BEAST"
+      ]
     },
     {
       "id": "apex_omninexus",
@@ -2074,7 +2525,10 @@
       "ability": "Quantum Singularity",
       "specialMove": "Zero-Point Annihilation",
       "evolvesTo": [],
-      "convergenceDesc": "Floating quantum mecha titan surrounded by rotating geometric polyhedral shields."
+      "convergenceDesc": "Floating quantum mecha titan surrounded by rotating geometric polyhedral shields.",
+      "lineages": [
+        "CONSTRUCT"
+      ]
     },
     {
       "id": "apex_cerberus",
@@ -2090,7 +2544,10 @@
       "ability": "Tri-Beam Execution",
       "specialMove": "Hellfire Railgun Maw",
       "evolvesTo": [],
-      "convergenceDesc": "Three-headed bionic hound with triple plasma flamethrowers and carbon chassis."
+      "convergenceDesc": "Three-headed bionic hound with triple plasma flamethrowers and carbon chassis.",
+      "lineages": [
+        "BEAST"
+      ]
     },
     {
       "id": "apex_poseidon",
@@ -2106,7 +2563,10 @@
       "ability": "Divine Deluge",
       "specialMove": "Oceanic Judgment",
       "evolvesTo": [],
-      "convergenceDesc": "Armored oceanic archangel holding a starlight coral trident with flowing wave robes."
+      "convergenceDesc": "Armored oceanic archangel holding a starlight coral trident with flowing wave robes.",
+      "lineages": [
+        "AQUATIC"
+      ]
     },
     {
       "id": "apex_solemperor",
@@ -2122,7 +2582,10 @@
       "ability": "Apex Solar Dominion",
       "specialMove": "Cosmic Solar Ray",
       "evolvesTo": [],
-      "convergenceDesc": "Golden draconic solar emperor crowned with floating corona halo."
+      "convergenceDesc": "Golden draconic solar emperor crowned with floating corona halo.",
+      "lineages": [
+        "BEAST"
+      ]
     },
     {
       "id": "apex_thunderbird",
@@ -2138,7 +2601,10 @@
       "ability": "High-Voltage Gale",
       "specialMove": "Giga Voltage Storm",
       "evolvesTo": [],
-      "convergenceDesc": "Legendary raptor with wings made of electromagnetic lightning sheets and razor talons."
+      "convergenceDesc": "Legendary raptor with wings made of electromagnetic lightning sheets and razor talons.",
+      "lineages": [
+        "VERDANT"
+      ]
     },
     {
       "id": "apex_thanatos",
@@ -2154,7 +2620,10 @@
       "ability": "Soul Harvest",
       "specialMove": "Epoch Scythe Cleave",
       "evolvesTo": [],
-      "convergenceDesc": "Skeletal cosmic reaper with dark starlight robes wielding a galaxy-cleaving scythe."
+      "convergenceDesc": "Skeletal cosmic reaper with dark starlight robes wielding a galaxy-cleaving scythe.",
+      "lineages": [
+        "SPECTER"
+      ]
     },
     {
       "id": "apex_phoenix",
@@ -2170,7 +2639,10 @@
       "ability": "Radiant Retribution",
       "specialMove": "Resurrection Prominence",
       "evolvesTo": [],
-      "convergenceDesc": "Blazing rainbow avian goddess of eternal resurrection and solar fire."
+      "convergenceDesc": "Blazing rainbow avian goddess of eternal resurrection and solar fire.",
+      "lineages": [
+        "BEAST"
+      ]
     },
     {
       "id": "apex_voidharbinger",
@@ -2186,7 +2658,10 @@
       "ability": "Eclipse Horizon",
       "specialMove": "Dimensional Eclipse",
       "evolvesTo": [],
-      "convergenceDesc": "Dark matter demonic deity crowned with black-hole horns and bleeding violet solar flares."
+      "convergenceDesc": "Dark matter demonic deity crowned with black-hole horns and bleeding violet solar flares.",
+      "lineages": [
+        "SPECTER"
+      ]
     },
     {
       "id": "apex_warpinfiltrator",
@@ -2202,7 +2677,10 @@
       "ability": "Ghost Protocol",
       "specialMove": "Dimensional Severance",
       "evolvesTo": [],
-      "convergenceDesc": "Translucent stealth mecha assassin with digital glitch distortions and energy scythes."
+      "convergenceDesc": "Translucent stealth mecha assassin with digital glitch distortions and energy scythes.",
+      "lineages": [
+        "CONSTRUCT"
+      ]
     },
     {
       "id": "apex_yggdrasil",
@@ -2218,7 +2696,10 @@
       "ability": "Roots of Eternity",
       "specialMove": "Genesis World Seed",
       "evolvesTo": [],
-      "convergenceDesc": "Colossal walking ancient world-tree with golden fruit and floating runic ley-lines."
+      "convergenceDesc": "Colossal walking ancient world-tree with golden fruit and floating runic ley-lines.",
+      "lineages": [
+        "VERDANT"
+      ]
     }
   ],
   "zones": [
@@ -2367,6 +2848,43 @@
         "Hellpup"
       ],
       "bossName": "Chaos-Chimera"
+    },
+    {
+      "id": "prism_reach",
+      "name": "Prism Reach",
+      "element": "ASTRAL",
+      "description": "A suspended causeway of refracted light. Sound carries further than sight.",
+      "difficulty": 5,
+      "floorCount": 6,
+      "wildEncounters": [
+        "glintling",
+        "chimelet",
+        "sonari",
+        "prismarch"
+      ],
+      "bossId": "apex_aetherwyrm",
+      "seasonChallengeId": "harmonic-resonance",
+      "guardianScale": [
+        0.47,
+        0.5,
+        0.58,
+        0.72,
+        0.92,
+        1
+      ],
+      "dropWeights": {
+        "meat": 15,
+        "energyBerry": 15,
+        "shards": 40,
+        "ancientRune": 30
+      },
+      "wildEncounterNames": [
+        "Glintling",
+        "Chimelet",
+        "Sonari",
+        "Prismarch"
+      ],
+      "bossName": "Eternity Aether-Wyrm"
     }
   ],
   "rooms": [

@@ -2,6 +2,8 @@ import { DungeonMap } from './dungeon_generator.js';
 import { sound } from './sound.js';
 import { autoSave } from './storage.js';
 import { ALL_SPECIES } from './creatures.js';
+import { WARDEN_DOSSIERS } from './lore.js';
+import { SEASON_CHALLENGES } from './seasons.js';
 import { MotionTracker } from './motion.js';
 
 // One inventory key per ledger kind. `relics` is ledger-only because relics are
@@ -80,6 +82,9 @@ export const EXPEDITION_ZONES = [
     floorCount: 6,
     wildEncounters: ['glintling', 'chimelet', 'sonari', 'prismarch'],
     bossId: 'apex_aetherwyrm',
+    seasonChallengeId: 'harmonic-resonance',
+    // The first threshold is approachable by a Champion. The last faces an Ascendant.
+    guardianScale: [0.47, 0.50, 0.58, 0.72, 0.92, 1],
     dropWeights: { meat: 15, energyBerry: 15, shards: 40, ancientRune: 30 }
   }
 ];
@@ -108,6 +113,7 @@ export class ExpeditionEngine {
     this.selectedNodeIndex = 0;
     this.activeNode = null;
     this.lootCollected = { meat: 0, berries: 0, shards: 0, runes: 0 };
+    this.lanternBurnedOut = false;
     this.activeEncounter = null;
     this.timingMinigame = null; // { progress: 0, speed: 0.05, targetMin: 0.4, targetMax: 0.6 }
     
@@ -182,6 +188,7 @@ export class ExpeditionEngine {
     this.floorNodes = [];
     this.maxTorch = 12;
     this.torch = this.maxTorch;
+    this.lanternBurnedOut = false;
     this.dungeonMap = new DungeonMap(zone, this.floorIndex, this.totalFloors);
     this.lastSigilDistance = this.dungeonMap.getSigilBearing?.().distance ?? null;
     sound.select();
@@ -213,6 +220,7 @@ export class ExpeditionEngine {
     sound.switchClick('medium');
 
     if (this.torch === 0) {
+      this.lanternBurnedOut = true;
       this.pet.energy = Math.max(0, this.pet.energy - 2);
       this.pet.happiness = Math.max(0, this.pet.happiness - 1);
     }
@@ -359,9 +367,14 @@ export class ExpeditionEngine {
       if (room.isBoss) {
         this.dungeonMap.defeatBoss();
         room.isCleared = true;
+        const zone = this.currentZone;
+        if (typeof this.pet.recordWardenVictory === 'function') this.pet.recordWardenVictory(zone.id);
+        const dossier = WARDEN_DOSSIERS.find((entry) => entry.zoneId === zone.id);
+        const recovered = dossier && this.pet.unlockLore?.(dossier.id);
         autoSave(this.pet);
         const result = {
           type: 'boss_defeated',
+          dossierTitle: recovered ? dossier.title : null,
           text: '👑 GUARDIAN DEFEATED! The stairs are open — press [B] to descend or [X] to extract with your loot.'
         };
         this.onEvent(result);
@@ -459,6 +472,14 @@ export class ExpeditionEngine {
   }
 
   extractRun(reason = '🏆 Extracted from the dungeon with your loot.') {
+    const zone = this.currentZone;
+    const challengeId = zone?.seasonChallengeId;
+    const challengeCleared = Boolean(challengeId &&
+      this.dungeonMap?.bossDefeated &&
+      !this.lanternBurnedOut &&
+      typeof this.pet.completeChallenge === 'function' &&
+      this.pet.completeChallenge(challengeId));
+
     this.inDungeonRun = false;
     this.activeEncounter = null;
     this.timingMinigame = null;
@@ -466,17 +487,30 @@ export class ExpeditionEngine {
     this.pet.recordExpeditionSteps(12);
     this.pet.addBondXp(80);
     autoSave(this.pet);
-    this.showRewardCard('🏆 EXPEDITION EXTRACTED!', reason, [
+    const rewardItems = [
       { name: 'Elemental Shards', count: this.lootCollected.shards, icon: '💎' },
       { name: 'Ancient Runes', count: this.lootCollected.runes, icon: '📜' },
       { name: 'Protein Meat', count: this.lootCollected.meat, icon: '🍖' },
       { name: 'Energy Berries', count: this.lootCollected.berries, icon: '🫐' },
       { name: 'Tamer Bond XP', count: '+80 XP', icon: '💖' }
-    ], true);
+    ];
+    if (challengeCleared) {
+      const reward = SEASON_CHALLENGES[challengeId]?.reward || {};
+      rewardItems.push({
+        name: SEASON_CHALLENGES[challengeId]?.name || 'Season Challenge',
+        count: reward.shards || reward.runes
+          ? `+${reward.shards || 0} Shards · +${reward.runes || 0} Runes`
+          : 'CLEARED',
+        icon: '🎼'
+      });
+    }
+    this.showRewardCard('🏆 EXPEDITION EXTRACTED!', reason, rewardItems, true);
+    const challengeText = challengeCleared ? ' 🎼 HARMONIC RESONANCE CLEARED!' : '';
     const result = {
       type: 'extraction_complete',
       loot: this.lootCollected,
-      text: `🏆 EXTRACTION SUCCESSFUL! ${reason} (${this.lootCollected.shards} shards, ${this.lootCollected.runes} runes)`
+      challengeCleared,
+      text: `🏆 EXTRACTION SUCCESSFUL! ${reason} (${this.lootCollected.shards} shards, ${this.lootCollected.runes} runes).${challengeText}`
     };
     this.onEvent(result);
     return result;
@@ -720,6 +754,7 @@ export class ExpeditionEngine {
         this.pet.hp = Math.max(1, currentHp - 12);
         this.pet.happiness = Math.max(0, (this.pet.happiness || 0) - 6);
         this.torch = Math.max(0, (this.torch || 0) - 2);
+        if (!this.torch) this.lanternBurnedOut = true;
         this.showRewardCard('⚠️ TRAP SPRUNG!', 'A rune bolt scorched the companion and dimmed the lantern.', [
           { name: 'HP', count: -12, icon: '💔' },
           { name: 'Happiness', count: -6, icon: '💔' },
@@ -926,8 +961,9 @@ export class ExpeditionEngine {
     }
 
     const sp = ALL_SPECIES[rivalId] || ALL_SPECIES.pyrodrake;
-    const hpMultiplier = isBoss ? 1.25 : isElite ? 1.18 : 1;
-    const atkMultiplier = isBoss ? 1.15 : isElite ? 1.12 : 1;
+    const scale = isBoss ? zone.guardianScale?.[this.floorIndex] : undefined;
+    const hpMultiplier = isBoss ? scale ?? 1.25 : isElite ? 1.18 : 1;
+    const atkMultiplier = isBoss ? scale ?? 1.15 : isElite ? 1.12 : 1;
     this.activeEncounter = {
       isBoss,
       isElite,
@@ -939,7 +975,7 @@ export class ExpeditionEngine {
       hp: Math.floor(sp.maxHp * hpMultiplier),
       maxHp: Math.floor(sp.maxHp * hpMultiplier),
       atk: Math.floor(sp.atk * atkMultiplier),
-      def: sp.def,
+      def: Math.floor(sp.def * (scale ?? 1)),
       spd: sp.spd,
       specialMove: sp.specialMove || 'Primal Surge'
     };

@@ -41,7 +41,7 @@
 
 ## Lore
 
-_Pending writer pass (R06). No invented lore in this sheet._
+It calls a heartbeat before the clock changes. Sometimes the clock waits.
 
 ## Review checklist
 

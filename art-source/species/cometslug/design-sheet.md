@@ -41,7 +41,7 @@
 
 ## Lore
 
-_Pending writer pass (R06). No invented lore in this sheet._
+The last curl of its trail keeps glowing long after bedtime.
 
 ## Review checklist
 

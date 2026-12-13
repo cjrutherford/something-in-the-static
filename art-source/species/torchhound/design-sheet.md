@@ -41,7 +41,7 @@
 
 ## Lore
 
-_Pending writer pass (R06). No invented lore in this sheet._
+It runs ahead into the dark, then doubles back to light your path.
 
 ## Review checklist
 

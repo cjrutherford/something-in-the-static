@@ -41,7 +41,7 @@
 
 ## Lore
 
-_Pending writer pass (R06). No invented lore in this sheet._
+It carefully picks the thorns out of every berry it brings you.
 
 ## Review checklist
 

@@ -41,7 +41,7 @@
 
 ## Lore
 
-_Pending writer pass (R06). No invented lore in this sheet._
+It still settles to the lullaby you used when it was small.
 
 ## Review checklist
 

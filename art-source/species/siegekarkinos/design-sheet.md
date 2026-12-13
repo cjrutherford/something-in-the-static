@@ -41,7 +41,7 @@
 
 ## Lore
 
-_Pending writer pass (R06). No invented lore in this sheet._
+It builds a wall against the tide, leaving a gap for small travelers.
 
 ## Review checklist
 

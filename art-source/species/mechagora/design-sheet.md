@@ -41,7 +41,7 @@
 
 ## Lore
 
-_Pending writer pass (R06). No invented lore in this sheet._
+One small panel stays warm long after the rest of it powers down.
 
 ## Review checklist
 

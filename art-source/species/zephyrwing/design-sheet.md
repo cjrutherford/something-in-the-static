@@ -41,7 +41,7 @@
 
 ## Lore
 
-_Pending writer pass (R06). No invented lore in this sheet._
+A single wingbeat turns the pages of the field journal.
 
 ## Review checklist
 

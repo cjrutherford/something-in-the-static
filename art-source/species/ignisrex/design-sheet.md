@@ -41,7 +41,7 @@
 
 ## Lore
 
-_Pending writer pass (R06). No invented lore in this sheet._
+The ridge goes quiet when it rests its great head beside the hearth.
 
 ## Review checklist
 

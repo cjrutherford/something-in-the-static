@@ -41,7 +41,7 @@
 
 ## Lore
 
-_Pending writer pass (R06). No invented lore in this sheet._
+It folds its smallest blossom closed whenever you whisper.
 
 ## Review checklist
 

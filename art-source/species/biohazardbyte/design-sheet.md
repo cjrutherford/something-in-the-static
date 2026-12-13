@@ -41,7 +41,7 @@
 
 ## Lore
 
-_Pending writer pass (R06). No invented lore in this sheet._
+It follows the green flicker that lingers after a signal breaks.
 
 ## Review checklist
 

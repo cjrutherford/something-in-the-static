@@ -41,7 +41,7 @@
 
 ## Lore
 
-_Pending writer pass (R06). No invented lore in this sheet._
+A patch of soft moss grows wherever it takes its afternoon nap.
 
 ## Review checklist
 

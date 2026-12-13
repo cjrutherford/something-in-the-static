@@ -41,7 +41,7 @@
 
 ## Lore
 
-_Pending writer pass (R06). No invented lore in this sheet._
+It hides behind the lamp. Its shadow stays out to play.
 
 ## Review checklist
 

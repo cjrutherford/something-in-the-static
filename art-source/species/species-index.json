@@ -24,6 +24,8 @@
       ],
       "maxHp": 10,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/egg_solar/design-sheet.md"
     },
     {
@@ -40,6 +42,8 @@
       ],
       "maxHp": 10,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/egg_abyssal/design-sheet.md"
     },
     {
@@ -56,6 +60,8 @@
       ],
       "maxHp": 10,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/egg_terra/design-sheet.md"
     },
     {
@@ -72,6 +78,8 @@
       ],
       "maxHp": 10,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/egg_cyber/design-sheet.md"
     },
     {
@@ -88,6 +96,8 @@
       ],
       "maxHp": 10,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/egg_void/design-sheet.md"
     },
     {
@@ -104,6 +114,8 @@
       ],
       "maxHp": 10,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/egg_astral/design-sheet.md"
     },
     {
@@ -123,6 +135,8 @@
       ],
       "maxHp": 22,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/puffil/design-sheet.md"
     },
     {
@@ -142,6 +156,8 @@
       ],
       "maxHp": 24,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/droplette/design-sheet.md"
     },
     {
@@ -161,6 +177,8 @@
       ],
       "maxHp": 26,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/sproutlet/design-sheet.md"
     },
     {
@@ -180,6 +198,8 @@
       ],
       "maxHp": 20,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/bitling/design-sheet.md"
     },
     {
@@ -199,6 +219,8 @@
       ],
       "maxHp": 22,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/gloomkin/design-sheet.md"
     },
     {
@@ -218,6 +240,8 @@
       ],
       "maxHp": 22,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/starlet/design-sheet.md"
     },
     {
@@ -236,6 +260,8 @@
       ],
       "maxHp": 48,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/emberpup/design-sheet.md"
     },
     {
@@ -254,6 +280,8 @@
       ],
       "maxHp": 50,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/scaleling/design-sheet.md"
     },
     {
@@ -272,6 +300,8 @@
       ],
       "maxHp": 46,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/sparkit/design-sheet.md"
     },
     {
@@ -290,6 +320,8 @@
       ],
       "maxHp": 48,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/tidefin/design-sheet.md"
     },
     {
@@ -308,6 +340,8 @@
       ],
       "maxHp": 56,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/shellic/design-sheet.md"
     },
     {
@@ -326,6 +360,8 @@
       ],
       "maxHp": 52,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/coralin/design-sheet.md"
     },
     {
@@ -344,6 +380,8 @@
       ],
       "maxHp": 58,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/barkub/design-sheet.md"
     },
     {
@@ -362,6 +400,8 @@
       ],
       "maxHp": 46,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/floraling/design-sheet.md"
     },
     {
@@ -380,6 +420,8 @@
       ],
       "maxHp": 50,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/shroomy/design-sheet.md"
     },
     {
@@ -398,6 +440,8 @@
       ],
       "maxHp": 44,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/bytebug/design-sheet.md"
     },
     {
@@ -416,6 +460,8 @@
       ],
       "maxHp": 50,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/robopup/design-sheet.md"
     },
     {
@@ -434,6 +480,8 @@
       ],
       "maxHp": 46,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/voltkin/design-sheet.md"
     },
     {
@@ -452,6 +500,8 @@
       ],
       "maxHp": 45,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/spookat/design-sheet.md"
     },
     {
@@ -470,6 +520,8 @@
       ],
       "maxHp": 52,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/grumbleimp/design-sheet.md"
     },
     {
@@ -488,6 +540,8 @@
       ],
       "maxHp": 48,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/nebulord/design-sheet.md"
     },
     {
@@ -506,6 +560,8 @@
       ],
       "maxHp": 46,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/astramoth/design-sheet.md"
     },
     {
@@ -524,6 +580,8 @@
       ],
       "maxHp": 54,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/cometslug/design-sheet.md"
     },
     {
@@ -542,6 +600,8 @@
       ],
       "maxHp": 48,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/solaling/design-sheet.md"
     },
     {
@@ -560,6 +620,8 @@
       ],
       "maxHp": 42,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/slimesludge/design-sheet.md"
     },
     {
@@ -578,6 +640,8 @@
       ],
       "maxHp": 110,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/pyrodrake/design-sheet.md"
     },
     {
@@ -596,6 +660,8 @@
       ],
       "maxHp": 100,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/manekit/design-sheet.md"
     },
     {
@@ -614,6 +680,8 @@
       ],
       "maxHp": 105,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/torchhound/design-sheet.md"
     },
     {
@@ -632,6 +700,8 @@
       ],
       "maxHp": 120,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/magmasaur/design-sheet.md"
     },
     {
@@ -650,6 +720,8 @@
       ],
       "maxHp": 108,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/hydrakith/design-sheet.md"
     },
     {
@@ -668,6 +740,8 @@
       ],
       "maxHp": 98,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/aerofin/design-sheet.md"
     },
     {
@@ -686,6 +760,8 @@
       ],
       "maxHp": 112,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/abysswalker/design-sheet.md"
     },
     {
@@ -704,6 +780,8 @@
       ],
       "maxHp": 125,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/craboroc/design-sheet.md"
     },
     {
@@ -722,6 +800,8 @@
       ],
       "maxHp": 106,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/torpedon/design-sheet.md"
     },
     {
@@ -740,6 +820,8 @@
       ],
       "maxHp": 130,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/mossback/design-sheet.md"
     },
     {
@@ -758,6 +840,8 @@
       ],
       "maxHp": 122,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/grizzlestone/design-sheet.md"
     },
     {
@@ -776,6 +860,8 @@
       ],
       "maxHp": 115,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/sylvanoc/design-sheet.md"
     },
     {
@@ -794,6 +880,8 @@
       ],
       "maxHp": 96,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/zephyrwing/design-sheet.md"
     },
     {
@@ -812,6 +900,8 @@
       ],
       "maxHp": 114,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/bramblefang/design-sheet.md"
     },
     {
@@ -830,6 +920,8 @@
       ],
       "maxHp": 102,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/voltstrike/design-sheet.md"
     },
     {
@@ -848,6 +940,8 @@
       ],
       "maxHp": 96,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/cyberspecter/design-sheet.md"
     },
     {
@@ -866,6 +960,8 @@
       ],
       "maxHp": 94,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/photonwasp/design-sheet.md"
     },
     {
@@ -884,6 +980,8 @@
       ],
       "maxHp": 118,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/gearjaw/design-sheet.md"
     },
     {
@@ -902,6 +1000,8 @@
       ],
       "maxHp": 110,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/amphibot/design-sheet.md"
     },
     {
@@ -920,6 +1020,8 @@
       ],
       "maxHp": 94,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/specterling/design-sheet.md"
     },
     {
@@ -938,6 +1040,8 @@
       ],
       "maxHp": 108,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/fangclaw/design-sheet.md"
     },
     {
@@ -956,6 +1060,8 @@
       ],
       "maxHp": 98,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/glitchphantom/design-sheet.md"
     },
     {
@@ -974,6 +1080,8 @@
       ],
       "maxHp": 106,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/hellpup/design-sheet.md"
     },
     {
@@ -992,6 +1100,8 @@
       ],
       "maxHp": 104,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/astrolynx/design-sheet.md"
     },
     {
@@ -1010,6 +1120,8 @@
       ],
       "maxHp": 110,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/luminor/design-sheet.md"
     },
     {
@@ -1028,6 +1140,8 @@
       ],
       "maxHp": 102,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/stellafish/design-sheet.md"
     },
     {
@@ -1046,6 +1160,8 @@
       ],
       "maxHp": 100,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/clockraven/design-sheet.md"
     },
     {
@@ -1064,6 +1180,8 @@
       ],
       "maxHp": 106,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/eclipser/design-sheet.md"
     },
     {
@@ -1082,6 +1200,8 @@
       ],
       "maxHp": 120,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/toxicgunk/design-sheet.md"
     },
     {
@@ -1100,6 +1220,8 @@
       ],
       "maxHp": 115,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/corrosivejaw/design-sheet.md"
     },
     {
@@ -1118,6 +1240,8 @@
       ],
       "maxHp": 108,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/biohazardbyte/design-sheet.md"
     },
     {
@@ -1137,6 +1261,8 @@
       ],
       "maxHp": 255,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/ignisrex/design-sheet.md"
     },
     {
@@ -1155,6 +1281,8 @@
       ],
       "maxHp": 245,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/solleon/design-sheet.md"
     },
     {
@@ -1173,6 +1301,8 @@
       ],
       "maxHp": 275,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/volcanobeast/design-sheet.md"
     },
     {
@@ -1191,6 +1321,8 @@
       ],
       "maxHp": 240,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/solarwyvern/design-sheet.md"
     },
     {
@@ -1209,6 +1341,8 @@
       ],
       "maxHp": 235,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/sabrevolt/design-sheet.md"
     },
     {
@@ -1227,6 +1361,8 @@
       ],
       "maxHp": 250,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/abyssalnaga/design-sheet.md"
     },
     {
@@ -1245,6 +1381,8 @@
       ],
       "maxHp": 290,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/siegekarkinos/design-sheet.md"
     },
     {
@@ -1264,6 +1402,8 @@
       ],
       "maxHp": 270,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/tideleviathan/design-sheet.md"
     },
     {
@@ -1282,6 +1422,8 @@
       ],
       "maxHp": 280,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/glacierdrake/design-sheet.md"
     },
     {
@@ -1300,6 +1442,8 @@
       ],
       "maxHp": 295,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/reefgargantua/design-sheet.md"
     },
     {
@@ -1318,6 +1462,8 @@
       ],
       "maxHp": 305,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/titancrag/design-sheet.md"
     },
     {
@@ -1336,6 +1482,8 @@
       ],
       "maxHp": 240,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/stormgryphon/design-sheet.md"
     },
     {
@@ -1354,6 +1502,8 @@
       ],
       "maxHp": 310,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/ancienttreant/design-sheet.md"
     },
     {
@@ -1372,6 +1522,8 @@
       ],
       "maxHp": 230,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/tempestfalcon/design-sheet.md"
     },
     {
@@ -1390,6 +1542,8 @@
       ],
       "maxHp": 235,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/cyberronin/design-sheet.md"
     },
     {
@@ -1408,6 +1562,8 @@
       ],
       "maxHp": 280,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/dreadpanzer/design-sheet.md"
     },
     {
@@ -1426,6 +1582,8 @@
       ],
       "maxHp": 240,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/synthstalker/design-sheet.md"
     },
     {
@@ -1445,6 +1603,8 @@
       ],
       "maxHp": 275,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/mechagora/design-sheet.md"
     },
     {
@@ -1463,6 +1623,8 @@
       ],
       "maxHp": 230,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/reaperghoullion/design-sheet.md"
     },
     {
@@ -1481,6 +1643,8 @@
       ],
       "maxHp": 260,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/chaoschimera/design-sheet.md"
     },
     {
@@ -1499,6 +1663,8 @@
       ],
       "maxHp": 270,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/shadowhydra/design-sheet.md"
     },
     {
@@ -1517,6 +1683,8 @@
       ],
       "maxHp": 250,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/starseraph/design-sheet.md"
     },
     {
@@ -1535,6 +1703,8 @@
       ],
       "maxHp": 265,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/chronosphinx/design-sheet.md"
     },
     {
@@ -1553,6 +1723,8 @@
       ],
       "maxHp": 260,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/cosmogargoyle/design-sheet.md"
     },
     {
@@ -1571,6 +1743,8 @@
       ],
       "maxHp": 255,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/aurapaladin/design-sheet.md"
     },
     {
@@ -1589,6 +1763,8 @@
       ],
       "maxHp": 300,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/bioabomination/design-sheet.md"
     },
     {
@@ -1607,6 +1783,8 @@
       ],
       "maxHp": 290,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/nuclearslag/design-sheet.md"
     },
     {
@@ -1625,6 +1803,8 @@
       ],
       "maxHp": 320,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/plaguetitan/design-sheet.md"
     },
     {
@@ -1639,6 +1819,8 @@
       "evolvesTo": [],
       "maxHp": 520,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/apex_solemperor/design-sheet.md"
     },
     {
@@ -1653,6 +1835,8 @@
       "evolvesTo": [],
       "maxHp": 490,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/apex_phoenix/design-sheet.md"
     },
     {
@@ -1667,6 +1851,8 @@
       "evolvesTo": [],
       "maxHp": 580,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/apex_volcano/design-sheet.md"
     },
     {
@@ -1681,6 +1867,8 @@
       "evolvesTo": [],
       "maxHp": 500,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/apex_cerberus/design-sheet.md"
     },
     {
@@ -1695,6 +1883,8 @@
       "evolvesTo": [],
       "maxHp": 560,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/apex_leviathan/design-sheet.md"
     },
     {
@@ -1709,6 +1899,8 @@
       "evolvesTo": [],
       "maxHp": 540,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/apex_kraken/design-sheet.md"
     },
     {
@@ -1723,6 +1915,8 @@
       "evolvesTo": [],
       "maxHp": 510,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/apex_poseidon/design-sheet.md"
     },
     {
@@ -1737,6 +1931,8 @@
       "evolvesTo": [],
       "maxHp": 590,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/apex_glacier/design-sheet.md"
     },
     {
@@ -1751,6 +1947,8 @@
       "evolvesTo": [],
       "maxHp": 490,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/apex_valkyrie/design-sheet.md"
     },
     {
@@ -1765,6 +1963,8 @@
       "evolvesTo": [],
       "maxHp": 620,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/apex_yggdrasil/design-sheet.md"
     },
     {
@@ -1779,6 +1979,8 @@
       "evolvesTo": [],
       "maxHp": 600,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/apex_continental/design-sheet.md"
     },
     {
@@ -1793,6 +1995,8 @@
       "evolvesTo": [],
       "maxHp": 480,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/apex_thunderbird/design-sheet.md"
     },
     {
@@ -1807,6 +2011,8 @@
       "evolvesTo": [],
       "maxHp": 500,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/apex_omninexus/design-sheet.md"
     },
     {
@@ -1821,6 +2027,8 @@
       "evolvesTo": [],
       "maxHp": 490,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/apex_deusex/design-sheet.md"
     },
     {
@@ -1835,6 +2043,8 @@
       "evolvesTo": [],
       "maxHp": 610,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/apex_dreadfortress/design-sheet.md"
     },
     {
@@ -1849,6 +2059,8 @@
       "evolvesTo": [],
       "maxHp": 470,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/apex_warpinfiltrator/design-sheet.md"
     },
     {
@@ -1863,6 +2075,8 @@
       "evolvesTo": [],
       "maxHp": 530,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/apex_voidharbinger/design-sheet.md"
     },
     {
@@ -1877,6 +2091,8 @@
       "evolvesTo": [],
       "maxHp": 560,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/apex_cthulhu/design-sheet.md"
     },
     {
@@ -1891,6 +2107,8 @@
       "evolvesTo": [],
       "maxHp": 500,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/apex_thanatos/design-sheet.md"
     },
     {
@@ -1905,6 +2123,8 @@
       "evolvesTo": [],
       "maxHp": 580,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/apex_aetherwyrm/design-sheet.md"
     },
     {
@@ -1919,6 +2139,8 @@
       "evolvesTo": [],
       "maxHp": 650,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/apex_kingsludge/design-sheet.md"
     },
     {
@@ -1933,6 +2155,8 @@
       "evolvesTo": [],
       "maxHp": 570,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/apex_chernobyl/design-sheet.md"
     },
     {
@@ -1947,6 +2171,8 @@
       "evolvesTo": [],
       "maxHp": 520,
       "art": "procedural",
+      "illustration": null,
+      "illustrationStatus": null,
       "sheet": "art-source/species/apex_glitchender/design-sheet.md"
     },
     {
@@ -1962,7 +2188,9 @@
         "glintling"
       ],
       "maxHp": 10,
-      "art": "procedural",
+      "art": "illustration-draft",
+      "illustration": "art-source/species/egg_prism/illustration.png",
+      "illustrationStatus": "draft",
       "sheet": "art-source/species/egg_prism/design-sheet.md"
     },
     {
@@ -1978,7 +2206,9 @@
         "chimelet"
       ],
       "maxHp": 24,
-      "art": "procedural",
+      "art": "illustration-draft",
+      "illustration": "art-source/species/glintling/illustration.png",
+      "illustrationStatus": "draft",
       "sheet": "art-source/species/glintling/design-sheet.md"
     },
     {
@@ -1994,7 +2224,9 @@
         "sonari"
       ],
       "maxHp": 48,
-      "art": "procedural",
+      "art": "illustration-draft",
+      "illustration": "art-source/species/chimelet/illustration.png",
+      "illustrationStatus": "draft",
       "sheet": "art-source/species/chimelet/design-sheet.md"
     },
     {
@@ -2010,7 +2242,9 @@
         "prismarch"
       ],
       "maxHp": 92,
-      "art": "procedural",
+      "art": "illustration-draft",
+      "illustration": "art-source/species/sonari/illustration.png",
+      "illustrationStatus": "draft",
       "sheet": "art-source/species/sonari/design-sheet.md"
     },
     {
@@ -2026,7 +2260,9 @@
         "apex_harmonic"
       ],
       "maxHp": 248,
-      "art": "procedural",
+      "art": "illustration-draft",
+      "illustration": "art-source/species/prismarch/illustration.png",
+      "illustrationStatus": "draft",
       "sheet": "art-source/species/prismarch/design-sheet.md"
     },
     {
@@ -2040,7 +2276,9 @@
       ],
       "evolvesTo": [],
       "maxHp": 505,
-      "art": "procedural",
+      "art": "illustration-draft",
+      "illustration": "art-source/species/apex_harmonic/illustration.png",
+      "illustrationStatus": "draft",
       "sheet": "art-source/species/apex_harmonic/design-sheet.md"
     }
   ]

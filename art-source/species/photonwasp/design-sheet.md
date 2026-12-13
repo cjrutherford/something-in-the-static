@@ -41,7 +41,7 @@
 
 ## Lore
 
-_Pending writer pass (R06). No invented lore in this sheet._
+It stitches broken beams of light into a glowing nest.
 
 ## Review checklist
 

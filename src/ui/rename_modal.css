@@ -1,0 +1,72 @@
+/* Companion rename card + status-dashboard rename affordance. */
+
+.rename-modal-card {
+  max-width: 440px;
+}
+
+.rename-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 12px 0 4px;
+  font-size: 0.62rem;
+  font-weight: 900;
+  letter-spacing: 1px;
+  color: #38bdf8;
+}
+
+.rename-field input {
+  width: 100%;
+  padding: 11px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  background: rgba(7, 9, 14, 0.9);
+  color: #f8fafc;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  outline: none;
+}
+
+.rename-field input:focus {
+  border-color: #00f2fe;
+  box-shadow: 0 0 0 2px rgba(0, 242, 254, 0.25);
+}
+
+.rename-hint {
+  font-size: 0.68rem;
+  color: #94a3b8;
+  margin: 0;
+}
+
+.rename-error {
+  min-height: 1.1em;
+  margin: 0;
+  color: #f87171;
+  font-size: 0.7rem;
+  font-weight: 800;
+}
+
+.rename-pet-btn {
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  background: rgba(56, 189, 248, 0.12);
+  color: #38bdf8;
+  cursor: pointer;
+  font-size: 0.78rem;
+  line-height: 1;
+}
+
+.rename-pet-btn:hover,
+.rename-pet-btn:focus-visible {
+  border-color: #00f2fe;
+  background: rgba(56, 189, 248, 0.24);
+  outline: none;
+}

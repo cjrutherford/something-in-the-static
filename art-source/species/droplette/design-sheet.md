@@ -41,7 +41,7 @@
 
 ## Lore
 
-_Pending writer pass (R06). No invented lore in this sheet._
+When you tap the glass, a tiny ripple travels back to your fingertip.
 
 ## Review checklist
 

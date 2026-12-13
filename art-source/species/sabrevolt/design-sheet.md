@@ -41,7 +41,7 @@
 
 ## Lore
 
-_Pending writer pass (R06). No invented lore in this sheet._
+Two bright arcs trace the path of its leap across the dark.
 
 ## Review checklist
 

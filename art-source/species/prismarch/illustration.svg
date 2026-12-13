@@ -1,0 +1,159 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2048" height="2048" viewBox="0 0 1024 1024" role="img" aria-label="Prismarch, a tall astral conductor crowned with prism shards, holding a light baton and trailing echo duplicates">
+  <defs>
+    <linearGradient id="body" x1="0.2" y1="0" x2="0.85" y2="1">
+      <stop offset="0" stop-color="#fdf4ff"/>
+      <stop offset="0.2" stop-color="#f0abfc"/>
+      <stop offset="0.55" stop-color="#a855f7"/>
+      <stop offset="0.82" stop-color="#6d28d9"/>
+      <stop offset="1" stop-color="#2e1065"/>
+    </linearGradient>
+    <linearGradient id="cloak" x1="0.1" y1="0" x2="0.9" y2="1">
+      <stop offset="0" stop-color="#67e8f9" stop-opacity="0.55"/>
+      <stop offset="0.4" stop-color="#e879f9" stop-opacity="0.42"/>
+      <stop offset="1" stop-color="#7e22ce" stop-opacity="0.62"/>
+    </linearGradient>
+    <linearGradient id="crystal" x1="0" y1="0" x2="0.7" y2="1">
+      <stop offset="0" stop-color="#fff7ed"/>
+      <stop offset="0.35" stop-color="#fde68a"/>
+      <stop offset="0.7" stop-color="#f0abfc"/>
+      <stop offset="1" stop-color="#7e22ce"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fef3c7"/>
+      <stop offset="0.45" stop-color="#fbbf24"/>
+      <stop offset="1" stop-color="#d97706"/>
+    </linearGradient>
+    <radialGradient id="orb" cx="0.4" cy="0.35" r="0.65">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.35" stop-color="#67e8f9"/>
+      <stop offset="1" stop-color="#7e22ce"/>
+    </radialGradient>
+    <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="16" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="soft" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="9"/>
+    </filter>
+  </defs>
+
+  <!-- echo duplicates behind the body -->
+  <g opacity="0.15" fill="#e879f9">
+    <g transform="translate(-86 0)">
+      <path d="M512 300 C 600 300 650 380 650 470 L 690 700 L 590 900 L 512 840 L 434 900 L 334 700 L 374 470 C 374 380 424 300 512 300 Z"/>
+    </g>
+    <g transform="translate(86 0)">
+      <path d="M512 300 C 600 300 650 380 650 470 L 690 700 L 590 900 L 512 840 L 434 900 L 334 700 L 374 470 C 374 380 424 300 512 300 Z"/>
+    </g>
+  </g>
+
+  <g opacity="0.5" fill="none" stroke-linecap="round">
+    <ellipse cx="512" cy="500" rx="360" ry="96" stroke="#67e8f9" stroke-width="3" opacity="0.42" transform="rotate(-8 512 500)"/>
+    <ellipse cx="512" cy="500" rx="292" ry="70" stroke="#fbbf24" stroke-width="2.5" opacity="0.32" transform="rotate(7 512 500)"/>
+    <ellipse cx="512" cy="500" rx="426" ry="126" stroke="#c084fc" stroke-width="2" opacity="0.2" transform="rotate(-2 512 500)"/>
+  </g>
+
+  <g fill="#fde68a">
+    <circle cx="152" cy="280" r="4" opacity="0.75"/>
+    <circle cx="880" cy="270" r="3.5" opacity="0.65"/>
+    <circle cx="196" cy="820" r="2.5" opacity="0.5"/>
+    <circle cx="842" cy="830" r="3" opacity="0.55"/>
+    <circle cx="326" cy="140" r="2" opacity="0.4"/>
+    <circle cx="706" cy="132" r="2.5" opacity="0.45"/>
+    <circle cx="104" cy="570" r="2.5" opacity="0.45"/>
+    <circle cx="930" cy="556" r="2" opacity="0.4"/>
+  </g>
+
+  <ellipse cx="512" cy="906" rx="300" ry="30" fill="#05030d" opacity="0.55"/>
+
+  <!-- legs -->
+  <g stroke="#1a0b2e" stroke-width="11" stroke-linejoin="round">
+    <path d="M446 690 L 414 814 L 438 884 L 494 884 L 480 804 L 500 704 Z" fill="#4c1d95"/>
+    <path d="M578 690 L 610 814 L 586 884 L 530 884 L 544 804 L 524 704 Z" fill="#3b0764"/>
+    <path d="M412 884 L 500 884 L 500 906 L 412 906 Z" fill="#c084fc"/>
+    <path d="M524 884 L 612 884 L 612 906 L 524 906 Z" fill="#a855f7"/>
+  </g>
+
+  <!-- cloak -->
+  <g stroke="#1a0b2e" stroke-width="11" stroke-linejoin="round">
+    <path d="M512 360 L 684 452 L 736 782 L 640 862 L 512 812 L 384 862 L 288 782 L 340 452 Z" fill="url(#cloak)"/>
+    <path d="M512 380 L 660 470 L 704 760 L 620 826 L 512 790 Z" fill="#22d3ee" opacity="0.12" stroke="none"/>
+    <path d="M512 380 L 364 470 L 320 760 L 404 826 L 512 790 Z" fill="#ffffff" opacity="0.12" stroke="none"/>
+    <path d="M512 812 L 512 790 L 620 826 L 640 862 Z" fill="#2e1065" opacity="0.5" stroke="none"/>
+  </g>
+
+  <!-- torso -->
+  <g stroke="#1a0b2e" stroke-width="12" stroke-linejoin="round">
+    <path d="M512 360 C 610 360 652 440 648 520 L 610 690 L 512 730 L 414 690 L 376 520 C 372 440 414 360 512 360 Z" fill="url(#body)"/>
+    <path d="M512 430 L 594 500 L 512 590 L 430 500 Z" fill="#ffffff" opacity="0.16" stroke="none"/>
+    <path d="M430 500 L 512 590 L 512 720 L 396 682 L 384 548 Z" fill="#6d28d9" opacity="0.3" stroke="none"/>
+    <path d="M594 500 L 512 590 L 512 720 L 628 682 L 640 548 Z" fill="#22d3ee" opacity="0.14" stroke="none"/>
+  </g>
+
+  <!-- arms -->
+  <g stroke="#1a0b2e" stroke-width="11" stroke-linejoin="round">
+    <!-- left arm open -->
+    <path d="M394 468 C 330 512 296 590 312 660 L 356 690 C 372 626 404 574 438 544 Z" fill="#a855f7"/>
+    <path d="M336 648 C 312 672 306 708 320 732 C 350 730 368 706 372 678 Z" fill="#f0abfc"/>
+    <!-- right arm raised with baton -->
+    <path d="M630 468 C 690 430 728 372 738 318 L 782 330 C 776 402 732 480 676 520 Z" fill="#9333ea"/>
+    <path d="M758 316 C 780 300 806 306 814 328 C 804 350 782 362 760 352 Z" fill="#c084fc"/>
+  </g>
+
+  <!-- baton / light lance -->
+  <g stroke="#1a0b2e" stroke-width="8" stroke-linejoin="round">
+    <rect x="798" y="170" width="16" height="176" rx="8" fill="url(#gold)"/>
+    <path d="M806 170 L 838 126 L 870 170 L 838 214 Z" fill="url(#crystal)"/>
+  </g>
+  <g>
+    <circle cx="838" cy="126" r="30" fill="url(#crystal)" opacity="0.9"/>
+    <circle cx="838" cy="126" r="17" fill="#fffbeb"/>
+    <g fill="none" stroke="#fde68a" stroke-width="3" opacity="0.7">
+      <circle cx="838" cy="126" r="44"/>
+      <circle cx="838" cy="126" r="60" opacity="0.4"/>
+    </g>
+  </g>
+
+  <!-- head and crown -->
+  <g stroke="#1a0b2e" stroke-width="12" stroke-linejoin="round">
+    <path d="M512 260 C 602 260 646 322 646 390 C 646 454 592 494 512 494 C 432 494 378 454 378 390 C 378 322 422 260 512 260 Z" fill="url(#body)"/>
+    <!-- crown shards -->
+    <path d="M420 282 L 396 178 L 456 254 Z" fill="url(#crystal)"/>
+    <path d="M604 282 L 628 178 L 568 254 Z" fill="url(#crystal)"/>
+    <path d="M474 254 L 512 146 L 550 254 L 512 278 Z" fill="url(#crystal)"/>
+    <path d="M512 146 L 512 278 L 550 254 Z" fill="#f0abfc" opacity="0.4" stroke="none"/>
+  </g>
+
+  <!-- face -->
+  <g>
+    <path d="M436 382 Q 466 360 494 382" fill="none" stroke="#67e8f9" stroke-width="7" stroke-linecap="round"/>
+    <path d="M530 382 Q 558 360 588 382" fill="none" stroke="#67e8f9" stroke-width="7" stroke-linecap="round"/>
+    <path d="M498 430 Q 512 442 526 430" fill="none" stroke="#1a0b2e" stroke-width="6" stroke-linecap="round"/>
+    <ellipse cx="418" cy="416" rx="22" ry="10" fill="#fb7185" opacity="0.35"/>
+    <ellipse cx="606" cy="416" rx="22" ry="10" fill="#fb7185" opacity="0.35"/>
+  </g>
+
+  <!-- chest chevrons -->
+  <g fill="none" stroke="url(#gold)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M484 636 L512 652 L540 636"/>
+    <path d="M484 666 L512 682 L540 666"/>
+    <path d="M484 696 L512 712 L540 696"/>
+  </g>
+
+  <!-- floating prism orb -->
+  <g filter="url(#glow)">
+    <circle cx="292" cy="720" r="28" fill="url(#orb)"/>
+  </g>
+  <g fill="none" stroke="#67e8f9" stroke-width="3" opacity="0.5">
+    <circle cx="292" cy="720" r="48"/>
+    <circle cx="292" cy="720" r="68" opacity="0.3"/>
+  </g>
+
+  <!-- stave ribbons -->
+  <g fill="none" stroke="#fbbf24" stroke-width="3" opacity="0.35" stroke-linecap="round">
+    <path d="M188 580 C 250 540 320 548 360 588"/>
+    <path d="M188 604 C 250 564 320 572 360 612"/>
+    <path d="M664 588 C 704 548 774 540 836 580"/>
+    <path d="M664 612 C 704 572 774 564 836 604"/>
+  </g>
+</svg>

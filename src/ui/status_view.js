@@ -1,6 +1,7 @@
 // Status / lineage / bounty dashboard markup.
 // Event wiring stays in main.js; this module owns only the visual structure.
 import { spectrumGlyph, lineageChips } from './glyphs.js';
+import { escapeHtml } from './overlays.js';
 export function statusDashboardMarkup({
   pet, sp, thumb, sat, nrg, hap, dsc, quests, speechObj, env,
   statusTab, telemetrySnapshot, ALL_SPECIES
@@ -43,7 +44,11 @@ export function statusDashboardMarkup({
         <div class="status-hero-banner">
           <img class="evo-sprite-thumb" style="width:56px; height:56px;" src="${thumb}" alt="" />
           <div style="flex:1;">
-            <div style="font-size:1rem; font-weight:900; color:#fff;">${pet.name} — ${sp.name} (${sp.stage})</div>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <div style="font-size:1rem; font-weight:900; color:#fff;">${escapeHtml(pet.name)} — ${sp.name} (${sp.stage})</div>
+              <button class="rename-pet-btn" id="btnRenamePet" type="button"
+                title="Rename companion" aria-label="Rename companion">✏️</button>
+            </div>
             <div style="font-size:0.76rem; color:#38bdf8; font-weight:700;">
               ${spectrumGlyph(sp.element, 13)} Element: ${sp.element}${sp.secondaryElement ? ` / ${sp.secondaryElement}` : ''} • Trait: ${pet.trait.name} ${pet.trait.tag}
               <div class="status-lineage-row">${lineageChips(sp.lineages || [])}</div>

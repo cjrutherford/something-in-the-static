@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2048" height="2048" viewBox="0 0 1024 1024" role="img" aria-label="Chimelet, a bell-shelled astral hatchling with crystal chime tubes and resonant rings">
+  <defs>
+    <linearGradient id="bell" x1="0.15" y1="0" x2="0.85" y2="1">
+      <stop offset="0" stop-color="#fdf4ff"/>
+      <stop offset="0.2" stop-color="#f0abfc"/>
+      <stop offset="0.55" stop-color="#c026d3"/>
+      <stop offset="0.82" stop-color="#7e22ce"/>
+      <stop offset="1" stop-color="#4c1d95"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#67e8f9"/>
+      <stop offset="0.5" stop-color="#fef3c7"/>
+      <stop offset="1" stop-color="#fbbf24"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fef3c7"/>
+      <stop offset="0.45" stop-color="#fbbf24"/>
+      <stop offset="1" stop-color="#d97706"/>
+    </linearGradient>
+    <radialGradient id="clapper" cx="0.5" cy="0.4" r="0.65">
+      <stop offset="0" stop-color="#fffbeb"/>
+      <stop offset="0.45" stop-color="#fde68a"/>
+      <stop offset="1" stop-color="#f59e0b"/>
+    </radialGradient>
+    <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="14" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <g opacity="0.55" fill="none" stroke-linecap="round">
+    <ellipse cx="512" cy="620" rx="380" ry="100" stroke="#67e8f9" stroke-width="3" opacity="0.4" transform="rotate(-8 512 620)"/>
+    <ellipse cx="512" cy="620" rx="318" ry="74" stroke="#fbbf24" stroke-width="2.5" opacity="0.32" transform="rotate(7 512 620)"/>
+    <ellipse cx="512" cy="620" rx="440" ry="126" stroke="#c084fc" stroke-width="2" opacity="0.2" transform="rotate(-2 512 620)"/>
+  </g>
+
+  <g fill="#fde68a">
+    <circle cx="176" cy="300" r="4" opacity="0.75"/>
+    <circle cx="880" cy="330" r="3.5" opacity="0.65"/>
+    <circle cx="236" cy="790" r="2.5" opacity="0.5"/>
+    <circle cx="824" cy="806" r="3" opacity="0.55"/>
+    <circle cx="360" cy="168" r="2" opacity="0.4"/>
+    <circle cx="694" cy="158" r="2.5" opacity="0.45"/>
+    <circle cx="112" cy="570" r="2.5" opacity="0.45"/>
+    <circle cx="922" cy="560" r="2" opacity="0.4"/>
+  </g>
+
+  <ellipse cx="512" cy="898" rx="250" ry="30" fill="#05030d" opacity="0.55"/>
+
+  <g filter="url(#glow)" opacity="0.38">
+    <path d="M512 332 C 668 332 736 470 736 590 L 736 724 C 736 806 646 858 512 858 C 378 858 288 806 288 724 L 288 590 C 288 470 356 332 512 332 Z" fill="#e879f9"/>
+  </g>
+
+  <!-- crystal wing fins -->
+  <g stroke="#1a0b2e" stroke-width="10" stroke-linejoin="round">
+    <path d="M318 560 L 206 488 L 250 628 L 306 652 Z" fill="#a855f7"/>
+    <path d="M706 560 L 818 488 L 774 628 L 718 652 Z" fill="#9333ea"/>
+    <path d="M206 488 L 250 628 L 298 596 Z" fill="#f0abfc" opacity="0.55" stroke="none"/>
+    <path d="M818 488 L 774 628 L 726 596 Z" fill="#e879f9" opacity="0.4" stroke="none"/>
+  </g>
+
+  <!-- feet -->
+  <g stroke="#1a0b2e" stroke-width="10">
+    <ellipse cx="438" cy="842" rx="62" ry="32" fill="#7e22ce"/>
+    <ellipse cx="586" cy="842" rx="62" ry="32" fill="#6d28d9"/>
+  </g>
+
+  <!-- chime tubes -->
+  <g stroke="#1a0b2e" stroke-width="8" stroke-linejoin="round">
+    <rect x="416" y="734" width="14" height="108" rx="7" fill="url(#gold)"/>
+    <rect x="594" y="734" width="14" height="108" rx="7" fill="url(#gold)"/>
+    <circle cx="423" cy="852" r="18" fill="#67e8f9"/>
+    <circle cx="601" cy="852" r="18" fill="#f0abfc"/>
+  </g>
+
+  <!-- bell body -->
+  <g stroke="#1a0b2e" stroke-width="12" stroke-linejoin="round">
+    <path d="M512 330 C 666 330 730 466 730 586 L 730 724 C 730 804 642 854 512 854 C 382 854 294 804 294 724 L 294 586 C 294 466 358 330 512 330 Z" fill="url(#bell)"/>
+    <ellipse cx="512" cy="728" rx="218" ry="78" fill="#6d28d9"/>
+    <ellipse cx="512" cy="724" rx="196" ry="62" fill="url(#rim)" opacity="0.45"/>
+    <ellipse cx="512" cy="748" rx="150" ry="34" fill="#2e1065" opacity="0.55"/>
+
+    <!-- facets -->
+    <path d="M512 344 L 606 478 L 512 566 L 418 478 Z" fill="#fffbeb" opacity="0.28" stroke="none"/>
+    <path d="M418 478 L 512 566 L 512 786 L 346 704 L 330 586 Z" fill="#ffffff" opacity="0.12" stroke="none"/>
+    <path d="M606 478 L 512 566 L 512 786 L 678 704 L 694 586 Z" fill="#4c1d95" opacity="0.3" stroke="none"/>
+  </g>
+
+  <!-- bell highlight -->
+  <path d="M384 454 C 410 386 460 348 510 340" fill="none" stroke="#ffffff" stroke-width="16" stroke-linecap="round" opacity="0.6"/>
+  <path d="M330 626 C 324 680 326 716 344 756" fill="none" stroke="#67e8f9" stroke-width="8" stroke-linecap="round" opacity="0.4"/>
+
+  <!-- face -->
+  <g>
+    <ellipse cx="446" cy="540" rx="42" ry="54" fill="#1b1030"/>
+    <ellipse cx="578" cy="540" rx="42" ry="54" fill="#1b1030"/>
+    <circle cx="432" cy="520" r="15" fill="#ffffff"/>
+    <circle cx="564" cy="520" r="15" fill="#ffffff"/>
+    <circle cx="458" cy="562" r="6" fill="#67e8f9" opacity="0.9"/>
+    <circle cx="590" cy="562" r="6" fill="#67e8f9" opacity="0.9"/>
+    <path d="M496 608 Q512 624 528 608" fill="none" stroke="#1a0b2e" stroke-width="8" stroke-linecap="round"/>
+    <ellipse cx="386" cy="590" rx="28" ry="14" fill="#fb7185" opacity="0.4"/>
+    <ellipse cx="638" cy="590" rx="28" ry="14" fill="#fb7185" opacity="0.4"/>
+  </g>
+
+  <!-- chevron signature on the bell -->
+  <g fill="none" stroke="url(#gold)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M480 664 L512 680 L544 664"/>
+    <path d="M480 694 L512 710 L544 694"/>
+    <path d="M480 724 L512 740 L544 724"/>
+  </g>
+
+  <!-- glowing clapper and sound rings -->
+  <g filter="url(#glow)">
+    <circle cx="512" cy="792" r="26" fill="url(#clapper)"/>
+  </g>
+  <g fill="none" stroke="#67e8f9" stroke-width="4" stroke-linecap="round" opacity="0.45">
+    <path d="M396 806 Q512 850 628 806"/>
+    <path d="M362 828 Q512 890 662 828"/>
+  </g>
+
+  <!-- floating notes -->
+  <g filter="url(#glow)">
+    <g transform="translate(806 418) scale(0.58) translate(-806 -418)">
+      <g fill="url(#gold)" stroke="#1a0b2e" stroke-width="8">
+        <ellipse cx="806" cy="418" rx="34" ry="24" transform="rotate(-20 806 418)" fill="url(#gold)"/>
+        <rect x="832" y="274" width="13" height="146" rx="6" fill="url(#gold)"/>
+        <path d="M845 274 C 884 288 896 316 890 348 C 876 326 862 316 845 312 Z" fill="url(#gold)"/>
+      </g>
+    </g>
+    <g transform="translate(210 500) scale(0.46) translate(-210 -500)">
+      <g fill="url(#gold)" stroke="#1a0b2e" stroke-width="8">
+        <ellipse cx="210" cy="500" rx="34" ry="24" transform="rotate(18 210 500)" fill="url(#gold)"/>
+        <rect x="244" y="366" width="13" height="136" rx="6" fill="url(#gold)"/>
+      </g>
+    </g>
+  </g>
+</svg>

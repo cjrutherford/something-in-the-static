@@ -41,7 +41,7 @@
 
 ## Lore
 
-_Pending writer pass (R06). No invented lore in this sheet._
+It watches a point just beyond the brightest star, ears tilted forward.
 
 ## Review checklist
 

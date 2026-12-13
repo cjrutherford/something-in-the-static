@@ -41,7 +41,7 @@
 
 ## Lore
 
-_Pending writer pass (R06). No invented lore in this sheet._
+Pitch dark and shadowy. Forged in mysterious void anomalies.
 
 ## Review checklist
 

@@ -41,7 +41,7 @@
 
 ## Lore
 
-_Pending writer pass (R06). No invented lore in this sheet._
+Its fierce growl turns into a whistle when you scratch behind its ears.
 
 ## Review checklist
 

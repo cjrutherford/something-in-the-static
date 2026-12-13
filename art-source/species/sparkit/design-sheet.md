@@ -41,7 +41,7 @@
 
 ## Lore
 
-_Pending writer pass (R06). No invented lore in this sheet._
+Its first sneeze of the day always lights the lamp.
 
 ## Review checklist
 

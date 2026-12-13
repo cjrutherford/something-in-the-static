@@ -41,7 +41,7 @@
 
 ## Lore
 
-_Pending writer pass (R06). No invented lore in this sheet._
+A lullaby freezes in its breath and thaws one note at a time.
 
 ## Review checklist
 

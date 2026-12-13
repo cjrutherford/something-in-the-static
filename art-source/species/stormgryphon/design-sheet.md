@@ -41,7 +41,7 @@
 
 ## Lore
 
-_Pending writer pass (R06). No invented lore in this sheet._
+It folds one wing over the sanctuary when the thunder gets close.
 
 ## Review checklist
 

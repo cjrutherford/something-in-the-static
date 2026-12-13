@@ -41,7 +41,7 @@
 
 ## Lore
 
-_Pending writer pass (R06). No invented lore in this sheet._
+Covered in lichen and petrified bark. Great resilience and defense.
 
 ## Review checklist
 

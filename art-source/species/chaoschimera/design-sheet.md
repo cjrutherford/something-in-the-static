@@ -41,7 +41,7 @@
 
 ## Lore
 
-_Pending writer pass (R06). No invented lore in this sheet._
+Several voices disagree at the gate. They fall quiet for the same melody.
 
 ## Review checklist
 

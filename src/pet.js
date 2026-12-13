@@ -9,6 +9,8 @@ import {
   resolveEvolutionTarget
 } from './evolution.js';
 import { createDrillMastery } from './training_mastery.js';
+import { SEASON_CHALLENGES } from './seasons.js';
+import { emptySeasonRecords, normalizeSeasonRecords, hasRecord, setRecord } from './season_records.js';
 
 // Real-world time conversion constants (Hours, Days, Weeks, Months)
 export const MS_PER_MINUTE = 60 * 1000;
@@ -58,7 +60,7 @@ const STAGE_METABOLISM = {
 };
 
 export class Pet {
-  constructor(initialData = null) {
+  constructor(initialData = null, initialEgg = 'egg_solar') {
     if (initialData) {
       this.speciesId = initialData.speciesId || 'egg_solar';
       this.previousStageSpeciesId = initialData.previousStageSpeciesId || null;
@@ -134,6 +136,8 @@ export class Pet {
       this.lastDailyReset = initialData.lastDailyReset || now;
       this.dailyQuests = initialData.dailyQuests || this.generateDailyQuests();
       this.careStreak = initialData.careStreak || { days: 0, lastDay: null, best: 0 };
+      this.firstLightUsed = initialData.firstLightUsed === true;
+      this.seasonRecords = normalizeSeasonRecords(initialData.seasonRecords);
       this.stageMilestones = initialData.stageMilestones || { stageStartedAt: this.stageStartedTimestamp, claimed: [] };
       this.drillMastery = initialData.drillMastery || createDrillMastery();
       this.pendingStreakNotice = null;
@@ -144,7 +148,7 @@ export class Pet {
       this.simulateCatchUp(now - this.lastSimTimestamp);
       this.checkStageMilestones(now);
     } else {
-      this.reset('egg_solar');
+      this.reset(initialEgg);
     }
   }
 
@@ -222,6 +226,8 @@ export class Pet {
     this.lastDailyReset = now;
     this.dailyQuests = this.generateDailyQuests();
     this.careStreak = { days: 0, lastDay: null, best: 0 };
+    this.firstLightUsed = false;
+    this.seasonRecords = emptySeasonRecords();
     this.stageMilestones = { stageStartedAt: now, claimed: [] };
     this.drillMastery = createDrillMastery();
     this.pendingStreakNotice = null;
@@ -244,6 +250,68 @@ export class Pet {
   get evolutionReady() {
     if (this.isDead) return false;
     return getEvolutionForecast(this).canEvolveNow;
+  }
+
+  // First Light is a one-time onboarding ritual: a companion can hatch its egg
+  // immediately instead of waiting out the two-hour epoch. It never changes the
+  // stage table, and each save slot can spend it only once.
+  get canUseFirstLight() {
+    return !this.isDead && !this.firstLightUsed && this.species.stageLevel === 0;
+  }
+
+  useFirstLight() {
+    if (!this.canUseFirstLight) return false;
+    this.firstLightUsed = true;
+
+    const targetHours = STAGE_EPOCHS_HOURS[0];
+    const elapsedHours = this.getHoursInCurrentStage();
+    const remainingMinutes = Math.max(0, (targetHours - elapsedHours) * 60);
+    this.applyCareAcceleration(Math.ceil(remainingMinutes));
+
+    // The hatch recipe is "25 steps or shell warmth"; the ritual supplies the
+    // warmth so the Evolution screen can offer ASCEND immediately.
+    this.stepsWalked = Math.max(this.stepsWalked || 0, 25);
+    this.eggCarrierSteps = Math.max(this.eggCarrierSteps || 0, 25);
+    this.eggWarmthTaps = Math.max(this.eggWarmthTaps || 0, 1);
+    this.addBondXp(50);
+    this.setQuestProgress('egg_carrier_steps', 25);
+    this.updateQuestProgress('warm_shell', 8);
+    this.recordCareDay();
+    this.checkStageMilestones(Date.now());
+    this.tick();
+    autoSave(this);
+    return true;
+  }
+
+  hasSeasonRecord(bucket, id) {
+    return hasRecord(this.seasonRecords, bucket, id);
+  }
+
+  recordWardenVictory(zoneId) {
+    const added = setRecord(this.seasonRecords, 'wardens', zoneId);
+    if (added) autoSave(this);
+    return added;
+  }
+
+  unlockLore(id) {
+    const added = setRecord(this.seasonRecords, 'lore', id);
+    if (added) autoSave(this);
+    return added;
+  }
+
+  completeChallenge(id) {
+    const challenge = SEASON_CHALLENGES[id];
+    if (!challenge) return false;
+    if (!setRecord(this.seasonRecords, 'challenges', id)) return false;
+
+    const reward = challenge.reward || {};
+    this.inventory = this.inventory || {};
+    if (reward.shards) this.inventory.elementalShards = (this.inventory.elementalShards || 0) + reward.shards;
+    if (reward.runes) this.inventory.ancientRunes = (this.inventory.ancientRunes || 0) + reward.runes;
+    if (reward.bond) this.addBondXp(reward.bond);
+    sound.victory();
+    autoSave(this);
+    return true;
   }
 
   applyCareAcceleration(minutes) {

@@ -41,7 +41,7 @@
 
 ## Lore
 
-_Pending writer pass (R06). No invented lore in this sheet._
+It walks the boundary of the lamplight, gathering the shadows left behind.
 
 ## Review checklist
 

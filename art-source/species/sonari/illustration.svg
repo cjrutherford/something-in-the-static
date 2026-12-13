@@ -1,0 +1,148 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2048" height="2048" viewBox="0 0 1024 1024" role="img" aria-label="Sonari, a sleek astral listener with tall resonating ears, crystal echo plates and a tuning-fork tail">
+  <defs>
+    <linearGradient id="fur" x1="0.2" y1="0" x2="0.85" y2="1">
+      <stop offset="0" stop-color="#fdf4ff"/>
+      <stop offset="0.18" stop-color="#e879f9"/>
+      <stop offset="0.52" stop-color="#a855f7"/>
+      <stop offset="0.8" stop-color="#6d28d9"/>
+      <stop offset="1" stop-color="#3b0764"/>
+    </linearGradient>
+    <linearGradient id="chest" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fffbeb"/>
+      <stop offset="0.5" stop-color="#fce7f3"/>
+      <stop offset="1" stop-color="#c084fc"/>
+    </linearGradient>
+    <linearGradient id="ear" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#67e8f9"/>
+      <stop offset="0.55" stop-color="#a855f7"/>
+      <stop offset="1" stop-color="#6d28d9"/>
+    </linearGradient>
+    <linearGradient id="crystal" x1="0" y1="0" x2="0.7" y2="1">
+      <stop offset="0" stop-color="#fff7ed"/>
+      <stop offset="0.35" stop-color="#fde68a"/>
+      <stop offset="0.7" stop-color="#f0abfc"/>
+      <stop offset="1" stop-color="#7e22ce"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fef3c7"/>
+      <stop offset="0.45" stop-color="#fbbf24"/>
+      <stop offset="1" stop-color="#d97706"/>
+    </linearGradient>
+    <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="13" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <g opacity="0.55" fill="none" stroke-linecap="round">
+    <ellipse cx="512" cy="640" rx="400" ry="104" stroke="#67e8f9" stroke-width="3" opacity="0.42" transform="rotate(-7 512 640)"/>
+    <ellipse cx="512" cy="640" rx="336" ry="78" stroke="#fbbf24" stroke-width="2.5" opacity="0.3" transform="rotate(6 512 640)"/>
+    <ellipse cx="512" cy="640" rx="456" ry="132" stroke="#c084fc" stroke-width="2" opacity="0.18" transform="rotate(-2 512 640)"/>
+  </g>
+
+  <g fill="#fde68a">
+    <circle cx="170" cy="300" r="4" opacity="0.75"/>
+    <circle cx="880" cy="284" r="3.5" opacity="0.65"/>
+    <circle cx="212" cy="806" r="2.5" opacity="0.5"/>
+    <circle cx="842" cy="816" r="3" opacity="0.55"/>
+    <circle cx="330" cy="160" r="2" opacity="0.4"/>
+    <circle cx="700" cy="150" r="2.5" opacity="0.45"/>
+    <circle cx="110" cy="580" r="2.5" opacity="0.45"/>
+    <circle cx="926" cy="566" r="2" opacity="0.4"/>
+  </g>
+
+  <ellipse cx="512" cy="886" rx="300" ry="34" fill="#05030d" opacity="0.55"/>
+
+  <g filter="url(#glow)" opacity="0.34">
+    <path d="M512 330 C 650 330 744 480 744 640 L 744 790 C 744 846 652 874 512 874 C 372 874 280 846 280 790 L 280 640 C 280 480 374 330 512 330 Z" fill="#a855f7"/>
+  </g>
+
+  <!-- tail with tuning-fork tip -->
+  <g stroke="#1a0b2e" stroke-width="11" stroke-linejoin="round">
+    <path d="M708 760 C 824 780 862 690 834 604 C 818 556 786 520 758 488" fill="none" stroke="#6d28d9" stroke-width="26" stroke-linecap="round"/>
+    <path d="M748 504 L 740 424 L 772 456 L 788 380 L 806 466 L 838 432 L 812 520 L 782 540 Z" fill="url(#crystal)"/>
+  </g>
+  <path d="M712 750 C 800 776 838 700 818 626" fill="none" stroke="#f0abfc" stroke-width="7" stroke-linecap="round" opacity="0.4"/>
+
+  <!-- hind legs -->
+  <g stroke="#1a0b2e" stroke-width="11">
+    <path d="M352 742 C 320 780 318 832 352 862 L 422 862 C 410 812 412 768 428 736 Z" fill="#7e22ce"/>
+    <path d="M672 742 C 704 780 706 832 672 862 L 602 862 C 614 812 612 768 596 736 Z" fill="#6d28d9"/>
+    <ellipse cx="382" cy="862" rx="52" ry="24" fill="#c084fc"/>
+    <ellipse cx="642" cy="862" rx="52" ry="24" fill="#a855f7"/>
+  </g>
+
+  <!-- front legs -->
+  <g stroke="#1a0b2e" stroke-width="11">
+    <path d="M420 652 C 388 708 386 806 412 858 L 476 858 C 462 800 468 712 494 664 Z" fill="#9333ea"/>
+    <path d="M604 652 C 636 708 638 806 612 858 L 548 858 C 562 800 556 712 530 664 Z" fill="#7e22ce"/>
+    <ellipse cx="444" cy="858" rx="48" ry="22" fill="#e879f9"/>
+    <ellipse cx="580" cy="858" rx="48" ry="22" fill="#c084fc"/>
+  </g>
+
+  <!-- torso -->
+  <g stroke="#1a0b2e" stroke-width="12" stroke-linejoin="round">
+    <path d="M512 470 C 646 470 718 580 718 692 C 718 800 636 852 512 852 C 388 852 306 800 306 692 C 306 580 378 470 512 470 Z" fill="url(#fur)"/>
+    <ellipse cx="512" cy="708" rx="128" ry="132" fill="url(#chest)" stroke="none"/>
+    <path d="M512 560 L 596 626 L 512 704 L 428 626 Z" fill="#ffffff" opacity="0.14" stroke="none"/>
+    <path d="M428 626 L 512 704 L 512 836 L 336 780 L 320 662 Z" fill="#6d28d9" opacity="0.24" stroke="none"/>
+    <path d="M596 626 L 512 704 L 512 836 L 688 780 L 704 662 Z" fill="#22d3ee" opacity="0.12" stroke="none"/>
+  </g>
+
+  <!-- shoulder crystal plates -->
+  <g stroke="#1a0b2e" stroke-width="10" stroke-linejoin="round">
+    <path d="M330 610 L 236 544 L 272 670 L 342 690 Z" fill="url(#crystal)"/>
+    <path d="M694 610 L 788 544 L 752 670 L 682 690 Z" fill="url(#crystal)"/>
+    <path d="M236 544 L 272 670 L 302 642 Z" fill="#67e8f9" opacity="0.4" stroke="none"/>
+    <path d="M788 544 L 752 670 L 722 642 Z" fill="#f0abfc" opacity="0.4" stroke="none"/>
+  </g>
+
+  <!-- head -->
+  <g stroke="#1a0b2e" stroke-width="12" stroke-linejoin="round">
+    <!-- ears -->
+    <path d="M406 444 L 342 244 L 470 360 Z" fill="url(#ear)"/>
+    <path d="M618 444 L 682 244 L 554 360 Z" fill="url(#ear)"/>
+    <path d="M414 408 L 382 300 L 442 356 Z" fill="#67e8f9" opacity="0.6" stroke="none"/>
+    <path d="M610 408 L 642 300 L 582 356 Z" fill="#67e8f9" opacity="0.5" stroke="none"/>
+    <!-- face mass -->
+    <path d="M512 350 C 632 350 686 434 686 512 C 686 588 624 640 512 640 C 400 640 338 588 338 512 C 338 434 392 350 512 350 Z" fill="url(#fur)"/>
+  </g>
+
+  <!-- eyes, closed and luminous -->
+  <g stroke="#67e8f9" stroke-width="8" stroke-linecap="round" fill="none">
+    <path d="M416 500 Q 450 474 484 500"/>
+    <path d="M540 500 Q 574 474 608 500"/>
+  </g>
+  <g stroke="#1a0b2e" stroke-width="6" stroke-linecap="round" fill="none" opacity="0.65">
+    <path d="M414 506 Q 450 480 486 506"/>
+    <path d="M538 506 Q 574 480 610 506"/>
+  </g>
+  <path d="M496 560 Q 512 574 528 560" fill="none" stroke="#1a0b2e" stroke-width="7" stroke-linecap="round"/>
+  <ellipse cx="400" cy="552" rx="26" ry="12" fill="#fb7185" opacity="0.35"/>
+  <ellipse cx="624" cy="552" rx="26" ry="12" fill="#fb7185" opacity="0.35"/>
+
+  <!-- forehead chevrons -->
+  <g fill="none" stroke="url(#gold)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M486 396 L512 408 L538 396"/>
+    <path d="M486 420 L512 432 L538 420"/>
+  </g>
+
+  <!-- echo rings -->
+  <g fill="none" stroke="#67e8f9" opacity="0.5" stroke-linecap="round">
+    <path d="M296 510 Q 250 560 296 610" stroke-width="5"/>
+    <path d="M262 486 Q 200 560 262 634" stroke-width="3"/>
+    <path d="M728 510 Q 774 560 728 610" stroke-width="5"/>
+    <path d="M762 486 Q 824 560 762 634" stroke-width="3"/>
+  </g>
+
+  <!-- floating notes -->
+  <g filter="url(#glow)">
+    <g transform="translate(824 404) scale(0.55) translate(-824 -404)">
+      <g fill="url(#gold)" stroke="#1a0b2e" stroke-width="8">
+        <ellipse cx="824" cy="404" rx="34" ry="24" transform="rotate(-20 824 404)" fill="url(#gold)"/>
+        <rect x="850" y="260" width="13" height="146" rx="6" fill="url(#gold)"/>
+        <path d="M863 260 C 902 274 914 302 908 334 C 894 312 880 302 863 298 Z" fill="url(#gold)"/>
+      </g>
+    </g>
+  </g>
+</svg>

@@ -41,7 +41,7 @@
 
 ## Lore
 
-_Pending writer pass (R06). No invented lore in this sheet._
+A missing beat in the hum of the screen makes it hiccup.
 
 ## Review checklist
 

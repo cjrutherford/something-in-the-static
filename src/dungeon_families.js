@@ -1,10 +1,8 @@
 // C03 — dungeon family registry.
 //
 // A family is a generator/presentation profile. An instance is a named
-// location that references a family. The existing five zones map onto the
-// first five families with no behavior change; ASTRAL is registered but has no
-// instance yet. Bio-Hazard is a composable anomaly overlay, not a family and
-// not an eighth combat element.
+// location that references a family. Prism Reach is the Astral instance.
+// Bio-Hazard is a cross-family anomaly overlay.
 
 export const DUNGEON_FAMILIES = Object.freeze({
   TERRA: Object.freeze({

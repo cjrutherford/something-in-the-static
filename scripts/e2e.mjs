@@ -524,17 +524,32 @@ async function testBoot(h) {
 
 async function testTutorial(h) {
   const appeared = await h.poll(`document.querySelector('#tutorialBackdrop') !== null`, 4000, 100);
-  if (!appeared) {
-    return { present: false, dismissed: false, note: 'tutorial not shown (already seen or disabled)' };
-  }
-
-  await h.click('#btnTutorialSkip', 'tutorial CLOSE button');
+  assert.ok(appeared, 'a fresh save should meet a shell in the Static');
+  assert.ok(await h.evaluate("Boolean(document.getElementById('arrivalTitle'))"));
+  await h.click('#btnTutorialNext', 'warm the arriving shell');
+  await h.waitFor("document.querySelector('#renamePetInput') !== null", 'name card', 3000, 50);
+  await h.evaluate("document.getElementById('renamePetInput').value = 'Echo'");
+  await h.click('#btnRenameSave', 'save the first name');
+  assert.equal(await h.evaluate('window.pet.name'), 'Echo');
+  assert.equal(await h.evaluate('window.pet.eggWarmthTaps'), 1);
+  assert.equal(await h.evaluate("JSON.parse(localStorage.getItem('AETHERIA_DRIFTFALL_PENDING')).history[0]"), await h.evaluate('window.pet.speciesId'));
   await h.waitFor(
     `document.querySelector('#tutorialBackdrop') === null`,
     'tutorial backdrop to disappear',
     3000,
     50
   );
+  const history = await h.evaluate("localStorage.getItem('AETHERIA_DRIFTFALL_PENDING')");
+  await h.click('.add-slot-btn', 'open arrival inbox');
+  assert.ok(await h.evaluate("document.querySelector('#hudPanelDrawer').textContent.includes('Scan the Drift')"));
+  await h.evaluate(`[...document.querySelectorAll('[data-menu-idx]')].find(b => b.textContent.includes('Release Active Companion')).click()`);
+  await h.click('#btnConfirmCancel', 'keep the original egg');
+  assert.equal(await h.evaluate("localStorage.getItem('AETHERIA_DRIFTFALL_PENDING')"), history);
+  await reloadPage(h);
+  await waitForBoot(h);
+  assert.equal(await h.evaluate('window.pet.name'), 'Echo');
+  assert.equal(await h.evaluate("localStorage.getItem('AETHERIA_DRIFTFALL_PENDING')"), history);
+  assert.equal(await h.evaluate("document.getElementById('tutorialBackdrop') === null"), true);
   return { present: true, dismissed: true };
 }
 
@@ -555,19 +570,23 @@ async function openSystemMenu(h) {
 }
 
 async function testHatchFlow(h) {
-  await openSystemMenu(h);
-
-  const ffClicked = await h.evaluate(`(() => {
-    const cards = [...document.querySelectorAll('#hudPanelDrawer [data-menu-idx]')];
-    const target = cards.find(el => /Fast-Forward \\(\\+2 Hours\\)/i.test(el.textContent || ''));
-    if (!target) return false;
-    target.click();
+  // First Light is the one-time onboarding ritual: it completes the first
+  // egg's incubation and opens the Evolution tree without waiting two hours.
+  await h.waitFor(
+    `document.getElementById('topFirstLightPill') !== null`,
+    'First Light hatch button',
+    4000,
+    100
+  );
+  const firstLightClicked = await h.evaluate(`(() => {
+    const button = document.getElementById('topFirstLightPill');
+    if (!button) return false;
+    button.click();
     return true;
   })()`);
-  assert.equal(ffClicked, true, 'SYSTEM menu should expose the "+2 Hours" fast-forward card');
+  assert.equal(firstLightClicked, true, 'the first egg should offer the First Light hatch action');
 
-  // The fast-forward action opens the Evolution drawer. The egg's hatch
-  // branch (25 steps / warmth) is satisfied by the +25 steps it grants.
+  // First Light opens the Evolution drawer with the hatch recipe satisfied.
   await h.waitFor(
     `document.querySelector('#btnDomEvolveNow') !== null`,
     'evolution CTA after fast-forward',
@@ -641,7 +660,8 @@ async function testEvolutionTree(h) {
     };
   })()`);
 
-  assert.equal(tree.count, 4, `evolution tree should show exactly 4 paths at stage 1, saw ${tree.count}: ${tree.names.join(', ')}`);
+  const expected = await h.evaluate("window.pet.speciesId === 'glintling' ? 2 : 4");
+  assert.equal(tree.count, expected, `evolution tree should show ${expected} paths at stage 1, saw ${tree.count}: ${tree.names.join(', ')}`);
 
   const slimeEntries = tree.names.filter((name) => /slime[\s-]*sludge/i.test(name));
   assert.equal(
@@ -944,8 +964,8 @@ async function main() {
       throw new Error('Boot failed; dependent UI tests were skipped.');
     }
 
-    await harness.runTest('2. Tutorial dismissal', () => testTutorial(harness));
-    await harness.runTest('3. Hatch flow through SYSTEM fast-forward', () => testHatchFlow(harness));
+    await harness.runTest('2. Driftfall, warmth and naming', () => testTutorial(harness));
+    await harness.runTest('3. Hatch flow through the First Light ritual', () => testHatchFlow(harness));
     await harness.runTest('4. Evolution tree branch integrity', () => testEvolutionTree(harness));
     await harness.runTest('5. Dungeon resume banner and retreat', () => testDungeonResume(harness));
     await harness.runTest('6. Konfabulator widget feed action', () => testWidgetFeed(harness));

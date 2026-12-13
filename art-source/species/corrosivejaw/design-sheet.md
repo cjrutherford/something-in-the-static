@@ -41,7 +41,7 @@
 
 ## Lore
 
-_Pending writer pass (R06). No invented lore in this sheet._
+It handles a gift of fruit with surprising delicacy.
 
 ## Review checklist
 

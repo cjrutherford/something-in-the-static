@@ -41,7 +41,7 @@
 
 ## Lore
 
-_Pending writer pass (R06). No invented lore in this sheet._
+Its wings catch the first light and scatter it across the valley.
 
 ## Review checklist
 

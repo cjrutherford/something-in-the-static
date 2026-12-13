@@ -41,7 +41,7 @@
 
 ## Lore
 
-_Pending writer pass (R06). No invented lore in this sheet._
+Each shadow listens in a different direction. All turn when you call.
 
 ## Review checklist
 

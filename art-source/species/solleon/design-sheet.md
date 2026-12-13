@@ -41,7 +41,7 @@
 
 ## Lore
 
-_Pending writer pass (R06). No invented lore in this sheet._
+At dawn it shakes the last sparks of night out of its mane.
 
 ## Review checklist
 

@@ -41,7 +41,7 @@
 
 ## Lore
 
-_Pending writer pass (R06). No invented lore in this sheet._
+It gathers little sounds in the branches of a reef and plays them back at dusk.
 
 ## Review checklist
 

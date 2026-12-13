@@ -41,7 +41,7 @@
 
 ## Lore
 
-_Pending writer pass (R06). No invented lore in this sheet._
+Its footsteps fall exactly between the pulses of the Grid.
 
 ## Review checklist
 

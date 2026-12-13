@@ -1,3 +1,5 @@
+import { drawSanctuary } from './render/sanctuary.js';
+import { familyForZone } from './dungeon_families.js';
 import { spriteEngine } from './highres_sprites.js';
 import { SPRITES } from './sprites.js';
 import { ELEMENTS } from './creatures.js';
@@ -8,7 +10,6 @@ import { renderComboDrillScene } from './render/combo_drill.js';
 import {
   renderElementBackground as drawElementBackground,
   renderHabitatPlatform as drawHabitatPlatform,
-  renderHabitatForeground as drawHabitatForeground,
   renderVignette as drawVignette
 } from './render/habitat.js';
 export class LCDRenderer {
@@ -151,12 +152,11 @@ export class LCDRenderer {
   }
 
   renderPet(pet, animFrame = 0, offsetX = 0, offsetY = 0) {
-    const elemName = pet?.element?.name ? pet.species.element : 'FIRE';
-    this.renderElementBackground(elemName);
-
-    const drawSize = Math.floor(Math.min(320, Math.max(this.width * 0.45, this.height * 0.22)));
-    const cx = Math.floor((this.width - drawSize) / 2) + offsetX;
-    const cy = Math.floor(this.height * 0.44) - Math.floor(drawSize / 2) + offsetY;
+    const elemName = pet.species.element;
+    const drawSize = 32 * Math.max(2, Math.floor(Math.min(352, this.width * 0.58, this.height * 0.4) / 32));
+    const cx = Math.round((this.width - drawSize) / 2 + offsetX);
+    const cy = Math.round(this.height * 0.51 - drawSize / 2 + offsetY);
+    drawSanctuary(this, pet, Math.round(cy - offsetY + drawSize * 0.77));
 
     this.hitboxes.pet = { x: cx, y: cy, width: drawSize, height: drawSize };
 
@@ -189,7 +189,6 @@ export class LCDRenderer {
       this.ctx.fillText(`Cause: ${pet.deathReason || 'Neglect & Starvation'}`, this.width * 0.5, cy + drawSize + 22);
       this.ctx.fillStyle = '#38bdf8';
       this.ctx.fillText('Tap [\u2795 NEW EGG] to rebirth in Sanctuary', this.width * 0.5, cy + drawSize + 40);
-      this.renderHabitatForeground(elemName);
       this.renderVignette();
       return;
     }
@@ -223,7 +222,6 @@ export class LCDRenderer {
     }
 
     this.renderPetHearts();
-    this.renderHabitatForeground(elemName);
     this.renderVignette();
   }
 
@@ -232,9 +230,6 @@ export class LCDRenderer {
     drawHabitatPlatform(this.ctx, this.animationTick, cx, cy, drawSize, elemName);
   }
 
-  renderHabitatForeground(elemName) {
-    drawHabitatForeground(this.ctx, this.width, this.height, this.animationTick, elemName);
-  }
 
   renderVignette() {
     drawVignette(this.ctx, this.width, this.height);
@@ -399,9 +394,13 @@ export class LCDRenderer {
     const arenaH = Math.max(110, Math.min(usableH * 0.46, compact ? 330 : 390, (usableH - arenaY - 24) * 0.66));
     const arenaBottom = arenaY + arenaH;
 
-    ctx.fillStyle = palette.floor;
+    const family = familyForZone(zone);
+    ctx.save();
+    ctx.globalAlpha = 0.62;
+    ctx.fillStyle = family?.palette.floor || palette.floor;
     ctx.fillRect(marginX, arenaY, arenaW, arenaH);
-    ctx.strokeStyle = palette.wall;
+    ctx.restore();
+    ctx.strokeStyle = family?.palette.wall || palette.wall;
     ctx.lineWidth = 4;
     ctx.strokeRect(marginX, arenaY, arenaW, arenaH);
 
@@ -455,7 +454,7 @@ export class LCDRenderer {
     const petSize = Math.min(compact ? 66 : 92, Math.floor(arenaH * 0.42));
     const petX = marginX + arenaW * 0.24 - petSize / 2;
     const petY = arenaY + arenaH * 0.52 - petSize / 2;
-    const sprite = spriteEngine.getSprite(pet.speciesId, animFrame, elem);
+    const sprite = spriteEngine.getSprite(pet.speciesId, animFrame, pet.species.element);
     ctx.drawImage(sprite, 0, 0, 32, 32, petX, petY, petSize, petSize);
 
     ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
@@ -674,7 +673,7 @@ export class LCDRenderer {
       const size = Math.min(130, Math.floor(this.height * 0.28));
       const x = Math.floor(this.width * 0.5) - Math.floor(size / 2);
       const y = Math.floor(this.height * 0.38) - Math.floor(size / 2);
-      const spriteCanvas = spriteEngine.getSprite(pet.speciesId, isWalking ? animFrame : 0, zone?.element || 'EARTH');
+      const spriteCanvas = spriteEngine.getSprite(pet.speciesId, isWalking ? animFrame : 0, pet.species.element);
       this.ctx.drawImage(spriteCanvas, 0, 0, 32, 32, x, y, size, size);
     }
 
@@ -1436,22 +1435,34 @@ export class LCDRenderer {
       this.ctx.fillText(`${fromSp?.name || 'Companion'} ➔ ${toSp.name.toUpperCase()}`, cx, by + 50);
 
       const elemStr = toSp.secondaryElement ? `${toSp.element} / ${toSp.secondaryElement}` : toSp.element;
-      this.ctx.fillStyle = '#38bdf8';
-      this.ctx.font = '12px Courier New, monospace';
-      this.ctx.fillText(`Stage: ${toSp.stage} | Element: ${elemStr} | Ability: [${toSp.ability || 'Focus'}]`, cx, by + 72);
-
       const gains = ceremonyState?.statGains || { maxHp: 0, atk: 0, def: 0, spd: 0 };
-      this.ctx.fillStyle = '#fde047';
-      this.ctx.font = 'bold 12px Courier New, monospace';
-      this.ctx.fillText(
-        `STAT BOOST: +${gains.maxHp} HP  +${gains.atk} ATK  +${gains.def} DEF  +${gains.spd} SPD`,
-        cx,
-        by + 98
-      );
-
-      this.ctx.fillStyle = '#cbd5e1';
-      this.ctx.font = '11px Courier New, monospace';
-      this.ctx.fillText(`Special Technique Unlocked: ${toSp.specialMove || 'Signal Burst'}`, cx, by + 122);
+      const narrow = this.width < 520;
+      this.ctx.fillStyle = '#38bdf8';
+      this.ctx.font = `${narrow ? 11 : 12}px Courier New, monospace`;
+      if (narrow) {
+        // Keep the summary inside the card on phones instead of letting the
+        // element/ability sentence run off the right edge of the canvas.
+        this.ctx.fillText(`Stage: ${toSp.stage} • ${elemStr}`, cx, by + 72);
+        this.ctx.fillText(`Ability: [${toSp.ability || 'Focus'}]`, cx, by + 88);
+        this.ctx.fillStyle = '#fde047';
+        this.ctx.font = 'bold 11px Courier New, monospace';
+        this.ctx.fillText(`+${gains.maxHp} HP  +${gains.atk} ATK  +${gains.def} DEF  +${gains.spd} SPD`, cx, by + 110);
+        this.ctx.fillStyle = '#cbd5e1';
+        this.ctx.font = '10px Courier New, monospace';
+        this.ctx.fillText(`Unlocked: ${toSp.specialMove || 'Signal Burst'}`, cx, by + 130);
+      } else {
+        this.ctx.fillText(`Stage: ${toSp.stage} | Element: ${elemStr} | Ability: [${toSp.ability || 'Focus'}]`, cx, by + 72);
+        this.ctx.fillStyle = '#fde047';
+        this.ctx.font = 'bold 12px Courier New, monospace';
+        this.ctx.fillText(
+          `STAT BOOST: +${gains.maxHp} HP  +${gains.atk} ATK  +${gains.def} DEF  +${gains.spd} SPD`,
+          cx,
+          by + 98
+        );
+        this.ctx.fillStyle = '#cbd5e1';
+        this.ctx.font = '11px Courier New, monospace';
+        this.ctx.fillText(`Special Technique Unlocked: ${toSp.specialMove || 'Signal Burst'}`, cx, by + 122);
+      }
     }
 
     const btnW = cardW - 60;

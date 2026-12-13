@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "contentVersion": "1.0.0",
+  "note": "Season 1 Astral illustration masters. SVG is the editable source; PNG is the transparent 2048x2048 render. Status stays draft until owner review. `npm run illustrations:build` refreshes the PNGs.",
+  "illustrations": {
+    "egg_prism": {
+      "master": "art-source/species/egg_prism/illustration.png",
+      "status": "draft",
+      "width": 2048,
+      "height": 2048,
+      "artist": "Hand-authored SVG vector, OpenCode agent",
+      "license": "Project-owned",
+      "approvedAt": null,
+      "provenance": "Original SVG vector master authored for the Season 1 art pass; rasterised at 2048×2048 with headless Chrome. No third-party art used.",
+      "source": "art-source/species/egg_prism/illustration.svg",
+      "preview64": "art-source/species/egg_prism/illustration-64.png"
+    },
+    "glintling": {
+      "master": "art-source/species/glintling/illustration.png",
+      "status": "draft",
+      "width": 2048,
+      "height": 2048,
+      "artist": "Hand-authored SVG vector, OpenCode agent",
+      "license": "Project-owned",
+      "approvedAt": null,
+      "provenance": "Original SVG vector master authored for the Season 1 art pass; rasterised at 2048×2048 with headless Chrome. No third-party art used.",
+      "source": "art-source/species/glintling/illustration.svg",
+      "preview64": "art-source/species/glintling/illustration-64.png"
+    },
+    "chimelet": {
+      "master": "art-source/species/chimelet/illustration.png",
+      "status": "draft",
+      "width": 2048,
+      "height": 2048,
+      "artist": "Hand-authored SVG vector, OpenCode agent",
+      "license": "Project-owned",
+      "approvedAt": null,
+      "provenance": "Original SVG vector master authored for the Season 1 art pass; rasterised at 2048×2048 with headless Chrome. No third-party art used.",
+      "source": "art-source/species/chimelet/illustration.svg",
+      "preview64": "art-source/species/chimelet/illustration-64.png"
+    },
+    "sonari": {
+      "master": "art-source/species/sonari/illustration.png",
+      "status": "draft",
+      "width": 2048,
+      "height": 2048,
+      "artist": "Hand-authored SVG vector, OpenCode agent",
+      "license": "Project-owned",
+      "approvedAt": null,
+      "provenance": "Original SVG vector master authored for the Season 1 art pass; rasterised at 2048×2048 with headless Chrome. No third-party art used.",
+      "source": "art-source/species/sonari/illustration.svg",
+      "preview64": "art-source/species/sonari/illustration-64.png"
+    },
+    "prismarch": {
+      "master": "art-source/species/prismarch/illustration.png",
+      "status": "draft",
+      "width": 2048,
+      "height": 2048,
+      "artist": "Hand-authored SVG vector, OpenCode agent",
+      "license": "Project-owned",
+      "approvedAt": null,
+      "provenance": "Original SVG vector master authored for the Season 1 art pass; rasterised at 2048×2048 with headless Chrome. No third-party art used.",
+      "source": "art-source/species/prismarch/illustration.svg",
+      "preview64": "art-source/species/prismarch/illustration-64.png"
+    },
+    "apex_harmonic": {
+      "master": "art-source/species/apex_harmonic/illustration.png",
+      "status": "draft",
+      "width": 2048,
+      "height": 2048,
+      "artist": "Hand-authored SVG vector, OpenCode agent",
+      "license": "Project-owned",
+      "approvedAt": null,
+      "provenance": "Original SVG vector master authored for the Season 1 art pass; rasterised at 2048×2048 with headless Chrome. No third-party art used.",
+      "source": "art-source/species/apex_harmonic/illustration.svg",
+      "preview64": "art-source/species/apex_harmonic/illustration-64.png"
+    }
+  },
+  "reviewArtifacts": {
+    "contactSheet": "art-source/species/season1-astral-contact-sheet.png",
+    "readabilityStrip": "art-source/species/season1-astral-128px-strip.png"
+  }
+}

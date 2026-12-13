@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-11-07T01:20:04.056Z",
+  "generatedAt": "2026-12-13T14:44:26.747Z",
   "generatedWith": {
-    "node": "v22.22.1",
-    "chrome": "Chrome/156.0.8078.47",
+    "node": "v24.22.1",
+    "chrome": "Chrome/158.0.8127.107",
     "platform": "linux-x64",
     "timezone": "UTC",
     "fixedClock": "2026-06-15T12:00:00.000Z",
@@ -38,11 +38,11 @@
         "mobile": false
       },
       "image": "desktop-room.png",
-      "imageSha256": "04d8a49525a077252031d92586d9706cf8440eb3d5f6bff6c36f8ef4f6cf4166",
-      "imageBytes": 301534,
+      "imageSha256": "ec00f3b674c08693d9bb5c47a4eb013dee4fa54adb2fefa03795b2872e0da40e",
+      "imageBytes": 1037890,
       "maskedImage": "desktop-room.hud.png",
-      "maskedImageSha256": "d5734fbf688df7d12386d0aba8d674300537c141b40bac703f9b6e1a871fbeee",
-      "maskedImageBytes": 130148,
+      "maskedImageSha256": "7897d39e2bf82f978e892c5c2171dae129bbe5b3c11ddf2f62bd95d107bafa8c",
+      "maskedImageBytes": 106321,
       "canvasMasked": true,
       "layout": {
         ".hud-top-bar": {
@@ -52,9 +52,9 @@
           "left": 0,
           "top": 0,
           "right": 1440,
-          "bottom": 130,
+          "bottom": 155.8,
           "width": 1440,
-          "height": 130
+          "height": 155.8
         },
         ".hud-dock": {
           "display": "grid",
@@ -79,26 +79,26 @@
           "height": 0
         },
         "#habitatTelemetryRail": {
-          "display": "flex",
+          "display": "none",
           "visibility": "visible",
-          "hidden": false,
-          "left": 22,
-          "top": 172,
-          "right": 246,
-          "bottom": 360,
-          "width": 224,
-          "height": 188
+          "hidden": true,
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "width": 0,
+          "height": 0
         },
         ".habitat-log-rail": {
-          "display": "flex",
+          "display": "none",
           "visibility": "visible",
-          "hidden": false,
-          "left": 1194,
-          "top": 180,
-          "right": 1418,
-          "bottom": 285,
-          "width": 224,
-          "height": 105
+          "hidden": true,
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "width": 0,
+          "height": 0
         },
         ".hud-bottom-controls": {
           "display": "flex",
@@ -115,12 +115,12 @@
           "display": "flex",
           "visibility": "visible",
           "hidden": false,
-          "left": 460,
-          "top": 140,
-          "right": 980,
-          "bottom": 216,
-          "width": 520,
-          "height": 76
+          "left": 538.4,
+          "top": 166,
+          "right": 901.6,
+          "bottom": 237.59,
+          "width": 363.2,
+          "height": 71.59
         }
       },
       "masks": [
@@ -129,7 +129,7 @@
           "x": 0,
           "y": 0,
           "width": 1440,
-          "height": 130
+          "height": 156
         },
         {
           "selector": ".hud-dock",
@@ -137,20 +137,6 @@
           "y": 773,
           "width": 680,
           "height": 67
-        },
-        {
-          "selector": "#habitatTelemetryRail",
-          "x": 22,
-          "y": 172,
-          "width": 224,
-          "height": 188
-        },
-        {
-          "selector": ".habitat-log-rail",
-          "x": 1194,
-          "y": 180,
-          "width": 224,
-          "height": 105
         },
         {
           "selector": ".hud-bottom-controls",
@@ -161,17 +147,17 @@
         },
         {
           "selector": "#habitatCompanionCard",
-          "x": 460,
-          "y": 140,
-          "width": 520,
-          "height": 76
+          "x": 538,
+          "y": 166,
+          "width": 364,
+          "height": 72
         }
       ],
       "fingerprint": {
         "size": 16,
         "encoding": "base64",
-        "data": "Fw4JDBEPPBoPDA8QGxkcHgkJCQ4ODg4XGA4ODg4JCQkJCQkJCQkOFhQNCQkJCQkJDgoOCQgUHC4wGRQICRAQChYJEwkIBwcHBwcHCAkPEQgNCgsJCQkJCQkJCQkJBwYHCgoICQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkHBwcHBwcHBwkJCQkJCQkJGRcbLSMgFxsJCQkJCQkJCRMTEhMSEyZCCQkJCQ==",
-        "meanLuma": 12.03
+        "data": "HRgYExUREjkaDxESHBsfIQoKCg8PDg4XGA8PDw8KCgoJCQkNDw0LCw0NDw4QCQkJCQkJCQkJDxUUEAkJCQkJCQkJCQkJCQ0NDQ0JCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkHBwcHBwcHBwkJCQkJCQkJGRcbLSMgFxsJCQkJCQkJCRMTEhMSEyZCCQkJCQ==",
+        "meanLuma": 11.85
       }
     },
     {
@@ -184,11 +170,11 @@
         "mobile": false
       },
       "image": "desktop-care.png",
-      "imageSha256": "2f6aa301804020ff608321a65c84131e204427e9f01e5006cc2302e3721442c6",
-      "imageBytes": 357662,
+      "imageSha256": "59f1d8e10928da52f5fd145cfcada46947ee8a0a11a9b1d4ffdfe9bd9421eeaa",
+      "imageBytes": 873862,
       "maskedImage": "desktop-care.hud.png",
-      "maskedImageSha256": "d968fa00deec0bd78e8e4ed1d3a9fb0a9e41dc71d6f01f8d2ec48b3db1f93697",
-      "maskedImageBytes": 200593,
+      "maskedImageSha256": "617cfd7016b855e56de1223f37b0d8474419c1e47ac249b7aab9690b6c116db1",
+      "maskedImageBytes": 217871,
       "canvasMasked": true,
       "layout": {
         ".hud-top-bar": {
@@ -198,9 +184,9 @@
           "left": 0,
           "top": 0,
           "right": 1440,
-          "bottom": 130,
+          "bottom": 155.8,
           "width": 1440,
-          "height": 130
+          "height": 155.8
         },
         ".hud-dock": {
           "display": "grid",
@@ -275,7 +261,7 @@
           "x": 0,
           "y": 0,
           "width": 1440,
-          "height": 130
+          "height": 156
         },
         {
           "selector": ".hud-dock",
@@ -302,8 +288,8 @@
       "fingerprint": {
         "size": 16,
         "encoding": "base64",
-        "data": "Fw4JDBEOPBgODA4QGhkcHgkJCBYdHh0cGBYWFxYICQkJCQgUFxcVFxUVFRUTCAkJCQkIHCgmHxYVGRcWEggJCQkJCBsvKx4fGRUiGhAICQkJCQgUGBgVFBkVFBkRCAkJCQkIFigmEy0jFikhDwgJCQkJCA0PDw0ODg0NDQsICQkJCQgHBgYGBgYGBgYHCAkJCQkJCAgICAgICAgICAkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkICAcHBwcHBwkJCQkJCQkJSDYbLSMgFxsJCQkJCQkJCRQTEhMSEyZCCQkJCQ==",
-        "meanLuma": 15.16
+        "data": "HRgYEhUQETgaDhASHBsfIQoKChcdHh0cGBYWFxYKCgoJCQgVFxcVFxUVFRUUCAkJCQkIHCgmHxYVGRcWEggJCQkJCBsvKx4fGRUiGhAICQkJCQgUGBgVFBkVFBkRCAkJCQkIFigmEy0jFikhDwgJCQkJCA0PDw0ODg0NDQsICQkJCQgHBgYGBgYGBgYHCAkJCQkJCAgICAgICAgICAkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkICAcHBwcHBwkJCQkJCQkJSDYbLSMgFxsJCQkJCQkJCRQTEhMSEyZCCQkJCQ==",
+        "meanLuma": 15.44
       }
     },
     {
@@ -316,11 +302,11 @@
         "mobile": false
       },
       "image": "desktop-evolve.png",
-      "imageSha256": "c13132fc19e33404fb5f66914480863db6f16765889a5a52edc3c38394dfb43c",
-      "imageBytes": 345601,
+      "imageSha256": "c7afae86a7cb2c5e26c3fa771a4a8e61a0533b65e2d912b75a3ed844572b9d7b",
+      "imageBytes": 788385,
       "maskedImage": "desktop-evolve.hud.png",
-      "maskedImageSha256": "4c77ecf8c2331b73e9267c90a73e0c0ea839e33382f91f07a27d8301ec4b44a9",
-      "maskedImageBytes": 217230,
+      "maskedImageSha256": "8c59ccf4c50841cb385c96e9a7985b082db7a692145472d7ed51c678a139a30c",
+      "maskedImageBytes": 234369,
       "canvasMasked": true,
       "layout": {
         ".hud-top-bar": {
@@ -330,9 +316,9 @@
           "left": 0,
           "top": 0,
           "right": 1440,
-          "bottom": 130,
+          "bottom": 155.8,
           "width": 1440,
-          "height": 130
+          "height": 155.8
         },
         ".hud-dock": {
           "display": "grid",
@@ -407,7 +393,7 @@
           "x": 0,
           "y": 0,
           "width": 1440,
-          "height": 130
+          "height": 156
         },
         {
           "selector": ".hud-dock",
@@ -434,8 +420,8 @@
       "fingerprint": {
         "size": 16,
         "encoding": "base64",
-        "data": "Fw4JDBEOPBgODA4QGhkcHgkJCBYdHRwdFxYWFxYICQkJCQgUFRUVFRUVFRUTCAkJCQkIFCYnHh8WJzg7FQgJCQkJCBUeHh4fHBcXFhAICQkJCQgaNiofGyEcHB8RCAkJCQkIFzUpGhYbGRceEAgJCQkJCBo7NTIZFRUVOBUICQkJCQgRNDIXKy8ZLB4PCAkJCQkIECoiGRUVFBQUDwgJCQkJCAsPDw4NDQ0NDQsICQkJCQgHBgYGBgYGBgYHCAkJCQkJCQkJCQkJCQkJCQkJCQkJCQkHBwcHCQcHBwkJCQkJCQkJGRcbLVogFxsJCQkJCQkJCRMTEhMTEyZCCQkJCQ==",
-        "meanLuma": 18.09
+        "data": "HRgYEhUQETgaDhASHBsfIQoKChYdHRwdFxYWFxYKCgoJCQgVFRUVFRUVFRUUCAkJCQkIFCYnHh8WJzg7FQgJCQkJCBUeHh4fHBcXFhAICQkJCQgaNiofGyEcHB8RCAkJCQkIFzUpGhYbGRceEAgJCQkJCBo+ODcZFRUVOBUICQkJCQgRNDIXKy8ZLB4PCAkJCQkIECoiGRUVFBQUDwgJCQkJCAsPDw4NDQ0NDQsICQkJCQgHBgYGBgYGBgYHCAkJCQkJCQkJCQkJCQkJCQkJCQkJCQkHBwcHCQcHBwkJCQkJCQkJGRcbLVogFxsJCQkJCQkJCRMTEhMTEyZCCQkJCQ==",
+        "meanLuma": 18.41
       }
     },
     {
@@ -448,11 +434,11 @@
         "mobile": true
       },
       "image": "mobile-room.png",
-      "imageSha256": "f8ee6710460d65a70104d270c945d762140b3b65ee15ef1ea62b350d6e8b003e",
-      "imageBytes": 125471,
+      "imageSha256": "fd8f576c50917f49f30260c48946c78f5838b5430ecf1b2a193267f0386d464c",
+      "imageBytes": 259439,
       "maskedImage": "mobile-room.hud.png",
-      "maskedImageSha256": "0ae4a4fa3948012745446f2b07dd2f94e6766a9fb2f9a06a1bc533c3c2487e17",
-      "maskedImageBytes": 68818,
+      "maskedImageSha256": "59f4c93da55267a513ad07d783c1289eed00344a12ef1b73e6a854ada023e894",
+      "maskedImageBytes": 67120,
       "canvasMasked": true,
       "layout": {
         ".hud-top-bar": {
@@ -462,9 +448,9 @@
           "left": 0,
           "top": 0,
           "right": 390,
-          "bottom": 197,
+          "bottom": 199.8,
           "width": 390,
-          "height": 197
+          "height": 199.8
         },
         ".hud-dock": {
           "display": "grid",
@@ -525,12 +511,12 @@
           "display": "flex",
           "visibility": "visible",
           "hidden": false,
-          "left": 59.98,
-          "top": 240,
-          "right": 330.02,
-          "bottom": 320,
-          "width": 270.05,
-          "height": 80
+          "left": 25.3,
+          "top": 210,
+          "right": 364.7,
+          "bottom": 279.19,
+          "width": 339.41,
+          "height": 69.19
         }
       },
       "masks": [
@@ -539,7 +525,7 @@
           "x": 0,
           "y": 0,
           "width": 390,
-          "height": 197
+          "height": 200
         },
         {
           "selector": ".hud-dock",
@@ -557,17 +543,17 @@
         },
         {
           "selector": "#habitatCompanionCard",
-          "x": 59,
-          "y": 240,
-          "width": 272,
-          "height": 80
+          "x": 25,
+          "y": 210,
+          "width": 340,
+          "height": 70
         }
       ],
       "fingerprint": {
         "size": 16,
         "encoding": "base64",
-        "data": "CQkJCQ8xNTMYFRMKCQkJCQoiJB8dIhwmJh0sHiIqJAoPFBwsJh8fKDMnLx5BIBIPCwwMDAwMDAwMDAwMDAwMCwkIDhcUHRsWGhgXDx4NCAkJBw4lQ0IuPTs2PDkrEAcJCQgHBwcHBwcHBwcHBwcICQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCAgICAgICAgICAgICAgICBZMGRglGWklHD0ZYSIaWhYSGBkYGRgbIR0cGRcYFRgRCAgICBQ/LIyHPFwbCAgICA==",
-        "meanLuma": 20.31
+        "data": "DA0ODRpJS0oiICUQDQ0NDA4gHyQbGBghLRkjGyUfHA4PDg4ODw8sLzEmEA4RDg4PDAwNDA0MDAwMDAwMDAwMDAgMDBEYFhYXGRkTFxIMDAgHCQkJCQkJCQkJCQkJCQoHCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCAgICAgICAgICAgICAgICBZMGRglGWklHD0ZYSIaWhYSGBkYGRgbIR0cGRcYFRgRCAgICBQ/LIyHPFwbCAgICA==",
+        "meanLuma": 18.23
       }
     }
   ]

@@ -93,3 +93,13 @@ test('a full sanctuary refuses the arrival', () => {
   assert.equal(result.reason, 'sanctuary-full');
   assert.equal(getDriftfallState().pending.length, 1);
 });
+
+test('claimed shells stay in history after evolution and release, pending shells do not', () => {
+  reset();
+  const { arrival } = scanDrift({ now: BASE, rng: () => 0.99 });
+  assert.deepEqual(getDriftfallState().history, []);
+  assert.ok(acceptArrival(arrival.id).ok);
+  seedSanctuary(1);
+  saveSanctuaryPets([]);
+  assert.deepEqual(getDriftfallState().history, [arrival.eggId]);
+});

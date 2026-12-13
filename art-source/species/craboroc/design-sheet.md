@@ -41,7 +41,7 @@
 
 ## Lore
 
-_Pending writer pass (R06). No invented lore in this sheet._
+It tests every pebble for a good echo before adding it to the pile.
 
 ## Review checklist
 

@@ -41,7 +41,7 @@
 
 ## Lore
 
-_Pending writer pass (R06). No invented lore in this sheet._
+Every shiny thing it finds ends up beside your favorite seat.
 
 ## Review checklist
 

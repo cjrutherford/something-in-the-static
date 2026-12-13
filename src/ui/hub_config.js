@@ -165,7 +165,7 @@ export function getHubConfig(mode, ctx) {
           badgeColor: rankColor(guardMastery.rank),
           action: () => {
             if (pet.species.stageLevel === 0) {
-              showToast('🥚 Hatch your DigiEgg first before Guard Drill!');
+              showToast('🥚 Hatch your egg first before Guard Drill!');
               return;
             }
             startGuardDrill();
@@ -179,7 +179,7 @@ export function getHubConfig(mode, ctx) {
           badgeColor: rankColor(comboMastery.rank),
           action: () => {
             if (pet.species.stageLevel === 0) {
-              showToast('🥚 Hatch your DigiEgg first before Combo Drill!');
+              showToast('🥚 Hatch your egg first before Combo Drill!');
               return;
             }
             startComboDrill();
@@ -193,7 +193,7 @@ export function getHubConfig(mode, ctx) {
           badgeColor: stage >= 2 ? '#4ade80' : '#94a3b8',
           action: () => {
             if (pet.species.stageLevel === 0) {
-              showToast('🥚 Hatch your DigiEgg first before Target Toss!');
+              showToast('🥚 Hatch your egg first before Target Toss!');
               return;
             }
             startTargetTossActivity();

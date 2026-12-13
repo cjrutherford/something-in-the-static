@@ -41,7 +41,7 @@
 
 ## Lore
 
-_Pending writer pass (R06). No invented lore in this sheet._
+It stops just short of the glass, sending a perfect little wave over the sill.
 
 ## Review checklist
 

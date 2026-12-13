@@ -41,7 +41,7 @@
 
 ## Lore
 
-_Pending writer pass (R06). No invented lore in this sheet._
+It rides the leading edge of a storm all the way home.
 
 ## Review checklist
 
