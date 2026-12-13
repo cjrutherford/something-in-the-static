@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'self'; style-src 'unsafe-inline'">
+<title>Companion</title>
+<style>
+body { margin:0; color:#fff6df; font:13px system-ui; text-align:center; user-select:none }
+button { cursor:pointer; background:#211b35ed; color:inherit; border:1px solid #dcbf82; border-radius:12px; padding:4px 7px }
+#home { background:none; border:0; padding:0; position:relative }
+img { width:104px; height:104px; image-rendering:pixelated; filter:drop-shadow(0 4px 3px #130f32aa) }
+#mark { position:absolute; top:6px; right:6px; color:#ffe092; text-shadow:0 0 4px #773b14; font-size:22px }
+nav { opacity:0 }
+body[data-pose="peek"] img { transform: rotate(13deg) translateX(7px) }
+body[data-pose="rest"] img { transform: translateY(6px) scaleY(.86); transform-origin:bottom }
+body[data-pose="perch"] img { transform: translateY(6px) }
+body[data-pose="watch"] img { transform: rotate(-8deg) }
+body:hover nav, body:focus-within nav { opacity:1 }
+</style></head>
+<body><button id="home" aria-label="Return to sanctuary"><img alt="" draggable="false"><span id="mark"></span></button>
+<nav><button id="pause">Pin</button> <button id="play" title="Briefly follow the pointer, perch by windows and nap near the taskbar">Play</button> <button id="close">Close</button></nav>
+<script src="roamer.js"></script></body></html>

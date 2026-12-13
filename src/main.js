@@ -1,3 +1,11 @@
+import { seedPlaytest } from './playtest.js';
+import { moveBed } from './habits.js';
+import { sitterActive } from './sitter.js';
+import { bindSitter } from './ui/sitter.js';
+import { bindQuietAlerts } from './quiet_alerts.js';
+import { publishCompanion } from './companion_surface.js';
+import { bindSill } from './ui/sill.js';
+import { waitingFind } from './finds.js';
 import './style.css';
 import { journalMarkup } from './ui/journal.js';
 import { dailyProgress } from './ui/nursery_progress.js';
@@ -89,6 +97,7 @@ window.addEventListener('beforeinstallprompt', (e) => {
 let userKeyMap = getKeyMap();
 
 // Multi-Pet Sanctuary Management
+if (import.meta.env.DEV && import.meta.env.MODE === 'playtest') seedPlaytest();
 let sanctuaryList = getSanctuaryPets();
 let activeSlot = getActiveSlotIndex();
 
@@ -141,12 +150,14 @@ app.innerHTML = `
             <div class="tools-panel-title">COMPANION MODES</div>
             <button class="action-pill-btn tools-wide" id="btnKonfabMode" title="Switch to Draggable Konfabulator Hardware Desklet">📟 KONFAB WIDGET</button>
             <button class="action-pill-btn tools-wide" id="btnBubbleMode" title="Switch to Magnetic Edge-Snapping Mobile Bubble Orb">🫧 BUBBLE ORB</button>
+            <button class="action-pill-btn tools-wide" id="btnRoam" hidden>✦ DESKTOP PET</button>
             <button class="action-pill-btn tools-wide" id="btnFloatOnTop" title="Pop Out Always-On-Top Frameless OS Companion Window (Document PiP)">📌 FLOAT ON TOP</button>
+            <button class="action-pill-btn tools-wide" id="btnSitter">ARRANGE A SITTER</button>
             <button class="action-pill-btn tools-wide" id="btnWidgetHub" title="Widget, Desktop Install & Companion Bubble Setup">📲 INSTALL / WIDGET HUB</button>
             <button class="action-pill-btn tools-wide" id="toggleReadings" aria-pressed="false">HABITAT READINGS</button>
             <div class="tools-panel-title">SENSORS &amp; ALERTS</div>
             <button class="action-pill-btn tools-wide" id="btnMotionPermission" title="Request device-motion access (required by iOS)">📱 ENABLE MOTION</button>
-            <button class="action-pill-btn tools-wide" id="btnNotificationPermission" title="Request notification permission for evolution and care alerts">🔔 ENABLE ALERTS</button>
+            <button class="action-pill-btn tools-wide" id="btnNotificationPermission" title="Toggle quiet discoveries, at most once a day between 9 am and 8 pm">🔔 ENABLE ALERTS</button>
             <div class="tools-status" id="permissionStatus">MOTION: PROMPT · ALERTS: DEFAULT</div>
             <div class="tools-panel-title">NATIVE APP</div>
             <button class="action-pill-btn tools-wide" id="btnNativeBubble" title="Pin the Android companion bubble">📌 PIN NATIVE BUBBLE</button>
@@ -194,12 +205,14 @@ app.innerHTML = `
   <!-- ORGANIC HABITAT COMPANION CARD & LIVE SPEECH BUBBLE -->
   <div class="habitat-companion-card" id="habitatCompanionCard">
     <div class="companion-nameplate-pill" id="companionNameplatePill">
+      <span id="sitterBadge" hidden>☕ Sitter on</span>
       <span id="companionNameText">${pet.name}</span>
       <span class="stage-chip" id="companionStageChip">${pet.species.stage}</span>
     </div>
     <div class="companion-speech-bubble" id="companionSpeechBubble">
       ✨ Listening for a sound in the Static…
     </div>
+    <div id="sill"></div>
   </div>
 
   <!-- CRISP HTML/CSS GLASSMORPHIC DRAWER PANEL (CARE, TRAIN, EXPLORE, EVOLVE, STATUS, SYSTEM) -->
@@ -279,6 +292,15 @@ const { showToast } = createToastController({ onLog: (message) => habitatRails.p
 
 const canvas = document.getElementById('lcdCanvas');
 const renderer = new LCDRenderer(canvas);
+const sill = bindSill({
+  getSlots: () => sanctuaryList, getIndex: () => activeSlot,
+  getPet: () => pet, refresh: updateCompanionCard, save: autoSave,
+  celebrate: note => {
+    renderer.addPetHeart(canvas.width / 2, canvas.height * 0.45);
+    showToast(note, 6500);
+    sound.victory();
+  }
+});
 
 // Initialize Ambient Living Telemetry (Host Battery, Network, Circadian Symbiosis)
 const telemetry = new CompanionTelemetry({
@@ -288,6 +310,7 @@ const telemetry = new CompanionTelemetry({
   }
 });
 telemetry.init();
+bindQuietAlerts(() => pet);
 
 // Initialize Konfabulator Desklet + Magnetic Mobile Bubble Controller
 const widgetCtrl = new WidgetController({
@@ -410,10 +433,12 @@ function updateCompanionCard() {
   const showCard = screenMode === 'room' && widgetCtrl.mode === 'sanctuary';
   card.style.display = showCard ? 'flex' : 'none';
   positionCompanionCard();
+  sill.sync();
   const showRails = showCard && window.innerWidth >= 1200 && readings.getAttribute('aria-pressed') === 'true';
   habitatRails.setVisible(showRails);
 
   const speechObj = getContextualSpeech(pet, telemetry.snapshot);
+  publishCompanion(pet, speechObj);
   if (nameEl) nameEl.textContent = `${pet.name} (${pet.species.name})`;
   if (stageEl) stageEl.textContent = `${pet.species.stage} • ${speechObj.env?.circadianLabel || PRODUCT.hudTitle}`;
   if (speechEl) {
@@ -558,6 +583,7 @@ if ('serviceWorker' in navigator) {
       const act = event.data.action;
       if (act === 'feed') handleWidgetCareAction('feed_meat');
       else if (act === 'clean') handleWidgetCareAction('clean');
+      else if (act === 'sanctuary') widgetCtrl.setMode('sanctuary');
       else if (act === 'open_bubble') widgetCtrl.setMode('bubble');
     }
   });
@@ -773,9 +799,10 @@ function renderSanctuaryTabs() {
     const isDeceased = pData.isDead;
     tab.className = `pet-slot-tab ${idx === activeSlot ? 'active' : ''}`;
     tab.setAttribute('aria-current', idx === activeSlot ? 'true' : 'false');
-    const shortName = sp.name.length > 10 ? sp.name.split(' ')[0] : sp.name;
+    const label = sanctuaryList.length > 1 && pData.name ? pData.name : (sp.name.length > 10 ? sp.name.split(' ')[0] : sp.name);
+    const shortName = label.length > 10 ? label.slice(0, 9) + '…' : label;
     tab.textContent = `${idx + 1}. ${isDeceased ? '✝ ' : ''}${shortName}`;
-    tab.title = `${sp.name}${isDeceased ? ' (deceased)' : ''} — switch to sanctuary slot ${idx + 1}`;
+    tab.title = `${pData.name} · ${sp.name}${isDeceased ? ' (deceased)' : ''} — switch to sanctuary slot ${idx + 1}`;
     tab.addEventListener('click', () => switchPetSlot(idx));
     bar.appendChild(tab);
   });
@@ -880,6 +907,7 @@ function describeScreen() {
 }
 
 const showConfirmModal = createConfirmModal({ sound });
+bindSitter(() => pet, showConfirmModal, showToast, updateStageActivityUI);
 
 // WIDGET & ANDROID BUBBLE LAUNCHER HUB MODAL
 function showWidgetHubModal() {
@@ -1693,15 +1721,19 @@ document.getElementById('btnBubbleMode')?.addEventListener('click', () => {
   widgetCtrl.setMode(widgetCtrl.mode === 'bubble' ? 'sanctuary' : 'bubble');
 });
 
-document.getElementById('btnFloatOnTop')?.addEventListener('click', async () => {
+if (window.desktopPet) {
+  const roam = document.getElementById('btnRoam');
+  roam.hidden = false;
+  roam.onclick = async () => {
+    sound.select();
+    const visible = await window.desktopPet.toggle();
+    showToast(visible ? 'Hover to pin or close. Tap your companion to return.' : 'Back in the sanctuary.');
+  };
+}
+document.getElementById('btnFloatOnTop').onclick = () => {
   sound.select();
-  const res = await widgetCtrl.launchAlwaysOnTopWidget();
-  if (res.method === 'document-pip') {
-    showToast('📌 Always-on-top Document PiP Desklet launched!');
-  } else {
-    showToast('🪟 Floating companion window launched!');
-  }
-});
+  widgetCtrl.launchAlwaysOnTopWidget();
+};
 
 document.getElementById('btnWidgetHub')?.addEventListener('click', () => {
   showWidgetHubModal();
@@ -1992,7 +2024,7 @@ function openMenu(type) {
       { text: '⚡ Host Battery & Circadian Symbiosis', subtext: 'Your pet reacts to your real device battery, AC charging, and time of day with elemental buffs.' },
       { text: '🧬 Interactive Evolution Tree', subtext: 'Inspect every species recipe and live trajectory inside the [EVOLVE] dock.' },
       { text: '🗺️ Warden Dungeon Loop', subtext: 'Find the Warden Sigil → unseal the guardian → defeat it → descend deeper or extract with your loot. Each move burns lantern fuel; campfires and springs refill it.' },
-      { text: '🛠️ Tools, Sensors & Save Status', subtext: 'Companion modes live in TOOLS. Enable Motion for step tracking (required on iOS) and Alerts for care notifications. The 💾 SAVED pill confirms local writes; a sync banner appears if another tab saves newer progress.' },
+      { text: '🛠️ Tools, Sensors & Save Status', subtext: 'Companion modes live in TOOLS. Enable Motion for step tracking (required on iOS) and quiet discovery alerts. The 💾 SAVED pill confirms local writes; a sync banner appears if another tab saves newer progress.' },
       { text: '🌙 Sleep Mode Protection', subtext: 'Turning off the lights in [CARE] slows satiety decay by 70% while you are away.' },
       { text: '🔄 Stage Checkpoints', subtext: 'If neglect triggers a penalty mutation, you can rewind and retry the stage!' },
       { text: '🏠 Return to Habitat', subtext: 'Close manual and return to your companion', action: () => setScreenMode('room') }
@@ -2393,6 +2425,10 @@ canvas.addEventListener('mousemove', (e) => {
 
 function handleCanvasClickCoords(mx, my) {
   if (screenMode === 'room') {
+    if (waitingFind(pet) && pointInRect(mx, my, renderer.hitboxes.find)) {
+      sill.open();
+      return;
+    }
     if (pointInRect(mx, my, renderer.hitboxes.pet)) {
       if (pet.isDead) {
         releaseCurrentPet();
@@ -2404,8 +2440,13 @@ function handleCanvasClickCoords(mx, my) {
         showToast('🔥 Warmed egg shell! (-30s Incubation Epoch)');
         updateStageActivityUI();
       } else {
-        pet.scoldOrPraise('praise');
-        showToast(pet.isSleeping ? 'A sleepy chirp answers your touch.' : homecoming(pet));
+        if (pet.isSleeping) {
+          showToast('Nestled by ' + moveBed(pet) + '.');
+          autoSave(pet);
+        } else {
+          pet.scoldOrPraise('praise');
+          showToast(homecoming(pet));
+        }
         updateStageActivityUI();
       }
       sound.select();
@@ -2937,8 +2978,8 @@ setInterval(() => {
     autoSave(pet);
     showToast('📦 Daily supply drop: +4 Protein Meat, +4 Agility Berries.');
   }
-  telemetry.applySymbiosisTick(pet);
-  telemetry.notifyTamerIfNeeded(pet, false);
+  if (!sitterActive()) telemetry.applySymbiosisTick(pet);
+
   updateStageActivityUI();
   if (res && res.event === 'evolution_ready' && !notifiedEvoReady) {
     notifiedEvoReady = true;
@@ -2960,7 +3001,8 @@ function render() {
     // Keep the animated pet & habitat alive behind the glassmorphic DOM drawer!
     renderer.clear();
     renderer.biome = boutique.data.activeBiome;
-    renderer.renderPet(pet, animFrame, petWalkOffset, 0);
+    const curious = waitingFind(pet) && !prefersReducedMotion();
+    renderer.renderPet(pet, animFrame, curious ? 18 + petWalkOffset * 0.6 : petWalkOffset, curious && animFrame ? -4 : 0);
   } else if (screenMode === 'evolution_ceremony') {
     const elapsed = performance.now() - ceremonyState.startTime;
     ceremonyState.progress = Math.min(1, elapsed / ceremonyState.duration);

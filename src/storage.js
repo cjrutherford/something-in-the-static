@@ -1,3 +1,7 @@
+import { readSocial } from './friends.js';
+import { readHabits } from './habits.js';
+import { visits, saveVisits } from './sitter.js';
+import { readSill } from './finds.js';
 // Storage persistence layer for Something in the Static (Multi-Pet Sanctuary System)
 import { ALL_SPECIES } from './creatures.js';
 import { DEFAULT_COMPANION_NAME, PRODUCT } from './brand.js';
@@ -257,6 +261,9 @@ export function sanitizePetRecord(data) {
     isDead: data.isDead === true,
     isSick: data.isSick === true,
     isSleeping: data.isSleeping === true,
+    social: readSocial(data.social, Number.isSafeInteger(data.birthTimestamp) ? data.birthTimestamp : undefined),
+    habits: readHabits(data.habits),
+    sill: readSill(data.sill),
     firstLightUsed: data.firstLightUsed === true,
     seasonRecords: normalizeSeasonRecords(data.seasonRecords)
   };
@@ -518,6 +525,9 @@ export function serializePet(pet) {
     currentZoneIndex: pet.currentZoneIndex || 0,
     inventory: pet.inventory || { meat: 6, energyBerries: 6, ancientRunes: 0, elementalShards: 0 },
     careStreak: pet.careStreak || { days: 0, lastDay: null, best: 0 },
+    social: readSocial(pet.social, pet.birthTimestamp),
+    habits: readHabits(pet.habits),
+    sill: readSill(pet.sill),
     firstLightUsed: pet.firstLightUsed === true,
     seasonRecords: normalizeSeasonRecords(pet.seasonRecords),
     stageMilestones: pet.stageMilestones || { stageStartedAt: pet.stageStartedTimestamp, claimed: [] },
@@ -536,7 +546,7 @@ export function serializePet(pet) {
   };
 }
 
-export function autoSave(pet) {
+export function autoSave(pet, visitingPet = null) {
   if (!pet || !hasStorage()) return false;
   try {
     const currentRevision = readSaveRevision();
@@ -546,6 +556,13 @@ export function autoSave(pet) {
       return false;
     }
 
+    const sanctuary = getSanctuaryPets() || [];
+    const activeSlot = getActiveSlotIndex();
+    if (visitingPet?.social) {
+      const partner = sanctuary.find((p, i) => i !== activeSlot && p.social.id === visitingPet.social.id);
+      if (!partner) return false;
+      partner.social = readSocial(visitingPet.social);
+    }
     const petData = serializePet(pet);
     const jsonStr = JSON.stringify(petData);
     const signature = computeSaveSignature(jsonStr);
@@ -554,13 +571,7 @@ export function autoSave(pet) {
     localStorage.setItem(SAVE_KEY, jsonStr);
     localStorage.setItem(SAVE_KEY + '_SIG', signature);
 
-    let sanctuary = getSanctuaryPets();
-    const activeSlot = getActiveSlotIndex();
-    if (!sanctuary) {
-      sanctuary = [petData];
-    } else {
-      sanctuary[activeSlot] = petData;
-    }
+    sanctuary[sanctuary.length ? activeSlot : 0] = petData;
     saveSanctuaryPets(sanctuary);
     return commitSaveRevision('autosave') > 0;
   } catch (e) {
@@ -629,6 +640,7 @@ export function exportSaveBackup() {
     const activeSlot = getActiveSlotIndex();
     const payload = {
       version: '2.0.0',
+      sitterVisits: visits(),
       timestamp: Date.now(),
       activeSlot,
       sanctuary,
@@ -674,6 +686,7 @@ export function importSaveBackup(jsonContent) {
         return { success: false, reason: 'Backup contains no valid companion records' };
       }
       saveSanctuaryPets(sanitized);
+      saveVisits(payload.sitterVisits);
       payload.sanctuary = sanitized;
     }
     if (payload.codex) {

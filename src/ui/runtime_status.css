@@ -171,3 +171,9 @@
 body.has-runtime-banner .hud-panel-drawer {
   top: var(--drawer-top, 118px);
 }
+
+.tools-panel { max-height: min(75dvh, 660px); overflow-y: auto; }
+.tools-panel > * { flex-shrink: 0; }
+#btnRoam[hidden], #sitterBadge[hidden] { display: none; }
+#sitterBadge { color: #a3ebcd; }
+#btnSitter[aria-pressed="true"] { border-color: #8bdda5; color: #a3ebcd; }

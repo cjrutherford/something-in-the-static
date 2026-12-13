@@ -55,7 +55,7 @@ test('each successful sigil records a clue once, independently of the Warden', (
   }
   const loaded = new Pet(sanitizePetRecord(serializePet(pet)));
   assert.deepEqual(journalEntries(loaded), journalEntries(pet));
-  assert.equal(journalEntries(loaded).length, 1 + 2 * EXPEDITION_ZONES.length);
+  assert.equal(journalEntries(loaded).length, 1 + 2 * EXPEDITION_ZONES.length + 5 + 3);
 });
 
 test('nursery shows daily progress and care describes the actual weight gain', () => {

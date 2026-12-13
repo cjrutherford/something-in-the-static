@@ -75,3 +75,34 @@ test('widget action vocabulary maps desklet, bubble and hardware IDs', () => {
 });
 
 
+
+test('browser fallback moves the live controls, reports a blocked window and restores on close', async () => {
+  const original = [globalThis.window, globalThis.document];
+  const notices = [];
+  const widget = new WidgetController({ onToast: message => notices.push(message) });
+  const casing = { style: { cssText: '' }, classList: { remove() {} } };
+  widget.konfabContainer = casing;
+  let owner, cleanup;
+  const root = { appendChild: node => { owner = ['app', node]; } };
+  globalThis.document = { styleSheets: [], body: { classList: { toggle() {} } }, getElementById: () => root };
+  globalThis.window = { open: () => null, addEventListener() {}, removeEventListener() {} };
+  try {
+    assert.equal((await widget.launchAlwaysOnTopWidget()).method, 'blocked');
+    assert.match(notices[0], /blocked/);
+    window.open = url => {
+      assert.equal(url, 'about:blank');
+      return {
+        document: { body: { style: {}, appendChild: node => { owner = ['popup', node]; } } },
+        addEventListener: (_, fn) => { cleanup = fn; },
+        close: () => cleanup()
+      };
+    };
+    assert.equal((await widget.launchAlwaysOnTopWidget()).method, 'popup');
+    assert.deepEqual(owner, ['popup', casing]);
+    assert.equal((await widget.launchAlwaysOnTopWidget()).method, 'closed');
+    assert.deepEqual(owner, ['app', casing]);
+    assert.equal(widget.pipWindow, null);
+  } finally {
+    [globalThis.window, globalThis.document] = original;
+  }
+});

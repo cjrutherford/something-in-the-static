@@ -1,3 +1,4 @@
+import { recognizeFind } from './field_notes.js';
 import { thresholds } from './journal.js';
 import { DungeonMap } from './dungeon_generator.js';
 import { sound } from './sound.js';
@@ -353,6 +354,7 @@ export class ExpeditionEngine {
     if (claimSigil || room.isSigil) {
       const id = this.currentZone.id;
       if (thresholds[id] && this.pet.unlockLore?.('sigil-' + id)) discovery = thresholds[id][1];
+      discovery = recognizeFind(this.pet, id) || discovery;
       this.dungeonMap.claimSigil();
       summaryText = `🏛️ WARDEN SIGIL CLAIMED! ${summaryText} The guardian gate is now unsealed.`;
     }

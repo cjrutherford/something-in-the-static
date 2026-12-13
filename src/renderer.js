@@ -1,3 +1,4 @@
+import { drawKeepsakes } from './render/keepsakes.js';
 import { dailyProgress } from './ui/nursery_progress.js';
 import { drawSanctuary } from './render/sanctuary.js';
 import { familyForZone } from './dungeon_families.js';
@@ -155,6 +156,10 @@ export class LCDRenderer {
   renderPet(pet, animFrame = 0, offsetX = 0, offsetY = 0) {
     const elemName = pet.species.element;
     const drawSize = 32 * Math.max(2, Math.floor(Math.min(352, this.width * 0.58, this.height * 0.4) / 32));
+    if (pet.isSleeping) {
+      const side = { lamp: 1, plant: -1 }[pet.habits?.spot] || 0;
+      offsetX = side * Math.min(this.width * 0.27, (this.width - drawSize) / 2 - 10);
+    }
     const cx = Math.round((this.width - drawSize) / 2 + offsetX);
     const cy = Math.round(this.height * 0.51 - drawSize / 2 + offsetY);
     drawSanctuary(this, pet, Math.round(cy - offsetY + drawSize * 0.77));
@@ -204,6 +209,8 @@ export class LCDRenderer {
     this.ctx.fill();
 
     this.ctx.drawImage(spriteCanvas, 0, 0, 32, 32, cx, cy, drawSize, drawSize);
+    this.hitboxes.find = null;
+    drawKeepsakes(this, pet, Math.round(cy - offsetY + drawSize * 0.77), drawSize, animFrame);
 
     // Poop / Sickness status
     if (pet.poopCount > 0) {

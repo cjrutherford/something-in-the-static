@@ -73,6 +73,23 @@ stable across the rebrand so packaged installs and saves continue to work). The
 Android client is a Capacitor 8 shell with the native bubble plugin. Both are
 unsigned test builds; see [`docs/native-status.md`](docs/native-status.md).
 
+## Quick playtest
+
+Run `npm run playtest` to open a development sanctuary on `http://127.0.0.1:5198/`. The first launch on an empty origin supplies two Sproutlets, Fern and Echo. Existing saves take precedence. A fresh private browser session gives you another run without clearing data.
+
+1. Inspect the glass shell together. Echo every second chirp. Replay the call or return later if you like.
+2. Open **System → Signal Codex → Life with Fern**, then switch to Echo to see the other side of the visit.
+3. Compare the hearts on the two CARE menus. Let each pet sleep and tap it to move its resting spot. Wake it to remember that choice.
+4. Choose **Tools → Arrange a sitter**, reload and end the visit. The Linux desktop pet is available separately in the Electron build.
+
+## Returning home
+
+After 30 minutes away an awake, hatched companion can bring a small find to the sill. Choose **Inspect**, watch the keys light up or listen to the chirps, and answer the pattern. **Replay** repeats the call and **Later** keeps the find. In **System → Signal Codex**, open **Life with your companion**. Try taking the same companion through the matching expedition sigil.
+
+Three of the five most recent choices establish a favorite food, activity or sleeping spot. A pet can change its mind. When two awake, living companions have hatched, one can visit the other during a discovery. A second visit leaves exchanged keepsakes in their journals. On the third visit they introduce their own alternating chirp game.
+
+Use **Tools → Arrange a sitter** before a trip. It protects every slot until you end the visit. Growth continues. Regular illness and hunger rules apply outside a visit. **Tools → Enable alerts** opts into quiet discovery reminders. See [installed companions](docs/native-status.md) for platform limits.
+
 ## World reference
 
 The canonical inventory for worldbuilding and branding is generated from the
@@ -224,8 +241,8 @@ cache policy and hosting caveats are in [`docs/deployment.md`](docs/deployment.m
 
 The supported web install path is the **installable PWA**. A real Capacitor 8
 Android debug shell now ships in `android/`, including the native companion
-bubble plugin and an Android CI build. iOS and store-signed artifacts are not
-packaged yet; see [`docs/native-status.md`](docs/native-status.md).
+bubble plugin and an Android CI build. The iPhone project includes a WidgetKit extension and requires Xcode. Store-signed builds are pending.
+For installation details, see [`docs/native-status.md`](docs/native-status.md).
 
 ## CI
 

@@ -8,6 +8,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(AetheriaBubblePlugin.class);
+        registerPlugin(CompanionWidgetPlugin.class);
         super.onCreate(savedInstanceState);
     }
 }

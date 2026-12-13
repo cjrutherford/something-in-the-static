@@ -4,4 +4,5 @@
     <string name="title_activity_main">Something in the Static</string>
     <string name="package_name">com.aetheria.vpet</string>
     <string name="custom_url_scheme">com.aetheria.vpet</string>
+    <string name="companion_open">Open the sanctuary</string>
 </resources>

@@ -96,3 +96,31 @@ test('Active care acceleration shaves time off the current stage epoch and updat
   assert.equal(pet.previousStageSpeciesId, 'puffil');
   assert.equal(pet.careAccelerationMs, 0, 'Stage acceleration resets for new stage');
 });
+
+test('a long absence counts only time after the bowl empties or the fourth mess appears', () => {
+  const pet = new Pet(null, 'egg_terra');
+  pet.speciesId = 'sproutlet';
+  pet.advanceSimulation(42 * MS_PER_HOUR);
+  assert.equal(pet.isDead, false);
+  assert.equal(pet.isSick, true);
+  assert.equal(pet.starvationAccumMs, (42 * 60 - 800) * 60000);
+  assert.equal(pet.sicknessAccumMs, 26 * MS_PER_HOUR);
+  assert.equal(pet.careMistakes, 4);
+});
+
+test('partial intervals and sleep never backdate neglect', () => {
+  const pet = new Pet();
+  pet.speciesId = 'sproutlet';
+  pet.satiety = 1;
+  pet.satietyAccumMs = 5 * 60000;
+  pet.poopCount = 3;
+  pet.poopAccumMs = 3 * MS_PER_HOUR;
+  pet.advanceSimulation(65 * 60000);
+  assert.equal(pet.starvationAccumMs, MS_PER_HOUR);
+  assert.equal(pet.sicknessAccumMs, 5 * 60000);
+  assert.equal(pet.neglectAccumMs, MS_PER_HOUR);
+  pet.isSleeping = true;
+  pet.advanceSimulation(MS_PER_HOUR);
+  assert.equal(pet.careMistakes, 1);
+  assert.equal(pet.sicknessAccumMs, 65 * 60000);
+});

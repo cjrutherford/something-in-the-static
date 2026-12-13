@@ -291,7 +291,7 @@ export class WidgetController {
 
   syncDOMVisibility() {
     if (this.konfabContainer) {
-      this.konfabContainer.style.display = this.mode === 'konfab' ? 'flex' : 'none';
+      this.konfabContainer.style.display = this.mode === 'konfab' || this.pipWindow ? 'flex' : 'none';
     }
     if (this.bubbleContainer) {
       this.bubbleContainer.style.display = this.mode === 'bubble' ? 'flex' : 'none';
@@ -326,7 +326,8 @@ export class WidgetController {
 
     this.konfabContainer.querySelector('#btnKonfabClose')?.addEventListener('click', (e) => {
       e.stopPropagation();
-      this.setMode('sanctuary');
+      if (this.pipWindow) this.pipWindow.close();
+      else this.setMode('sanctuary');
     });
 
     this.konfabContainer.querySelectorAll('[data-widget-act]').forEach(btn => {
@@ -553,79 +554,69 @@ export class WidgetController {
     }
   }
 
-  // Launch True Always-On-Top Chromeless OS Window via Document Picture-in-Picture API
-  // with graceful fallback to frameless popup window
+  // Share the desklet with Document PiP or an ordinary browser window.
   async launchAlwaysOnTopWidget() {
     if (typeof window === 'undefined') return false;
 
-    if ('documentPictureInPicture' in window) {
-      try {
-        if (this.pipWindow) {
-          this.pipWindow.close();
-          this.pipWindow = null;
-          return { method: 'closed' };
-        }
-
-        const pipWin = await window.documentPictureInPicture.requestWindow({
-          width: 340,
-          height: 420
-        });
-        this.pipWindow = pipWin;
-
-        // Copy all stylesheets into the borderless PiP window
-        [...document.styleSheets].forEach((styleSheet) => {
-          try {
-            const cssRules = [...styleSheet.cssRules].map((r) => r.cssText).join('');
-            const style = document.createElement('style');
-            style.textContent = cssRules;
-            pipWin.document.head.appendChild(style);
-          } catch {
-            if (styleSheet.href) {
-              const link = document.createElement('link');
-              link.rel = 'stylesheet';
-              link.href = styleSheet.href;
-              pipWin.document.head.appendChild(link);
-            }
-          }
-        });
-
-        pipWin.document.body.style.background = '#07090e';
-        pipWin.document.body.style.margin = '0';
-        pipWin.document.body.style.display = 'flex';
-        pipWin.document.body.style.alignItems = 'center';
-        pipWin.document.body.style.justifyContent = 'center';
-        pipWin.document.body.style.overflow = 'hidden';
-
-        this.setMode('konfab');
-        this.konfabContainer.classList.remove('radial-open');
-        pipWin.document.body.appendChild(this.konfabContainer);
-
-        pipWin.addEventListener('pagehide', () => {
-          this.pipWindow = null;
-          document.getElementById('app')?.appendChild(this.konfabContainer);
-          this.setMode('konfab');
-        });
-
-        this.onToast('📌 Always-On-Top Borderless Widget active!');
-        return { method: 'document-pip' };
-      } catch {
-        // Fall through to popup companion window
-      }
+    if (this.pipWindow) {
+      this.pipWindow.close();
+      return { method: 'closed' };
     }
+    let pipWin;
+    try {
+      pipWin = await window.documentPictureInPicture?.requestWindow({ width: 340, height: 420 });
+    } catch { /* Windows without PiP can use an ordinary pop-out. */ }
+    const method = pipWin ? 'document-pip' : 'popup';
+    // Move the live controls, never boot a second simulation against the save.
+    pipWin ||= window.open('about:blank', '_blank', 'popup,width=360,height=440');
+    if (!pipWin) {
+      this.onToast('Pop-out blocked. Allow pop-ups or use the in-game desklet.');
+      return { method: 'blocked' };
+    }
+    this.pipWindow = pipWin;
+    pipWin.document.title = 'Companion';
+    // Copy all stylesheets into the borderless PiP window
+    [...document.styleSheets].forEach((styleSheet) => {
+      try {
+        const cssRules = [...styleSheet.cssRules].map((r) => r.cssText).join('');
+        const style = document.createElement('style');
+        style.textContent = cssRules;
+        pipWin.document.head.appendChild(style);
+      } catch {
+        if (styleSheet.href) {
+          const link = document.createElement('link');
+          link.rel = 'stylesheet';
+          link.href = styleSheet.href;
+          pipWin.document.head.appendChild(link);
+        }
+      }
+    });
 
-    // Fallback: launch standalone Konfabulator widget window
-    const width = 360;
-    const height = 440;
-    const left = window.screenX + (window.outerWidth - width) - 24;
-    const top = window.screenY + 60;
-    const popoutUrl = `${window.location.origin}${window.location.pathname}?mode=konfab`;
-    window.open(
-      popoutUrl,
-      'AetheriaKonfabWidget',
-      `width=${width},height=${height},left=${left},top=${top},menubar=no,toolbar=no,location=no,status=no,resizable=yes`
-    );
-    this.onToast('🪟 Launched Floating Konfabulator Widget Window!');
-    return { method: 'popup' };
+    pipWin.document.body.style.background = '#07090e';
+    pipWin.document.body.style.margin = '0';
+    pipWin.document.body.style.display = 'flex';
+    pipWin.document.body.style.alignItems = 'center';
+    pipWin.document.body.style.justifyContent = 'center';
+    pipWin.document.body.style.overflow = 'hidden';
+
+    const casing = this.konfabContainer;
+    const position = casing.style.cssText;
+    this.setMode('sanctuary');
+    this.radialOpen = false;
+    casing.classList.remove('radial-open');
+    Object.assign(casing.style, { display: 'flex', left: '50%', top: '50%', transform: 'translate(-50%, -50%) scale(var(--konfab-scale))' });
+    pipWin.document.body.appendChild(casing);
+    const close = () => pipWin.close();
+    window.addEventListener('pagehide', close, { once: true });
+    pipWin.addEventListener('pagehide', () => {
+      window.removeEventListener('pagehide', close);
+      this.pipWindow = null;
+      document.getElementById('app')?.appendChild(casing);
+      casing.style.cssText = position;
+      this.syncDOMVisibility();
+    }, { once: true });
+    this.onToast(method === 'popup' ? 'Companion window opened.' : 'Floating desklet opened.');
+    return { method };
   }
 
   async promptInstallPWA() {

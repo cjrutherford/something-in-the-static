@@ -636,6 +636,62 @@ async function testHatchFlow(h) {
   return result;
 }
 
+async function testSitter(h) {
+  await h.click('#btnToolsMenu');
+  await h.click('#btnSitter');
+  await h.click('#btnConfirmOk');
+  await reloadPage(h);
+  await waitForBoot(h);
+  assert.equal(await h.evaluate("document.querySelector('#sitterBadge').hidden"), false);
+  await h.click('#btnToolsMenu');
+  await h.click('#btnSitter');
+  await h.click('#btnConfirmOk');
+  assert.equal(await h.evaluate("document.querySelector('#sitterBadge').hidden"), true);
+}
+
+async function testFriends(h) {
+  await h.evaluate(`(() => {
+    const key = 'AETHERIA_SANCTUARY_PETS';
+    const [active] = JSON.parse(localStorage.getItem(key));
+    const friend = { ...active, sill: { ...active.sill, pending: null }, name: 'Fern', social: { id: 'visitor' }, speciesId: 'sproutlet' };
+    active.social.friends = [{ id: 'visitor', visits: 2, species: 'sproutlet', name: 'Fern' }];
+    active.sill.pending = 'shell';
+    localStorage.setItem(key, JSON.stringify([active, friend]));
+  })()`);
+  await reloadPage(h);
+  await waitForBoot(h);
+  assert.match(await h.evaluate("document.querySelector('#sill button').textContent"), /with Fern/);
+  await h.click('#sill button');
+  const call = await h.evaluate("document.querySelector('#sill span').textContent.split(' · ')");
+  assert.equal(call[0], 'Their game');
+  for (const n of [3, 5]) await h.click('#sill button:nth-of-type(' + (1 + ['Low','Mid','High'].indexOf(call[n])) + ')');
+  assert.equal(await h.evaluate('window.pet.sill.pending'), null);
+  await h.click('.pet-slot-tab:nth-child(2)');
+  assert.equal(await h.evaluate('window.pet.name'), 'Fern');
+  assert.equal(await h.evaluate('window.pet.social.friends[0].visits'), 3);
+}
+
+async function testSill(h) {
+  // Simulate a half-hour absence without changing the wall clock or inventory.
+  await h.evaluate('window.pet.advanceSimulation(31 * 60000); true');
+  await reloadPage(h);
+  await waitForBoot(h);
+  await h.waitFor("document.querySelector('#sill button') !== null", 'find on the sill', 3000, 50);
+  const id = await h.evaluate('window.pet.sill.pending');
+  await h.click('#sill button');
+  const signal = await h.evaluate("document.querySelector('#sill span').textContent.split(' · ').slice(1)");
+  assert.equal(signal.length, 2);
+  const keys = ['Low', 'Mid', 'High'];
+  await h.click('#sill button:nth-of-type(' + (1 + (keys.indexOf(signal[0]) + 1) % 3) + ')');
+  assert.equal(await h.evaluate('window.pet.sill.pending'), id);
+  for (const note of signal) await h.click('#sill button:nth-of-type(' + (1 + keys.indexOf(note)) + ')');
+  await reloadPage(h);
+  await waitForBoot(h);
+  assert.deepEqual(await h.evaluate('window.pet.sill.shared'), [id]);
+  assert.equal(await h.evaluate('window.pet.sill.pending'), null);
+  return { id, signal };
+}
+
 async function testEvolutionTree(h) {
   await h.click('#dockBtnEvolve', 'EVOLVE dock button');
   await h.waitFor(
@@ -966,11 +1022,15 @@ async function main() {
 
     await harness.runTest('2. Driftfall, warmth and naming', () => testTutorial(harness));
     await harness.runTest('3. Hatch flow through the First Light ritual', () => testHatchFlow(harness));
+    await harness.runTest('3b. Discover, retry and remember a find', () => testSill(harness));
+    await harness.runTest('3c. Sitter start, reload and return', () => testSitter(harness));
     await harness.runTest('4. Evolution tree branch integrity', () => testEvolutionTree(harness));
     await harness.runTest('5. Dungeon resume banner and retreat', () => testDungeonResume(harness));
     await harness.runTest('6. Konfabulator widget feed action', () => testWidgetFeed(harness));
     await harness.runTest('7. Mobile geometry at 390×844', () => testMobileGeometry(harness));
     await harness.runTest('8. Accessibility tree names & canvas label', () => testAccessibilityTree(harness));
+
+    await harness.runTest('9. Friends answer alternate chirps and remember both sides', () => testFriends(harness));
 
     // Any exception at any point in the run fails the suite.
     if (harness.exceptions.length > 0) {

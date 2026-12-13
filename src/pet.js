@@ -1,3 +1,7 @@
+import { readSocial } from './friends.js';
+import { learn, favorite, readHabits } from './habits.js';
+import { careElapsed } from './sitter.js';
+import { bringHome, readSill } from './finds.js';
 import { ALL_SPECIES, ELEMENTS } from './creatures.js';
 import { DEFAULT_COMPANION_NAME } from './brand.js';
 import { PERSONALITY_TRAITS, EGG_PERSONALITIES, getRandomPersonality } from './personalities.js';
@@ -138,6 +142,9 @@ export class Pet {
       this.lastDailyReset = initialData.lastDailyReset || now;
       this.dailyQuests = initialData.dailyQuests || this.generateDailyQuests();
       this.careStreak = initialData.careStreak || { days: 0, lastDay: null, best: 0 };
+      this.social = readSocial(initialData.social, this.birthTimestamp);
+      this.habits = readHabits(initialData.habits);
+      this.sill = readSill(initialData.sill);
       this.firstLightUsed = initialData.firstLightUsed === true;
       this.seasonRecords = normalizeSeasonRecords(initialData.seasonRecords);
       this.stageMilestones = initialData.stageMilestones || { stageStartedAt: this.stageStartedTimestamp, claimed: [] };
@@ -229,6 +236,9 @@ export class Pet {
     this.lastDailyReset = now;
     this.dailyQuests = this.generateDailyQuests();
     this.careStreak = { days: 0, lastDay: null, best: 0 };
+    this.social = readSocial();
+    this.habits = readHabits();
+    this.sill = readSill();
     this.firstLightUsed = false;
     this.seasonRecords = emptySeasonRecords();
     this.stageMilestones = { stageStartedAt: now, claimed: [] };
@@ -543,18 +553,27 @@ export class Pet {
   }
 
   // UNIFIED DETERMINISTIC DELTA-TIME METABOLISM ENGINE
-  advanceSimulation(elapsedMs) {
+  advanceSimulation(elapsedMs, metabolicMs = elapsedMs) {
     if (!elapsedMs || elapsedMs <= 0 || this.isDead) return null;
 
+    bringHome(this, elapsedMs);
     this.ageDays += (elapsedMs / MS_PER_DAY);
+    elapsedMs = metabolicMs;
     const stage = this.species.stageLevel;
 
-    if (stage > 0) {
+    if (stage > 0 && elapsedMs > 0) {
       const rates = STAGE_METABOLISM[stage] || STAGE_METABOLISM[3];
       const sleepModifier = this.isSleeping ? 0.30 : 1.0;
 
       // 1. Deterministic Satiety Decay
       const msPerSatietyPoint = MS_PER_HOUR / (rates.satietyPerHour * sleepModifier);
+      // Count only the portion of this tick spent at the threshold. A long
+      // offline tick can cross both thresholds at different times.
+      const emptyAfter = Math.max(0, this.satiety * msPerSatietyPoint - this.satietyAccumMs);
+      const fullAfter = this.poopCount >= 4 ? 0 : this.isSleeping ? Infinity :
+        Math.max(0, (4 - this.poopCount) * rates.poopIntervalHours * MS_PER_HOUR - this.poopAccumMs);
+      const hungryMs = Math.max(0, elapsedMs - emptyAfter);
+      const dirtyMs = Math.max(0, elapsedMs - fullAfter);
       this.satietyAccumMs = (this.satietyAccumMs || 0) + elapsedMs;
       if (this.satietyAccumMs >= msPerSatietyPoint) {
         const pointsLost = Math.floor(this.satietyAccumMs / msPerSatietyPoint);
@@ -599,7 +618,7 @@ export class Pet {
       // 4. 2-Hour Grace Window for Care Mistakes (when Satiety == 0 or Poop == 4)
       const isNeglected = (this.satiety === 0 || this.poopCount >= 4);
       if (isNeglected) {
-        this.neglectAccumMs = (this.neglectAccumMs || 0) + elapsedMs;
+        this.neglectAccumMs = (this.neglectAccumMs || 0) + Math.max(hungryMs, dirtyMs);
         const graceWindowMs = 2 * MS_PER_HOUR;
         if (this.neglectAccumMs >= graceWindowMs) {
           const rawMistakes = Math.floor(this.neglectAccumMs / graceWindowMs);
@@ -615,7 +634,7 @@ export class Pet {
 
       // 5. Sickness & Mortality Safeguards
       if (this.poopCount >= 4) {
-        this.sicknessAccumMs = (this.sicknessAccumMs || 0) + elapsedMs;
+        this.sicknessAccumMs = (this.sicknessAccumMs || 0) + dirtyMs;
         if (this.sicknessAccumMs >= 6 * MS_PER_HOUR) {
           this.isSick = true;
         }
@@ -631,7 +650,7 @@ export class Pet {
       }
 
       if (this.satiety === 0) {
-        this.starvationAccumMs = (this.starvationAccumMs || 0) + elapsedMs;
+        this.starvationAccumMs = (this.starvationAccumMs || 0) + hungryMs;
         if (this.starvationAccumMs >= 48 * MS_PER_HOUR) {
           this.triggerDeath('Prolonged Starvation & Neglect');
           return { event: 'dead', text: '💀 Your creature collapsed from prolonged starvation.' };
@@ -670,7 +689,7 @@ export class Pet {
 
   simulateCatchUp(elapsedMs) {
     if (elapsedMs < 1000 || this.isDead) return;
-    this.advanceSimulation(elapsedMs);
+    this.advanceSimulation(elapsedMs, careElapsed(this.lastSimTimestamp, this.lastSimTimestamp + elapsedMs));
   }
 
   evolveNow() {
@@ -778,6 +797,7 @@ export class Pet {
       const weightGain = this.personality === 'Glutton' ? 3 : 2;
       this.weight = Math.min(this.weightCap, this.weight + weightGain);
       this.dietMeat++;
+      learn(this, 'food', 'meat');
       this.happiness = Math.min(this.maxHappiness, this.happiness + 5);
       this.addBondXp(10);
       this.applyCareAcceleration(10);
@@ -804,6 +824,7 @@ export class Pet {
       this.happiness = Math.min(this.maxHappiness, this.happiness + 25);
       this.weight = Math.min(this.weightCap, this.weight + 1);
       this.dietSnack++;
+      learn(this, 'food', 'berry');
       this.addBondXp(10);
       this.updateQuestProgress('baby_feed', 1);
       this.updateQuestProgress('balanced_nutrition', 1);
@@ -832,6 +853,7 @@ export class Pet {
     this.updateQuestProgress('extreme_drills', 1);
 
     if (success) {
+      learn(this, 'play', 'drill');
       sound.victory();
       this.discipline = Math.min(100, this.discipline + 5);
       this.atk += 1;
@@ -881,6 +903,8 @@ export class Pet {
   }
 
   toggleSleep() {
+    if (this.isSleeping) learn(this, 'bed', this.habits.spot);
+    else this.habits.spot = favorite(this, 'bed') || this.habits.spot;
     this.isSleeping = !this.isSleeping;
     if (this.isSleeping) this.updateQuestProgress('baby_lullaby', 1);
     this.recordCareDay();
@@ -918,6 +942,7 @@ export class Pet {
   playNurseryGame() {
     if (this.species.stageLevel !== 1 || this.isDead) return false;
     this.nurseryGamesPlayed++;
+    learn(this, 'play', 'peek');
     this.discipline = Math.min(100, this.discipline + 6);
     this.happiness = Math.min(this.maxHappiness, this.happiness + 15);
     this.satiety = Math.max(0, this.satiety - 8);
@@ -933,6 +958,7 @@ export class Pet {
   singLullaby() {
     if (this.species.stageLevel !== 1 || this.isDead) return false;
     this.lullabiesSung = (this.lullabiesSung || 0) + 1;
+    learn(this, 'play', 'song');
     this.energy = Math.min(100, this.energy + 20);
     this.happiness = Math.min(100, this.happiness + 15);
     this.addBondXp(25);
@@ -947,6 +973,7 @@ export class Pet {
   performCrawlExercise() {
     if (this.species.stageLevel !== 1 || this.isDead) return false;
     this.crawlsCompleted = (this.crawlsCompleted || 0) + 1;
+    learn(this, 'play', 'crawl');
     this.discipline = Math.min(100, this.discipline + 8);
     this.spd += 1;
     this.satiety = Math.max(0, this.satiety - 10);
@@ -963,6 +990,7 @@ export class Pet {
     this.trainingsCount++;
     if (hit) {
       this.targetDrillsHit = (this.targetDrillsHit || 0) + 1;
+      learn(this, 'play', 'drill');
       this.discipline = Math.min(100, this.discipline + 6);
       this.spd += 1;
       this.addBondXp(25);
@@ -1013,6 +1041,7 @@ export class Pet {
 
   meditateAether() {
     this.meditationCount++;
+    learn(this, 'play', 'meditation');
     this.discipline = 100;
     this.energy = 100;
     this.happiness = 100;
@@ -1200,7 +1229,7 @@ export class Pet {
     if (this.isDead) return null;
     const now = Date.now();
     const elapsedMs = Math.max(0, now - this.lastSimTimestamp);
-    const result = this.advanceSimulation(elapsedMs);
+    const result = this.advanceSimulation(elapsedMs, careElapsed(this.lastSimTimestamp, this.lastSimTimestamp + elapsedMs));
     this.checkStageMilestones(now);
     return result;
   }

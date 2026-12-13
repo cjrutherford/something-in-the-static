@@ -1,3 +1,7 @@
+import { friendshipEntries } from './friends.js';
+import { habitEntries } from './habits.js';
+import { fieldEntries } from './field_notes.js';
+import { finds } from './finds.js';
 // Each entry is an observation, never an explanation of the eggs' origin.
 // Existing saves can recover the same memories from their own care records.
 export const arrivals = {
@@ -39,5 +43,12 @@ export function journalEntries(pet) {
       ? 'The lamp flickers in time with our lullaby. Across the Static, something sings the missing note back to us.'
       : 'I put the lantern down beside the window. Its glass is still singing. Something beyond it answers.']);
   }
-  return entries;
+  for (const id of pet.sill?.shared || []) {
+    const find = finds.find(f => f.id === id);
+    if (find) entries.push(['On the sill · ' + find.name, find.note]);
+  }
+  if (pet.sill?.shared.length === finds.length) {
+    entries.push(['The little map', 'While I slept, all six treasures moved. I recognized the bend of the Reef and the winding path up the Ridge. At the center of the map, my companion had left room for my hand.']);
+  }
+  return entries.concat(habitEntries(pet), friendshipEntries(pet), fieldEntries(pet));
 }

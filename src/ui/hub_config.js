@@ -1,3 +1,4 @@
+import { favorite } from '../habits.js';
 // Data-driven CARE / TRAIN / EXPLORE hub cards.
 // The caller supplies the live pet plus the action callbacks, keeping this
 // module free of module-level globals and easy to test.
@@ -14,7 +15,7 @@ export function getHubConfig(mode, ctx) {
       cards: [
         {
           icon: '🍖',
-          title: 'PROTEIN MEAT',
+          title: 'PROTEIN MEAT' + (favorite(pet, 'food') === 'meat' ? ' ♥' : ''),
           subtitle: `+30% Satiety, +${pet.personality === 'Glutton' ? 3 : 2}g Weight, +Bond XP & -10m Epoch`,
           badge: `x${meatCount}`,
           badgeColor: '#f97316',
@@ -38,7 +39,7 @@ export function getHubConfig(mode, ctx) {
         },
         {
           icon: '🍒',
-          title: 'AGILITY BERRY',
+          title: 'AGILITY BERRY' + (favorite(pet, 'food') === 'berry' ? ' ♥' : ''),
           subtitle: '+15% Satiety, +20% Energy, +25% Happiness',
           badge: `x${berryCount}`,
           badgeColor: '#ec4899',

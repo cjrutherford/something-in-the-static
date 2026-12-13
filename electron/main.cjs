@@ -2,6 +2,8 @@ const { app, BrowserWindow, Menu, shell, protocol, net } = require('electron');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 
+// Wayland compositors reserve absolute window positioning. Use XWayland where available.
+if (process.platform === 'linux' && process.env.DISPLAY && !app.commandLine.hasSwitch('ozone-platform')) app.commandLine.appendSwitch('ozone-platform', 'x11');
 const APP_NAME = 'Something in the Static';
 // Pre-rebrand data directory. Electron derives userData from app.setName(), so
 // renaming the product without pinning this path would point the app at an
@@ -43,6 +45,7 @@ function createWindow() {
     autoHideMenuBar: true,
     show: false,
     webPreferences: {
+      preload: path.join(__dirname, 'preload.cjs'),
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
@@ -51,6 +54,7 @@ function createWindow() {
     }
   });
 
+  require('./roamer.cjs')(win);
   win.loadURL(`${APP_SCHEME}://bundle/index.html`);
 
   win.once('ready-to-show', () => {

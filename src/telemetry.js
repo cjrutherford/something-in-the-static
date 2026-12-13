@@ -1,3 +1,5 @@
+import { habitHint, bedName } from './habits.js';
+import { invitation } from './finds.js';
 import { observation } from './observations.js';
 
 // Ambient Living Telemetry & Organic Companion Speech Engine
@@ -165,7 +167,7 @@ export function getContextualSpeech(pet, envSnapshot = {}) {
   if (pet.isSleeping) {
     return {
       icon: '💤',
-      text: 'The lamp dims. A slow, steady breath fogs the glass.',
+      text: 'Curled up by ' + bedName(pet) + '. Tap to move the bed.',
       priority: 'calm',
       moodTag: 'SLEEPING',
       env
@@ -182,6 +184,9 @@ export function getContextualSpeech(pet, envSnapshot = {}) {
     };
   }
 
+  const found = invitation(pet);
+  if (found) return { icon: '✧', text: found, priority: 'normal', moodTag: 'FOUND SOMETHING', env };
+
   if (env.lowBatteryAlert || !env.isOnline) {
     return {
       icon: env.isCharging ? '⚡' : env.lowBatteryAlert ? '🪫' : '📡',
@@ -192,7 +197,7 @@ export function getContextualSpeech(pet, envSnapshot = {}) {
     };
   }
 
-  const quietMoment = observation(pet.species);
+  const quietMoment = habitHint(pet) || observation(pet.species);
   return {
     icon: '✨',
     text: quietMoment || env.speechText,
@@ -339,7 +344,7 @@ export class CompanionTelemetry {
             icon: '/pwa-192x192.png',
             badge: '/pwa-192x192.png',
             tag: 'aetheria-companion-bubble',
-            renotify: true,
+            silent: true,
             actions: [
               { action: 'feed', title: '🍖 Feed Meat' },
               { action: 'clean', title: '🧹 Clean Habitat' },
@@ -349,7 +354,7 @@ export class CompanionTelemetry {
           return true;
         }
       }
-      new Notification(title, { body, icon: '/pwa-192x192.png', tag: 'aetheria-companion-bubble' });
+      new Notification(title, { body, silent: true, icon: '/pwa-192x192.png', tag: 'aetheria-companion-bubble' });
       return true;
     } catch {
       return false;

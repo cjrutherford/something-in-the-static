@@ -15,14 +15,14 @@ export function showWidgetHubModal(ctx) {
 
   container.innerHTML = `
     <div class="link-modal-backdrop" id="widgetHubBackdrop">
-      <div class="link-modal-card" style="max-width: 500px;" role="dialog" aria-modal="true" aria-label="Desktop Widget and Android Bubble Hub">
+      <div class="link-modal-card" style="max-width: 500px;" role="dialog" aria-modal="true" aria-label="Companion windows and installation">
         <div class="tutorial-modal-header">
           <span class="icon">📟</span>
-          <span class="tutorial-modal-title">DESKTOP WIDGET & COMPANION BUBBLE HUB</span>
+          <span class="tutorial-modal-title">COMPANION WINDOWS & INSTALLATION</span>
         </div>
         <div class="tutorial-modal-body" style="display:flex; flex-direction:column; gap:10px;">
           <p style="font-size:0.82rem; color:#cbd5e1;">
-            Run <strong>${PRODUCT.name}</strong> as an authentic 2000s <strong>Konfabulator / Yahoo! Widget desklet</strong>, an <strong>Always-On-Top OS Window</strong>, or a <strong>Mobile Companion Bubble</strong>:
+            Keep <strong>${PRODUCT.name}</strong> nearby. All windows in this session share your active companion.
           </p>
 
           <div style="background:rgba(15,23,42,0.85); border:1px solid rgba(56,189,248,0.35); border-radius:12px; padding:10px; display:flex; justify-content:space-between; align-items:center; gap:10px;">
@@ -35,8 +35,8 @@ export function showWidgetHubModal(ctx) {
 
           <div style="background:rgba(15,23,42,0.85); border:1px solid rgba(16,185,129,0.35); border-radius:12px; padding:10px; display:flex; justify-content:space-between; align-items:center; gap:10px;">
             <div>
-              <div style="font-size:0.84rem; font-weight:800; color:#6ee7b7;">📌 2. Always-On-Top OS Widget (${hasDocPiP ? 'Document PiP Ready' : 'Frameless Window'})</div>
-              <div style="font-size:0.73rem; color:#94a3b8;">Floats your live Konfabulator Digivice above all other desktop windows without browser chrome.</div>
+              <div style="font-size:0.84rem; font-weight:800; color:#6ee7b7;">📌 2. Floating desklet (${hasDocPiP ? 'Document PiP Ready' : 'Browser window'})</div>
+              <div style="font-size:0.73rem; color:#94a3b8;">A floating desklet. Staying on top depends on your browser.</div>
             </div>
             <button class="link-connect-btn" id="hubBtnPiP" style="background:linear-gradient(135deg,#10b981,#059669); color:#fff;">FLOAT</button>
           </div>
@@ -55,7 +55,7 @@ export function showWidgetHubModal(ctx) {
           <div style="background:rgba(15,23,42,0.85); border:1px solid rgba(250,204,21,0.35); border-radius:12px; padding:10px; display:flex; justify-content:space-between; align-items:center; gap:10px;">
             <div>
               <div style="font-size:0.84rem; font-weight:800; color:#fde047;">💻 4. Install Borderless Desktop / Mobile App</div>
-              <div style="font-size:0.73rem; color:#94a3b8;">Installable PWA with <code>window-controls-overlay</code>. Native Android/iOS shells are experimental and not packaged; see <code>docs/native-status.md</code>.</div>
+              <div style="font-size:0.73rem; color:#94a3b8;">Install from your browser, or add the native app’s companion from your home screen widget gallery. In the desktop app, choose Tools → Desktop Pet to roam.</div>
             </div>
             <button class="tutorial-btn-secondary" id="hubBtnInstallPwa">${installPromptRef.value ? 'INSTALL NOW' : 'HOW TO INSTALL'}</button>
           </div>
@@ -74,12 +74,7 @@ export function showWidgetHubModal(ctx) {
 
   document.getElementById('hubBtnPiP')?.addEventListener('click', async () => {
     container.innerHTML = '';
-    const res = await widgetCtrl.launchAlwaysOnTopWidget();
-    if (res.method === 'document-pip') {
-      showToast('📌 Always-on-top Document PiP Desklet launched!');
-    } else {
-      showToast('🪟 Floating companion window launched!');
-    }
+    await widgetCtrl.launchAlwaysOnTopWidget();
   });
 
   document.getElementById('hubBtnBubble')?.addEventListener('click', () => {
@@ -91,7 +86,7 @@ export function showWidgetHubModal(ctx) {
     const perm = await telemetry.requestNotificationPermission();
     if (perm === 'granted') {
       const sent = await telemetry.notifyTamerIfNeeded(pet, true);
-      showToast(sent ? '🔔 Sent Companion Bubble Alert to OS Notification Tray!' : '🔔 Notification dispatched!');
+      showToast(sent ? 'Test alert sent.' : 'Unable to send an alert on this device.');
     } else {
       showToast('⚠️ Enable browser notifications to receive background Care Bubble alerts.');
     }
@@ -104,7 +99,7 @@ export function showWidgetHubModal(ctx) {
       installPromptRef.value = null;
       container.innerHTML = '';
     } else {
-      showToast('💡 Click the "Install App" icon in your browser address bar (or Add to Home Screen on Android) for Borderless Overlay mode!', 4500);
+      showToast('💡 Use Install App in your browser, or Share → Add to Home Screen on iPhone. Native widgets require the app.', 4500);
     }
   });
 

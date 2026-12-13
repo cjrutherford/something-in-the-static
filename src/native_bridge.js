@@ -1,10 +1,10 @@
+import { LocalNotifications as NativeLocalNotifications } from '@capacitor/local-notifications';
 // Thin bridge to the packaged Capacitor shell. On the web these helpers are
 // inert; in the native app they talk to the registered Android bubble plugin
 // and LocalNotifications plugin through Capacitor.
 import { Capacitor, registerPlugin } from '@capacitor/core';
 
 const AetheriaBubble = registerPlugin('AetheriaBubble');
-const NativeLocalNotifications = registerPlugin('LocalNotifications');
 
 export function nativePlatform() {
   if (!Capacitor?.isNativePlatform?.()) return 'web';

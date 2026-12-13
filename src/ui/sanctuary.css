@@ -40,3 +40,32 @@ body:not(.canvas-focus) .hud-top-bar {
 details.codex-egg-origins summary { cursor: pointer; padding: 8px 0; }
 details.codex-egg-origins dt { margin-top: 10px; color: #ffdc9a; }
 details.codex-egg-origins dd { margin: 3px 0; line-height: 1.45; }
+
+#sill:not(:empty) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 5px;
+  background: #161329ed;
+  border: 1px solid #b98957;
+  border-radius: 14px;
+  pointer-events: auto;
+}
+#sill span { width: 100%; color: #fff2ca; font: 14px/1.4 system-ui; text-align: center; }
+#sill button {
+  cursor: pointer;
+  background: #39304c;
+  color: #fff2ca;
+  font: 600 13px system-ui;
+  min-height: 40px;
+  min-width: 42px;
+  padding: 0 9px;
+  border: 1px solid #d5b38266;
+  border-radius: 10px;
+}
+#sill button:is(:focus-visible,:hover,.calling) { color: #291d30; background: #ffdb91; }
+@media (max-width: 600px), (max-height: 650px) {
+  #habitatCompanionCard:has(#sill span) #companionSpeechBubble { display: none; }
+}

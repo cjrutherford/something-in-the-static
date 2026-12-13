@@ -1,3 +1,4 @@
+import { alertsEnabled, setAlerts } from '../quiet_alerts.js';
 import { isNativeApp, nativePlatform, showNativeCompanionBubble, requestNativeNotificationPermission, checkNativeNotificationPermission } from '../native_bridge.js';
 import { DEFAULT_COMPANION_NAME } from '../brand.js';
 import './runtime_status.css';
@@ -54,7 +55,7 @@ export function createRuntimeStatusUI({
     }
     if (alertsBtn) {
       alertsBtn.textContent = alerts === 'granted'
-        ? '🔔 ALERTS: ON'
+        ? (alertsEnabled() ? '🔔 QUIET ALERTS ON · DISABLE' : '🔔 ENABLE QUIET ALERTS')
         : alerts === 'denied'
           ? '🔔 ALERTS: BLOCKED'
           : alerts === 'unsupported'
@@ -200,7 +201,7 @@ export function createRuntimeStatusUI({
   }, true);
 
   // Mode actions close the menu; permission buttons stay open to show results.
-  ['btnKonfabMode', 'btnBubbleMode', 'btnFloatOnTop', 'btnWidgetHub'].forEach((id) => {
+  ['btnSitter', 'btnRoam', 'btnKonfabMode', 'btnBubbleMode', 'btnFloatOnTop', 'btnWidgetHub'].forEach((id) => {
     document.getElementById(id)?.addEventListener('click', () => setToolsMenuOpen(false));
   });
 
@@ -230,11 +231,18 @@ export function createRuntimeStatusUI({
   });
 
   document.getElementById('btnNotificationPermission')?.addEventListener('click', async () => {
+    if (alertsEnabled()) {
+      setAlerts(false);
+      updatePermissionStatus();
+      showToast('Quiet discoveries turned off.');
+      return;
+    }
     const nativeResult = await requestNativeNotificationPermission();
     if (nativeResult) nativeAlertStatus = nativeResult;
     const result = nativeResult || await telemetry.requestNotificationPermission();
+    setAlerts(result === 'granted');
     updatePermissionStatus();
-    if (result === 'granted') showToast('🔔 Care and evolution alerts enabled.');
+    if (result === 'granted') showToast('Quiet discoveries on · 9 am to 8 pm · at most one per day.');
     else if (result === 'denied') showToast('🔔 Alerts blocked. Enable notifications in browser settings.');
     else if (result === 'unsupported') showToast('🔔 This browser does not support notifications.');
     else showToast('🔔 Alert permission was not granted.');

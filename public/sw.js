@@ -279,7 +279,7 @@ self.addEventListener('fetch', (event) => {
 
 // Handle Android / PWA Companion Notification Actions (Feed, Clean, Open Bubble)
 self.addEventListener('notificationclick', (event) => {
-  const action = event.action || 'open_bubble';
+  const action = event.notification.data?.sanctuary ? 'sanctuary' : event.action || 'open_bubble';
   event.notification.close();
 
   event.waitUntil(
@@ -295,7 +295,7 @@ self.addEventListener('notificationclick', (event) => {
         }
       }
       if (self.clients.openWindow) {
-        const targetUrl = action === 'open_bubble'
+        const targetUrl = action === 'sanctuary' ? BASE_PATH : action === 'open_bubble'
           ? `${BASE_PATH}?mode=bubble`
           : `${BASE_PATH}?mode=bubble&care=${encodeURIComponent(action)}`;
         return self.clients.openWindow(targetUrl);
