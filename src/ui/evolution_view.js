@@ -1,3 +1,4 @@
+import { careRecoveryMarkup } from './care_recovery.js';
 import { spectrumGlyph } from './glyphs.js';
 
 // Evolution web / live forecast card markup.
@@ -36,6 +37,7 @@ export function evolutionTreeMarkup({ pet, forecast, branches, safeIdx, sel, pro
           </div>
         </div>
 
+        ${careRecoveryMarkup(pet)}
         ${branches.length > 0 ? `
           <div style="font-size:0.74rem; font-weight:800; color:#38bdf8; letter-spacing:0.6px;">
             SELECT AN EVOLUTION BRANCH TO INSPECT REQUIREMENTS (${branches.length} PATHS):
@@ -95,10 +97,6 @@ export function evolutionTreeMarkup({ pet, forecast, branches, safeIdx, sel, pro
         ${forecast.canEvolveNow ? `
           <button class="evo-cta-btn ready" id="btnDomEvolveNow">
             ✨ ASCEND NOW INTO ${(proj?.targetSpecies?.name || 'NEXT STAGE').toUpperCase()}!
-          </button>
-        ` : pet.hasFailedStage ? `
-          <button class="evo-cta-btn retry" id="btnDomRetryStage">
-            🔄 RETRY STAGE CHECKPOINT (REWIND PENALTY FORM)
           </button>
         ` : ''}
       </div>

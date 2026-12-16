@@ -1,0 +1,14 @@
+.care-recovery {
+  padding: 12px;
+  margin-top: 8px;
+  border: 1px solid #475569;
+  border-radius: 12px;
+  background: #0f172a;
+  color: #cbd5e1;
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+.care-recovery strong { color: #f9a8d4; }
+.care-recovery progress { display: block; width: 100%; accent-color: #f472b6; }
+.care-recovery p { margin: 6px 0; }
+.care-recovery ul { list-style: none; padding: 0; margin: 6px 0; color: #f1f5f9; }

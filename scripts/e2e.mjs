@@ -693,6 +693,25 @@ async function testSill(h) {
   return { id, signal };
 }
 
+async function testCareRecovery(h) {
+  await h.evaluate("Object.assign(window.pet, {speciesId: 'puffil', careMistakes: 1, poopCount: 1}); window.pet.cleanPoop(); true");
+  await h.click('#dockBtnStatus');
+  await h.waitFor("document.querySelector('.care-recovery')?.textContent.includes('✓ Feed')", 'care progress');
+  assert.equal(await h.evaluate("!!document.querySelector('#btnDomRetryStage')"), false);
+  await h.click('#drawerCloseBtn');
+  await h.evaluate("Object.assign(window.pet, {speciesId: 'slimesludge', previousStageSpeciesId: 'puffil'}); true");
+  await h.click('#dockBtnEvolve');
+  await h.click('#btnDomRetryStage');
+  await h.click('#btnConfirmCancel');
+  assert.equal(await h.evaluate('window.pet.speciesId'), 'slimesludge');
+  await h.click('#drawerCloseBtn');
+  await h.click('#dockBtnStatus');
+  await h.click('#btnDomRetryStage');
+  await h.click('#btnConfirmOk');
+  await h.waitFor("window.pet.speciesId === 'puffil' && window.pet.careMistakes === 0", 'clean checkpoint');
+  return { restored: true };
+}
+
 async function testEvolutionTree(h) {
   await h.click('#dockBtnEvolve', 'EVOLVE dock button');
   await h.waitFor(
@@ -1032,6 +1051,8 @@ async function main() {
     await harness.runTest('8. Accessibility tree names & canvas label', () => testAccessibilityTree(harness));
 
     await harness.runTest('9. Friends answer alternate chirps and remember both sides', () => testFriends(harness));
+
+    await harness.runTest('10. Trust Repair and checkpoint confirmation', () => testCareRecovery(harness));
 
     // Any exception at any point in the run fails the suite.
     if (harness.exceptions.length > 0) {

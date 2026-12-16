@@ -1,3 +1,4 @@
+import { readRepair, repairTrust } from './trust_repair.js';
 import { readSocial } from './friends.js';
 import { learn, favorite, readHabits } from './habits.js';
 import { careElapsed } from './sitter.js';
@@ -112,6 +113,8 @@ export class Pet {
       this.isSick = initialData.isSick || false;
       this.isSleeping = initialData.isSleeping || false;
       this.careMistakes = initialData.careMistakes || 0;
+      this.trustRepair = readRepair(this.careMistakes ? initialData.trustRepair : null);
+      this.trustRepairNotice = initialData.trustRepairNotice === true;
       this.trainingsCount = initialData.trainingsCount || 0;
       this.pvpWins = initialData.pvpWins || 0;
       this.battlesWon = initialData.battlesWon || 0;
@@ -208,6 +211,8 @@ export class Pet {
     this.isSick = false;
     this.isSleeping = false;
     this.careMistakes = 0;
+    this.trustRepair = readRepair();
+    this.trustRepairNotice = false;
     this.trainingsCount = 0;
     this.pvpWins = 0;
     this.battlesWon = 0;
@@ -347,7 +352,11 @@ export class Pet {
     this.pendingMilestoneNotices = [];
     this.careAccelerationMs = 0;
     this.careMistakes = 0;
+    this.trustRepair = readRepair();
+    this.trustRepairNotice = false;
     this.neglectAccumMs = 0;
+    this.poopCount = this.poopAccumMs = 0;
+    this.sicknessAccumMs = this.starvationAccumMs = 0;
     this.discipline = Math.max(50, this.discipline);
     this.isSick = false;
     this.isDead = false;
@@ -573,6 +582,8 @@ export class Pet {
       const emptyAfter = Math.max(0, this.satiety * msPerSatietyPoint - this.satietyAccumMs);
       const fullAfter = this.poopCount >= 4 ? 0 : this.isSleeping ? Infinity :
         Math.max(0, (4 - this.poopCount) * rates.poopIntervalHours * MS_PER_HOUR - this.poopAccumMs);
+      // Credit only the healthy part of an offline interval, before any new mistake.
+      repairTrust(this, null, Math.min(elapsedMs, emptyAfter, fullAfter));
       const hungryMs = Math.max(0, elapsedMs - emptyAfter);
       const dirtyMs = Math.max(0, elapsedMs - fullAfter);
       this.satietyAccumMs = (this.satietyAccumMs || 0) + elapsedMs;
@@ -626,6 +637,7 @@ export class Pet {
           // Cap offline mistake surge so a busy day doesn't instantly ruin a multi-month pet
           const addedMistakes = Math.min(4, rawMistakes);
           this.careMistakes += addedMistakes;
+          this.trustRepair = readRepair();
           this.neglectAccumMs %= graceWindowMs;
           this.happiness = Math.max(0, this.happiness - (addedMistakes * 8));
         }
@@ -711,6 +723,11 @@ export class Pet {
 
     this.previousStageSpeciesId = this.speciesId;
     this.speciesId = nextSpeciesId;
+    if (!BAD_MUTATION_IDS.includes(nextSpeciesId)) {
+      this.careMistakes = 0;
+      this.neglectAccumMs = 0;
+      this.trustRepair = readRepair();
+    }
     this.stageStartedTimestamp = Date.now();
     this.stageMilestones = { stageStartedAt: this.stageStartedTimestamp, claimed: [] };
     this.pendingMilestoneNotices = [];
@@ -805,6 +822,7 @@ export class Pet {
       this.updateQuestProgress('baby_feed', 1);
       this.updateQuestProgress('balanced_nutrition', 1);
       this.setQuestProgress('growth_weight', this.weight);
+      repairTrust(this, 'care');
       this.recordCareDay();
       sound.eat();
       autoSave(this);
@@ -830,6 +848,7 @@ export class Pet {
       this.updateQuestProgress('baby_feed', 1);
       this.updateQuestProgress('balanced_nutrition', 1);
       this.setQuestProgress('growth_weight', this.weight);
+      repairTrust(this, 'care');
       this.recordCareDay();
       sound.eat();
       autoSave(this);
@@ -864,6 +883,7 @@ export class Pet {
       this.applyCareAcceleration(30); // +30m stage growth bonus
       this.setQuestProgress('discipline_drill', this.discipline);
     } else {
+      repairTrust(this, 'play');
       sound.damage();
       this.discipline = Math.min(100, this.discipline + 2);
       this.atk += 1;
@@ -881,6 +901,7 @@ export class Pet {
       this.happiness = Math.min(this.maxHappiness, this.happiness + 15);
       this.addBondXp(15);
       this.updateQuestProgress('clean_crib', 1);
+      repairTrust(this, 'care');
       this.recordCareDay();
       autoSave(this);
       return true;
@@ -895,6 +916,7 @@ export class Pet {
       this.hp = this.maxHp;
       sound.victory();
       this.addBondXp(25);
+      repairTrust(this, 'care');
       this.recordCareDay();
       autoSave(this);
       return true;
@@ -917,6 +939,7 @@ export class Pet {
   scoldOrPraise(action) {
     if (this.isDead || this.species.stageLevel === 0) return;
     if (action === 'praise') {
+      repairTrust(this, 'bond');
       this.discipline = Math.min(100, this.discipline + 3);
       this.happiness = Math.min(this.maxHappiness, this.happiness + 8);
       this.addBondXp(10);
@@ -989,6 +1012,7 @@ export class Pet {
   playTargetToss(hit) {
     if (this.species.stageLevel < 2 || this.isDead) return false;
     this.trainingsCount++;
+    if (!hit) repairTrust(this, 'play');
     if (hit) {
       this.targetDrillsHit = (this.targetDrillsHit || 0) + 1;
       learn(this, 'play', 'drill');
@@ -1006,6 +1030,7 @@ export class Pet {
   }
 
   recordSparringWin() {
+    repairTrust(this, 'play');
     this.sparringMatchesWon++;
     this.battlesWon++;
     this.discipline = Math.min(100, this.discipline + 8);
