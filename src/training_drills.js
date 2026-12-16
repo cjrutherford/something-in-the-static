@@ -1,3 +1,4 @@
+import { repairTrust } from './trust_repair.js';
 // Guard and combo training drill controllers. Keeps timers, scoring, rewards
 // and screen transitions out of the app shell.
 import { GuardDrill, guardDrillReward } from './guard_drill.js';
@@ -90,6 +91,7 @@ export function createTrainingDrills({
     pet.addBondXp(reward.bond);
     pet.applyCareAcceleration(reward.epochMinutes);
     pet.trainingsCount = (pet.trainingsCount || 0) + 1;
+    repairTrust(pet, 'play');
     pet.drillMastery = updateDrillMastery(pet.drillMastery, 'guard', perfects, guardDrill.maxRounds);
     pet.recordCareDay?.();
     autoSave(pet);
@@ -187,6 +189,7 @@ export function createTrainingDrills({
     pet.addBondXp(reward.bond);
     pet.applyCareAcceleration(reward.epochMinutes);
     pet.trainingsCount = (pet.trainingsCount || 0) + 1;
+    repairTrust(pet, 'play');
     pet.drillMastery = updateDrillMastery(pet.drillMastery, 'combo', cleared, comboDrill.maxRounds);
     pet.recordCareDay?.();
     autoSave(pet);

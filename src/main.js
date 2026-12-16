@@ -12,6 +12,8 @@ import './style.css';
 import { journalMarkup } from './ui/journal.js';
 import { dailyProgress } from './ui/nursery_progress.js';
 import './ui/sanctuary.css';
+import './ui/care_recovery.css';
+import { stageNotices } from './ui/stage_notices.js';
 import confetti from 'canvas-confetti';
 import { PRODUCT, LABELS, MUSIC_TRACKS } from './brand.js';
 import { homecoming, observation } from './observations.js';
@@ -975,27 +977,11 @@ function activateFirstLight() {
 }
 
 function updateStageActivityUI() {
-  const milestoneNotices = pet.consumeMilestoneNotices?.() || [];
-  const streakNotice = pet.consumeStreakNotice?.();
-  const notices = [];
-
-  if (milestoneNotices.length) {
-    const labels = milestoneNotices.map((notice) => `${notice.milestone}%`).join(', ');
-    const latest = milestoneNotices[milestoneNotices.length - 1].reward;
-    notices.push(`🏁 Stage milestone${milestoneNotices.length > 1 ? 's' : ''} ${labels}! ${latest.label}`);
-  }
-
-  if (streakNotice) {
-    const reward = streakNotice.reward || {};
-    const parts = [];
-    if (reward.meat) parts.push(`+${reward.meat} Meat`);
-    if (reward.berries) parts.push(`+${reward.berries} Berries`);
-    if (reward.shards) parts.push(`+${reward.shards} Shards`);
-    if (reward.runes) parts.push(`+${reward.runes} Runes`);
-    const rewardText = parts.length ? ` · ${parts.join(', ')}` : '';
-    notices.push(`🔥 Day ${streakNotice.days} care streak! Best: ${streakNotice.best} days${rewardText}`);
-  }
-
+  const notices = stageNotices(pet, screenMode === 'room', () => {
+    autoSave(pet);
+    renderer.addPetHeart(canvas.width / 2, canvas.height * 0.45);
+    sound.victory();
+  });
   notices.forEach((message, index) => {
     if (index === 0) showToast(message);
     else setTimeout(() => showToast(message), index * 3200);
@@ -1005,6 +991,8 @@ function updateStageActivityUI() {
   if (hint) {
     if (pet.isDead) {
       hint.textContent = `💀 DECEASED: ${pet.deathReason || 'Starvation / Sickness'} — Click here to Rebirth egg`;
+    } else if (pet.hasFailedStage) {
+      hint.textContent = '↶ Stage checkpoint available. Tap here to review your options.';
     } else if (pet.evolutionReady) {
       const forecast = pet.getEvolutionForecast();
       const nextName = forecast.projectedBranch?.targetSpecies?.name || 'Next Stage';
@@ -1040,7 +1028,7 @@ const statusHintEl = document.getElementById('statusHint');
 if (statusHintEl) {
   statusHintEl.addEventListener('click', () => {
     sound.select();
-    if (pet.evolutionReady) {
+    if (pet.hasFailedStage || pet.evolutionReady) {
       openEvolutionTree();
     } else {
       triggerStageActivity();
@@ -1086,11 +1074,12 @@ function triggerEvolutionNow() {
 }
 
 function promptRetryStage() {
+  if (!pet.hasFailedStage || pet.isDead) return;
   showConfirmModal(
     'RETRY STAGE EPOCH',
-    `Acknowledge stage failure? This rewinds <strong>${pet.name}</strong> to its previous stage checkpoint so you can raise it with proper care standards.`,
+    `Return <strong>${escapeHtml(pet.name)}</strong> to the previous stage? This restarts the stage timer and clears all care mistakes.`,
     () => {
-      pet.rewindToLastStage();
+      if (!pet.rewindToLastStage()) return;
       sanctuaryList[activeSlot] = serializePet(pet);
       saveSanctuaryPets(sanctuaryList);
       renderSanctuaryTabs();
@@ -1229,10 +1218,7 @@ function renderDOMDrawer() {
       triggerEvolutionNow();
     });
 
-    document.getElementById('btnDomRetryStage')?.addEventListener('click', () => {
-      sound.select();
-      promptRetryStage();
-    });
+    drawer.querySelector('#btnDomRetryStage')?.addEventListener('click', promptRetryStage);
     return;
   }
 
@@ -1266,6 +1252,7 @@ function renderDOMDrawer() {
       });
     });
 
+    drawer.querySelector('#btnDomRetryStage')?.addEventListener('click', promptRetryStage);
     document.getElementById('btnRenamePet')?.addEventListener('click', nameCompanion);
     return;
   }

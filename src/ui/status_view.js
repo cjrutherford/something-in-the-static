@@ -1,3 +1,4 @@
+import { careRecoveryMarkup } from './care_recovery.js';
 // Status / lineage / bounty dashboard markup.
 // Event wiring stays in main.js; this module owns only the visual structure.
 import { spectrumGlyph, lineageChips } from './glyphs.js';
@@ -82,6 +83,7 @@ export function statusDashboardMarkup({
               <div style="font-size:0.75rem; font-weight:800; color:${pet.careMistakes === 0 ? '#4ade80' : '#f87171'}; margin-top:4px;">
                 Care Mistakes (This Stage): ${pet.careMistakes} ${pet.careMistakes === 0 ? '★ Perfect Care' : '⚠️ Watch Vitals'}
               </div>
+              ${careRecoveryMarkup(pet)}
             </div>
 
             <div class="status-panel-box">

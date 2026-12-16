@@ -1,3 +1,4 @@
+import { repairTrust } from './trust_repair.js';
 // Recent successful interactions matter more than lifetime grind.
 const choices = {
   food: { meat: 'protein meat', berry: 'agility berries' },
@@ -15,6 +16,7 @@ export function readHabits(raw) {
 }
 export function learn(pet, group, id) {
   if (!pet.habits || pet.isDead || !pet.species.stageLevel) return;
+  if (group === 'play') repairTrust(pet, 'play');
   pet.habits[group] = [...pet.habits[group], id].slice(-5);
 }
 export function favorite(pet, group) {

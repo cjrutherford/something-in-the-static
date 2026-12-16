@@ -1,3 +1,4 @@
+import { readRepair } from './trust_repair.js';
 import { readSocial } from './friends.js';
 import { readHabits } from './habits.js';
 import { visits, saveVisits } from './sitter.js';
@@ -224,6 +225,8 @@ export function sanitizePetRecord(data) {
     def: clampNumber(data.def, 0, MAX_SAFE_STAT, 12),
     spd: clampNumber(data.spd, 0, MAX_SAFE_STAT, 14),
     spi: clampNumber(data.spi, 0, MAX_SAFE_STAT, 16),
+    trustRepair: readRepair(data.trustRepair),
+    trustRepairNotice: data.trustRepairNotice === true,
     careMistakes: clampNumber(data.careMistakes, 0, 1000, 0),
     poopCount: clampNumber(data.poopCount, 0, 4, 0),
     stepsWalked: clampNumber(data.stepsWalked, 0, MAX_SAFE_STAT, 0),
@@ -515,6 +518,8 @@ export function portablePet(pet, codex) {
     poopCount: pet.poopCount,
     isSick: pet.isSick,
     isSleeping: pet.isSleeping,
+    trustRepair: readRepair(pet.trustRepair),
+    trustRepairNotice: pet.trustRepairNotice === true,
     careMistakes: pet.careMistakes,
     trainingsCount: pet.trainingsCount,
     pvpWins: pet.pvpWins,
