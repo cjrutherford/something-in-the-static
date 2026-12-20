@@ -20,13 +20,13 @@ export function renderBattleScene(renderer, p1, p2, p1Action = 'idle', p2Action 
     renderer.hitboxes.battleP2 = { x: p2X, y: baseY, width: size, height: size };
 
     // P1 (Left)
-    renderer.ctx.drawImage(p1Sprite, 0, 0, 32, 32, p1X, baseY, size, size);
+    renderer.ctx.drawImage(p1Sprite, 0, 0, p1Sprite.width, p1Sprite.height, p1X, baseY, size, size);
 
     // P2 (Right, flipped)
     renderer.ctx.save();
     renderer.ctx.translate(p2X + size, baseY);
     renderer.ctx.scale(-1, 1);
-    renderer.ctx.drawImage(p2Sprite, 0, 0, 32, 32, 0, 0, size, size);
+    renderer.ctx.drawImage(p2Sprite, 0, 0, p2Sprite.width, p2Sprite.height, 0, 0, size, size);
     renderer.ctx.restore();
 
     if (effect && effect.active) {
@@ -204,7 +204,7 @@ export function renderGuardDrillScene(renderer, pet, state) {
     const size = Math.min(150, Math.floor(h * 0.28));
     const petX = Math.floor(w * 0.28) - size / 2;
     const petY = Math.floor(h * 0.42) - size / 2;
-    ctx.drawImage(petSprite, 0, 0, 32, 32, petX, petY, size, size);
+    ctx.drawImage(petSprite, 0, 0, petSprite.width, petSprite.height, petX, petY, size, size);
 
     // Shield target.
     const shieldX = Math.floor(w * 0.68);

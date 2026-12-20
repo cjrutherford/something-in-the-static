@@ -37,7 +37,7 @@ export function drawKeepsakes(renderer, pet, floor, drawSize, animFrame) {
   if (visitor) {
     const size = Math.round(drawSize * 0.44);
     const sprite = spriteEngine.getSprite(visitor.species, 1 - animFrame, ALL_SPECIES[visitor.species].element);
-    ctx.drawImage(sprite, 0, 0, 32, 32, Math.round(width * 0.20 - size / 2), floor - size, size, size);
+    ctx.drawImage(sprite, 0, 0, sprite.width, sprite.height, Math.round(width * 0.20 - size / 2), floor - size, size, size);
   }
   const small = Math.max(2, unit - 1);
   const left = Math.round(width / 2 - ids.length * 5 * small);

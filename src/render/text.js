@@ -19,3 +19,13 @@ export function wrapLines(ctx, text, maxWidth, font) {
   ctx.font = previous;
   return lines;
 }
+
+// Card body text at 11px, cut to maxLines with an ellipsis.
+export function fitLines(ctx, text, maxWidth, maxLines) {
+  const lines = wrapLines(ctx, text || '', maxWidth, '11px Courier New, monospace');
+  if (lines.length > maxLines) {
+    lines.length = maxLines;
+    lines[maxLines - 1] += '…';
+  }
+  return lines.length ? lines : [''];
+}

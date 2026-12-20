@@ -7,7 +7,7 @@ import { SPRITES } from './sprites.js';
 import { ELEMENTS } from './creatures.js';
 import { renderBattleScene, renderGuardDrillScene } from './render/combat.js';
 import { preloadZoneArt, renderZoneBackground } from './render/zone_background.js';
-import { wrapLines } from './render/text.js';
+import { wrapLines, fitLines } from './render/text.js';
 import { renderComboDrillScene } from './render/combo_drill.js';
 import {
   renderElementBackground as drawElementBackground,
@@ -155,7 +155,7 @@ export class LCDRenderer {
 
   renderPet(pet, animFrame = 0, offsetX = 0, offsetY = 0) {
     const elemName = pet.species.element;
-    const drawSize = 32 * Math.max(2, Math.floor(Math.min(352, this.width * 0.58, this.height * 0.4) / 32));
+    const drawSize = 64 * Math.max(1, Math.floor(Math.min(352, this.width * 0.58, this.height * 0.4) / 64)); // integer multiple of the 64px native sprite (32px legacy sprites scale 2x per step)
     if (pet.isSleeping) {
       const side = { lamp: 1, plant: -1 }[pet.habits?.spot] || 0;
       offsetX = side * Math.min(this.width * 0.27, (this.width - drawSize) / 2 - 10);
@@ -208,7 +208,7 @@ export class LCDRenderer {
     this.ctx.ellipse(this.width / 2 + offsetX, cy + drawSize - 4, drawSize * 0.38, 14, 0, 0, Math.PI * 2);
     this.ctx.fill();
 
-    this.ctx.drawImage(spriteCanvas, 0, 0, 32, 32, cx, cy, drawSize, drawSize);
+    this.ctx.drawImage(spriteCanvas, 0, 0, spriteCanvas.width, spriteCanvas.height, cx, cy, drawSize, drawSize);
     this.hitboxes.find = null;
     drawKeepsakes(this, pet, Math.round(cy - offsetY + drawSize * 0.77), drawSize, animFrame);
 
@@ -260,7 +260,7 @@ export class LCDRenderer {
     const petX = Math.floor(this.width * 0.3) + (punchPhase > 0 ? 30 : 0);
     const petY = Math.floor(this.height * 0.5) - Math.floor(size / 2);
 
-    this.ctx.drawImage(petSprite, 0, 0, 32, 32, petX, petY, size, size);
+    this.ctx.drawImage(petSprite, 0, 0, petSprite.width, petSprite.height, petX, petY, size, size);
 
     const bagX = Math.floor(this.width * 0.65);
     const bagY = petY - 20;
@@ -463,7 +463,7 @@ export class LCDRenderer {
     const petX = marginX + arenaW * 0.24 - petSize / 2;
     const petY = arenaY + arenaH * 0.52 - petSize / 2;
     const sprite = spriteEngine.getSprite(pet.speciesId, animFrame, pet.species.element);
-    ctx.drawImage(sprite, 0, 0, 32, 32, petX, petY, petSize, petSize);
+    ctx.drawImage(sprite, 0, 0, sprite.width, sprite.height, petX, petY, petSize, petSize);
 
     ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
     ctx.beginPath();
@@ -478,7 +478,7 @@ export class LCDRenderer {
 
       if (ent.type === 'battle' || ent.type === 'boss') {
         const rival = spriteEngine.getSprite(ent.speciesKey || 'pyrodrake', animFrame, elem);
-        ctx.drawImage(rival, 0, 0, 32, 32, entX, entY, entSize, entSize);
+        ctx.drawImage(rival, 0, 0, rival.width, rival.height, entX, entY, entSize, entSize);
       } else {
         ctx.font = `bold ${Math.floor(entSize * 0.55)}px Courier New, monospace`;
         ctx.textAlign = 'center';
@@ -682,7 +682,7 @@ export class LCDRenderer {
       const x = Math.floor(this.width * 0.5) - Math.floor(size / 2);
       const y = Math.floor(this.height * 0.38) - Math.floor(size / 2);
       const spriteCanvas = spriteEngine.getSprite(pet.speciesId, isWalking ? animFrame : 0, pet.species.element);
-      this.ctx.drawImage(spriteCanvas, 0, 0, 32, 32, x, y, size, size);
+      this.ctx.drawImage(spriteCanvas, 0, 0, spriteCanvas.width, spriteCanvas.height, x, y, size, size);
     }
 
     if (!inDungeon) {
@@ -720,7 +720,9 @@ export class LCDRenderer {
       const cardW = Math.min(480, this.width * 0.88);
       // Grow the card when a summary has more than three rows so reward and
       // loss entries never collide with the dismiss button.
-      const cardH = 190 + Math.max(0, (res.items?.length || 0) - 3) * 24;
+      const subLines = fitLines(this.ctx, res.subtitle, cardW - 32, 6);
+      const subExtra = (subLines.length - 1) * 14;
+      const cardH = 190 + subExtra + Math.max(0, (res.items?.length || 0) - 3) * 24;
       const bx = (this.width - cardW) / 2;
       const by = this.height * 0.52 - Math.max(0, (cardH - 190) / 2);
 
@@ -739,12 +741,12 @@ export class LCDRenderer {
       // Narrative subtitle
       this.ctx.fillStyle = '#cbd5e1';
       this.ctx.font = '11px Courier New, monospace';
-      this.ctx.fillText(res.subtitle, this.width * 0.5, by + 48, cardW - 24);
+      subLines.forEach((line, i) => this.ctx.fillText(line, this.width * 0.5, by + 48 + i * 14, cardW - 24));
 
       // Items / Rewards List
       this.ctx.textAlign = 'left';
       res.items.forEach((item, idx) => {
-        const iy = by + 76 + idx * 24;
+        const iy = by + 76 + subExtra + idx * 24;
         this.ctx.fillStyle = '#ffffff';
         this.ctx.font = 'bold 12px Courier New, monospace';
         this.ctx.fillText(`${item.icon} ${item.name}:`, bx + 24, iy, (cardW - 56) * 0.48);
@@ -818,9 +820,11 @@ export class LCDRenderer {
     if (expeditionEngine?.activePuzzle) {
       const p = expeditionEngine.activePuzzle;
       const cardW = Math.min(480, this.width * 0.88);
-      const cardH = 175;
+      const promptLines = fitLines(this.ctx, p.prompt, cardW - 32, 4);
+      const promptExtra = (promptLines.length - 1) * 14;
+      const cardH = 175 + promptExtra;
       const bx = (this.width - cardW) / 2;
-      const by = this.height * 0.54;
+      const by = Math.min(this.height * 0.54, this.height - cardH - 8);
 
       this.ctx.fillStyle = 'rgba(7, 10, 18, 0.98)';
       this.ctx.fillRect(bx, by, cardW, cardH);
@@ -835,14 +839,14 @@ export class LCDRenderer {
 
       this.ctx.fillStyle = '#cbd5e1';
       this.ctx.font = '11px Courier New, monospace';
-      this.ctx.fillText(p.prompt, this.width * 0.5, by + 48);
+      promptLines.forEach((line, i) => this.ctx.fillText(line, this.width * 0.5, by + 48 + i * 14));
 
       // Render interactive options buttons
       if (p.options) {
         this.hitboxes.puzzleOptions = [];
         const optW = (cardW - 36 - (p.options.length - 1) * 10) / p.options.length;
         const optH = 46;
-        const optY = by + 68;
+        const optY = by + 68 + promptExtra;
 
         p.options.forEach((opt, idx) => {
           const optX = bx + 18 + idx * (optW + 10);
@@ -1012,7 +1016,7 @@ export class LCDRenderer {
 
     if (isDiscovered) {
       const sprite = spriteEngine.getSprite(species.id, (this.animationTick % 2), species.element);
-      this.ctx.drawImage(sprite, 0, 0, 32, 32, x + 30, y + 40, 96, 96);
+      this.ctx.drawImage(sprite, 0, 0, sprite.width, sprite.height, x + 30, y + 40, 96, 96);
 
       this.ctx.fillStyle = '#ffffff';
       this.ctx.font = 'bold 18px Courier New, monospace';
@@ -1206,7 +1210,7 @@ export class LCDRenderer {
     this.ctx.strokeRect(curNodeX, curNodeY, curNodeSize, curNodeSize);
 
     const curSprite = spriteEngine.getSprite(pet.speciesId, this.animationTick % 2, pet.species.element);
-    this.ctx.drawImage(curSprite, 0, 0, 32, 32, curNodeX + 4, curNodeY + 4, curNodeSize - 8, curNodeSize - 8);
+    this.ctx.drawImage(curSprite, 0, 0, curSprite.width, curSprite.height, curNodeX + 4, curNodeY + 4, curNodeSize - 8, curNodeSize - 8);
 
     this.ctx.fillStyle = '#e2e8f0';
     this.ctx.font = 'bold 10px Courier New, monospace';
@@ -1249,7 +1253,7 @@ export class LCDRenderer {
       const sp = b.targetSpecies;
       const spSprite = spriteEngine.getSprite(sp.id, 0, sp.element);
       const iconSz = Math.max(18, branchNodeH - 6);
-      this.ctx.drawImage(spSprite, 0, 0, 32, 32, branchListX + 6, by + 3, iconSz, iconSz);
+      this.ctx.drawImage(spSprite, 0, 0, spSprite.width, spSprite.height, branchListX + 6, by + 3, iconSz, iconSz);
 
       // Branch Name & Archetype
       this.ctx.textAlign = 'left';
@@ -1414,7 +1418,7 @@ export class LCDRenderer {
     const activeSp = (showNew ? toSp : fromSp) || toSp;
     if (activeSp) {
       const spriteCanvas = spriteEngine.getSprite(activeSp.id, this.animationTick % 2, activeSp.element);
-      this.ctx.drawImage(spriteCanvas, 0, 0, 32, 32, cx - size * 0.5, cy - size * 0.5, size, size);
+      this.ctx.drawImage(spriteCanvas, 0, 0, spriteCanvas.width, spriteCanvas.height, cx - size * 0.5, cy - size * 0.5, size, size);
     }
 
     // Ascension Summary Card
@@ -1533,7 +1537,7 @@ export class LCDRenderer {
       // TAB 0: Profile Header + Vitals + RPG Attributes
       const cardY = tabY + 38;
       const sprite = spriteEngine.getSprite(pet.speciesId, this.animationTick % 2, sp.element);
-      this.ctx.drawImage(sprite, 0, 0, 32, 32, x + 20, cardY, 64, 64);
+      this.ctx.drawImage(sprite, 0, 0, sprite.width, sprite.height, x + 20, cardY, 64, 64);
 
       this.ctx.textAlign = 'left';
       this.ctx.fillStyle = '#ffffff';
@@ -1752,7 +1756,7 @@ export class LCDRenderer {
     // Draw baby pet or hiding blanket
     if (nurseryState.isPeeking) {
       const spriteCanvas = spriteEngine.getSprite(pet.speciesId, 1, pet.species.element);
-      this.ctx.drawImage(spriteCanvas, 0, 0, 32, 32, cx, cy - 25, size, size);
+      this.ctx.drawImage(spriteCanvas, 0, 0, spriteCanvas.width, spriteCanvas.height, cx, cy - 25, size, size);
       
       // Floating joy hearts / giggle stars
       this.ctx.fillStyle = '#fde047';
@@ -1762,7 +1766,7 @@ export class LCDRenderer {
     } else {
       // Hiding behind soft baby crib / nursery cushion
       const spriteCanvas = spriteEngine.getSprite(pet.speciesId, 0, pet.species.element);
-      this.ctx.drawImage(spriteCanvas, 0, 0, 32, 32, cx, cy, size, size);
+      this.ctx.drawImage(spriteCanvas, 0, 0, spriteCanvas.width, spriteCanvas.height, cx, cy, size, size);
 
       // Cute playful curtain / hands covering
       const cushionW = size * 1.2;
@@ -1810,7 +1814,7 @@ export class LCDRenderer {
 
     // Pet standing on left
     const spriteCanvas = spriteEngine.getSprite(pet.speciesId, tossState.isThrowing ? 1 : 0, pet.species.element);
-    this.ctx.drawImage(spriteCanvas, 0, 0, 32, 32, petX, petY, size, size);
+    this.ctx.drawImage(spriteCanvas, 0, 0, spriteCanvas.width, spriteCanvas.height, petX, petY, size, size);
 
     // Moving Ring Target on right
     const targetX = Math.floor(this.width * 0.75);
@@ -1884,7 +1888,7 @@ export class LCDRenderer {
     this.ctx.stroke();
 
     const spriteCanvas = spriteEngine.getSprite(pet.speciesId, (this.animationTick % 2), pet.species.element);
-    this.ctx.drawImage(spriteCanvas, 0, 0, 32, 32, cx, cy, size, size);
+    this.ctx.drawImage(spriteCanvas, 0, 0, spriteCanvas.width, spriteCanvas.height, cx, cy, size, size);
 
     // Instruction Banner
     this.ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';

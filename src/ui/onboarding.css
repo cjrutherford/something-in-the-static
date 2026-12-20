@@ -1,0 +1,148 @@
+/* Guided first-egg workflow: coach ring, caption, chapter cards, ledger, prologue. */
+#coachRing {
+  position: fixed;
+  z-index: 9000;
+  pointer-events: none;
+  border: 2px solid #fde047;
+  border-radius: 12px;
+  box-shadow: 0 0 0 3px rgba(253, 224, 71, 0.18), 0 0 18px rgba(253, 224, 71, 0.55);
+  animation: coach-pulse 1.4s ease-in-out infinite;
+  transition: left 0.2s, top 0.2s, width 0.2s, height 0.2s;
+}
+
+#coachRing[hidden],
+#coachCaption[hidden] { display: none; }
+
+@keyframes coach-pulse {
+  50% { box-shadow: 0 0 0 7px rgba(253, 224, 71, 0.06), 0 0 26px rgba(253, 224, 71, 0.8); }
+}
+
+#coachCaption {
+  position: fixed;
+  z-index: 9001;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(380px, calc(100vw - 24px));
+  padding: 10px 14px 10px;
+  background: linear-gradient(145deg, #121a2c, #07090e);
+  border: 2px solid #fde047;
+  border-radius: 12px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.75);
+  color: var(--text-bright, #e2e8f0);
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+#coachCaption p { margin: 4px 0 8px; }
+
+.coach-chapter {
+  font-size: 0.66rem;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: #94a3b8;
+}
+
+.coach-title {
+  font-weight: 900;
+  color: #fde047;
+  letter-spacing: 0.5px;
+}
+
+.coach-actions {
+  display: flex;
+  gap: 6px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+
+.coach-actions button {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(253, 224, 71, 0.45);
+  color: #fde047;
+  border-radius: 14px;
+  padding: 4px 10px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.coach-actions button:first-child:not([data-coach="ledger"]) {
+  background: #fde047;
+  color: #000;
+}
+
+.coach-card-line {
+  font-style: italic;
+  color: #e2e8f0;
+}
+
+.coach-list {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+}
+
+.coach-list li {
+  padding: 4px 0;
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.08);
+}
+
+.coach-list li em {
+  display: block;
+  font-size: 0.74rem;
+  color: #94a3b8;
+  padding-left: 1.3em;
+}
+
+.coach-list li.done strong { color: #86efac; }
+
+.coach-ledger-card { max-width: 520px; }
+
+.coach-ledger {
+  max-height: 58vh;
+  overflow-y: auto;
+}
+
+.coach-chapter-row summary {
+  cursor: pointer;
+  font-weight: 800;
+  color: #00f2fe;
+  padding: 6px 0;
+  display: flex;
+  justify-content: space-between;
+}
+
+.coach-locked {
+  color: #64748b;
+  font-size: 0.75rem;
+}
+
+.coach-prologue .tutorial-modal-card { max-width: 680px; }
+
+#coachPrologueCanvas {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 8 / 5;
+  image-rendering: pixelated;
+  border-radius: 8px;
+  background: #07060f;
+}
+
+.coach-dots {
+  margin-right: auto;
+  align-self: center;
+  color: #00f2fe;
+  letter-spacing: 3px;
+  font-size: 0.7rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #coachRing { animation: none; transition: none; }
+}
+
+/* Phones: a tighter caption so the pet stays visible above it. */
+@media (max-width: 480px), (max-height: 560px) {
+  #coachCaption { padding: 8px 10px; font-size: 0.74rem; line-height: 1.35; }
+  #coachCaption p { margin: 2px 0 6px; }
+  .coach-actions button { padding: 4px 9px; }
+}
