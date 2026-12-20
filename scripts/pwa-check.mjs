@@ -12,7 +12,7 @@
 // Node.js 22+ required. Set CHROME_BIN if Chrome is not at /usr/bin/google-chrome.
 import { createServer } from 'node:http';
 import { localStartFixture } from './local-start.mjs';
-import { mkdtemp, readFile, rm, stat } from 'node:fs/promises';
+import { mkdtemp, readFile, readdir, rm, stat } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { spawn, spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
@@ -882,6 +882,11 @@ async function main() {
     const cachedStyles = (cacheInfo?.urls || []).filter((url) => stylePattern.test(url));
     if (cachedScripts.length === 0) cacheProblems.push('cache has no build JS asset (first offline boot would fail)');
     if (cachedStyles.length === 0) cacheProblems.push('cache has no build CSS asset');
+    // Lazily imported chunks (pixel sprites) must be precached too, or a first
+    // offline launch renders every companion as an empty frame.
+    for (const file of (await readdir(path.join(dist, 'assets'))).filter((f) => f.endsWith('.js'))) {
+      if (!cachedScripts.includes(`${BASE_PATH}assets/${file}`)) cacheProblems.push(`cache is missing lazy chunk assets/${file}`);
+    }
     for (const [asset, status] of Object.entries(cacheInfo?.assetStatuses || {})) {
       if (status !== 200) cacheProblems.push(`${asset} cached with status ${status}`);
     }

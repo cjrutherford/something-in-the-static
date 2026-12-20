@@ -72,9 +72,13 @@ export function createOnboarding({
 
   const modalOpen = () => !!(host?.childElementCount || doc.getElementById('confirmModalContainer')?.childElementCount);
 
+  // The konfab widget, mobile bubble and minimal pop-out hide the dock the
+  // coach points at, so the coach stays quiet until the sanctuary returns.
+  const compact = () => ['mode-konfab-widget', 'mode-mobile-bubble', 'minimal-popout'].some(c => doc.body?.classList.contains(c));
+
   function render() {
     const step = currentStep(state);
-    const visible = step && !state.dismissed && !prologueOpen && !modalOpen() && state.prologueSeen;
+    const visible = step && !state.dismissed && !prologueOpen && !modalOpen() && state.prologueSeen && !compact();
     caption.hidden = !visible;
     if (!visible) { ring.hidden = true; return; }
     if (shownStep !== step.id) {
@@ -122,7 +126,7 @@ export function createOnboarding({
   // ---- chapter cards --------------------------------------------------------
   function chapterCard() {
     const pending = pendingChapterCards(state);
-    if (!pending.length || modalOpen() || prologueOpen || !state.prologueSeen) return;
+    if (!pending.length || modalOpen() || prologueOpen || !state.prologueSeen || compact()) return;
     const chapter = pending[pending.length - 1];
     for (const c of pending) state.chaptersSeen[c.id] = true;
     saveState(state);

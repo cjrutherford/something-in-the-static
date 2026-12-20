@@ -9,7 +9,7 @@
 // Bump CACHE_VERSION whenever the routing/precache logic changes. The activate
 // handler deletes older app caches, so a stale shell cannot survive a deploy.
 const CACHE_PREFIX = 'aetheria-vpet-';
-const CACHE_VERSION = 'v8';
+const CACHE_VERSION = 'v9';
 const CACHE_NAME = `${CACHE_PREFIX}${CACHE_VERSION}`;
 
 // Derive the deployment base from the worker's own URL. This keeps the same
@@ -83,12 +83,26 @@ async function precacheBuildAssets(cache) {
   }
 
   // Best-effort: one missing optional asset must not abort the whole install.
-  await Promise.allSettled(
-    [...assets].map(async (assetUrl) => {
+  // Lazily imported chunks (the pixel sprite engine and its species batches)
+  // never appear in index.html, so follow the chunk names each script names
+  // until no new ones turn up. Otherwise a first offline launch has no art.
+  const assetDir = new URL('assets/', self.location.origin + BASE_PATH).pathname;
+  const chunkPattern = /["'`](?:\.\/|assets\/)([\w.-]+\.js)["'`]/g;
+  const seen = new Set();
+  let wave = [...assets];
+  while (wave.length) {
+    wave.forEach(url => seen.add(url));
+    const found = await Promise.allSettled(wave.map(async (assetUrl) => {
       const response = await fetch(assetUrl, { cache: 'reload' });
-      if (isCacheable(response)) await cache.put(assetUrl, response);
-    })
-  );
+      if (!isCacheable(response)) return [];
+      await cache.put(assetUrl, response.clone());
+      if (!/\.m?js$/i.test(assetUrl)) return [];
+      const names = [];
+      for (const m of (await response.text()).matchAll(chunkPattern)) names.push(assetDir + m[1]);
+      return names;
+    }));
+    wave = [...new Set(found.flatMap(r => (r.status === 'fulfilled' ? r.value : [])))].filter(u => !seen.has(u));
+  }
 }
 
 async function precache() {
