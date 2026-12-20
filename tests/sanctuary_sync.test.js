@@ -280,7 +280,7 @@ test('account choice survives reload and resolves later conflicts with the lates
   autoSave(pet);
   assert.equal((await sync()).status, 'choose');
   assert.equal((await sync('cloud')).status, 'installed');
-  const writes = count();
+  let writes = count();
   for (const name of ['Newest', 'Newest again']) {
     const local = loadSavedPet();
     local.name = 'Catch-up changes';
@@ -290,7 +290,8 @@ test('account choice survives reload and resolves later conflicts with the lates
     const reopened = synchronizer(auth, () => false, () => {});
     assert.equal((await reopened()).status, 'installed');
     assert.equal(loadSavedPet().name, name);
-    assert.equal(count(), writes, 'automatic account resolution must not rewrite the account');
+    assert.equal(count(), ++writes, 'preserve displaced progress before replacing it');
+    assert.equal(remote().recovery.sanctuary[0].name, 'Catch-up changes');
   }
   const local = loadSavedPet();
   local.name = 'New play';
@@ -301,4 +302,26 @@ test('account choice survives reload and resolves later conflicts with the lates
   remote().revision++;
   remote().snapshot.sanctuary[0].name = 'Other account';
   assert.equal((await synchronizer(auth, () => false)()).status, 'choose');
+});
+
+
+test('remembered account preference never bypasses the A to B to A account-switch choice', async () => {
+  const { sync, auth, pet, remote } = setup();
+  await sync();
+  remote().revision++;
+  pet.name = 'Local branch';
+  autoSave(pet);
+  await sync();
+  await sync('cloud');
+  remote().accountId = 'two';
+  remote().snapshot.sanctuary[0].name = 'Account B';
+  remote().revision++;
+  const switched = synchronizer(auth, () => false, () => {});
+  assert.equal((await switched()).status, 'choose');
+  await switched('local');
+  remote().accountId = 'one';
+  remote().revision++;
+  remote().snapshot.sanctuary[0].name = 'Account A';
+  assert.equal((await synchronizer(auth, () => false)()).status, 'choose');
+  assert.notEqual(loadSavedPet().name, 'Account A');
 });

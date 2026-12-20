@@ -53,7 +53,9 @@ export function synchronizer(auth, blocked, reload = () => window.location.reloa
       remote.snapshot && progress(remote.snapshot) === progress(local));
     // Keep the player's resolution on this device, scoped to the signed-in account.
     const preferenceKey = `static.sync.preferAccount.${encodeURIComponent(remote.accountId)}`;
-    if (action === 'choose' && remote.snapshot && localStorage.getItem(preferenceKey) === 'true') {
+    const preferAccount = action === 'choose' && base?.accountId === remote.accountId &&
+      remote.snapshot && localStorage.getItem(preferenceKey) === 'true';
+    if (preferAccount) {
       action = 'download';
     }
     boot = null;
@@ -66,6 +68,8 @@ export function synchronizer(auth, blocked, reload = () => window.location.reloa
     if (choice === 'restore' && (action !== 'current' || !remote.recovery)) return preview;
     if (blocked() || content(snapshot()) !== before) return { status: 'retry' };
 
+    // Use the same revision-checked recovery write as an explicit account choice.
+    if (!choice && preferAccount) choice = 'cloud';
     let row = remote;
     const takeRemote = choice === 'cloud' || (!choice && action === 'download');
     const restore = choice === 'restore';
