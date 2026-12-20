@@ -17,7 +17,7 @@ export function renderComboDrillScene(renderer, pet, state) {
   const petX = Math.floor(w * 0.24) - size / 2;
   const petY = Math.floor(h * 0.42) - size / 2;
   const petSprite = spriteEngine.getSprite(pet.speciesId, animFrame, pet.species.element);
-  ctx.drawImage(petSprite, 0, 0, 32, 32, petX, petY, size, size);
+  ctx.drawImage(petSprite, 0, 0, petSprite.width, petSprite.height, petX, petY, size, size);
 
   // Title.
   ctx.textAlign = 'center';

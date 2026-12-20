@@ -6,6 +6,7 @@ import {
 import { ALL_SPECIES } from '../creatures.js';
 import { visits, normalizeVisits } from '../sitter.js';
 import { BOUTIQUE_KEY, BoutiqueEngine } from '../boutique.js';
+import { ONBOARDING_KEY, loadState as onboardingState, sanitizeState as onboardingClean } from '../onboarding.js';
 
 export const AUDIO = 'static.audio';
 export const BASE = 'static.sync.base';
@@ -43,6 +44,7 @@ export function validate(save) {
     ['activeShell','activeShader','activeBiome'].every(k => /^[a-z0-9_]+$/i.test(boutique[k]))));
   check(record(settings) && record(settings.keyMap) && ['btnA','btnB','btnC'].every(k => typeof settings.keyMap[k] === 'string'));
   check(['tutorial','muted','haptics','music'].every(k => typeof settings[k] === 'boolean') && Number.isInteger(settings.track));
+  check(settings.onboarding === undefined || record(settings.onboarding));
   return save;
 }
 
@@ -60,7 +62,7 @@ export function snapshot() {
   const sanctuary = raw.map(p => portablePet(sanitizePetRecord(p), codex));
   return validate({
     schema: 1, savedAt: Date.now(), sanctuary, activeSlot: getActiveSlotIndex(),
-    settings: { keyMap: getKeyMap(), tutorial: getTutorialSeen(), ...audioSettings() },
+    settings: { keyMap: getKeyMap(), tutorial: getTutorialSeen(), ...audioSettings(), onboarding: onboardingState() },
     codex, driftfall: getDriftfallState(), sitterVisits: visits(),
     boutique: localStorage.getItem(BOUTIQUE_KEY) ? new BoutiqueEngine().data : null
   });
@@ -81,7 +83,7 @@ export function install(save, baseline) {
   validate(save);
   const pets = save.sanctuary.map(p => portablePet(sanitizePetRecord(p), save.codex));
   const active = JSON.stringify(pets[save.activeSlot]);
-  const { keyMap, tutorial, muted, haptics, music, track } = save.settings;
+  const { keyMap, tutorial, muted, haptics, music, track, onboarding } = save.settings;
   const changes = new Map([
     [SANCTUARY_KEY, JSON.stringify(pets)], [ACTIVE_SLOT_KEY, String(save.activeSlot)],
     [SAVE_KEY, active], [SAVE_KEY + '_SIG', computeSaveSignature(active)],
@@ -90,6 +92,7 @@ export function install(save, baseline) {
     [DRIFTFALL_KEY, JSON.stringify(save.driftfall)], ['static.sitter', JSON.stringify(save.sitterVisits)],
     [BOUTIQUE_KEY, save.boutique ? JSON.stringify(save.boutique) : null], [BASE, JSON.stringify(baseline)]
   ]);
+  if (onboarding) changes.set(ONBOARDING_KEY, JSON.stringify(onboardingClean(onboarding)));
   const previous = [];
   function put(k, v) {
     if (v === null) localStorage.removeItem(k);

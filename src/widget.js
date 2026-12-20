@@ -505,7 +505,7 @@ export class WidgetController {
         }
 
         const bobY = animFrame === 1 ? -4 : 0;
-        ctx.drawImage(spriteCanvas, 0, 0, 32, 32, 24, 22 + bobY, 112, 112);
+        ctx.drawImage(spriteCanvas, 0, 0, spriteCanvas.width, spriteCanvas.height, 24, 22 + bobY, 112, 112);
       }
 
       const docRef = this.pipWindow ? this.pipWindow.document : document;
@@ -533,7 +533,7 @@ export class WidgetController {
         const bctx = bCanvas.getContext('2d');
         bctx.imageSmoothingEnabled = false;
         bctx.clearRect(0, 0, 64, 64);
-        bctx.drawImage(spriteCanvas, 0, 0, 32, 32, 6, 6 + (animFrame === 1 ? -2 : 0), 52, 52);
+        bctx.drawImage(spriteCanvas, 0, 0, spriteCanvas.width, spriteCanvas.height, 6, 6 + (animFrame === 1 ? -2 : 0), 52, 52);
       }
 
       const ringEvo = document.getElementById('bubbleRingEvo');

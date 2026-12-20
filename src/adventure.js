@@ -5,8 +5,11 @@ import { sound } from './sound.js';
 import { autoSave } from './storage.js';
 import { ALL_SPECIES } from './creatures.js';
 import { WARDEN_DOSSIERS } from './lore.js';
+import { buildPuzzle, recoverInscription } from './dungeon_riddles.js';
 import { SEASON_CHALLENGES } from './seasons.js';
 import { MotionTracker } from './motion.js';
+
+const withInscription = (text, inscription) => inscription ? `${text} A line on the wall reads: "${inscription}"` : text;
 
 // One inventory key per ledger kind. `relics` is ledger-only because relics are
 // forged, not stacked. Keeping this in one place stops the run summary and the
@@ -626,52 +629,24 @@ export class ExpeditionEngine {
 
   // UNIQUE INTERACTIVE PUZZLE ENGINE (SHRINE, CHEST, VOID RIFT)
   startInteractivePuzzle(type = 'shrine') {
-    if (type === 'shrine') {
-      // 3 Elemental Glyphs puzzle: Pick the resonant matching glyph
-      const glyphs = ['🔥 IGNIS', '💧 ABYSS', '🌿 TERRA', '⚡ VOLT'];
-      const target = glyphs[Math.floor(Math.random() * glyphs.length)];
-      const choices = [...glyphs].sort(() => 0.5 - Math.random());
-      this.activePuzzle = {
-        type: 'shrine',
-        title: '🏛️ ANCIENT RUNE TUNING',
-        prompt: `Tune resonance to align with: ${target}`,
-        target,
-        options: choices,
-        rewardMsg: 'Aligned sacred frequency!'
-      };
-    } else if (type === 'chest') {
-      // Runic tumbler lock: pick the resonant tumbler instead of an
-      // unresolvable moving dial (the chest previously had no accepted input).
-      const tumblers = ['🔑 BRASS TUMBLER', '🔑 IRON TUMBLER', '🔑 RUNIC TUMBLER'];
-      const target = tumblers[Math.floor(Math.random() * tumblers.length)];
-      this.activePuzzle = {
-        type: 'chest',
-        title: '🎁 RUNIC TUMBLER LOCK',
-        prompt: `Pick the tumbler humming with: ${target}`,
-        target,
-        options: [...tumblers].sort(() => 0.5 - Math.random()),
-        rewardMsg: 'Tumbler clicked open!'
-      };
-    } else if (type === 'mystery') {
-      // Quantum Rift Stabilizer
-      this.activePuzzle = {
-        type: 'mystery',
-        title: '🌀 RIFT FREQUENCY CALIBRATION',
-        prompt: 'Choose Rift Wave Phase: [ALPHA 432Hz] or [OMEGA 528Hz]',
-        options: ['[1] 🌌 ALPHA FLUX', '[2] ⚡ OMEGA SURGE']
-      };
-    } else if (type === 'trap') {
-      const wires = ['✂️ CUT RED WIRE', '✂️ CUT BLUE WIRE', '✂️ CUT GREEN WIRE'];
-      const target = wires[Math.floor(Math.random() * wires.length)];
-      this.activePuzzle = {
-        type: 'trap',
-        title: '⚠️ RUNE PRESSURE PLATE',
-        prompt: `One release wire is stable. Cut: ${target}`,
-        target,
-        options: [...wires].sort(() => 0.5 - Math.random()),
-        rewardMsg: 'Trap disarmed!'
-      };
-    }
+    this.activePuzzle = buildPuzzle(type);
+    if (type === 'mystery') this.playRiftTone();
+  }
+
+  playRiftTone() {
+    const tone = this.activePuzzle?.tone;
+    if (!tone) return;
+    try {
+      sound.beep(tone, 0.5, 'sine');
+      setTimeout(() => sound.beep(tone, 0.5, 'sine'), 650);
+    } catch { /* audio is a bonus clue, never required */ }
+  }
+
+  // A clean solve recovers the zone's next wall inscription.
+  inscriptionReward(items) {
+    const text = recoverInscription(this.pet, this.currentZone?.id);
+    if (text) items.push({ name: 'Inscription recovered', count: '→ Journal', icon: '📜' });
+    return text;
   }
 
   solvePuzzleChoice(choiceIdx) {
@@ -687,12 +662,14 @@ export class ExpeditionEngine {
         this.addLoot('shards', 3);
         this.pet.discipline = Math.min(100, this.pet.discipline + 8);
         this.pet.addBondXp(45);
-        this.showRewardCard('🏛️ PERFECT RUNE HARMONY!', `Resonance tuned to ${chosen} flawlessly!`, [
+        const items = [
           { name: 'Ancient Runes', count: 2, icon: '📜' },
           { name: 'Elemental Shards', count: 3, icon: '💎' },
           { name: 'Discipline', count: '+8%', icon: '🛡️' },
           { name: 'Bond XP', count: '+45 XP', icon: '💖' }
-        ], true);
+        ];
+        const inscription = this.inscriptionReward(items);
+        this.showRewardCard('🏛️ PERFECT RUNE HARMONY!', withInscription(`Resonance tuned to ${chosen} flawlessly!`, inscription), items, true);
         if (p.isSigil) this.finishRoom('🏛️ SHRINE HARMONIZED: The Warden Sigil is yours!', { claimSigil: true });
         else this.finishRoom('🏛️ SHRINE HARMONIZED: Inscribed 2x Runes!');
       } else {
@@ -713,11 +690,13 @@ export class ExpeditionEngine {
         this.addLoot('shards', 4);
         this.addLoot('runes', 1);
         this.pet.addBondXp(50);
-        this.showRewardCard('🎁 RELIC LOCKBOX OPENED!', 'The tumbler clicked and the vault surrendered its hoard!', [
+        const items = [
           { name: 'Elemental Shards', count: 4, icon: '💎' },
           { name: 'Ancient Runes', count: 1, icon: '📜' },
           { name: 'Bond XP', count: '+50 XP', icon: '💖' }
-        ], true);
+        ];
+        const inscription = this.inscriptionReward(items);
+        this.showRewardCard('🎁 RELIC LOCKBOX OPENED!', withInscription('The tumbler clicked and the vault surrendered its hoard!', inscription), items, true);
         this.finishRoom('🎁 RELIC CACHE: Recovered 4x Shards & 1x Rune!');
       } else {
         this.pet.happiness = Math.max(0, this.pet.happiness - 5);
@@ -727,10 +706,11 @@ export class ExpeditionEngine {
         this.finishRoom('🎁 Lock jammed: no treasure recovered.');
       }
     } else if (p.type === 'mystery') {
-      const isMegaJackpot = Math.random() < 0.70;
+      const isMegaJackpot = p.options[choiceIdx] === p.target;
       if (isMegaJackpot) {
         this.addLoot('shards', 8);
         this.addLoot('runes', 2);
+        this.pet.addBondXp(60);
         this.showRewardCard('🌀 QUANTUM STABILIZATION!', 'Rift collapsed into crystallized cosmic wealth!', [
           { name: 'Elemental Shards', count: 8, icon: '💎' },
           { name: 'Ancient Runes', count: 2, icon: '📜' },
@@ -739,7 +719,7 @@ export class ExpeditionEngine {
         this.finishRoom('🌀 QUANTUM RIFT: Mined 8x Shards & 2x Runes!');
       } else {
         this.pet.happiness = Math.max(0, this.pet.happiness - 10);
-        this.showRewardCard('🌀 RIFT COLLAPSE', 'Subtle anti-matter wave rattled companion nerves (-10 Happiness)', [
+        this.showRewardCard('🌀 RIFT COLLAPSE', `Wrong phase. The rift was ${p.target}. The backwash rattled your companion (-10 Happiness).`, [
           { name: 'Happiness', count: '-10', icon: '💔' }
         ], false);
         this.finishRoom('🌀 Rift vanished in faint ether.');
@@ -751,11 +731,13 @@ export class ExpeditionEngine {
         this.addLoot('shards', 2);
         this.addLoot('runes', 1);
         this.pet.addBondXp(20);
-        this.showRewardCard('⚠️ TRAP DISARMED!', 'The pressure plate clicked safely and released a hidden cache.', [
+        const items = [
           { name: 'Elemental Shards', count: 2, icon: '💎' },
           { name: 'Ancient Runes', count: 1, icon: '📜' },
           { name: 'Bond XP', count: '+20 XP', icon: '💖' }
-        ], true);
+        ];
+        const inscription = this.inscriptionReward(items);
+        this.showRewardCard('⚠️ TRAP DISARMED!', withInscription('The pressure plate clicked safely and released a hidden cache.', inscription), items, true);
         this.finishRoom('⚠️ Rune trap disarmed: recovered 2x Shards & 1x Rune!');
       } else {
         const currentHp = Number.isFinite(this.pet.hp) ? this.pet.hp : 100;

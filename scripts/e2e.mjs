@@ -27,6 +27,8 @@ import { existsSync } from 'node:fs';
 import { spawn, spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { duet } from '../src/finds.js';
+import { ALL_SPECIES } from '../src/creatures.js';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 
@@ -524,15 +526,22 @@ async function testBoot(h) {
 }
 
 async function testTutorial(h) {
+  // A fresh save opens on the prologue, then the arrival card, then the coach.
+  await h.waitFor("document.getElementById('btnCoachNext') !== null", 'prologue', 4000, 100);
+  await h.click('#btnTutorialSkip', 'skip the prologue');
   const appeared = await h.poll(`document.querySelector('#tutorialBackdrop') !== null`, 4000, 100);
   assert.ok(appeared, 'a fresh save should meet a shell in the Static');
   assert.ok(await h.evaluate("Boolean(document.getElementById('arrivalTitle'))"));
   await h.click('#btnTutorialNext', 'warm the arriving shell');
+  assert.equal(await h.evaluate('window.pet.eggWarmthTaps'), 1);
+  // Two more gentle taps finish the warm step; the coach then offers the name card.
+  await h.evaluate('window.pet.warmEgg(); window.pet.warmEgg()');
+  await h.waitFor(`document.querySelector('#coachCaption [data-coach="name"]') !== null`, 'coach name step', 3000, 50);
+  await h.click('#coachCaption [data-coach="name"]', 'name it from the coach');
   await h.waitFor("document.querySelector('#renamePetInput') !== null", 'name card', 3000, 50);
   await h.evaluate("document.getElementById('renamePetInput').value = 'Echo'");
   await h.click('#btnRenameSave', 'save the first name');
   assert.equal(await h.evaluate('window.pet.name'), 'Echo');
-  assert.equal(await h.evaluate('window.pet.eggWarmthTaps'), 1);
   assert.equal(await h.evaluate("JSON.parse(localStorage.getItem('AETHERIA_DRIFTFALL_PENDING')).history[0]"), await h.evaluate('window.pet.speciesId'));
   await h.waitFor(
     `document.querySelector('#tutorialBackdrop') === null`,
@@ -650,6 +659,19 @@ async function testSitter(h) {
   assert.equal(await h.evaluate("document.querySelector('#sitterBadge').hidden"), true);
 }
 
+// The sill is a memory game: notes are played, never written out. Work out the
+// expected reply with the game's own rules, then wait for the player's turn.
+async function sillAnswer(h) {
+  const raw = await h.evaluate("JSON.stringify((({ sill, personality, social, isSleeping, isDead, speciesId }) => ({ sill, personality, social, isSleeping, isDead, speciesId }))(window.pet))");
+  const pet = JSON.parse(raw);
+  pet.species = ALL_SPECIES[pet.speciesId];
+  return duet(pet);
+}
+async function sillTurn(h) {
+  await h.waitFor("document.querySelector('#sill span')?.textContent.includes('Your turn')", 'the call to finish', 8000, 50);
+}
+const sillKey = n => '#sill button:nth-of-type(' + (n + 1) + ')';
+
 async function testFriends(h) {
   await h.evaluate(`(() => {
     const key = 'AETHERIA_SANCTUARY_PETS';
@@ -662,10 +684,11 @@ async function testFriends(h) {
   await reloadPage(h);
   await waitForBoot(h);
   assert.match(await h.evaluate("document.querySelector('#sill button').textContent"), /with Fern/);
+  const { cue, answer } = await sillAnswer(h);
+  assert.match(cue, /^Their game/);
   await h.click('#sill button');
-  const call = await h.evaluate("document.querySelector('#sill span').textContent.split(' · ')");
-  assert.equal(call[0], 'Their game');
-  for (const n of [3, 5]) await h.click('#sill button:nth-of-type(' + (1 + ['Low','Mid','High'].indexOf(call[n])) + ')');
+  await sillTurn(h);
+  for (const n of answer) await h.click(sillKey(n));
   assert.equal(await h.evaluate('window.pet.sill.pending'), null);
   await h.click('.pet-slot-tab:nth-child(2)');
   assert.equal(await h.evaluate('window.pet.name'), 'Fern');
@@ -679,13 +702,15 @@ async function testSill(h) {
   await waitForBoot(h);
   await h.waitFor("document.querySelector('#sill button') !== null", 'find on the sill', 3000, 50);
   const id = await h.evaluate('window.pet.sill.pending');
-  await h.click('#sill button');
-  const signal = await h.evaluate("document.querySelector('#sill span').textContent.split(' · ').slice(1)");
+  const { answer: signal } = await sillAnswer(h);
   assert.equal(signal.length, 2);
-  const keys = ['Low', 'Mid', 'High'];
-  await h.click('#sill button:nth-of-type(' + (1 + (keys.indexOf(signal[0]) + 1) % 3) + ')');
+  await h.click('#sill button');
+  await sillTurn(h);
+  assert.equal(await h.evaluate("/Low|Mid|High/.test(document.querySelector('#sill span').textContent)"), false, 'the call is never written out');
+  await h.click(sillKey((signal[0] + 1) % 3));
   assert.equal(await h.evaluate('window.pet.sill.pending'), id);
-  for (const note of signal) await h.click('#sill button:nth-of-type(' + (1 + keys.indexOf(note)) + ')');
+  await sillTurn(h);
+  for (const n of signal) await h.click(sillKey(n));
   await reloadPage(h);
   await waitForBoot(h);
   assert.deepEqual(await h.evaluate('window.pet.sill.shared'), [id]);

@@ -65,6 +65,7 @@ import { createTrustStore } from './p2p_trust.js';
 import { statusDashboardMarkup } from './ui/status_view.js';
 import { codexDetailMarkup } from './ui/codex_view.js';
 import { createTutorial } from './ui/tutorial.js';
+import { createOnboarding } from './ui/coach.js';
 import { createRuntimeStatusUI } from './ui/runtime_status.js';
 import { COMBO_SYMBOLS } from './combo_drill.js';
 import { createTrainingDrills } from './training_drills.js';
@@ -75,6 +76,7 @@ import { isDevToolsEnabled, devToolsMenuOptions } from './ui/system_dev_tools.js
 import { buildAwaySummary } from './ui/away_summary.js';
 import { createConfirmModal } from './ui/confirm_modal.js';
 import './ui/goal_strip.css';
+await spriteEngine.loadAll();
 
 // Check URL parameters for startup mode (`?mode=konfab`, `?mode=bubble`, or `?popout=minimal`)
 const urlParams = new URLSearchParams(window.location.search);
@@ -1039,6 +1041,7 @@ if (statusHintEl) {
 // EVOLUTION TREE & LIVE ASCENSION CEREMONY WORKFLOW
 function openEvolutionTree() {
   selectedBranchIdx = 0;
+  onboarding.note('evolve_view');
   setScreenMode('evolution_tree');
 }
 
@@ -1588,17 +1591,20 @@ const tutorial = createTutorial({
 });
 function showTutorialDialog(stepIndex = 0) { tutorial.show(stepIndex); }
 
+const onboarding = createOnboarding({
+  Pet, ExpeditionEngine, getPet: () => pet, sound, showToast, announce, tutorialSeen: getTutorialSeen(),
+  eggSprite: () => spriteEngine.getSprite(pet.speciesId, 0, pet.species.element),
+  actions: { name: nameCompanion, hatch: () => activateFirstLight() }
+});
 if (!getTutorialSeen() && !startupModeParam) {
-  if (pet.species.stageLevel === 0 && !pet.isDead) {
+  onboarding.prologue(() => {
+    if (pet.species.stageLevel > 0 || pet.isDead) return showTutorialDialog(0);
     tutorial.arrival(pet.species, spriteEngine.getSprite(pet.speciesId, 0, pet.species.element).toDataURL(), () => {
       pet.warmEgg();
       updateLiveBars();
-      showToast('The shell answers with a tiny pulse. Tap it for warmth or use First Light to hatch.');
-      nameCompanion();
+      showToast('The shell answers with a tiny pulse. Two more taps, gently.');
     });
-  } else {
-    showTutorialDialog(0);
-  }
+  });
 }
 
 // Expedition Engine
@@ -2020,7 +2026,7 @@ function openMenu(type) {
   } else if (type === 'menu_sanctuary') {
     menuOptions = [
       ...driftfallMenuOptions({
-        getDriftfallState, driftfallCooldown, scanDrift, acceptArrival, discardArrival,
+        getDriftfallState, driftfallCooldown, scanDrift: onboarding.track(scanDrift, 'scan', r => r?.ok), acceptArrival, discardArrival,
         getSanctuaryPets, allSpecies: ALL_SPECIES, eggs: EGGS, sound, showToast, openMenu,
         onSanctuaryChange: () => { sanctuaryList = getSanctuaryPets(); renderSanctuaryTabs(); }
       }),
@@ -2254,7 +2260,7 @@ function openMenu(type) {
       { text: `📖 ${LABELS.codex} Encyclopedia`, subtext: `View all ${Object.keys(ALL_SPECIES).length} virtual monster species (${Object.keys(pet.discoveredSpecies || {}).length} discovered)`, action: () => openMenu('menu_codex') },
       { text: '💎 The Cyber Boutique', subtext: 'Unlock custom shells, LCD shaders & habitat biomes', action: () => openMenu('menu_boutique') },
       { text: '🏛️ Sanctuary Multi-Pet Manager', subtext: 'Switch between up to 4 active pet slots or incubate eggs', action: () => openMenu('menu_sanctuary') },
-      { text: '🎓 Replay Interactive Tutorial', subtext: `Step-by-step introduction to ${PRODUCT.name}`, action: () => showTutorialDialog(0) },
+      { text: "📖 Caretaker's Ledger", subtext: 'Your story so far, what to try next, and the prologue', action: () => onboarding.ledger() },
       { text: '❓ Tamer Field Manual', subtext: 'Guide to epochs, care acceleration, sleep & checkpoints', action: () => openMenu('menu_guide') },
       { text: '🎵 Chiptune Ambient Soundtrack', subtext: 'Toggle or cycle procedural 8-bit background tracks', action: () => {
         if (!sound.bgmPlaying) {
