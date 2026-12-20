@@ -49,8 +49,15 @@ export function synchronizer(auth, blocked, reload = () => window.location.reloa
     // apply the newer account save and let the game simulate that one instead.
     const cleanReturn = boot && base && base.revision < remote.revision &&
       boot.after === progress(local) && await digest(boot.before) === base.hash;
-    const action = decide(base, remote, cleanReturn ? base.hash : hash,
+    let action = decide(base, remote, cleanReturn ? base.hash : hash,
       remote.snapshot && progress(remote.snapshot) === progress(local));
+    // Keep the player's resolution on this device, scoped to the signed-in account.
+    const preferenceKey = `static.sync.preferAccount.${encodeURIComponent(remote.accountId)}`;
+    const preferAccount = action === 'choose' && base?.accountId === remote.accountId &&
+      remote.snapshot && localStorage.getItem(preferenceKey) === 'true';
+    if (preferAccount) {
+      action = 'download';
+    }
     boot = null;
     const preview = { local, remote, status: action === 'choose' ? 'choose' : 'current' };
     const validChoice = shown && shown.remote.accountId === remote.accountId &&
@@ -61,6 +68,8 @@ export function synchronizer(auth, blocked, reload = () => window.location.reloa
     if (choice === 'restore' && (action !== 'current' || !remote.recovery)) return preview;
     if (blocked() || content(snapshot()) !== before) return { status: 'retry' };
 
+    // Use the same revision-checked recovery write as an explicit account choice.
+    if (!choice && preferAccount) choice = 'cloud';
     let row = remote;
     const takeRemote = choice === 'cloud' || (!choice && action === 'download');
     const restore = choice === 'restore';
@@ -78,10 +87,12 @@ export function synchronizer(auth, blocked, reload = () => window.location.reloa
       baseline.hash = await digest(progress(row.snapshot));
       if (blocked() || content(snapshot()) !== before) return { status: 'retry' };
       install(row.snapshot, baseline);
+      if (choice === 'cloud') localStorage.setItem(preferenceKey, 'true');
       reload();
       return { status: 'installed' };
     }
     localStorage.setItem(BASE, JSON.stringify(baseline));
+    if (choice === 'local') localStorage.removeItem(preferenceKey);
     shown = { local, remote: row, status: 'current' };
     return shown;
   };
