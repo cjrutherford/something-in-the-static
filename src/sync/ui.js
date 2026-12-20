@@ -61,7 +61,7 @@ export function mountSync(blocked, closeTools, toast) {
     entry.textContent = choose ? '⚠ CHOOSE A SAVE' : '☁ SANCTUARY SYNC';
     if (layer.hidden) return;
     const messages = {
-      choose: 'Choose the whole sanctuary to keep. The other save becomes your recovery copy.',
+      choose: 'Choose the whole sanctuary to keep. The other save becomes your recovery copy. Choosing the account save remembers your preference on this device and automatically uses its latest save for future conflicts.',
       current: 'Your sanctuary is synced. You can keep playing offline.',
       retry: 'Your save changed. Checking again…',
       installed: 'Sanctuary restored. Reopening…',

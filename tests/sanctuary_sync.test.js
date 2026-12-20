@@ -269,3 +269,36 @@ test('empty and unavailable accounts never create a local placeholder during sig
   assert.equal(count(), 0);
   assert.equal(data.size, 0);
 });
+
+
+test('account choice survives reload and resolves later conflicts with the latest account revision', async () => {
+  const { sync, auth, pet, remote, count } = setup();
+  await sync();
+  remote().revision++;
+  remote().snapshot.sanctuary[0].name = 'Account';
+  pet.name = 'Device';
+  autoSave(pet);
+  assert.equal((await sync()).status, 'choose');
+  assert.equal((await sync('cloud')).status, 'installed');
+  const writes = count();
+  for (const name of ['Newest', 'Newest again']) {
+    const local = loadSavedPet();
+    local.name = 'Catch-up changes';
+    autoSave(local);
+    remote().revision++;
+    remote().snapshot.sanctuary[0].name = name;
+    const reopened = synchronizer(auth, () => false, () => {});
+    assert.equal((await reopened()).status, 'installed');
+    assert.equal(loadSavedPet().name, name);
+    assert.equal(count(), writes, 'automatic account resolution must not rewrite the account');
+  }
+  const local = loadSavedPet();
+  local.name = 'New play';
+  autoSave(local);
+  assert.equal((await synchronizer(auth, () => false)()).status, 'current');
+  assert.equal(remote().snapshot.sanctuary[0].name, 'New play');
+  remote().accountId = 'different';
+  remote().revision++;
+  remote().snapshot.sanctuary[0].name = 'Other account';
+  assert.equal((await synchronizer(auth, () => false)()).status, 'choose');
+});
