@@ -9,7 +9,6 @@ import { publishCompanion } from './companion_surface.js';
 import { bindSill } from './ui/sill.js';
 import { waitingFind } from './finds.js';
 import './style.css';
-import { journalMarkup } from './ui/journal.js';
 import { dailyProgress } from './ui/nursery_progress.js';
 import './ui/sanctuary.css';
 import './ui/care_recovery.css';
@@ -18,8 +17,6 @@ import { stageNotices } from './ui/stage_notices.js';
 import confetti from 'canvas-confetti';
 import { PRODUCT, LABELS, MUSIC_TRACKS } from './brand.js';
 import { homecoming, observation } from './observations.js';
-import { seasonArchive } from './ui/season_archive.js';
-import { WORLD_GLOSSARY, EGG_ORIGIN_THEORIES, EGG_ORIGIN_NOTE } from './lore.js';
 import { spectrumGlyph } from './ui/glyphs.js';
 import { welcomeEgg, scanDrift, acceptArrival, discardArrival, driftfallCooldown } from './driftfall.js';
 import { driftfallMenuOptions } from './ui/driftfall_menu.js';
@@ -64,7 +61,8 @@ import { showWidgetHubModal as showWidgetHubModalView } from './ui/widget_hub.js
 import { createP2PPanel } from './ui/p2p_panel.js';
 import { createTrustStore } from './p2p_trust.js';
 import { statusDashboardMarkup } from './ui/status_view.js';
-import { codexDetailMarkup } from './ui/codex_view.js';
+import { codexDrawerMarkup, codexDetailMarkup, hydrateMysteryArchive } from './ui/codex_view.js';
+import { createLoreLoop } from './ui/lore_loop.js';
 import { createTutorial } from './ui/tutorial.js';
 import { createOnboarding } from './ui/coach.js';
 import { createRuntimeStatusUI } from './ui/runtime_status.js';
@@ -306,6 +304,7 @@ const sill = bindSill({
     renderer.addPetHeart(canvas.width / 2, canvas.height * 0.45);
     showToast(note, 6500);
     sound.victory();
+    if (typeof loreLoop !== 'undefined') loreLoop.check('sill');
   }
 });
 
@@ -612,6 +611,7 @@ function setScreenMode(mode) {
   updateCompanionCard();
   renderDOMDrawer();
   if (typeof onboarding !== 'undefined') onboarding.render();
+  if (mode === 'room' && typeof loreLoop !== 'undefined') loreLoop.check();
   announce(describeScreen());
   updateTouchControls();
   runtimeStatus?.updateRunResumeBanner();
@@ -1259,55 +1259,9 @@ function renderDOMDrawer() {
   // 4. SIGNAL CODEX GRID & SPECIES DETAIL
   if (screenMode === 'menu_codex') {
     const speciesList = Object.values(ALL_SPECIES);
-    const discCount = Object.keys(pet.discoveredSpecies || {}).length;
-    drawer.innerHTML = `
-      <div class="drawer-header">
-        <div class="drawer-title-group">
-          <div class="drawer-title">📖 ${LABELS.codexUpper} ENCYCLOPEDIA</div>
-          <div class="drawer-subtitle">Discovered ${discCount} / ${speciesList.length} Virtual Monsters</div>
-        </div>
-        <button class="drawer-close-btn" id="drawerCloseBtn">◀ SYSTEM</button>
-      </div>
-      <div class="drawer-body">
-        ${journalMarkup(pet)}
-        <details class="codex-egg-origins">
-          <summary class="codex-egg-origins-title">Field guide · Words from the Static</summary>
-          <dl>${WORLD_GLOSSARY.map(({ term, text }) => `<dt><strong>${term}</strong></dt><dd>${text}</dd>`).join('')}</dl>
-        </details>
-        <section class="codex-egg-origins" aria-labelledby="eggOriginsTitle">
-          <div class="codex-egg-origins-head">
-            <div class="codex-egg-origins-title" id="eggOriginsTitle">🥚 EGG ORIGINS // THREE ACCOUNTS</div>
-            <div class="codex-egg-origins-note">${EGG_ORIGIN_NOTE}</div>
-          </div>
-          <div class="codex-egg-origins-grid">
-            ${EGG_ORIGIN_THEORIES.map((theory) => `
-              <article class="codex-egg-theory" data-theory="${theory.id}">
-                <h3>${theory.title}</h3>
-                <p>${theory.summary}</p>
-              </article>
-            `).join('')}
-          </div>
-        </section>
-        ${seasonArchive(pet)}
-        <div class="codex-grid">
-          ${speciesList.map(sp => {
-            const isDisc = !!pet.discoveredSpecies[sp.id];
-            const thumb = isDisc ? getSpriteDataUrl(sp.id, sp.element) : '';
-            return `
-              <button class="codex-card ${isDisc ? '' : 'undiscovered'}" data-codex-id="${sp.id}">
-                ${isDisc
-                  ? `<img class="evo-sprite-thumb" src="${thumb}" alt="" />`
-                  : `<div class="evo-sprite-thumb" style="display:flex;align-items:center;justify-content:center;font-weight:900;color:#94a3b8;">???</div>`
-                }
-                <div style="font-size:0.78rem; font-weight:800; color:#fff;">${isDisc ? sp.name : '???'}</div>
-                <div style="font-size:0.65rem; color:#38bdf8;">${sp.stage} • ${spectrumGlyph(sp.element, 12)}${sp.element}</div>
-              </button>
-            `;
-          }).join('')}
-        </div>
-
-      </div>
-    `;
+    drawer.innerHTML = codexDrawerMarkup({ pet, speciesList, labels: LABELS, getSpriteDataUrl });
+    hydrateMysteryArchive(drawer, pet);
+    if (typeof loreLoop !== 'undefined') loreLoop.markCodexRead();
 
     document.getElementById('drawerCloseBtn')?.addEventListener('click', () => {
       sound.cancel();
@@ -1600,6 +1554,14 @@ const onboarding = createOnboarding({
     wake: () => { if (pet.isSleeping) { pet.toggleSleep(); updateStageActivityUI(); } },
     train: () => setScreenMode('hub_train'), evolve: () => openEvolutionTree(), expedition: () => setScreenMode('hub_explore')
   }
+});
+const loreLoop = createLoreLoop({
+  getPet: () => pet,
+  getContext: () => ({ phase: telemetry.snapshot?.circadianPhase, slotCount: sanctuaryList.length, floorIndex: expedition?.floorIndex || 0 }),
+  getScreenMode: () => screenMode,
+  isBusy: () => !onboarding.state?.chaptersSeen?.window,
+  save: autoSave, sound, showToast, announce,
+  openCodex: () => setScreenMode('menu_codex')
 });
 if (!getTutorialSeen() && !startupModeParam) {
   onboarding.prologue(() => {

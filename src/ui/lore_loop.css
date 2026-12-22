@@ -1,0 +1,169 @@
+/* Slice 3: Static Intercept modal cards, Mystery Archive in Signal Codex, and unread lore cues. */
+
+.lore-intercept-card {
+  max-width: 460px;
+  border-color: #c084fc;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.82), 0 0 28px rgba(192, 132, 252, 0.25);
+}
+
+.lore-intercept-kicker {
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: #c084fc;
+}
+
+.lore-intercept-prompt {
+  font-style: italic;
+  color: #f1f5f9;
+  line-height: 1.5;
+  margin: 6px 0 12px;
+}
+
+.lore-intercept-reply {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(56, 189, 248, 0.10);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  color: #e2e8f0;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  margin-bottom: 10px;
+}
+
+.lore-choice-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.lore-choice-btn {
+  width: 100%;
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(192, 132, 252, 0.45);
+  background: rgba(30, 41, 59, 0.78);
+  color: #f8fafc;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.lore-choice-btn:hover,
+.lore-choice-btn:focus-visible {
+  border-color: #fde047;
+  background: rgba(192, 132, 252, 0.2);
+  outline: none;
+}
+
+.codex-mysteries {
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(192, 132, 252, 0.32);
+}
+
+.codex-mysteries summary {
+  cursor: pointer;
+  font-weight: 800;
+  color: #e9d5ff;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.codex-mysteries-count {
+  font-size: 0.7rem;
+  color: #fde047;
+  font-weight: 800;
+}
+
+.mystery-thread-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.mystery-thread {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(7, 11, 20, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+.mystery-thread.solved {
+  border-color: rgba(74, 222, 128, 0.5);
+  background: rgba(6, 40, 30, 0.45);
+}
+
+.mystery-thread-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.mystery-thread-title {
+  font-weight: 800;
+  font-size: 0.84rem;
+  color: #f8fafc;
+}
+
+.mystery-thread-progress {
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: #38bdf8;
+}
+
+.mystery-thread.solved .mystery-thread-progress {
+  color: #4ade80;
+}
+
+.mystery-thread-sub {
+  font-size: 0.74rem;
+  color: #94a3b8;
+  margin: 0 0 8px;
+}
+
+.mystery-clues {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mystery-clues li {
+  font-size: 0.76rem;
+  line-height: 1.4;
+  color: #cbd5e1;
+  padding-left: 4px;
+}
+
+.mystery-clues li.locked {
+  color: #94a3b8;
+  font-style: italic;
+}
+
+.mystery-revelation {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-left: 3px solid #4ade80;
+  background: rgba(74, 222, 128, 0.08);
+  color: #e2e8f0;
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
+.dock-badge.badge-lore {
+  background: #9333ea;
+  color: #fff;
+}

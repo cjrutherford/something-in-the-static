@@ -5,7 +5,7 @@ import { sound } from './sound.js';
 import { autoSave } from './storage.js';
 import { ALL_SPECIES } from './creatures.js';
 import { WARDEN_DOSSIERS } from './lore.js';
-import { buildPuzzle, recoverInscription } from './dungeon_riddles.js';
+import { buildPuzzle, recoverInscription, resolveRoomLore } from './dungeon_riddles.js';
 import { SEASON_CHALLENGES } from './seasons.js';
 import { MotionTracker } from './motion.js';
 
@@ -711,11 +711,15 @@ export class ExpeditionEngine {
         this.addLoot('shards', 8);
         this.addLoot('runes', 2);
         this.pet.addBondXp(60);
-        this.showRewardCard('🌀 QUANTUM STABILIZATION!', 'Rift collapsed into crystallized cosmic wealth!', [
+        const items = [
           { name: 'Elemental Shards', count: 8, icon: '💎' },
           { name: 'Ancient Runes', count: 2, icon: '📜' },
           { name: 'Bond XP', count: '+60 XP', icon: '💖' }
-        ], true);
+        ];
+        const lore = resolveRoomLore(this.pet, this.currentZone?.id, 'mystery');
+        if (lore.clueId || lore.inscription) items.push({ name: 'Field Note', count: '→ Codex', icon: '📜' });
+        const sub = withInscription(lore.note ? `Rift collapsed into crystallized cosmic wealth! ${lore.note}` : 'Rift collapsed into crystallized cosmic wealth!', lore.inscription);
+        this.showRewardCard('🌀 QUANTUM STABILIZATION!', sub, items, true);
         this.finishRoom('🌀 QUANTUM RIFT: Mined 8x Shards & 2x Runes!');
       } else {
         this.pet.happiness = Math.max(0, this.pet.happiness - 10);
@@ -809,10 +813,12 @@ export class ExpeditionEngine {
         if (isEgg) {
           this.pet.applyCareAcceleration(60);
         }
-        this.showRewardCard('⛺ ROARING ROAST!', 'Perfect breath stoking ignited a warm hearth!', [
+        const lore = resolveRoomLore(this.pet, this.currentZone?.id, 'campfire');
+        this.showRewardCard('⛺ ROARING ROAST!', lore.note ? `Perfect breath stoking ignited a warm hearth! ${lore.note}` : 'Perfect breath stoking ignited a warm hearth!', [
           { name: 'Energy', count: '+45', icon: '⚡' },
           { name: 'Happiness', count: '+25', icon: '💖' },
-          ...(isEgg ? [{ name: 'Egg Warmth', count: '+60 min', icon: '🥚' }] : [])
+          ...(isEgg ? [{ name: 'Egg Warmth', count: '+60 min', icon: '🥚' }] : []),
+          ...(lore.clueId ? [{ name: 'Field Note', count: '→ Codex', icon: '📜' }] : [])
         ], true);
         this.finishRoom('⛺ ROARING CAMPFIRE: Sizzling trail rations!');
       } else if (mode === 'fountain') {
@@ -820,10 +826,12 @@ export class ExpeditionEngine {
         this.pet.isSick = false;
         this.pet.happiness = Math.min(100, this.pet.happiness + 30);
         this.torch = this.maxTorch;
-        this.showRewardCard('⛲ PERFECT DEW CATCH!', 'Caught pure pristine drop of revitalizing celestial nectar!', [
+        const lore = resolveRoomLore(this.pet, this.currentZone?.id, 'fountain');
+        this.showRewardCard('⛲ PERFECT DEW CATCH!', lore.note ? `Caught pure pristine drop of revitalizing celestial nectar! ${lore.note}` : 'Caught pure pristine drop of revitalizing celestial nectar!', [
           { name: 'Energy', count: '100% FULL', icon: '⚡' },
           { name: 'Sickness', count: 'CLEANSED', icon: '💉' },
-          { name: 'Happiness', count: '+30', icon: '💖' }
+          { name: 'Happiness', count: '+30', icon: '💖' },
+          ...(lore.clueId ? [{ name: 'Field Note', count: '→ Codex', icon: '📜' }] : [])
         ], true);
         this.finishRoom('⛲ CELESTIAL SPRING: Nectar caught!');
       }
@@ -1001,9 +1009,10 @@ export class ExpeditionEngine {
     if (this.pet.inventory.energyBerries >= 1) {
       this.pet.inventory.energyBerries -= 1;
       this.pet.addBondXp(40);
-      this.pet.discoveredSpecies[rival.speciesKey] = true;
+      (this.pet.discoveredSpecies ||= {})[rival.speciesKey] = true;
+      const lore = resolveRoomLore(this.pet, this.currentZone?.id, 'befriend');
       sound.victory();
-      return this.finishRoom(`🤝 Shared berries with ${rival.speciesName}! Logged in Codex & +40 Bond XP.`);
+      return this.finishRoom(`🤝 Shared berries with ${rival.speciesName}! Logged in Codex & +40 Bond XP.${lore.note ? ` ${lore.note}` : ''}`);
     } else {
       sound.cancel();
       return this.finishRoom(`🐾 ${rival.speciesName} growled and dashed away (no berries to offer).`);

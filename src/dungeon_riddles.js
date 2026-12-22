@@ -208,3 +208,39 @@ export function buildPuzzle(type, rng = Math.random) {
   const options = [...spec.options].sort(() => 0.5 - rng());
   return { type, title: spec.title, prompt: riddleFor(type, target, options, rng), target, options, rewardMsg: spec.rewardMsg };
 }
+
+const RIFT_OBSERVATIONS = Object.freeze({
+  sunlit_plains: 'As the tear folds shut, a thin seventh hum lingers above the grass like static after rain.',
+  ember_ridge: 'The rift closes with a dry crackle, leaving a seventh pitch humming beneath the volcanic ash.',
+  abyssal_reef: 'Beneath the closing rift, the trench carries a quiet seventh pulse that outlasts the tide.',
+  cyber_grid: 'The rift seals cleanly, and for one beat the Grid leaves an unmarked gap in its ninth pulse.',
+  void_nexus: 'Where the tear stitched itself closed, the Static folds inward around a faint seventh frequency.',
+  prism_reach: 'The sealed rift leaves a pale harmonic hanging in the refracted corridor, waiting for an answer.'
+});
+
+const DEFAULT_RIFT_NOTE = 'As the rift closes, a faint seventh hum lingers in the Static along the corridor.';
+
+const ROOM_LORE_NOTES = Object.freeze({
+  campfire: 'In the quiet between crackles, the embers carry a faint low cadence from somewhere deeper in the walls.',
+  fountain: 'As the basin stills, tiny ripples ring in a measured rhythm against the carved stone.',
+  befriend: 'Before wandering off, the wild creature tilts its head as if listening to the same quiet frequency your companion hears.'
+});
+
+export function resolveRoomLore(pet, zoneId, roomType) {
+  if (roomType === 'mystery') {
+    const newlyUnlocked = Boolean(pet?.unlockLore?.('clue-rift-static'));
+    const inscription = recoverInscription(pet, zoneId);
+    const clueId = newlyUnlocked ? 'clue-rift-static' : null;
+    const note = (newlyUnlocked || inscription) ? (RIFT_OBSERVATIONS[zoneId] || DEFAULT_RIFT_NOTE) : null;
+    return { clueId, inscription, note };
+  }
+  if (roomType === 'campfire' || roomType === 'fountain') {
+    const newlyUnlocked = Boolean(pet?.unlockLore?.('clue-campfire-whisper'));
+    return { clueId: newlyUnlocked ? 'clue-campfire-whisper' : null, note: newlyUnlocked ? ROOM_LORE_NOTES[roomType] : null };
+  }
+  if (roomType === 'befriend') {
+    const newlyUnlocked = Boolean(pet?.unlockLore?.('clue-wild-truce'));
+    return { clueId: newlyUnlocked ? 'clue-wild-truce' : null, note: newlyUnlocked ? ROOM_LORE_NOTES.befriend : null };
+  }
+  return { clueId: null, note: null };
+}
