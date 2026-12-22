@@ -226,12 +226,19 @@ async function auditViewport(cdp, baseUrl, vp) {
       touchBar: r(document.getElementById('touchDungeonControls')),
       drawer: r(document.querySelector('.hud-panel-drawer.open')),
       card: r(document.getElementById('habitatCompanionCard')),
-      coach: r(document.getElementById('coachCaption'))
+      coach: r(document.getElementById('coachCaption')),
+      canvasPainted: (() => {
+        const c = document.getElementById('lcdCanvas');
+        if (!c || !c.width || !c.height) return false;
+        const px = c.getContext('2d').getImageData(Math.floor(c.width / 2), Math.floor(c.height / 2), 1, 1).data;
+        return px[3] > 0;
+      })()
     };
   })()`);
 
   // 1. Sanctuary Home
   const home = await measureChrome();
+  check(home.canvasPainted, `${vp.name} [home]: canvas must be painted (not wiped blank)`);
   check(home.scrollWidth <= vp.width + 1, `${vp.name} [home]: horizontal overflow (${home.scrollWidth} > ${vp.width})`);
   check(Boolean(home.topBar), `${vp.name} [home]: topBar missing`);
   check(Boolean(home.bottomBar && home.careBtn), `${vp.name} [home]: bottomBar/careBtn missing`);
@@ -276,6 +283,7 @@ async function auditViewport(cdp, baseUrl, vp) {
   await sleep(350);
 
   const dung = await measureChrome();
+  check(dung.canvasPainted, `${vp.name} [dungeon]: dungeon canvas must be painted (not wiped blank)`);
   check(Boolean(dung.topBar), `${vp.name} [dungeon]: top vitals bar MUST remain visible during dungeon`);
   check(Boolean(dung.bottomBar && dung.careBtn), `${vp.name} [dungeon]: pet care dock MUST remain visible during dungeon`);
   const dBox = dung.layoutBoxes?.dungeon;

@@ -52,6 +52,13 @@ function measureBarRect(el) {
   return visibleRect(rect);
 }
 
+const lastCssVars = new Map();
+function setRootVar(style, name, value) {
+  if (lastCssVars.get(name) === value) return;
+  lastCssVars.set(name, value);
+  style.setProperty(name, value);
+}
+
 export function applyRendererViewport(renderer, touchControls) {
   const vw = window.innerWidth;
   const vh = window.innerHeight;
@@ -66,8 +73,8 @@ export function applyRendererViewport(renderer, touchControls) {
   const prelim = computeSafeInsets({ width: vw, height: vh }, { topBarRect, bottomControlsRect, touchBarRect: null });
 
   const rootStyle = document.documentElement.style;
-  rootStyle.setProperty('--hud-bottom', `${prelim.hudBottom}px`);
-  rootStyle.setProperty('--touch-bottom', `${prelim.hudBottom}px`);
+  setRootVar(rootStyle, '--hud-bottom', `${prelim.hudBottom}px`);
+  setRootVar(rootStyle, '--touch-bottom', `${prelim.hudBottom}px`);
   touchControls?.refresh?.();
 
   // Measure touch bar after refresh so visibility changes apply immediately.
@@ -82,11 +89,11 @@ export function applyRendererViewport(renderer, touchControls) {
 
   const drawerTop = safeTop + 6;
   const drawerMaxH = Math.max(140, Math.floor(vh - safeTop - hudBottom - 16));
-  rootStyle.setProperty('--stage-top', `${safeTop}px`);
-  rootStyle.setProperty('--stage-bottom', `${safeBottom}px`);
-  rootStyle.setProperty('--hud-bottom', `${hudBottom}px`);
-  rootStyle.setProperty('--drawer-top', `${drawerTop}px`);
-  rootStyle.setProperty('--drawer-max-h', `${drawerMaxH}px`);
+  setRootVar(rootStyle, '--stage-top', `${safeTop}px`);
+  setRootVar(rootStyle, '--stage-bottom', `${safeBottom}px`);
+  setRootVar(rootStyle, '--hud-bottom', `${hudBottom}px`);
+  setRootVar(rootStyle, '--drawer-top', `${drawerTop}px`);
+  setRootVar(rootStyle, '--drawer-max-h', `${drawerMaxH}px`);
   document.body?.classList.toggle('touch-bar-visible', Boolean(touchBarRect));
 }
 

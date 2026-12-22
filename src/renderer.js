@@ -72,8 +72,8 @@ export class LCDRenderer {
   }
 
   resize(w, h) {
-    this.canvas.width = w;
-    this.canvas.height = h;
+    if (this.canvas.width !== w) this.canvas.width = w;
+    if (this.canvas.height !== h) this.canvas.height = h;
     this.width = w;
     this.height = h;
     this.ctx.imageSmoothingEnabled = false;
