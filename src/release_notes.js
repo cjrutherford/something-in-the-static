@@ -11,7 +11,8 @@ export const RELEASE_NOTES = Object.freeze({
     'Guided first-pet journey with in-drawer spotlighting and a smooth Chapter I \u2192 II flow.',
     'Multi-tone call-and-response reliability across 3\u20136 note training sequences.',
     'Six solvable Mystery Threads, interactive Static Intercepts, dungeon room lore, and an expanded Signal Codex.',
-    'Automatic in-app update notifications for Web/PWA, Android APK, and Linux Desktop going forward.'
+    'Automatic in-app update notifications for Web/PWA, Android APK, and Linux Desktop going forward.',
+    'Desktop transparent quick-care roaming overlay and Web always-on-top pop-out parity with inline care controls and Video PiP fallback.'
   ]),
   upgradeNotes: Object.freeze({
     web: 'Open the web app or installed PWA and reload once when prompted. Your sanctuary saves remain intact in browser storage.',

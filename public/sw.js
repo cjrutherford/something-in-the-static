@@ -89,7 +89,7 @@ async function precacheBuildAssets(cache) {
   // never appear in index.html, so follow the chunk names each script names
   // until no new ones turn up. Otherwise a first offline launch has no art.
   const assetDir = new URL('assets/', self.location.origin + BASE_PATH).pathname;
-  const chunkPattern = /["'`](?:\.\/|assets\/)([\w.-]+\.js)["'`]/g;
+  const chunkPattern = /["'`](?:\.\/|assets\/)([\w.-]+\.(?:js|css))["'`]/g;
   const seen = new Set();
   let wave = [...assets];
   while (wave.length) {
