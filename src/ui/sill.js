@@ -1,18 +1,24 @@
 import { visit, guest } from '../friends.js';
-import { waitingFind, shareFind, duet, signalReply, bringHome, FIND_DELAY } from '../finds.js';
+import { waitingFind, shareFind, duet, bringHome, FIND_DELAY } from '../finds.js';
+import { createSillSession, SILL_NOTES, SILL_FREQS } from '../sill_session.js';
 import { sound } from '../sound.js';
 
-const notes = ['Low', 'Mid', 'High'];
-const chirp = n => sound.beep([392, 523, 659][n], 0.11, 'sine');
+const chirp = n => sound.beep(SILL_FREQS[n], 0.12, 'sine');
 
 export function bindSill({ getSlots, getIndex, getPet, refresh, save, celebrate }) {
   const box = document.getElementById('sill');
-  let current, pending, input, timers = [];
-  function reset() {
+  let current, pending, timers = [];
+
+  function clearTimers() {
     timers.forEach(clearTimeout);
     timers = [];
+  }
+
+  function reset() {
+    clearTimers();
     box.replaceChildren();
   }
+
   function button(text, fn) {
     const b = document.createElement('button');
     b.type = 'button';
@@ -21,62 +27,85 @@ export function bindSill({ getSlots, getIndex, getPet, refresh, save, celebrate 
     box.appendChild(b);
     return b;
   }
+
   function open() {
     const pet = getPet();
     const find = waitingFind(pet);
     if (!find) return;
+    // Lock current/pending so background sync() calls never wipe an active round.
+    current = pet;
+    pending = find;
     reset();
-    const { call, answer: signal, cue } = duet(pet);
+
+    const { call, answer, cue } = duet(pet);
+    const session = createSillSession({ call, answer, cue });
     const line = document.createElement('span');
     line.setAttribute('role', 'status');
     box.appendChild(line);
-    // A memory game: the notes are played and lit, never written out. Each
-    // miss earns one more hint so the round can't dead-end.
-    let listening = false;
-    let misses = 0;
-    const progress = () => signal.map((_, i) => (i < input.length ? '●' : '○')).join(' ');
-    const hint = () => {
-      if (misses < 2) return '';
-      const shown = misses === 2 ? 1 : Math.ceil(signal.length / 2);
-      return ' · It begins ' + signal.slice(0, shown).map(n => notes[n]).join(', ') + '…';
+
+    const setKeysEnabled = (enabled) => {
+      keys.forEach((b) => {
+        b.disabled = !enabled;
+        b.setAttribute('aria-disabled', enabled ? 'false' : 'true');
+      });
     };
+
+    const flashPress = (btn) => {
+      btn.classList.add('pressed');
+      timers.push(setTimeout(() => btn.classList.remove('pressed'), 180));
+    };
+
     const play = () => {
-      timers.forEach(clearTimeout);
-      input = [];
-      listening = true;
-      line.textContent = cue + ' · Listen…';
-      timers = call.map((n, i) => setTimeout(() => {
-        keys.forEach((b, j) => b.classList.toggle('calling', j === n));
-        chirp(n);
-      }, 300 + i * 530));
-      timers.push(setTimeout(() => {
-        keys.forEach(b => b.classList.remove('calling'));
-        listening = false;
-        line.textContent = cue + ' · Your turn ' + progress() + hint();
-      }, 300 + call.length * 530));
+      clearTimers();
+      session.beginCalling();
+      setKeysEnabled(false);
+      keys.forEach(b => b.classList.remove('calling', 'pressed'));
+      line.textContent = session.statusText();
+
+      for (const ev of session.playbackSchedule()) {
+        timers.push(setTimeout(() => {
+          if (ev.type === 'on') {
+            keys.forEach((b, j) => b.classList.toggle('calling', j === ev.note));
+            chirp(ev.note);
+          } else if (ev.type === 'off') {
+            keys.forEach(b => b.classList.remove('calling'));
+          } else if (ev.type === 'ready') {
+            keys.forEach(b => b.classList.remove('calling'));
+            session.beginInput();
+            setKeysEnabled(true);
+            line.textContent = session.statusText();
+          }
+        }, ev.at));
+      }
     };
-    const keys = notes.map((label, n) => button(label, () => {
-      if (listening || getPet() !== pet || waitingFind(pet) !== find) return;
+
+    const keys = SILL_NOTES.map((label, n) => button(label, () => {
+      if (getPet() !== pet || waitingFind(pet) !== find) return;
+      const res = session.press(n);
+      if (res.status === 'ignored') return;
       chirp(n);
-      input.push(n);
-      const result = signalReply(signal, input);
-      if (result === 'matched') {
+      flashPress(keys[n]);
+      line.textContent = res.text;
+
+      if (res.status === 'matched') {
+        clearTimers();
+        setKeysEnabled(false);
         shareFind(pet);
         save(pet);
         refresh();
         celebrate(find.note);
-      } else if (result === 'retry') {
-        misses++;
-        input = [];
-        line.textContent = 'A head tilt. Listen again…';
+      } else if (res.status === 'retry') {
+        clearTimers();
+        setKeysEnabled(false);
         timers.push(setTimeout(play, 900));
-      } else line.textContent = cue + ' · ' + progress() + hint();
+      }
     }));
+
     button('Replay', play);
     button('Later', () => { pending = null; sync(); box.firstChild?.focus(); });
-    keys[0].focus();
     play();
   }
+
   function sync() {
     const pet = getPet();
     const find = waitingFind(pet);
@@ -90,6 +119,7 @@ export function bindSill({ getSlots, getIndex, getPet, refresh, save, celebrate 
       button('✧ Inspect ' + find.name + (friend ? ' with ' + friend.name : ''), open);
     }
   }
+
   let away, trip;
   function checkWindow() {
     if (away?.pet === getPet() && bringHome(getPet(), Date.now() - away.time)) {

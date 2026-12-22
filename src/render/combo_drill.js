@@ -70,9 +70,9 @@ export function renderComboDrillScene(renderer, pet, state) {
       ctx.font = `${Math.max(16, Math.floor(coreR * 0.65))}px Courier New, monospace`;
       ctx.textAlign = 'center';
       ctx.fillStyle = symbol.color;
-      ctx.fillText(symbol.icon, coreX, coreY + 6);
+      ctx.fillText(symbol.icon, coreX, coreY + 4);
       ctx.font = 'bold 10px Courier New, monospace';
-      ctx.fillText(symbol.label, coreX, coreY + coreR * 0.72);
+      ctx.fillText(`${symbol.label} · ${(state.showIndex || 0) + 1}/${state.sequence?.length || 3}`, coreX, coreY + coreR * 0.72);
     }
   } else if (state?.phase === 'input') {
     ctx.fillStyle = '#e2e8f0';

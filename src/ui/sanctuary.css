@@ -53,19 +53,47 @@ details.codex-egg-origins dd { margin: 3px 0; line-height: 1.45; }
   border-radius: 14px;
   pointer-events: auto;
 }
-#sill span { width: 100%; color: #fff2ca; font: 14px/1.4 system-ui; text-align: center; }
+#sill span {
+  width: 100%;
+  min-height: 2.2em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff2ca;
+  font: 14px/1.4 system-ui;
+  text-align: center;
+}
 #sill button {
   cursor: pointer;
   background: #39304c;
   color: #fff2ca;
   font: 600 13px system-ui;
-  min-height: 40px;
-  min-width: 42px;
-  padding: 0 9px;
+  min-height: 44px;
+  min-width: 48px;
+  padding: 0 10px;
   border: 1px solid #d5b38266;
   border-radius: 10px;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.1s ease, color 0.1s ease, transform 0.08s ease;
 }
-#sill button:is(:focus-visible,:hover,.calling) { color: #291d30; background: #ffdb91; }
+#sill button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+#sill button:is(:focus-visible, .calling, .pressed) {
+  color: #291d30;
+  background: #ffdb91;
+}
+#sill button.pressed {
+  transform: scale(0.95);
+}
+@media (hover: hover) {
+  #sill button:not(:disabled):hover {
+    color: #291d30;
+    background: #ffdb91;
+  }
+}
 @media (max-width: 600px), (max-height: 650px) {
   #habitatCompanionCard:has(#sill span) #companionSpeechBubble { display: none; }
 }

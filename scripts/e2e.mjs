@@ -718,6 +718,45 @@ async function testSill(h) {
   return { id, signal };
 }
 
+async function testMultiToneSill(h) {
+  // Verify multi-tone (>2 notes) call-and-response registers notes 3 & 4 cleanly,
+  // and locks buttons during retry_wait so premature taps can't wipe progress.
+  await h.evaluate(`(() => {
+    const key = 'AETHERIA_SANCTUARY_PETS';
+    const pets = JSON.parse(localStorage.getItem(key));
+    pets[0].speciesId = 'pyrodrake';
+    pets[0].sill = { pending: 'coal', shared: [], rounds: 0 };
+    pets[0].social = { ...(pets[0].social || {}), guest: null, round: -1 };
+    localStorage.setItem(key, JSON.stringify(pets));
+    localStorage.setItem('AETHERIA_ACTIVE_SLOT', '0');
+  })()`);
+  await reloadPage(h);
+  await waitForBoot(h);
+  await h.waitFor("document.querySelector('#sill button') !== null", 'multi-tone find on sill', 3000, 50);
+  const { answer: signal } = await sillAnswer(h);
+  assert.equal(signal.length, 4, 'Rookie round 0 should be a 4-note call-and-response');
+  await h.click('#sill button');
+  await sillTurn(h);
+  // Accept notes 1 and 2, then deliberately miss note 3 to test retry lock.
+  await h.click(sillKey(signal[0]));
+  await h.click(sillKey(signal[1]));
+  const afterTwo = await h.evaluate("document.querySelector('#sill span')?.textContent || ''");
+  assert.ok(afterTwo.includes('● ● ○ ○'), `expected two accepted notes, got: ${afterTwo}`);
+  await h.click(sillKey((signal[2] + 1) % 3));
+  assert.equal(await h.evaluate("document.querySelector('#sill button:nth-of-type(1)')?.disabled"), true, 'keys must lock during retry_wait');
+  await sillTurn(h);
+  // Now enter all 4 notes cleanly — notes 3 and 4 MUST register and complete.
+  for (let i = 0; i < signal.length; i++) {
+    await h.click(sillKey(signal[i]));
+    if (i === 2) {
+      const afterThree = await h.evaluate("document.querySelector('#sill span')?.textContent || ''");
+      assert.ok(afterThree.includes('● ● ● ○'), `note 3 must register cleanly, got: ${afterThree}`);
+    }
+  }
+  assert.equal(await h.evaluate('window.pet.sill.pending'), null, '4th note must complete the round');
+  return { length: signal.length, signal };
+}
+
 async function testCareRecovery(h) {
   await h.evaluate("Object.assign(window.pet, {speciesId: 'puffil', careMistakes: 1, poopCount: 1}); window.pet.cleanPoop(); true");
   await h.click('#dockBtnStatus');
@@ -1076,6 +1115,7 @@ async function main() {
     await harness.runTest('8. Accessibility tree names & canvas label', () => testAccessibilityTree(harness));
 
     await harness.runTest('9. Friends answer alternate chirps and remember both sides', () => testFriends(harness));
+    await harness.runTest('9b. Multi-tone 4-note call-and-response registers past note 2', () => testMultiToneSill(harness));
 
     await harness.runTest('10. Trust Repair and checkpoint confirmation', () => testCareRecovery(harness));
 
