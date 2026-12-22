@@ -4,6 +4,7 @@ const { pathToFileURL } = require('node:url');
 
 // Wayland compositors reserve absolute window positioning. Use XWayland where available.
 if (process.platform === 'linux' && process.env.DISPLAY && !app.commandLine.hasSwitch('ozone-platform')) app.commandLine.appendSwitch('ozone-platform', 'x11');
+if (process.platform === 'linux' && !app.commandLine.hasSwitch('enable-transparent-visuals')) app.commandLine.appendSwitch('enable-transparent-visuals');
 const APP_NAME = 'Something in the Static';
 // Pre-rebrand data directory. Electron derives userData from app.setName(), so
 // renaming the product without pinning this path would point the app at an
@@ -81,6 +82,7 @@ function createWindow() {
           minWidth: 320,
           minHeight: 420,
           backgroundColor: '#07090e',
+          alwaysOnTop: true,
           autoHideMenuBar: true,
           webPreferences: {
             contextIsolation: true,

@@ -5,7 +5,7 @@ import { sitterActive } from './sitter.js';
 import { bindSitter } from './ui/sitter.js';
 import { bindQuietAlerts } from './quiet_alerts.js';
 import { bindFloatingCare, floatCompanion, nativePlatform } from './native_bridge.js';
-import { publishCompanion } from './companion_surface.js';
+import { publishCompanion, bindDesktopRoamer, toggleDesktopRoamer } from './companion_surface.js';
 import { bindSill } from './ui/sill.js';
 import { waitingFind } from './finds.js';
 import './style.css';
@@ -293,7 +293,14 @@ readings.onclick = () => {
   sound.select();
   updateCompanionCard();
 };
-const { showToast } = createToastController({ onLog: (message) => habitatRails.push(message) });
+let lastToastMessage = '';
+const { showToast } = createToastController({
+  onLog: (message) => {
+    lastToastMessage = message;
+    habitatRails.push(message);
+    if (typeof widgetCtrl !== 'undefined') widgetCtrl.showPopoutFeedback?.(message);
+  }
+});
 
 const canvas = document.getElementById('lcdCanvas');
 const renderer = new LCDRenderer(canvas);
@@ -320,10 +327,16 @@ bindQuietAlerts(() => pet);
 
 // Initialize Konfabulator Desklet + Magnetic Mobile Bubble Controller
 const androidOverlay = nativePlatform() === 'android';
+const emitPopoutState = (active) => window.dispatchEvent(new CustomEvent('aetheria-popout-state', { detail: { active } }));
 const widgetCtrl = new WidgetController({
-  launchOverlay: androidOverlay ? () => floatCompanion(showToast) : null,
+  launchOverlay: androidOverlay
+    ? () => floatCompanion(showToast)
+    : (window.desktopPet ? () => toggleDesktopRoamer(() => pet, (p) => getContextualSpeech(p, telemetry.snapshot)) : null),
   getPet: () => pet,
+  getSpeech: () => getContextualSpeech(pet, telemetry.snapshot),
   getTelemetry: () => telemetry.snapshot,
+  onPopoutStateChange: emitPopoutState,
+  onPopoutTick: () => { pet.update(); autoSave(pet); },
   onQuickAction: (actionId) => handleWidgetCareAction(actionId),
   onToast: (message) => showToast(message),
   onModeChange: (newMode) => {
@@ -1691,9 +1704,21 @@ if (window.desktopPet) {
   roam.hidden = false;
   roam.onclick = async () => {
     sound.select();
-    const visible = await window.desktopPet.toggle();
-    showToast(visible ? 'Hover to pin or close. Tap your companion to return.' : 'Back in the sanctuary.');
+    const visible = await toggleDesktopRoamer(() => pet, (p) => getContextualSpeech(p, telemetry.snapshot));
+    showToast(visible ? 'Floating on desktop — click sprite for quick care, drag to move, double-click to return.' : 'Back in the sanctuary.');
   };
+  bindDesktopRoamer({
+    getPet: () => pet,
+    getSpeech: (p) => getContextualSpeech(p, telemetry.snapshot),
+    onState: emitPopoutState,
+    onCare: (req) => {
+      const act = req?.action === 'warm' ? 'pet_tap' : req?.action;
+      if (!act) return '';
+      lastToastMessage = '';
+      handleWidgetCareAction(act);
+      return lastToastMessage;
+    }
+  });
 }
 document.getElementById('btnFloatOnTop').onclick = () => {
   sound.select();

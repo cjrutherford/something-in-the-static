@@ -31,23 +31,41 @@ export function createRuntimeStatusUI({
   const toolsMenu = document.getElementById('toolsMenu');
   const toolsToggle = document.getElementById('btnToolsMenu');
   const toolsPanel = document.getElementById('toolsMenuPanel');
+  const floatBtn = document.getElementById('btnFloatOnTop');
   if (nativePlatform() === 'android') {
     for (const id of ['btnKonfabMode', 'btnBubbleMode']) document.getElementById(id).style.display = 'none';
-    const launch = document.getElementById('btnFloatOnTop');
-    launch.textContent = '✦ FLOAT COMPANION';
-    launch.title = 'Allow display over other apps to keep your companion nearby';
+    if (floatBtn) {
+      floatBtn.textContent = '✦ FLOAT COMPANION';
+      floatBtn.title = 'Allow display over other apps to keep your companion nearby';
+    }
+  } else if (window.desktopPet) {
+    if (floatBtn) {
+      floatBtn.textContent = '✦ FLOAT COMPANION';
+      floatBtn.title = 'Float your transparent companion over other desktop windows';
+    }
+  } else if (floatBtn) {
+    floatBtn.textContent = '✦ FLOAT ON SCREEN';
+    floatBtn.title = 'Pop out a live floating companion window over other apps';
   }
-  if (nativePlatform() === 'android' || window.desktopPet) {
-    const shortcut = document.createElement('button');
-    shortcut.id = 'floatCompanion';
-    shortcut.className = 'action-pill-btn';
-    shortcut.textContent = '✦ FLOAT';
-    shortcut.title = 'Float your roaming companion over other apps';
-    shortcut.addEventListener('click', () => {
-      document.getElementById(window.desktopPet ? 'btnRoam' : 'btnFloatOnTop').click();
-    });
-    document.getElementById('petSlotsBar').after(shortcut);
-  }
+  const shortcut = document.createElement('button');
+  shortcut.type = 'button';
+  shortcut.id = 'floatCompanion';
+  shortcut.className = 'action-pill-btn';
+  shortcut.textContent = '✦ FLOAT';
+  shortcut.setAttribute('aria-pressed', 'false');
+  shortcut.title = window.desktopPet || nativePlatform() === 'android'
+    ? 'Float your roaming companion over other apps'
+    : 'Pop out your live companion onto your screen';
+  shortcut.addEventListener('click', () => {
+    document.getElementById(window.desktopPet ? 'btnRoam' : 'btnFloatOnTop')?.click();
+  });
+  document.getElementById('petSlotsBar')?.after(shortcut);
+  window.addEventListener('aetheria-popout-state', (event) => {
+    const active = Boolean(event.detail?.active);
+    shortcut.setAttribute('aria-pressed', String(active));
+    shortcut.classList.toggle('floating-active', active);
+    shortcut.textContent = active ? '✦ FLOATING' : '✦ FLOAT';
+  });
   let nativeAlertStatus = 'prompt';
   mountSync(() => {
     const { conflict, knownRevision, revision } = getSaveCoordinatorState();

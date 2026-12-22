@@ -47,4 +47,30 @@ function step(bounds, area, mode, cursor, rect) {
   const scale = Math.min(1, (mode === 'chase' ? 11 : 8) / (distance || 1));
   return { x: Math.round(x + dx * scale), y: Math.round(y + dy * scale), pose: distance < 10 ? pose : 'walk' };
 }
-module.exports = { activeRect, step };
+const ROAMER_COMPACT = { width: 148, height: 156 };
+const ROAMER_EXPANDED = { width: 272, height: 288 };
+
+function clampBounds(bounds, area) {
+  const width = Math.round(bounds.width);
+  const height = Math.round(bounds.height);
+  const maxX = Math.max(area.x, area.x + area.width - width);
+  const maxY = Math.max(area.y, area.y + area.height - height);
+  const x = Math.round(Math.max(area.x, Math.min(maxX, bounds.x)));
+  const y = Math.round(Math.max(area.y, Math.min(maxY, bounds.y)));
+  return { x, y, width, height };
+}
+
+function resizeAnchored(bounds, nextSize, area) {
+  const width = Math.round(nextSize.width);
+  const height = Math.round(nextSize.height);
+  const centerX = bounds.x + bounds.width / 2;
+  const bottomY = bounds.y + bounds.height;
+  return clampBounds({
+    x: Math.round(centerX - width / 2),
+    y: Math.round(bottomY - height),
+    width,
+    height
+  }, area);
+}
+
+module.exports = { activeRect, step, ROAMER_COMPACT, ROAMER_EXPANDED, clampBounds, resizeAnchored };

@@ -866,6 +866,89 @@ async function testWidgetFeed(h) {
   return { before, after, delta: after - before, beforeMeat, afterMeat };
 }
 
+async function testWebPopout(h) {
+  // Return to sanctuary from Konfab mode first.
+  if (await h.evaluate(`document.body.classList.contains('mode-konfab-widget')`)) {
+    await h.click('#btnKonfabClose', 'Konfab close button');
+    await h.waitFor(`!document.body.classList.contains('mode-konfab-widget')`, 'sanctuary mode restored', 3000, 50);
+  }
+
+  const floatVisible = await h.evaluate(`(() => {
+    const btn = document.getElementById('floatCompanion');
+    if (!btn) return false;
+    const r = btn.getBoundingClientRect();
+    return r.width > 0 && r.height > 0 && btn.textContent.includes('FLOAT');
+  })()`);
+  assert.equal(floatVisible, true, '#floatCompanion top-bar button must be visible on Web');
+
+  // Capture whichever real window the browser opens (Document PiP or popup) without stubbing behavior.
+  await h.evaluate(`(() => {
+    window.__lastPopoutWin = null;
+    const origOpen = window.open.bind(window);
+    window.__origOpen = origOpen;
+    window.open = (...args) => {
+      const w = origOpen(...args);
+      if (w) window.__lastPopoutWin = w;
+      return w;
+    };
+    if (window.documentPictureInPicture?.requestWindow) {
+      const origPip = window.documentPictureInPicture.requestWindow.bind(window.documentPictureInPicture);
+      window.__origPip = origPip;
+      window.documentPictureInPicture.requestWindow = async (...args) => {
+        const w = await origPip(...args);
+        if (w) window.__lastPopoutWin = w;
+        return w;
+      };
+    }
+    return true;
+  })()`);
+
+  try {
+    await h.click('#floatCompanion', 'FLOAT top-bar shortcut');
+    await h.waitFor(`Boolean(window.__lastPopoutWin && !window.__lastPopoutWin.closed)`, 'pop-out window to open', 5000, 50);
+    await h.waitFor(`document.getElementById('floatCompanion')?.getAttribute('aria-pressed') === 'true'`, 'float button active state', 3000, 50);
+
+    const popState = await h.evaluate(`(() => {
+      const w = window.__lastPopoutWin;
+      const root = w.document.getElementById('konfabWidgetRoot');
+      const bar = w.document.getElementById('konfabPopoutCareBar');
+      const ring = root?.querySelector('.konfab-radial-ring');
+      const btn = bar?.querySelector('[data-popout-act="pet_tap"]');
+      btn?.click();
+      const toast = w.document.getElementById('konfabPopoutToast')?.textContent || '';
+      return {
+        hasPopoutClass: Boolean(root?.classList.contains('popout-mode')),
+        hasCareBar: Boolean(bar && bar.querySelectorAll('[data-popout-act]').length >= 4),
+        ringInert: Boolean(ring?.inert),
+        toast
+      };
+    })()`);
+
+    assert.equal(popState.hasPopoutClass, true, 'pop-out window must apply .popout-mode');
+    assert.equal(popState.hasCareBar, true, 'pop-out window must expose inline care buttons');
+    assert.equal(popState.ringInert, true, 'radial ring must be inert inside pop-out');
+    assert.ok(popState.toast.length > 0, `inline pop-out toast must show feedback, got: ${JSON.stringify(popState.toast)}`);
+
+    // Close pop-out and confirm clean restoration back into #app.
+    await h.evaluate(`(() => { window.__lastPopoutWin?.close(); return true; })()`);
+    await h.waitFor(
+      `Boolean(document.getElementById('app')?.contains(document.getElementById('konfabWidgetRoot'))) && document.getElementById('floatCompanion')?.getAttribute('aria-pressed') === 'false'`,
+      'pop-out cleanup and restore',
+      4000,
+      50
+    );
+    return { toast: popState.toast };
+  } finally {
+    await h.evaluate(`(() => {
+      if (window.__origOpen) window.open = window.__origOpen;
+      if (window.__origPip && window.documentPictureInPicture) window.documentPictureInPicture.requestWindow = window.__origPip;
+      try { window.__lastPopoutWin?.close(); } catch {}
+      delete window.__lastPopoutWin;
+      return true;
+    })()`);
+  }
+}
+
 async function testDungeonResume(h) {
   if (await h.evaluate(`document.querySelector('#hudPanelDrawer.open') !== null`)) {
     await h.click('#drawerCloseBtn', 'drawer close button');
@@ -1111,6 +1194,7 @@ async function main() {
     await harness.runTest('4. Evolution tree branch integrity', () => testEvolutionTree(harness));
     await harness.runTest('5. Dungeon resume banner and retreat', () => testDungeonResume(harness));
     await harness.runTest('6. Konfabulator widget feed action', () => testWidgetFeed(harness));
+    await harness.runTest('6b. Web pop-out button, inline care controls & cleanup', () => testWebPopout(harness));
     await harness.runTest('7. Mobile geometry at 390×844', () => testMobileGeometry(harness));
     await harness.runTest('8. Accessibility tree names & canvas label', () => testAccessibilityTree(harness));
 

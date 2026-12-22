@@ -12,7 +12,7 @@ import { activateModal, escapeHtml } from './overlays.js';
 import { prefersReducedMotion } from '../a11y.js';
 
 const TICK_MS = 600;
-const POPOUT_BUTTONS = ['btnKonfabMode', 'btnBubbleMode', 'btnFloatOnTop'];
+const POPOUT_BUTTONS = ['btnKonfabMode', 'btnBubbleMode', 'btnFloatOnTop', 'btnRoam', 'floatCompanion'];
 
 export function createOnboarding({
   Pet, ExpeditionEngine, getPet, getScreenMode = () => 'room', sound, showToast, announce, tutorialSeen,

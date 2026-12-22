@@ -278,9 +278,22 @@ body.has-runtime-banner .hud-panel-drawer {
   color: #a7ffea;
   border-color: #60dbc1aa;
   background: #102e35;
-  min-height: 36px;
-  padding-inline: 12px;
+  min-height: 30px;
+  padding-inline: 9px;
   white-space: nowrap;
+}
+#floatCompanion.floating-active {
+  background: #134e4a;
+  border-color: #5eead4;
+  color: #f0fdfa;
+  box-shadow: 0 0 10px rgba(45, 212, 191, 0.35);
+}
+@media (max-width: 600px) {
+  #floatCompanion {
+    min-height: 26px;
+    padding: 3px 7px;
+    font-size: 0.6rem;
+  }
 }
 body.canvas-focus #floatCompanion,
 body.dungeon-active #floatCompanion { display: none; }
