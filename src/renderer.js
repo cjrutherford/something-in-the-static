@@ -1454,17 +1454,27 @@ export class LCDRenderer {
     this.renderPetHearts();
   }
 
-  // FULLSCREEN TARGET TOSS MINI-GAME (IN-TRAINING STAGE)
-  renderTargetTossScene(pet, tossState) {
-    this.clear();
-    this.renderElementBackground('WATER');
-
+  // Shared safe-stage geometry for Target Toss animation, rendering, and hit detection
+  getTargetTossBounds() {
     const stage = this.getStageRect(6);
     const bannerH = stage.short ? 32 : 40;
     const footH = 30;
     const playTop = stage.top + bannerH + 8;
     const playBottom = stage.bottom - footH - 8;
     const playH = Math.max(48, playBottom - playTop);
+    const targetR = Math.min(28, Math.floor(playH * 0.22));
+    const minY = playTop + targetR;
+    const maxY = Math.max(minY, playBottom - targetR);
+    const centerY = Math.floor((playTop + playBottom) / 2);
+    return { stage, bannerH, footH, playTop, playBottom, playH, targetR, minY, maxY, centerY };
+  }
+
+  // FULLSCREEN TARGET TOSS MINI-GAME (IN-TRAINING STAGE)
+  renderTargetTossScene(pet, tossState) {
+    this.clear();
+    this.renderElementBackground('WATER');
+
+    const { stage, bannerH, footH, playTop, playBottom, playH, targetR, minY, maxY } = this.getTargetTossBounds();
 
     const size = Math.max(48, Math.min(136, Math.floor(playH * 0.72)));
     const petX = Math.floor(this.width * 0.2);
@@ -1474,8 +1484,7 @@ export class LCDRenderer {
     this.ctx.drawImage(spriteCanvas, 0, 0, spriteCanvas.width, spriteCanvas.height, petX, petY, size, size);
 
     const targetX = Math.floor(this.width * 0.75);
-    const targetR = Math.min(28, Math.floor(playH * 0.22));
-    const targetY = Math.max(playTop + targetR, Math.min(playBottom - targetR, tossState.targetY));
+    const targetY = Math.max(minY, Math.min(maxY, tossState.targetY));
 
     this.ctx.fillStyle = 'rgba(239, 68, 68, 0.4)';
     this.ctx.beginPath();

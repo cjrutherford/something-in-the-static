@@ -244,6 +244,10 @@ export function unreadMysteryIds(pet, seenSet) {
   return unread;
 }
 
+export function normalizeMysteryId(id) {
+  return String(id || '').replace(/^mystery-/, '');
+}
+
 export function loadMysteryCatalog() {
   return import('./lore/mystery_data.js');
 }

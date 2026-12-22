@@ -9,6 +9,7 @@ import {
   evaluateMysteries,
   mysteryProgress,
   unreadMysteryIds,
+  normalizeMysteryId,
   loadMysteryCatalog
 } from '../src/mysteries.js';
 
@@ -236,4 +237,18 @@ test('mysteryProgress and unreadMysteryIds work cleanly on fresh and mid-progres
 
   const partiallySeen = unreadMysteryIds(fresh, new Set(['clue-night-watch', 'clue-lamp-echo', 'mystery-notes-between-walls']));
   assert.deepEqual(partiallySeen, ['clue-campfire-whisper', 'clue-wall-script', 'clue-warden-pause']);
+});
+
+test('normalizeMysteryId resolves prefixed evaluateMysteries IDs against MYSTERY_COPY without double-prefixing', async () => {
+  const { MYSTERY_COPY } = await loadMysteryCatalog();
+  const pet = new Pet();
+  pet.careStreak = { days: 3, lastDay: '2026-12-22', best: 3 };
+  pet.lullabiesSung = 1;
+  const { newMysteries } = evaluateMysteries(pet, { phase: 'NIGHT' });
+  assert.deepEqual(newMysteries, ['mystery-the-quiet-window']);
+
+  const bareId = normalizeMysteryId(newMysteries[0]);
+  assert.equal(bareId, 'the-quiet-window');
+  assert.ok(MYSTERY_COPY[bareId], 'normalized mystery ID must match MYSTERY_COPY key');
+  assert.equal(`mystery-${normalizeMysteryId(bareId)}`, 'mystery-the-quiet-window');
 });

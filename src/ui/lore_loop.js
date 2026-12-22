@@ -2,7 +2,7 @@
 // Presents in-game modal cards at calm moments in the sanctuary without ever
 // interrupting active dungeons, battles, drills, or Chapter I onboarding.
 import './lore_loop.css';
-import { evaluateMysteries, unreadMysteryIds, loadMysteryCatalog } from '../mysteries.js';
+import { evaluateMysteries, unreadMysteryIds, loadMysteryCatalog, normalizeMysteryId } from '../mysteries.js';
 import { activateModal, escapeHtml } from './overlays.js';
 
 const SEEN_KEY = 'AETHERIA_SEEN_MYSTERIES';
@@ -88,9 +88,10 @@ export function createLoreLoop({
       const container = host();
       if (!container) { showing = false; return; }
       if (item.kind === 'mystery') {
-        const copy = MYSTERY_COPY[item.id];
+        const threadId = normalizeMysteryId(item.id);
+        const copy = MYSTERY_COPY[threadId];
         if (!copy) { showing = false; return; }
-        renderMysteryCard(container, item.id, copy);
+        renderMysteryCard(container, threadId, copy);
       } else {
         const copy = CLUE_COPY[item.id];
         if (!copy) { showing = false; return; }
@@ -173,7 +174,7 @@ export function createLoreLoop({
           </div>
         </div>
       </div>`;
-    seen.add(`mystery-${threadId}`);
+    seen.add(`mystery-${normalizeMysteryId(threadId)}`);
     saveSeen(seen);
     try { sound?.evolve?.(); } catch { /* optional */ }
     announce?.(`Mystery solved: ${copy.title}`);
@@ -206,7 +207,7 @@ export function createLoreLoop({
     const { newClues, newMysteries } = evaluateMysteries(pet, ctx);
     if (newClues.length || newMysteries.length) {
       save?.(pet);
-      for (const m of newMysteries) pendingQueue.push({ kind: 'mystery', id: m });
+      for (const m of newMysteries) pendingQueue.push({ kind: 'mystery', id: normalizeMysteryId(m) });
       for (const c of newClues) pendingQueue.push({ kind: 'clue', id: c });
       // Cap queue so a returning player sees one atmospheric beat at a time.
       if (pendingQueue.length > 3) pendingQueue.length = 3;

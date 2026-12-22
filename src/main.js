@@ -336,7 +336,7 @@ const widgetCtrl = new WidgetController({
   getSpeech: () => getContextualSpeech(pet, telemetry.snapshot),
   getTelemetry: () => telemetry.snapshot,
   onPopoutStateChange: emitPopoutState,
-  onPopoutTick: () => { pet.update(); autoSave(pet); },
+  onPopoutTick: () => { pet.tick(); autoSave(pet); updateStageActivityUI(); },
   onQuickAction: (actionId) => handleWidgetCareAction(actionId),
   onToast: (message) => showToast(message),
   onModeChange: (newMode) => {
@@ -1421,8 +1421,9 @@ function startTargetTossActivity() {
     setScreenMode('hub_train');
     return;
   }
+  const tb = renderer.getTargetTossBounds();
   tossState.active = true;
-  tossState.targetY = window.innerHeight * 0.4;
+  tossState.targetY = tb.centerY;
   tossState.targetDir = 3.2;
   tossState.ballActive = false;
   tossState.isThrowing = false;
@@ -1436,7 +1437,7 @@ function launchTargetOrb() {
   tossState.ballActive = true;
   tossState.isThrowing = true;
   tossState.ballX = Math.floor(window.innerWidth * 0.25);
-  tossState.ballY = Math.floor(window.innerHeight * 0.5);
+  tossState.ballY = renderer.getTargetTossBounds().centerY;
   sound.damage();
 
   const targetX = Math.floor(window.innerWidth * 0.75);
@@ -3004,11 +3005,10 @@ function render() {
   } else if (screenMode === 'nursery') {
     renderer.renderNurseryScene(pet, nurseryState);
   } else if (screenMode === 'target_toss') {
-    tossState.targetY += tossState.targetDir;
-    const minY = renderer.height * 0.25;
-    const maxY = renderer.height * 0.65;
-    if (tossState.targetY <= minY) tossState.targetDir = Math.abs(tossState.targetDir);
-    if (tossState.targetY >= maxY) tossState.targetDir = -Math.abs(tossState.targetDir);
+    const tb = renderer.getTargetTossBounds();
+    tossState.targetY = Math.max(tb.minY, Math.min(tb.maxY, tossState.targetY + tossState.targetDir));
+    if (tossState.targetY <= tb.minY) tossState.targetDir = Math.abs(tossState.targetDir);
+    if (tossState.targetY >= tb.maxY) tossState.targetDir = -Math.abs(tossState.targetDir);
     renderer.renderTargetTossScene(pet, tossState);
   } else if (screenMode === 'meditation') {
     renderer.renderMeditationScene(pet, medState);
