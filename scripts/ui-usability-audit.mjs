@@ -462,6 +462,104 @@ async function auditPopouts(cdp, baseUrl) {
   }
 }
 
+async function auditFirstPetFlow(cdp, baseUrl) {
+  console.error('\n[Audit] first_pet_guided_flow (390×844)');
+  await cdp.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+  await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+  await cdp.send('Page.navigate', { url: `${baseUrl}/?debug=1` });
+  await sleep(500);
+  await cdp.eval(`localStorage.clear()`);
+  await cdp.send('Page.navigate', { url: `${baseUrl}/?debug=1` });
+  await sleep(700);
+
+  // Skip prologue & dismiss arrival card
+  await cdp.eval(`document.getElementById('btnTutorialSkip')?.click()`);
+  await sleep(300);
+  await cdp.eval(`document.getElementById('btnTutorialSkip')?.click()`);
+  await sleep(350);
+
+  // Warm shell 3x via coach action button
+  for (let i = 0; i < 3; i++) {
+    await cdp.eval(`document.querySelector('#coachCaption button[data-coach="warm"]')?.click()`);
+    await sleep(150);
+  }
+  await sleep(700);
+  // Name companion via rename modal
+  const nameBtnExists = await cdp.eval(`Boolean(document.querySelector('#coachCaption button[data-coach="name"]'))`);
+  check(nameBtnExists, 'first_pet: coach should offer Name it button after 3 warmth taps');
+  await cdp.eval(`document.querySelector('#coachCaption button[data-coach="name"]')?.click()`);
+  await sleep(250);
+  await cdp.eval(`(() => {
+    const input = document.getElementById('renamePetInput');
+    if (input) { input.value = 'Nova'; input.dispatchEvent(new Event('input', { bubbles: true })); }
+    document.getElementById('btnRenameSave')?.click();
+  })()`);
+  await sleep(750);
+
+  // First Light hatch via coach button
+  const hatchBtnExists = await cdp.eval(`Boolean(document.querySelector('#coachCaption button[data-coach="hatch"]'))`);
+  check(hatchBtnExists, 'first_pet: coach should offer First Light button after naming');
+  await cdp.eval(`document.querySelector('#coachCaption button[data-coach="hatch"]')?.click()`);
+  await sleep(350);
+  // Dismiss evolution ceremony
+  await cdp.eval(`document.getElementById('btn-b')?.click()`);
+  await sleep(800);
+
+  // First Meal: coach opens CARE drawer, spotlights PROTEIN MEAT, and fresh hatchling has appetite (< 100 satiety)
+  const feedStep = await cdp.eval(`(() => {
+    const cap = document.getElementById('coachCaption');
+    const txt = cap?.textContent || '';
+    const sat = window.__AETHERIA_DEBUG__?.pet?.satiety;
+    document.querySelector('#coachCaption button[data-coach="feed"]')?.click();
+    return { txt, sat };
+  })()`);
+  check(/First meal/i.test(feedStep.txt), `first_pet: expected First meal coach step, got: ${feedStep.txt}`);
+  check(feedStep.sat < 100, `first_pet: fresh hatchling should have appetite (<100 satiety) so First Meal works, got ${feedStep.sat}`);
+  await sleep(250);
+
+  const careSpotlight = await cdp.eval(`(() => {
+    const banner = Boolean(document.querySelector('.drawer-guide-banner'));
+    const spotlight = document.querySelector('.coach-spotlight-card .dom-card-title')?.textContent || '';
+    const coachHiddenInDrawer = document.getElementById('coachCaption')?.hidden === true;
+    document.querySelector('.coach-spotlight-card')?.click();
+    return { banner, spotlight, coachHiddenInDrawer };
+  })()`);
+  check(careSpotlight.banner, 'first_pet: CARE drawer should show guided banner');
+  check(/PROTEIN MEAT/i.test(careSpotlight.spotlight), `first_pet: expected PROTEIN MEAT spotlighted, got: ${careSpotlight.spotlight}`);
+  check(careSpotlight.coachHiddenInDrawer, 'first_pet: floating coach caption should hide while inside target CARE drawer');
+  await sleep(750);
+
+  const fedDiet = await cdp.eval(`window.__AETHERIA_DEBUG__?.pet?.dietMeat || 0`);
+  check(fedDiet >= 1, 'first_pet: clicking spotlighted PROTEIN MEAT should immediately feed companion');
+
+  // Complete remaining Chapter I steps (play, clean, sleep) -> Chapter II opens -> wake up -> starter sill find arrives!
+  await cdp.eval(`(() => {
+    const p = window.__AETHERIA_DEBUG__.pet;
+    p.playNurseryGame();
+  })()`);
+  await sleep(750);
+  await cdp.eval(`(() => {
+    const p = window.__AETHERIA_DEBUG__.pet;
+    p.cleanPoop();
+  })()`);
+  await sleep(750);
+  await cdp.eval(`(() => {
+    const p = window.__AETHERIA_DEBUG__.pet;
+    p.toggleSleep();
+  })()`);
+  await sleep(800);
+  // Dismiss Chapter II card if shown
+  await cdp.eval(`document.getElementById('btnTutorialSkip')?.click()`);
+  await sleep(400);
+  // Coach should prompt waking up so starter sill find can arrive
+  const wakeBtn = await cdp.eval(`Boolean(document.querySelector('#coachCaption button[data-coach="wake"]'))`);
+  check(wakeBtn, 'first_pet: Chapter II should offer one-tap Wake up when pet is sleeping from Chapter I');
+  await cdp.eval(`document.querySelector('#coachCaption button[data-coach="wake"]')?.click()`);
+  await sleep(900);
+  const sillPending = await cdp.eval(`Boolean(window.__AETHERIA_DEBUG__?.pet?.sill?.pending)`);
+  check(sillPending, 'first_pet: waking up into Chapter II should promptly deliver starter sill find');
+}
+
 async function main() {
   const chromeBin = findChrome();
   if (!chromeBin) throw new Error('Chrome/Chromium not found in PATH');
@@ -476,6 +574,7 @@ async function main() {
     await cdp.send('Runtime.enable');
     for (const vp of VIEWPORTS) await auditViewport(cdp, baseUrl, vp);
     await auditPopouts(cdp, baseUrl);
+    await auditFirstPetFlow(cdp, baseUrl);
     check(cdp.errors.length === 0, `Page runtime exceptions: ${cdp.errors.join(' | ')}`);
   } finally {
     cdp.close();

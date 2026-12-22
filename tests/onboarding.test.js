@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   CHAPTERS, emptyState, sanitizeState, migrate, noteEvent, evaluate, currentStep,
-  unlocked, pendingChapterCards, instrumentPet, instrumentExpedition, loadState, saveState, ONBOARDING_KEY
+  unlocked, pendingChapterCards, instrumentPet, instrumentExpedition, loadState, saveState, ONBOARDING_KEY,
+  prepareGuidedStep, resolveStepPresentation, guidedCardState
 } from '../src/onboarding.js';
 import { drawPrologueFrame, eggPosition, PROLOGUE_W, PROLOGUE_H, PROLOGUE_PANELS } from '../src/render/prologue.js';
 
@@ -111,4 +112,71 @@ test('prologue panels draw opaque pixel frames and the egg comes to rest', () =>
   assert.equal(eggPosition(0).landed, false);
   assert.equal(eggPosition(60).landed, true);
   assert.equal(eggPosition(200).y, eggPosition(60).y);
+});
+
+test('prepareGuidedStep prevents first-meal full-satiety softlock, spawns starter mess, and triggers first sill find when awake', () => {
+  const baby = { species: { stageLevel: 1 }, satiety: 100, dietMeat: 0, dietSnack: 0, poopCount: 0, isSleeping: false, isDead: false, sill: { pending: null, shared: [], rounds: 0 } };
+  assert.equal(prepareGuidedStep({ id: 'feed' }, baby), 'appetite');
+  assert.equal(baby.satiety, 70);
+  // Once already fed, satiety is untouched.
+  baby.satiety = 100;
+  baby.dietMeat = 1;
+  assert.equal(prepareGuidedStep({ id: 'feed' }, baby), null);
+  assert.equal(baby.satiety, 100);
+
+  assert.equal(prepareGuidedStep({ id: 'clean' }, baby), 'mess');
+  assert.equal(baby.poopCount, 1);
+
+  let calledWith = null;
+  const deps = { findDelay: 1800000, bringHome: (p, ms) => { calledWith = ms; p.sill.pending = 'seed'; return true; } };
+  // Sleeping companion waits to wake up before a sill find arrives.
+  baby.isSleeping = true;
+  assert.equal(prepareGuidedStep({ id: 'sill' }, baby, deps), null);
+  assert.equal(calledWith, null);
+  // Waking up triggers the starter sill find immediately.
+  baby.isSleeping = false;
+  assert.equal(prepareGuidedStep({ id: 'sill' }, baby, deps), 'sill');
+  assert.equal(calledWith, 1800000);
+  assert.equal(baby.sill.pending, 'seed');
+});
+
+test('resolveStepPresentation prompts waking up when sill step starts right after sleep and reports chapter progress', () => {
+  const state = emptyState();
+  for (const s of CHAPTERS[0].steps) state.steps[s.id] = true;
+  const step = currentStep(state);
+  assert.equal(step.id, 'sill');
+
+  const sleeping = resolveStepPresentation(step, { isSleeping: true });
+  assert.equal(sleeping.actionKey, 'wake');
+  assert.equal(sleeping.target, 'dockBtnCare');
+  assert.equal(sleeping.drawer, 'hub_care');
+  assert.equal(sleeping.stepIndex, 1);
+  assert.equal(sleeping.stepTotal, CHAPTERS[1].steps.length);
+
+  const awake = resolveStepPresentation(step, { isSleeping: false });
+  assert.equal(awake.target, 'sill');
+  assert.equal(awake.actionKey, null);
+});
+
+test('Chapter III unlocks right after Chapter II active steps without waiting for a 3-day streak', () => {
+  const state = emptyState();
+  for (const s of CHAPTERS[0].steps) state.steps[s.id] = true;
+  for (const id of ['sill', 'train', 'evolve']) state.steps[id] = true;
+  assert.equal(unlocked(state, CHAPTERS[2]), true);
+  assert.equal(currentStep(state).id, 'expedition');
+  const side = CHAPTERS.find(c => c.side);
+  assert.ok(side.steps.some(s => s.id === 'streak'), 'Three mornings should live in side paths');
+});
+
+test('guidedCardState spotlights the active step card and softens later-stage cards on Egg and Baby I', () => {
+  const feedStep = CHAPTERS[0].steps.find(s => s.id === 'feed');
+  const baby = { species: { stageLevel: 1 }, isSleeping: false };
+  const eggPet = { species: { stageLevel: 0 }, isSleeping: false };
+  const rookie = { species: { stageLevel: 3 }, isSleeping: false };
+
+  assert.deepEqual(guidedCardState(feedStep, 'hub_care', { title: 'PROTEIN MEAT' }, baby), { spotlight: true, laterStage: false });
+  assert.deepEqual(guidedCardState(feedStep, 'hub_care', { title: 'CLEAN HABITAT' }, baby), { spotlight: false, laterStage: false });
+  assert.deepEqual(guidedCardState(null, 'hub_train', { title: 'ANCIENT SIGNAL FORGE' }, baby), { spotlight: false, laterStage: true });
+  assert.deepEqual(guidedCardState(null, 'hub_train', { title: 'GUARD TIMING DRILL' }, eggPet), { spotlight: false, laterStage: true });
+  assert.deepEqual(guidedCardState(null, 'hub_train', { title: 'ANCIENT SIGNAL FORGE' }, rookie), { spotlight: false, laterStage: false });
 });

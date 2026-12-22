@@ -611,6 +611,7 @@ function setScreenMode(mode) {
   updateDockBadges();
   updateCompanionCard();
   renderDOMDrawer();
+  if (typeof onboarding !== 'undefined') onboarding.render();
   announce(describeScreen());
   updateTouchControls();
   runtimeStatus?.updateRunResumeBanner();
@@ -1151,19 +1152,22 @@ function renderDOMDrawer() {
         <button class="drawer-close-btn" id="drawerCloseBtn">✕ CLOSE</button>
       </div>
       <div class="drawer-body">
+        ${typeof onboarding !== 'undefined' ? onboarding.drawerBannerMarkup(screenMode) : ''}
         <div class="dom-card-grid">
-          ${cfg.cards.map((c, idx) => `
-            <button class="dom-action-card ${idx === hubIndex ? 'selected' : ''} ${c.alert ? 'alert-card' : ''}" data-card-idx="${idx}">
+          ${cfg.cards.map((c, idx) => {
+            const gs = typeof onboarding !== 'undefined' ? onboarding.cardState(screenMode, c) : { spotlight: false, laterStage: false };
+            return `
+            <button class="dom-action-card ${idx === hubIndex ? 'selected' : ''} ${c.alert ? 'alert-card' : ''} ${gs.spotlight ? 'coach-spotlight-card' : ''} ${gs.laterStage ? 'stage-later-card' : ''}" data-card-idx="${idx}">
               <div class="dom-card-top">
                 <span class="dom-card-icon">${c.icon}</span>
                 ${c.badge ? `<span class="dom-card-badge" style="color:${c.badgeColor || '#38bdf8'}; border-color:${c.badgeColor || '#38bdf8'}55;">${c.badge}</span>` : ''}
               </div>
               <div>
-                <div class="dom-card-title">${c.title}</div>
+                <div class="dom-card-title">${c.title}${gs.spotlight ? '<span class="coach-next-pill">NEXT STEP</span>' : ''}</div>
                 <div class="dom-card-desc">${c.subtitle || ''}</div>
               </div>
-            </button>
-          `).join('')}
+            </button>`;
+          }).join('')}
         </div>
       </div>
     `;
@@ -1570,6 +1574,7 @@ function nameCompanion() {
       renderSanctuaryTabs();
       updateCompanionCard();
       if (isDomDrawerMode(screenMode)) renderDOMDrawer();
+      onboarding.note('name');
       showToast(`✏️ Companion renamed to ${name}.`);
     }
   });
@@ -1584,9 +1589,17 @@ const tutorial = createTutorial({
 function showTutorialDialog(stepIndex = 0) { tutorial.show(stepIndex); }
 
 const onboarding = createOnboarding({
-  Pet, ExpeditionEngine, getPet: () => pet, sound, showToast, announce, tutorialSeen: getTutorialSeen(),
+  Pet, ExpeditionEngine, getPet: () => pet, getScreenMode: () => screenMode, sound, showToast, announce, tutorialSeen: getTutorialSeen(),
   eggSprite: () => spriteEngine.getSprite(pet.speciesId, 0, pet.species.element),
-  actions: { name: nameCompanion, hatch: () => activateFirstLight() }
+  onSillReady: () => { sill.sync(); updateCompanionCard(); },
+  actions: {
+    warm: () => { if (pet.warmEgg()) { sound.select(); updateLiveBars(); updateStageActivityUI(); } },
+    name: nameCompanion, hatch: () => activateFirstLight(),
+    feed: () => setScreenMode('hub_care'), play: () => setScreenMode('hub_train'),
+    clean: () => setScreenMode('hub_care'), sleep: () => setScreenMode('hub_care'),
+    wake: () => { if (pet.isSleeping) { pet.toggleSleep(); updateStageActivityUI(); } },
+    train: () => setScreenMode('hub_train'), evolve: () => openEvolutionTree(), expedition: () => setScreenMode('hub_explore')
+  }
 });
 if (!getTutorialSeen() && !startupModeParam) {
   onboarding.prologue(() => {

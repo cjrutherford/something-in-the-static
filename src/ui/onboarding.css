@@ -35,11 +35,94 @@
 
 #coachCaption p { margin: 4px 0 8px; }
 
+.coach-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
 .coach-chapter {
   font-size: 0.66rem;
   letter-spacing: 1.2px;
   text-transform: uppercase;
   color: #94a3b8;
+}
+
+.coach-step-count {
+  font-size: 0.62rem;
+  font-weight: 800;
+  color: #fde047;
+  letter-spacing: 0.8px;
+}
+
+.coach-progress {
+  height: 3px;
+  border-radius: 99px;
+  background: rgba(148, 163, 184, 0.22);
+  overflow: hidden;
+  margin: 4px 0 6px;
+}
+
+.coach-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #38bdf8, #fde047);
+  transition: width 0.25s ease;
+}
+
+.drawer-guide-banner {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 12px;
+  margin-bottom: 10px;
+  border-radius: 12px;
+  background: rgba(253, 224, 71, 0.10);
+  border: 1px solid rgba(253, 224, 71, 0.45);
+  color: #e2e8f0;
+  font-size: 0.74rem;
+  line-height: 1.35;
+}
+
+.drawer-guide-pill {
+  font-size: 0.62rem;
+  font-weight: 900;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: #000;
+  background: #fde047;
+  padding: 2px 7px;
+  border-radius: 99px;
+  white-space: nowrap;
+}
+
+.dom-action-card.coach-spotlight-card {
+  border-color: #fde047;
+  box-shadow: 0 0 0 2px rgba(253, 224, 71, 0.22), 0 0 18px rgba(253, 224, 71, 0.32);
+  background: linear-gradient(145deg, rgba(253, 224, 71, 0.14), rgba(15, 23, 42, 0.92));
+}
+
+.coach-next-pill {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 99px;
+  background: #fde047;
+  color: #000;
+  font-size: 0.58rem;
+  font-weight: 900;
+  letter-spacing: 0.6px;
+  vertical-align: middle;
+}
+
+.dom-action-card.stage-later-card {
+  opacity: 0.52;
+}
+
+.dom-action-card.stage-later-card:hover,
+.dom-action-card.stage-later-card:focus-visible {
+  opacity: 0.92;
 }
 
 .coach-title {
