@@ -72,9 +72,9 @@ export function createOnboarding({
 
   const modalOpen = () => !!(host?.childElementCount || doc.getElementById('confirmModalContainer')?.childElementCount);
 
-  // The konfab widget, mobile bubble and minimal pop-out hide the dock the
-  // coach points at, so the coach stays quiet until the sanctuary returns.
-  const compact = () => ['mode-konfab-widget', 'mode-mobile-bubble', 'minimal-popout'].some(c => doc.body?.classList.contains(c));
+  // The konfab widget, mobile bubble, minimal pop-out and active canvas-focus
+  // scenes (dungeons, battles, drills) keep the coach quiet so it never covers gameplay.
+  const compact = () => ['mode-konfab-widget', 'mode-mobile-bubble', 'minimal-popout', 'canvas-focus'].some(c => doc.body?.classList.contains(c));
 
   function render() {
     const step = currentStep(state);

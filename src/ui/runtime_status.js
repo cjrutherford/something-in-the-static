@@ -126,16 +126,7 @@ export function createRuntimeStatusUI({
     const stack = document.getElementById('runtimeBannerStack');
     const hasBanner = Boolean(stack?.querySelector('.runtime-banner'));
     document.body.classList.toggle('has-runtime-banner', hasBanner);
-
-    requestAnimationFrame(() => {
-      if (!hasBanner) {
-        document.documentElement.style.removeProperty('--drawer-top');
-        return;
-      }
-      const header = document.querySelector('.hud-top-bar');
-      const bottom = header?.getBoundingClientRect().bottom || 78;
-      document.documentElement.style.setProperty('--drawer-top', `${Math.ceil(bottom + 10)}px`);
-    });
+    requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
   }
 
   function ensureRuntimeBanner(id, tone, message, actionLabel, action) {

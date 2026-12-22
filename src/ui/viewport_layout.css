@@ -1,0 +1,139 @@
+/* Safe-stage viewport contract & compact active-run chrome.
+   Kept separate from style.css to respect the stylesheet line budget. */
+
+/* Drawers always live strictly between the live top bar and bottom dock. */
+body .hud-panel-drawer,
+body.has-runtime-banner .hud-panel-drawer {
+  top: var(--drawer-top, 78px);
+  bottom: auto;
+  max-height: var(--drawer-max-h, calc(100dvh - 180px));
+  box-sizing: border-box;
+}
+
+.hud-panel-drawer .drawer-body {
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* Compact always-visible care chrome during active canvas runs (dungeons, battles, drills). */
+body.canvas-focus .hud-top-bar {
+  padding: 4px 10px 5px;
+  gap: 3px;
+  border-radius: 0 0 12px 12px;
+}
+
+body.canvas-focus .top-bar-meta-row {
+  display: none;
+}
+
+body.canvas-focus .live-vitals-strip {
+  padding: 2px 6px;
+  gap: 6px;
+}
+
+body.canvas-focus .hud-bottom-controls {
+  gap: 2px;
+  margin-bottom: 0;
+}
+
+body.canvas-focus .hud-dock {
+  padding: 3px 6px;
+  gap: 4px;
+  border-radius: 16px;
+}
+
+body.canvas-focus .dock-btn {
+  min-height: 38px;
+  padding: 3px 4px;
+  border-radius: 10px;
+  flex-direction: row;
+  gap: 4px;
+}
+
+body.canvas-focus .dock-btn .icon {
+  font-size: 1rem;
+}
+
+body.canvas-focus .dock-btn .label {
+  font-size: 0.58rem;
+}
+
+body.canvas-focus .prompt-hint {
+  display: none;
+}
+
+body.canvas-focus .bottom-meta-row {
+  justify-content: center;
+  min-height: 0;
+}
+
+/* On narrow or short viewports in active runs, keep all 6 care buttons visible as crisp 44px icon taps. */
+@media (max-width: 760px), (max-height: 620px) {
+  body.canvas-focus .dock-btn {
+    min-height: 44px;
+    padding: 4px;
+  }
+  body.canvas-focus .dock-btn .label {
+    display: none;
+  }
+  body.canvas-focus .bottom-meta-row {
+    display: none;
+  }
+}
+
+/* Hide redundant A/B/X triad whenever the docked touch dungeon bar is active. */
+body.touch-bar-visible .bottom-meta-row {
+  display: none;
+}
+
+/* Short landscape screens (e.g. 844x390 phone): compact chrome on sanctuary home too. */
+@media (max-height: 500px) {
+  .hud-top-bar {
+    padding: 3px 8px 4px;
+    gap: 2px;
+  }
+  .brand-badge,
+  .daily-goal-strip {
+    display: none;
+  }
+  .top-bar-meta-row {
+    gap: 4px;
+  }
+  .live-vitals-strip {
+    padding: 2px 6px;
+    gap: 4px;
+    font-size: 0.68rem;
+  }
+  .hud-dock {
+    padding: 3px 6px;
+    gap: 4px;
+  }
+  .dock-btn {
+    min-height: 36px;
+    padding: 2px 4px;
+    flex-direction: row;
+    gap: 4px;
+  }
+  .dock-btn .icon {
+    font-size: 1rem;
+  }
+  .dock-btn .label {
+    font-size: 0.56rem;
+  }
+  .bottom-meta-row {
+    display: none;
+  }
+  #habitatCompanionCard {
+    gap: 4px;
+  }
+  #companionNameplatePill {
+    padding: 3px 10px;
+    font-size: 11px;
+  }
+}
+
+/* Guard against horizontal overflow on narrow phones (320px-390px). */
+html, body, #app {
+  max-width: 100vw;
+  overflow-x: hidden;
+}

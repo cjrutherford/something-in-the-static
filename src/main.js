@@ -13,6 +13,7 @@ import { journalMarkup } from './ui/journal.js';
 import { dailyProgress } from './ui/nursery_progress.js';
 import './ui/sanctuary.css';
 import './ui/care_recovery.css';
+import './ui/viewport_layout.css';
 import { stageNotices } from './ui/stage_notices.js';
 import confetti from 'canvas-confetti';
 import { PRODUCT, LABELS, MUSIC_TRACKS } from './brand.js';
@@ -23,7 +24,7 @@ import { spectrumGlyph } from './ui/glyphs.js';
 import { welcomeEgg, scanDrift, acceptArrival, discardArrival, driftfallCooldown } from './driftfall.js';
 import { driftfallMenuOptions } from './ui/driftfall_menu.js';
 import { mountDungeonTouchControls } from './ui/touch_controls.js';
-import { applyRendererViewport, setDungeonMode } from './ui/layout.js';
+import { applyRendererViewport, observeViewportLayout, setDungeonMode } from './ui/layout.js';
 import { Pet } from './pet.js';
 import { LCDRenderer } from './renderer.js';
 import { spriteEngine } from './highres_sprites.js';
@@ -228,29 +229,29 @@ app.innerHTML = `
   <footer class="hud-bottom-controls" aria-label="Action controls">
     <div class="hud-dock-wrapper">
       <div class="hud-dock" id="mainActionDock">
-        <button class="dock-btn" data-act="ic-care" id="dockBtnCare" title="Meals, Hygiene, Sleep & Medicine">
+        <button class="dock-btn" data-act="ic-care" id="dockBtnCare" aria-label="CARE" title="Meals, Hygiene, Sleep & Medicine">
           <span class="icon" aria-hidden="true">🍖</span>
           <span class="label">CARE</span>
           <span class="dock-badge" id="badgeCare" aria-hidden="true" style="display: none;">!</span>
         </button>
-        <button class="dock-btn" data-act="ic-train" id="dockBtnTrain" title="Stage Bonding, Power Drills, Target Toss & Relic Forge">
+        <button class="dock-btn" data-act="ic-train" id="dockBtnTrain" aria-label="TRAIN" title="Stage Bonding, Power Drills, Target Toss & Relic Forge">
           <span class="icon" aria-hidden="true">🥊</span>
           <span class="label">TRAIN</span>
         </button>
-        <button class="dock-btn" data-act="ic-explore" id="dockBtnExplore" title="Rogue-lite Dungeons, Colosseum Arena & P2P Duels">
+        <button class="dock-btn" data-act="ic-explore" id="dockBtnExplore" aria-label="EXPLORE" title="Rogue-lite Dungeons, Colosseum Arena & P2P Duels">
           <span class="icon" aria-hidden="true">🧭</span>
           <span class="label">EXPLORE</span>
         </button>
-        <button class="dock-btn" data-act="ic-evolve" id="dockBtnEvolve" title="Interactive Evolution Tree & Live Trajectory Forecast">
+        <button class="dock-btn" data-act="ic-evolve" id="dockBtnEvolve" aria-label="EVOLVE" title="Interactive Evolution Tree & Live Trajectory Forecast">
           <span class="icon" aria-hidden="true">🧬</span>
           <span class="label">EVOLVE</span>
           <span class="dock-badge badge-evo" id="badgeEvolve" aria-hidden="true" style="display: none;">READY</span>
         </button>
-        <button class="dock-btn" data-act="ic-status" id="dockBtnStatus" title="Visual RPG Attributes, Care Record & Stage Bounties">
+        <button class="dock-btn" data-act="ic-status" id="dockBtnStatus" aria-label="STATUS" title="Visual RPG Attributes, Care Record & Stage Bounties">
           <span class="icon" aria-hidden="true">📊</span>
           <span class="label">STATUS</span>
         </button>
-        <button class="dock-btn" data-act="ic-system" id="dockBtnSystem" title="${LABELS.codex}, Boutique, Sanctuary, Keymap & Backups">
+        <button class="dock-btn" data-act="ic-system" id="dockBtnSystem" aria-label="SYSTEM" title="${LABELS.codex}, Boutique, Sanctuary, Keymap & Backups">
           <span class="icon" aria-hidden="true">⚙️</span>
           <span class="label">SYSTEM</span>
         </button>
@@ -364,15 +365,7 @@ if (drawerElement) {
   }).observe(drawerElement, { childList: true });
 }
 
-// The top bar wraps differently as fonts and safe areas settle. Keep the
-// companion card attached to its real bottom edge instead of measuring once.
-const topBarElement = document.querySelector('.hud-top-bar');
-if (topBarElement && typeof ResizeObserver !== 'undefined') {
-  const ro = new ResizeObserver(() => positionCompanionCard());
-  ro.observe(topBarElement);
-}
-if (document.fonts?.ready) document.fonts.ready.then(() => positionCompanionCard()).catch(() => {});
-window.addEventListener('load', () => positionCompanionCard());
+const viewportLayout = observeViewportLayout(renderer, () => touchControls, () => positionCompanionCard());
 
 // Apply startup URL mode (`?mode=konfab` or `?mode=bubble`)
 if (startupModeParam === 'konfab' || startupModeParam === 'bubble') {
@@ -639,7 +632,6 @@ function setScreenMode(mode) {
 function handleResize() {
   applyRendererViewport(renderer, touchControls); updateCompanionCard();
 }
-window.addEventListener('resize', handleResize);
 handleResize();
 function updateKeyLabels() {
   document.getElementById('subKeyA').textContent = userKeyMap.btnA.toUpperCase();
@@ -1657,8 +1649,10 @@ const expedition = new ExpeditionEngine(pet, (event) => {
   }
 });
 touchControls = mountDungeonTouchControls({
-  getExpedition: () => expedition, getScreenMode: () => screenMode
+  getExpedition: () => expedition, getScreenMode: () => screenMode,
+  onVisibilityChange: () => viewportLayout.schedule()
 });
+viewportLayout.observeTouchBar();
 function updateTouchControls() {
   if (setDungeonMode(Boolean(screenMode === 'expedition' && expedition.inDungeonRun))) handleResize(); else touchControls?.refresh();
 }
@@ -1669,6 +1663,8 @@ if (urlParams.get('debug') === '1') {
   window.__AETHERIA_DEBUG__ = {
     get expedition() { return expedition; },
     get pet() { return pet; },
+    get renderer() { return renderer; },
+    get screenMode() { return screenMode; },
     get guardDrill() { return trainingDrills.guardDrill; },
     get comboDrill() { return trainingDrills.comboDrill; },
     get battleEngine() { return battleEngine; },

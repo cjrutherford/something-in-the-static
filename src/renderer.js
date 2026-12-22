@@ -1,11 +1,12 @@
 import { drawKeepsakes } from './render/keepsakes.js';
 import { dailyProgress } from './ui/nursery_progress.js';
 import { drawSanctuary } from './render/sanctuary.js';
-import { familyForZone } from './dungeon_families.js';
 import { spriteEngine } from './highres_sprites.js';
 import { SPRITES } from './sprites.js';
 import { ELEMENTS } from './creatures.js';
 import { renderBattleScene, renderGuardDrillScene } from './render/combat.js';
+import { renderTopDownDungeon as drawTopDownDungeon } from './render/dungeon.js';
+import { computeStageRect } from './ui/layout.js';
 import { preloadZoneArt, renderZoneBackground } from './render/zone_background.js';
 import { wrapLines, fitLines } from './render/text.js';
 import { renderComboDrillScene } from './render/combo_drill.js';
@@ -26,6 +27,7 @@ export class LCDRenderer {
     this.zoneArt = preloadZoneArt();
     this.safeTop = 0;
     this.safeBottom = 0;
+    this.layoutBoxes = {};
     // Interactive clickable bounding boxes cached per frame
     this.hitboxes = {
       pet: null,
@@ -57,6 +59,10 @@ export class LCDRenderer {
     for (let i = 0; i < 40; i++) {
       this.rainDrops.push({ x: Math.random() * 800, y: Math.random() * 600, len: 12 + Math.random() * 14, speed: 6 + Math.random() * 6 });
     }
+  }
+
+  getStageRect(pad = 6) {
+    return computeStageRect(this.width, this.height, this.safeTop, this.safeBottom, pad);
   }
 
   triggerShake(amount = 6, durationMs = 250) {
@@ -155,13 +161,15 @@ export class LCDRenderer {
 
   renderPet(pet, animFrame = 0, offsetX = 0, offsetY = 0) {
     const elemName = pet.species.element;
-    const drawSize = 64 * Math.max(1, Math.floor(Math.min(352, this.width * 0.58, this.height * 0.4) / 64)); // integer multiple of the 64px native sprite (32px legacy sprites scale 2x per step)
+    const stage = this.getStageRect(6);
+    const drawSize = 64 * Math.max(1, Math.floor(Math.min(352, this.width * 0.58, stage.height * 0.56) / 64)); // integer multiple of the 64px native sprite (32px legacy sprites scale 2x per step)
     if (pet.isSleeping) {
       const side = { lamp: 1, plant: -1 }[pet.habits?.spot] || 0;
       offsetX = side * Math.min(this.width * 0.27, (this.width - drawSize) / 2 - 10);
     }
     const cx = Math.round((this.width - drawSize) / 2 + offsetX);
-    const cy = Math.round(this.height * 0.51 - drawSize / 2 + offsetY);
+    const midY = stage.top + stage.height * 0.56;
+    const cy = Math.round(Math.max(stage.top + 8, Math.min(stage.bottom - drawSize - 8, midY - drawSize / 2)) + offsetY);
     drawSanctuary(this, pet, Math.round(cy - offsetY + drawSize * 0.77));
 
     this.hitboxes.pet = { x: cx, y: cy, width: drawSize, height: drawSize };
@@ -253,29 +261,31 @@ export class LCDRenderer {
     this.clear();
     this.renderElementBackground('EARTH');
 
+    const stage = this.getStageRect(8);
     const animFrame = punchPhase > 0 ? 1 : 0;
     const petSprite = spriteEngine.getSprite(pet.speciesId, animFrame, pet.species.element);
-    const size = Math.min(160, Math.floor(this.height * 0.35));
+    const size = Math.max(56, Math.min(160, Math.floor(stage.height * 0.55)));
 
     const petX = Math.floor(this.width * 0.3) + (punchPhase > 0 ? 30 : 0);
-    const petY = Math.floor(this.height * 0.5) - Math.floor(size / 2);
+    const petY = Math.floor(stage.top + (stage.height - size) / 2);
 
     this.ctx.drawImage(petSprite, 0, 0, petSprite.width, petSprite.height, petX, petY, size, size);
 
     const bagX = Math.floor(this.width * 0.65);
-    const bagY = petY - 20;
+    const bagY = Math.max(stage.top + 8, petY - 12);
+    const bagH = Math.min(size + 10, stage.bottom - bagY - 4);
 
     this.ctx.fillStyle = '#1e293b';
-    this.ctx.fillRect(bagX + 18, 0, 8, bagY);
+    this.ctx.fillRect(bagX + 18, stage.top, 8, Math.max(0, bagY - stage.top));
 
     this.ctx.fillStyle = '#78350f';
-    this.ctx.fillRect(bagX, bagY, 44, size + 10);
+    this.ctx.fillRect(bagX, bagY, 44, bagH);
     this.ctx.strokeStyle = '#d97706';
     this.ctx.lineWidth = 3;
-    this.ctx.strokeRect(bagX, bagY, 44, size + 10);
+    this.ctx.strokeRect(bagX, bagY, 44, bagH);
 
     if (punchPhase === 2) {
-      this.drawUtility16(SPRITES.energyBlast, bagX - 15, bagY + 40, 2.5, '#ffb703');
+      this.drawUtility16(SPRITES.energyBlast, bagX - 15, bagY + Math.floor(bagH * 0.35), 2.5, '#ffb703');
     }
   }
 
@@ -290,380 +300,7 @@ export class LCDRenderer {
 
   // TOP-DOWN PROCEDURAL DUNGEON ROOM & MINIMAP RENDERER
   renderTopDownDungeon(pet, map, zone, animFrame = 0, engine = null) {
-    const ctx = this.ctx;
-    const w = this.width;
-    const h = this.height;
-    const room = map.getCurrentRoom();
-    if (!room) return;
-
-    const compact = w < 620;
-    const elem = zone.element || 'EARTH';
-    const palette = {
-      FIRE: { floor: '#1c0a0a', wall: '#450a0a', door: '#f97316', glow: '#fb923c' },
-      WATER: { floor: '#051923', wall: '#003554', door: '#00a6fb', glow: '#38bdf8' },
-      CYBER: { floor: '#050b14', wall: '#082f49', door: '#00f2fe', glow: '#facc15' },
-      VOID: { floor: '#180a29', wall: '#3b0764', door: '#c084fc', glow: '#a78bfa' },
-      EARTH: { floor: '#06281e', wall: '#064e3b', door: '#10b981', glow: '#34d399' },
-      ASTRAL: { floor: '#1e1033', wall: '#4c1d95', door: '#f472b6', glow: '#c084fc' },
-      POISON: { floor: '#101a06', wall: '#365314', door: '#84cc16', glow: '#a3e635' }
-    }[elem] || { floor: '#0f172a', wall: '#1e293b', door: '#38bdf8', glow: '#38bdf8' };
-
-    const objective = map.getObjective ? map.getObjective() : 'Find the Warden Sigil';
-    const torch = Math.max(0, Math.round(engine?.torch ?? 0));
-    const maxTorch = engine?.maxTorch || 12;
-
-    this.hitboxes.dungeonDoors = [];
-    this.hitboxes.dungeonEntity = null;
-    this.hitboxes.dungeonExit = null;
-    this.hitboxes.dungeonExtract = null;
-
-    // Header: zone, floor, objective. Start below the DOM status bar.
-    const headerY = Math.max(12, (this.safeTop || 0) + 8);
-    ctx.fillStyle = 'rgba(7, 10, 18, 0.94)';
-    ctx.fillRect(12, headerY, w - 24, 40);
-    ctx.strokeStyle = palette.door;
-    ctx.lineWidth = 1.5;
-    ctx.strokeRect(12, headerY, w - 24, 40);
-
-    ctx.textAlign = 'left';
-    ctx.fillStyle = palette.glow;
-    ctx.font = 'bold 13px Courier New, monospace';
-    ctx.fillText(
-      compact
-        ? `${zone.name.toUpperCase()} · F${map.floorIndex + 1}/${map.totalFloors}`
-        : `${zone.name.toUpperCase()}  ·  FLOOR ${map.floorIndex + 1}/${map.totalFloors}`,
-      26,
-      headerY + 17
-    );
-
-    ctx.fillStyle = '#e2e8f0';
-    ctx.font = '11px Courier New, monospace';
-    ctx.fillText(`🎯 ${objective}`, 26, headerY + 32);
-
-    ctx.textAlign = 'right';
-    ctx.fillStyle = room.isBoss && !map.sigilFound ? '#f87171' : '#94a3b8';
-    ctx.font = 'bold 10px Courier New, monospace';
-    const explored = map.getExploredCount?.() || 0;
-    ctx.fillText(
-      room.isBoss && !map.sigilFound
-        ? (compact ? '🔒 SEALED' : '🔒 WARDEN GATE SEALED')
-        : (compact ? `${explored}/${map.rooms.size}` : `ROOM ${explored}/${map.rooms.size} EXPLORED`),
-      w - 26,
-      headerY + 17
-    );
-
-    // Resource strip: torch pips, loot, explored.
-    const resY = headerY + 46;
-    ctx.fillStyle = 'rgba(7, 10, 18, 0.82)';
-    ctx.fillRect(12, resY, w - 24, 26);
-    ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
-    ctx.lineWidth = 1;
-    ctx.strokeRect(12, resY, w - 24, 26);
-
-    ctx.textAlign = 'left';
-    ctx.fillStyle = '#94a3b8';
-    ctx.font = 'bold 9px Courier New, monospace';
-    ctx.fillText('🕯️ LANTERN', 24, resY + 16);
-    const pipX = 96;
-    const pipW = compact ? 6 : 11;
-    for (let i = 0; i < maxTorch; i++) {
-      const lit = i < torch;
-      ctx.fillStyle = lit ? (torch <= 3 ? '#f87171' : '#fbbf24') : 'rgba(148, 163, 184, 0.22)';
-      ctx.fillRect(pipX + i * (pipW + (compact ? 1 : 2)), resY + 7, pipW, 12);
-    }
-    const shards = engine?.lootCollected?.shards ?? 0;
-    const runes = engine?.lootCollected?.runes ?? 0;
-    const lootX = compact ? 186 : 250;
-    ctx.fillStyle = '#38bdf8';
-    ctx.font = 'bold 10px Courier New, monospace';
-    ctx.fillText(
-      compact ? `💎${shards} 📜${runes}` : `💎 ${shards}   📜 ${runes}`,
-      Math.min(lootX, w - 130),
-      resY + 16
-    );
-
-    const bearing = map.getObjectiveBearing?.() || map.getSigilBearing?.() || null;
-    if (bearing) {
-      const bearingText = bearing.distance === 0
-        ? (map.bossDefeated ? '★ DESCEND' : '★ HERE')
-        : (compact ? `★${bearing.distance}${bearing.label}` : `★ ${bearing.distance} ${bearing.label}`);
-      ctx.textAlign = 'right';
-      ctx.fillStyle = bearing.distance === 0 ? '#4ade80' : '#fbbf24';
-      ctx.font = 'bold 9px Courier New, monospace';
-      ctx.fillText(bearingText, w - 24, resY + 16);
-      ctx.textAlign = 'left';
-    }
-
-    // Arena.
-    const marginX = compact ? 14 : Math.min(34, w * 0.04);
-    const arenaY = resY + 34;
-    const arenaW = w - marginX * 2;
-    const usableH = h - (this.safeBottom || 0);
-    const arenaH = Math.max(110, Math.min(usableH * 0.46, compact ? 330 : 390, (usableH - arenaY - 24) * 0.66));
-    const arenaBottom = arenaY + arenaH;
-
-    const family = familyForZone(zone);
-    ctx.save();
-    ctx.globalAlpha = 0.62;
-    ctx.fillStyle = family?.palette.floor || palette.floor;
-    ctx.fillRect(marginX, arenaY, arenaW, arenaH);
-    ctx.restore();
-    ctx.strokeStyle = family?.palette.wall || palette.wall;
-    ctx.lineWidth = 4;
-    ctx.strokeRect(marginX, arenaY, arenaW, arenaH);
-
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.045)';
-    ctx.lineWidth = 1;
-    const tile = 30;
-    for (let gx = marginX; gx < marginX + arenaW; gx += tile) {
-      ctx.beginPath(); ctx.moveTo(gx, arenaY); ctx.lineTo(gx, arenaBottom); ctx.stroke();
-    }
-    for (let gy = arenaY; gy < arenaBottom; gy += tile) {
-      ctx.beginPath(); ctx.moveTo(marginX, gy); ctx.lineTo(marginX + arenaW, gy); ctx.stroke();
-    }
-
-    // Room label.
-    ctx.textAlign = 'left';
-    ctx.fillStyle = room.color || palette.glow;
-    ctx.font = 'bold 11px Courier New, monospace';
-    ctx.fillText(`${room.icon || '🏛️'} ${room.name.toUpperCase()}`, marginX + 14, arenaY + 20);
-
-    // Doors.
-    const doorSize = compact ? 38 : 46;
-    const addDoor = (dir, x, y, width, height, label, align) => {
-      ctx.fillStyle = palette.door;
-      ctx.fillRect(x, y, width, height);
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 11px Courier New, monospace';
-      ctx.textAlign = align;
-      if (dir === 'N') ctx.fillText('▲ [N]', x + width / 2, y - 5);
-      if (dir === 'S') ctx.fillText('▼ [S]', x + width / 2, y + height + 16);
-      if (dir === 'W') ctx.fillText('◀ [W]', x - 5, y + height / 2 + 4);
-      if (dir === 'E') ctx.fillText('[E] ▶', x + width + 5, y + height / 2 + 4);
-      // Touch targets must be at least 48px even when the drawn door is 8px.
-      const padX = this.touchMode || this.width < 620 ? 20 : 12;
-      const padY = this.touchMode || this.width < 620 ? 20 : 14;
-      const hitW = Math.max(width + padX * 2, 48);
-      const hitH = Math.max(height + padY * 2, 48);
-      this.hitboxes.dungeonDoors.push({
-        dir,
-        x: x - (hitW - width) / 2,
-        y: y - (hitH - height) / 2,
-        width: hitW,
-        height: hitH
-      });
-    };
-    if (room.doors.N) addDoor('N', marginX + arenaW * 0.5 - doorSize / 2, arenaY - 4, doorSize, 8, 'N', 'center');
-    if (room.doors.S) addDoor('S', marginX + arenaW * 0.5 - doorSize / 2, arenaBottom - 4, doorSize, 8, 'S', 'center');
-    if (room.doors.W) addDoor('W', marginX - 4, arenaY + arenaH * 0.5 - doorSize / 2, 8, doorSize, 'W', 'right');
-    if (room.doors.E) addDoor('E', marginX + arenaW - 4, arenaY + arenaH * 0.5 - doorSize / 2, 8, doorSize, 'E', 'left');
-
-    // Companion and interactable prop.
-    const petSize = Math.min(compact ? 66 : 92, Math.floor(arenaH * 0.42));
-    const petX = marginX + arenaW * 0.24 - petSize / 2;
-    const petY = arenaY + arenaH * 0.52 - petSize / 2;
-    const sprite = spriteEngine.getSprite(pet.speciesId, animFrame, pet.species.element);
-    ctx.drawImage(sprite, 0, 0, sprite.width, sprite.height, petX, petY, petSize, petSize);
-
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
-    ctx.beginPath();
-    ctx.ellipse(petX + petSize / 2, petY + petSize - 2, petSize * 0.35, 8, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    if (room.entity && !room.isCleared) {
-      const ent = room.entity;
-      const entSize = Math.min(compact ? 70 : 96, Math.floor(arenaH * 0.44));
-      const entX = marginX + arenaW * 0.70 - entSize / 2;
-      const entY = arenaY + arenaH * 0.52 - entSize / 2;
-
-      if (ent.type === 'battle' || ent.type === 'boss') {
-        const rival = spriteEngine.getSprite(ent.speciesKey || 'pyrodrake', animFrame, elem);
-        ctx.drawImage(rival, 0, 0, rival.width, rival.height, entX, entY, entSize, entSize);
-      } else {
-        ctx.font = `bold ${Math.floor(entSize * 0.55)}px Courier New, monospace`;
-        ctx.textAlign = 'center';
-        ctx.fillText(ent.icon, entX + entSize / 2, entY + entSize * 0.72);
-      }
-
-      const isElite = Boolean(ent.isElite);
-      const locked = ent.type === 'boss' && !map.sigilFound;
-      const badgeText = locked
-        ? '🔒 SEALED — SIGIL REQUIRED'
-        : isElite
-          ? '💀 ELITE — TAP TO ENGAGE'
-          : 'TAP TO ENGAGE';
-      const badgeW = locked || isElite ? Math.min(arenaW * 0.7, 230) : Math.min(arenaW * 0.58, 170);
-      const badgeX = entX + entSize / 2 - badgeW / 2;
-      let badgeY = entY - 30;
-      if (badgeY < arenaY + 24) badgeY = Math.min(arenaY + arenaH - 26, entY + entSize + 6);
-
-      if (isElite) {
-        ctx.save();
-        ctx.strokeStyle = 'rgba(251, 113, 133, 0.72)';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.arc(entX + entSize / 2, entY + entSize / 2, entSize * 0.62, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.restore();
-      }
-
-      ctx.fillStyle = locked ? 'rgba(127, 29, 29, 0.92)' : isElite ? 'rgba(76, 5, 25, 0.94)' : 'rgba(15, 23, 42, 0.92)';
-      ctx.fillRect(badgeX, badgeY, badgeW, 22);
-      ctx.strokeStyle = locked ? '#f87171' : isElite ? '#fb7185' : '#fde047';
-      ctx.lineWidth = 1;
-      ctx.strokeRect(badgeX, badgeY, badgeW, 22);
-      ctx.fillStyle = locked || isElite ? '#fecdd3' : '#fde047';
-      ctx.font = 'bold 9px Courier New, monospace';
-      ctx.textAlign = 'center';
-      ctx.fillText(badgeText, badgeX + badgeW / 2, badgeY + 15);
-
-      this.hitboxes.dungeonEntity = { x: entX - 16, y: entY - 34, width: entSize + 32, height: entSize + 42, entity: ent };
-    } else if (room.isBoss && map.bossDefeated) {
-      const portalX = marginX + arenaW * 0.66;
-      const portalY = arenaY + arenaH * 0.32;
-      const portalSize = Math.min(compact ? 100 : 150, arenaH * 0.45);
-      const pulse = 0.55 + 0.25 * Math.sin((this.animationTick || 0) * 0.08);
-      ctx.save();
-      ctx.globalAlpha = pulse;
-      ctx.strokeStyle = '#4ade80';
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.arc(portalX + portalSize / 2, portalY + portalSize / 2, portalSize * 0.42, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.globalAlpha = 0.25;
-      ctx.fillStyle = '#4ade80';
-      ctx.beginPath();
-      ctx.arc(portalX + portalSize / 2, portalY + portalSize / 2, portalSize * 0.38, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-      ctx.fillStyle = '#4ade80';
-      ctx.font = 'bold 12px Courier New, monospace';
-      ctx.textAlign = 'center';
-      ctx.fillText('🪜 DESCENT OPEN', portalX + portalSize / 2, portalY + portalSize / 2 + 4);
-    } else if (room.isCleared && room.type !== 'spawn') {
-      ctx.fillStyle = '#4ade80';
-      ctx.font = 'bold 12px Courier New, monospace';
-      ctx.textAlign = 'center';
-      ctx.fillText('✨ ROOM CLEARED', marginX + arenaW * 0.70, arenaY + arenaH * 0.52);
-    }
-
-    // Bottom command panel.
-    const panelY = arenaBottom + 12;
-    const panelH = Math.max(56, Math.min(104, usableH - panelY - 8));
-    const panelX = marginX;
-    const panelW = arenaW;
-    ctx.fillStyle = 'rgba(7, 10, 18, 0.92)';
-    ctx.fillRect(panelX, panelY, panelW, panelH);
-    ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
-    ctx.lineWidth = 1.5;
-    ctx.strokeRect(panelX, panelY, panelW, panelH);
-
-    const mapW = compact ? 74 : 108;
-    const mapX = panelX + panelW - mapW - 12;
-    const mapY = panelY + 10;
-    const textW = panelW - mapW - 34;
-
-    let prompt = this.touchMode || compact
-      ? 'TAP A DOOR TO MOVE  ·  TAP AN OBJECT TO INTERACT'
-      : 'WASD / ARROWS TO MOVE  ·  [E] INTERACT';
-    let promptColor = '#e2e8f0';
-    if (room.isBoss && !map.sigilFound) {
-      prompt = '🔒 WARDEN GATE SEALED — FIND THE WARDEN SIGIL';
-      promptColor = '#f87171';
-    } else if (room.isBoss && map.bossDefeated) {
-      prompt = 'GUARDIAN DEFEATED — CHOOSE YOUR EXIT';
-      promptColor = '#4ade80';
-    } else if (room.entity && !room.isCleared) {
-      prompt = `TAP ${room.entity.name.toUpperCase()} OR [E] TO INTERACT`;
-      promptColor = '#fde047';
-    } else if (room.isCleared && room.type !== 'spawn') {
-      prompt = map.sigilFound
-        ? 'ROOM CLEARED — HEAD TO THE WARDEN GATE'
-        : 'ROOM CLEARED — MOVE ON TO FIND THE SIGIL';
-      promptColor = '#4ade80';
-    }
-
-    ctx.textAlign = 'left';
-    ctx.fillStyle = promptColor;
-    ctx.font = 'bold 11px Courier New, monospace';
-    ctx.fillText(prompt, panelX + 14, panelY + 24, textW);
-    ctx.fillStyle = '#94a3b8';
-    ctx.font = '9px Courier New, monospace';
-    const bearingHint = bearing && bearing.distance > 0
-      ? `  ·  ★ ${bearing.distance} ${bearing.label}`
-      : bearing && bearing.distance === 0
-        ? '  ·  ★ Objective room'
-        : '';
-    const subline = room.isBoss && map.bossDefeated
-      ? 'Descend deeper for more loot, or extract now with everything you have.'
-      : 'Objective: ' + objective + (map.sigilFound ? '  ·  Gate unsealed' : '  ·  The gate is sealed') + bearingHint;
-    ctx.fillText(subline, panelX + 14, panelY + 42, textW);
-
-    if (room.isBoss && map.bossDefeated) {
-      const btnW = Math.min(132, (textW - 10) / 2);
-      const btnH = 28;
-      const by = panelY + 54;
-      ctx.fillStyle = 'rgba(16, 185, 129, 0.22)';
-      ctx.fillRect(panelX + 14, by, btnW, btnH);
-      ctx.strokeStyle = '#4ade80';
-      ctx.strokeRect(panelX + 14, by, btnW, btnH);
-      ctx.fillStyle = '#a7f3d0';
-      ctx.font = 'bold 10px Courier New, monospace';
-      ctx.textAlign = 'center';
-      ctx.fillText('🪜 DESCEND [B]', panelX + 14 + btnW / 2, by + 18);
-      this.hitboxes.dungeonExit = { x: panelX + 14, y: by, width: btnW, height: btnH };
-
-      ctx.fillStyle = 'rgba(56, 189, 248, 0.18)';
-      ctx.fillRect(panelX + 24 + btnW, by, btnW, btnH);
-      ctx.strokeStyle = '#38bdf8';
-      ctx.strokeRect(panelX + 24 + btnW, by, btnW, btnH);
-      ctx.fillStyle = '#bae6fd';
-      ctx.fillText('🏆 EXTRACT [X]', panelX + 24 + btnW + btnW / 2, by + 18);
-      this.hitboxes.dungeonExtract = { x: panelX + 24 + btnW, y: by, width: btnW, height: btnH };
-    }
-
-    // Minimap with fog, sigil and guardian markers.
-    ctx.fillStyle = 'rgba(2, 6, 23, 0.9)';
-    ctx.fillRect(mapX, mapY, mapW, mapW);
-    ctx.strokeStyle = 'rgba(56, 189, 248, 0.5)';
-    ctx.strokeRect(mapX, mapY, mapW, mapW);
-    const cellW = mapW / map.gridWidth;
-    const cellH = mapW / map.gridHeight;
-    for (let gy = 0; gy < map.gridHeight; gy++) {
-      for (let gx = 0; gx < map.gridWidth; gx++) {
-        const r = map.getRoom(gx, gy);
-        if (!r) continue;
-        const rx = mapX + gx * cellW + 2;
-        const ry = mapY + gy * cellH + 2;
-        if (!r.isExplored) {
-          ctx.fillStyle = 'rgba(148, 163, 184, 0.10)';
-        } else if (gx === map.playerX && gy === map.playerY) {
-          ctx.fillStyle = '#00f2fe';
-        } else if (r.isCleared) {
-          ctx.fillStyle = 'rgba(52, 211, 153, 0.55)';
-        } else {
-          ctx.fillStyle = 'rgba(56, 189, 248, 0.42)';
-        }
-        ctx.fillRect(rx, ry, cellW - 4, cellH - 4);
-        if (r.isSigil && r.isExplored) {
-          ctx.fillStyle = '#fbbf24';
-          ctx.font = `bold ${Math.max(8, cellW * 0.5)}px Courier New, monospace`;
-          ctx.textAlign = 'center';
-          ctx.fillText('★', rx + cellW / 2 - 1, ry + cellH / 2 + 3);
-        }
-        if (r.isBoss && r.isExplored) {
-          ctx.fillStyle = '#f87171';
-          ctx.font = `bold ${Math.max(8, cellW * 0.5)}px Courier New, monospace`;
-          ctx.textAlign = 'center';
-          ctx.fillText('♛', rx + cellW / 2 - 1, ry + cellH / 2 + 3);
-        }
-      }
-    }
-
-    ctx.textAlign = 'left';
-    ctx.fillStyle = '#64748b';
-    ctx.font = '8px Courier New, monospace';
-    ctx.fillText('★ SIGIL  ♛ GUARDIAN', mapX, mapY + mapW + 12);
+    drawTopDownDungeon(this, pet, map, zone, animFrame, engine);
   }
 
   // FULLSCREEN ROGUE-LITE EXPEDITION (FLOOR PROGRESSION, TIMING BAR & NODE CHOICES)
@@ -671,60 +308,68 @@ export class LCDRenderer {
     this.clear();
     renderZoneBackground(this, zone);
 
+    const stage = this.getStageRect(6);
     const isEgg = pet.species.stageLevel === 0;
     const inDungeon = Boolean(expeditionEngine?.inDungeonRun && expeditionEngine.dungeonMap);
+    this.layoutBoxes.overlay = null;
 
     // Check if Top-Down Procedural Dungeon Map is active
     if (inDungeon) {
       this.renderTopDownDungeon(pet, expeditionEngine.dungeonMap, zone, animFrame, expeditionEngine);
     } else {
-      const size = Math.min(130, Math.floor(this.height * 0.28));
+      const headerH = stage.short ? 28 : 34;
+      const logH = logText ? 22 : 0;
+      const gwH = stage.short ? 88 : 106;
+      const spriteTop = stage.top + headerH + logH + 10;
+      const spriteBottom = stage.bottom - gwH - 8;
+      const availH = Math.max(40, spriteBottom - spriteTop);
+      const size = Math.max(40, Math.min(130, Math.floor(availH * 0.88)));
       const x = Math.floor(this.width * 0.5) - Math.floor(size / 2);
-      const y = Math.floor(this.height * 0.38) - Math.floor(size / 2);
+      const y = Math.floor(spriteTop + (availH - size) / 2);
       const spriteCanvas = spriteEngine.getSprite(pet.speciesId, isWalking ? animFrame : 0, pet.species.element);
       this.ctx.drawImage(spriteCanvas, 0, 0, spriteCanvas.width, spriteCanvas.height, x, y, size, size);
-    }
 
-    if (!inDungeon) {
-      // 1. Zone & Floor Navigation Header
       const floorText = expeditionEngine?.inDungeonRun
         ? `FLOOR ${expeditionEngine.floorIndex + 1}/${expeditionEngine.totalFloors}`
         : 'EXPEDITION GATEWAY';
-    
+
+      const hdrW = Math.min(640, stage.width);
+      const hdrX = (this.width - hdrW) / 2;
       this.ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
-      this.ctx.fillRect(this.width * 0.12, 54, this.width * 0.76, 36);
+      this.ctx.fillRect(hdrX, stage.top, hdrW, headerH);
       this.ctx.strokeStyle = '#38bdf8';
       this.ctx.lineWidth = 1.5;
-      this.ctx.strokeRect(this.width * 0.12, 54, this.width * 0.76, 36);
+      this.ctx.strokeRect(hdrX, stage.top, hdrW, headerH);
 
       this.ctx.fillStyle = '#38bdf8';
-      this.ctx.font = 'bold 13px Courier New, monospace';
+      this.ctx.font = `bold ${stage.short ? 11 : 13}px Courier New, monospace`;
       this.ctx.textAlign = 'center';
       const roomTitle = (expeditionEngine?.dungeonMap?.getCurrentRoom()?.name) || zone.name;
-      this.ctx.fillText(`${roomTitle.toUpperCase()} [${floorText}]`, this.width * 0.5, 76);
+      this.ctx.fillText(`${roomTitle.toUpperCase()} [${floorText}]`, this.width * 0.5, stage.top + headerH * 0.65, hdrW - 16);
 
-      // 2. Status Banner (Loot & Steps)
       if (logText) {
+        const logY = stage.top + headerH + 4;
         this.ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
-        this.ctx.fillRect(this.width * 0.08, 96, this.width * 0.84, 26);
+        this.ctx.fillRect(hdrX, logY, hdrW, logH);
         this.ctx.fillStyle = isEgg ? '#f97316' : '#fde047';
-        this.ctx.font = '12px Courier New, monospace';
-        this.ctx.fillText(logText, this.width * 0.5, 114);
+        this.ctx.font = '11px Courier New, monospace';
+        this.ctx.fillText(logText, this.width * 0.5, logY + 15, hdrW - 14);
       }
-
     }
 
     // 2.5. TACTILE NODE REWARD & LOOT SPLASH CARD
     if (expeditionEngine?.nodeResult) {
       const res = expeditionEngine.nodeResult;
-      const cardW = Math.min(480, this.width * 0.88);
-      // Grow the card when a summary has more than three rows so reward and
-      // loss entries never collide with the dismiss button.
-      const subLines = fitLines(this.ctx, res.subtitle, cardW - 32, 6);
-      const subExtra = (subLines.length - 1) * 14;
-      const cardH = 190 + subExtra + Math.max(0, (res.items?.length || 0) - 3) * 24;
+      const cardW = Math.min(480, stage.width);
+      const maxSub = stage.short ? 2 : 5;
+      const subLines = fitLines(this.ctx, res.subtitle, cardW - 28, maxSub);
+      const lineH = stage.short ? 12 : 14;
+      const rowH = stage.short ? 18 : 22;
+      const items = res.items || [];
+      const naturalH = 104 + subLines.length * lineH + items.length * rowH;
+      const cardH = Math.min(stage.height - 4, Math.max(118, naturalH));
       const bx = (this.width - cardW) / 2;
-      const by = this.height * 0.52 - Math.max(0, (cardH - 190) / 2);
+      const by = Math.floor(stage.top + (stage.height - cardH) / 2);
 
       this.ctx.fillStyle = 'rgba(7, 10, 18, 0.98)';
       this.ctx.fillRect(bx, by, cardW, cardH);
@@ -732,61 +377,64 @@ export class LCDRenderer {
       this.ctx.lineWidth = 2.5;
       this.ctx.strokeRect(bx, by, cardW, cardH);
 
-      // Header title
       this.ctx.fillStyle = res.isVictory ? '#38bdf8' : '#fbbf24';
-      this.ctx.font = 'bold 15px Courier New, monospace';
+      this.ctx.font = `bold ${stage.short ? 13 : 15}px Courier New, monospace`;
       this.ctx.textAlign = 'center';
-      this.ctx.fillText(res.title, this.width * 0.5, by + 28);
+      this.ctx.fillText(res.title, this.width * 0.5, by + 24, cardW - 20);
 
-      // Narrative subtitle
       this.ctx.fillStyle = '#cbd5e1';
-      this.ctx.font = '11px Courier New, monospace';
-      subLines.forEach((line, i) => this.ctx.fillText(line, this.width * 0.5, by + 48 + i * 14, cardW - 24));
+      this.ctx.font = `${stage.short ? 10 : 11}px Courier New, monospace`;
+      subLines.forEach((line, i) => this.ctx.fillText(line, this.width * 0.5, by + 42 + i * lineH, cardW - 22));
 
-      // Items / Rewards List
+      const btnH = 24;
+      const btnY = by + cardH - btnH - 8;
+      const listTop = by + 48 + subLines.length * lineH;
+      const maxRows = Math.max(1, Math.floor((btnY - listTop - 4) / rowH));
       this.ctx.textAlign = 'left';
-      res.items.forEach((item, idx) => {
-        const iy = by + 76 + subExtra + idx * 24;
+      items.slice(0, maxRows).forEach((item, idx) => {
+        const iy = listTop + 12 + idx * rowH;
         this.ctx.fillStyle = '#ffffff';
-        this.ctx.font = 'bold 12px Courier New, monospace';
-        this.ctx.fillText(`${item.icon} ${item.name}:`, bx + 24, iy, (cardW - 56) * 0.48);
+        this.ctx.font = `bold ${stage.short ? 11 : 12}px Courier New, monospace`;
+        this.ctx.fillText(`${item.icon} ${item.name}:`, bx + 18, iy, (cardW - 44) * 0.52);
 
         const rawCount = String(item.count);
         const isNegative = rawCount.startsWith('-');
         this.ctx.fillStyle = isNegative ? '#f87171' : '#4ade80';
-        this.ctx.font = 'bold 13px Courier New, monospace';
+        this.ctx.font = `bold ${stage.short ? 11 : 13}px Courier New, monospace`;
         this.ctx.textAlign = 'right';
-        this.ctx.fillText(/^\d/.test(rawCount) ? `+${rawCount}` : rawCount, bx + cardW - 24, iy, (cardW - 56) * 0.52);
+        this.ctx.fillText(/^\d/.test(rawCount) ? `+${rawCount}` : rawCount, bx + cardW - 18, iy, (cardW - 44) * 0.48);
         this.ctx.textAlign = 'left';
       });
 
-      // Dismiss instruction button
       this.ctx.fillStyle = 'rgba(56, 189, 248, 0.2)';
-      this.ctx.fillRect(bx + 30, by + cardH - 34, cardW - 60, 24);
+      this.ctx.fillRect(bx + 20, btnY, cardW - 40, btnH);
       this.ctx.strokeStyle = '#38bdf8';
       this.ctx.lineWidth = 1;
-      this.ctx.strokeRect(bx + 30, by + cardH - 34, cardW - 60, 24);
+      this.ctx.strokeRect(bx + 20, btnY, cardW - 40, btnH);
 
       this.ctx.fillStyle = '#fde047';
-      this.ctx.font = 'bold 11px Courier New, monospace';
+      this.ctx.font = 'bold 10px Courier New, monospace';
       this.ctx.textAlign = 'center';
-      this.ctx.fillText('TAP ANYWHERE OR PRESS [B / SPACE] TO CONTINUE', this.width * 0.5, by + cardH - 18);
+      this.ctx.fillText('TAP ANYWHERE OR PRESS [B / SPACE] TO CONTINUE', this.width * 0.5, btnY + 16, cardW - 48);
+      this.layoutBoxes.overlay = { type: 'reward', x: bx, y: by, width: cardW, height: cardH };
       return;
     }
 
     // 3. Active Timing Mini-Game (Forage & Mining)
     if (expeditionEngine?.timingMinigame) {
       const minigame = expeditionEngine.timingMinigame;
-      const barW = Math.min(360, this.width * 0.8);
+      const barW = Math.min(360, stage.width - 24);
       const barH = 26;
+      const boxH = barH + 48;
       const bx = (this.width - barW) / 2;
-      const by = this.height * 0.58;
+      const boxY = Math.floor(stage.top + (stage.height - boxH) / 2);
+      const by = boxY + 26;
 
       this.ctx.fillStyle = 'rgba(15, 23, 42, 0.95)';
-      this.ctx.fillRect(bx - 10, by - 26, barW + 20, barH + 48);
+      this.ctx.fillRect(bx - 10, boxY, barW + 20, boxH);
       this.ctx.strokeStyle = '#38bdf8';
       this.ctx.lineWidth = 2;
-      this.ctx.strokeRect(bx - 10, by - 26, barW + 20, barH + 48);
+      this.ctx.strokeRect(bx - 10, boxY, barW + 20, boxH);
 
       let title = 'TIMING STRIKE! PRESS [B / SPACE] IN GREEN ZONE';
       if (minigame.mode === 'mine') title = '\ud83d\udc8e RESONANCE PICK: STRIKE THE GOLD CORE!';
@@ -794,37 +442,35 @@ export class LCDRenderer {
       if (minigame.mode === 'fountain') title = '\u26f2 NECTAR CATCH: INTERCEPT THE RESTORATIVE DEW!';
 
       this.ctx.fillStyle = '#fde047';
-      this.ctx.font = 'bold 12px Courier New, monospace';
+      this.ctx.font = 'bold 11px Courier New, monospace';
       this.ctx.textAlign = 'center';
-      this.ctx.fillText(title, this.width * 0.5, by - 8);
+      this.ctx.fillText(title, this.width * 0.5, by - 8, barW + 8);
 
-      // Track Bar
       this.ctx.fillStyle = '#1e293b';
       this.ctx.fillRect(bx, by, barW, barH);
-
-      // Success Green Zone
       const greenX = bx + barW * minigame.targetMin;
       const greenW = barW * (minigame.targetMax - minigame.targetMin);
       this.ctx.fillStyle = '#22c55e';
       this.ctx.fillRect(greenX, by, greenW, barH);
-
-      // Moving Needle
       const needleX = bx + barW * minigame.position;
       this.ctx.fillStyle = '#ef4444';
       this.ctx.fillRect(needleX - 2, by - 4, 5, barH + 8);
 
+      this.layoutBoxes.overlay = { type: 'timing', x: bx - 10, y: boxY, width: barW + 20, height: boxH };
       return;
     }
 
     // 3.5. INTERACTIVE PUZZLE MINI-GAME (SHRINES, LOCKS & RIFTS)
     if (expeditionEngine?.activePuzzle) {
       const p = expeditionEngine.activePuzzle;
-      const cardW = Math.min(480, this.width * 0.88);
-      const promptLines = fitLines(this.ctx, p.prompt, cardW - 32, 4);
-      const promptExtra = (promptLines.length - 1) * 14;
-      const cardH = 175 + promptExtra;
+      const cardW = Math.min(480, stage.width);
+      const lineH = stage.short ? 12 : 14;
+      const promptLines = fitLines(this.ctx, p.prompt, cardW - 28, stage.short ? 3 : 4);
+      const optH = stage.short ? 36 : 44;
+      const naturalH = 92 + promptLines.length * lineH + optH;
+      const cardH = Math.min(stage.height - 4, Math.max(128, naturalH));
       const bx = (this.width - cardW) / 2;
-      const by = Math.min(this.height * 0.54, this.height - cardH - 8);
+      const by = Math.floor(stage.top + (stage.height - cardH) / 2);
 
       this.ctx.fillStyle = 'rgba(7, 10, 18, 0.98)';
       this.ctx.fillRect(bx, by, cardW, cardH);
@@ -833,23 +479,22 @@ export class LCDRenderer {
       this.ctx.strokeRect(bx, by, cardW, cardH);
 
       this.ctx.fillStyle = '#00f2fe';
-      this.ctx.font = 'bold 14px Courier New, monospace';
+      this.ctx.font = `bold ${stage.short ? 12 : 14}px Courier New, monospace`;
       this.ctx.textAlign = 'center';
-      this.ctx.fillText(p.title, this.width * 0.5, by + 26);
+      this.ctx.fillText(p.title, this.width * 0.5, by + 22, cardW - 18);
 
       this.ctx.fillStyle = '#cbd5e1';
-      this.ctx.font = '11px Courier New, monospace';
-      promptLines.forEach((line, i) => this.ctx.fillText(line, this.width * 0.5, by + 48 + i * 14));
+      this.ctx.font = `${stage.short ? 10 : 11}px Courier New, monospace`;
+      promptLines.forEach((line, i) => this.ctx.fillText(line, this.width * 0.5, by + 40 + i * lineH, cardW - 20));
 
-      // Render interactive options buttons
       if (p.options) {
         this.hitboxes.puzzleOptions = [];
-        const optW = (cardW - 36 - (p.options.length - 1) * 10) / p.options.length;
-        const optH = 46;
-        const optY = by + 68 + promptExtra;
+        const gap = stage.compact ? 6 : 10;
+        const optW = (cardW - 24 - (p.options.length - 1) * gap) / p.options.length;
+        const optY = by + cardH - optH - 22;
 
         p.options.forEach((opt, idx) => {
-          const optX = bx + 18 + idx * (optW + 10);
+          const optX = bx + 12 + idx * (optW + gap);
           this.ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
           this.ctx.fillRect(optX, optY, optW, optH);
           this.ctx.strokeStyle = '#38bdf8';
@@ -857,9 +502,9 @@ export class LCDRenderer {
           this.ctx.strokeRect(optX, optY, optW, optH);
 
           this.ctx.fillStyle = '#fde047';
-          this.ctx.font = 'bold 12px Courier New, monospace';
+          this.ctx.font = `bold ${stage.compact ? 10 : 12}px Courier New, monospace`;
           this.ctx.textAlign = 'center';
-          this.ctx.fillText(`[${idx + 1}] ${opt}`, optX + optW * 0.5, optY + 28);
+          this.ctx.fillText(`[${idx + 1}] ${opt}`, optX + optW * 0.5, optY + optH * 0.6, optW - 8);
 
           this.hitboxes.puzzleOptions.push({ x: optX, y: optY, width: optW, height: optH, index: idx });
         });
@@ -867,18 +512,19 @@ export class LCDRenderer {
         this.ctx.fillStyle = '#94a3b8';
         this.ctx.font = '10px Courier New, monospace';
         this.ctx.textAlign = 'center';
-        this.ctx.fillText('TAP CHOICE OR USE [A] / [B] / [C]', this.width * 0.5, by + cardH - 14);
+        this.ctx.fillText('TAP CHOICE OR USE [A] / [B] / [C]', this.width * 0.5, by + cardH - 8, cardW - 16);
       }
+      this.layoutBoxes.overlay = { type: 'puzzle', x: bx, y: by, width: cardW, height: cardH };
       return;
     }
 
     // 4. Wild Combat Encounter Overlay
     if (expeditionEngine?.activeEncounter) {
       const rival = expeditionEngine.activeEncounter;
-      const boxW = Math.min(480, this.width * 0.86);
-      const boxH = 140;
+      const boxW = Math.min(480, stage.width);
+      const boxH = Math.min(136, stage.height - 8);
       const bx = (this.width - boxW) / 2;
-      const by = this.height * 0.60;
+      const by = Math.floor(stage.top + (stage.height - boxH) / 2);
 
       this.ctx.fillStyle = 'rgba(15, 23, 42, 0.96)';
       this.ctx.fillRect(bx, by, boxW, boxH);
@@ -889,43 +535,45 @@ export class LCDRenderer {
       this.ctx.fillStyle = rival.isBoss ? '#fbbf24' : '#f87171';
       this.ctx.font = 'bold 14px Courier New, monospace';
       this.ctx.textAlign = 'center';
-      this.ctx.fillText(rival.speciesName.toUpperCase(), this.width * 0.5, by + 28);
+      this.ctx.fillText(rival.speciesName.toUpperCase(), this.width * 0.5, by + 26, boxW - 16);
 
       this.ctx.fillStyle = '#e2e8f0';
       this.ctx.font = '12px Courier New, monospace';
-      this.ctx.fillText(`Element: ${rival.element} | HP: ${rival.hp}/${rival.maxHp}`, this.width * 0.5, by + 56);
+      this.ctx.fillText(`Element: ${rival.element} | HP: ${rival.hp}/${rival.maxHp}`, this.width * 0.5, by + 52, boxW - 16);
 
       if (rival.isBoss) {
         this.ctx.fillStyle = '#fbbf24';
-        this.ctx.fillText('[B] \u2694\ufe0f DUEL THE GUARDIAN | [C] \ud83c\udff3\ufe0f RETREAT WITH HALF LOOT', this.width * 0.5, by + 90);
+        this.ctx.fillText('[B] \u2694\ufe0f DUEL THE GUARDIAN | [C] \ud83c\udff3\ufe0f RETREAT WITH HALF LOOT', this.width * 0.5, by + 84, boxW - 16);
         this.ctx.fillStyle = '#f87171';
         this.ctx.font = '11px Courier New, monospace';
-        this.ctx.fillText('The guardian blocks extraction. You must fight to open the stairs.', this.width * 0.5, by + 118);
+        this.ctx.fillText('The guardian blocks extraction. You must fight to open the stairs.', this.width * 0.5, by + 110, boxW - 16);
       } else {
         this.ctx.fillStyle = '#38bdf8';
-        this.ctx.fillText('[A] \ud83e\udd1d BEFRIEND | [B] \u2694\ufe0f DUEL | [C] \ud83d\udca8 ESCAPE', this.width * 0.5, by + 90);
+        this.ctx.fillText('[A] \ud83e\udd1d BEFRIEND | [B] \u2694\ufe0f DUEL | [C] \ud83d\udca8 ESCAPE', this.width * 0.5, by + 84, boxW - 16);
         this.ctx.fillStyle = '#94a3b8';
         this.ctx.font = '11px Courier New, monospace';
-        this.ctx.fillText('Choose strategy via controller buttons', this.width * 0.5, by + 118);
+        this.ctx.fillText('Choose strategy via controller buttons', this.width * 0.5, by + 110, boxW - 16);
       }
+      this.layoutBoxes.overlay = { type: 'encounter', x: bx, y: by, width: boxW, height: boxH };
       return;
     }
 
     // 5. Rogue-lite Multi-Branch Floor Node Selection
     if (expeditionEngine?.inDungeonRun && !expeditionEngine.dungeonMap && expeditionEngine.floorNodes.length > 0) {
       const nodes = expeditionEngine.floorNodes;
-      const cardW = Math.min(480, this.width * 0.88);
-      const cardH = 46;
-      const startY = this.height * 0.56;
+      const cardW = Math.min(480, stage.width);
+      const cardH = Math.min(46, Math.max(32, Math.floor((stage.height - 32) / Math.max(1, nodes.length)) - 6));
+      const totalH = nodes.length * (cardH + 6) + 20;
+      const startY = Math.floor(stage.bottom - totalH + 20);
 
       this.ctx.fillStyle = '#fbbf24';
-      this.ctx.font = 'bold 13px Courier New, monospace';
+      this.ctx.font = 'bold 12px Courier New, monospace';
       this.ctx.textAlign = 'center';
-      this.ctx.fillText('SELECT FLOOR DESTINATION [KEY 1, 2, 3 OR CLICK]:', this.width * 0.5, startY - 12);
+      this.ctx.fillText('SELECT FLOOR DESTINATION [KEY 1, 2, 3 OR CLICK]:', this.width * 0.5, startY - 8, cardW);
 
       this.hitboxes.expeditionNodes = [];
       nodes.forEach((node, idx) => {
-        const ny = startY + idx * (cardH + 8);
+        const ny = startY + idx * (cardH + 6);
         const isSelected = idx === expeditionEngine.selectedNodeIndex;
         const nx = (this.width - cardW) / 2;
 
@@ -936,13 +584,13 @@ export class LCDRenderer {
         this.ctx.strokeRect(nx, ny, cardW, cardH);
 
         this.ctx.fillStyle = '#ffffff';
-        this.ctx.font = 'bold 13px Courier New, monospace';
+        this.ctx.font = 'bold 12px Courier New, monospace';
         this.ctx.textAlign = 'left';
-        this.ctx.fillText(`[${idx + 1}] ${node.icon} ${node.name.toUpperCase()}`, nx + 14, ny + 20);
+        this.ctx.fillText(`[${idx + 1}] ${node.icon} ${node.name.toUpperCase()}`, nx + 12, ny + 18, cardW - 24);
 
         this.ctx.fillStyle = node.danger === 'HIGH' ? '#f87171' : '#94a3b8';
-        this.ctx.font = '11px Courier New, monospace';
-        this.ctx.fillText(`${node.desc} (${node.danger})`, nx + 14, ny + 36);
+        this.ctx.font = '10px Courier New, monospace';
+        this.ctx.fillText(`${node.desc} (${node.danger})`, nx + 12, ny + cardH - 8, cardW - 24);
 
         this.hitboxes.expeditionNodes.push({ x: nx, y: ny, width: cardW, height: cardH, index: idx });
       });
@@ -951,32 +599,33 @@ export class LCDRenderer {
 
     if (!inDungeon) {
       // 6. Dungeon Start Gateway (If not inside a run)
-      const cardW = Math.min(440, this.width * 0.84);
-      const by = this.height * 0.62;
+      const cardW = Math.min(440, stage.width);
+      const cardH = stage.short ? 88 : 106;
+      const by = stage.bottom - cardH;
       const bx = (this.width - cardW) / 2;
 
       this.ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
-      this.ctx.fillRect(bx, by, cardW, 110);
+      this.ctx.fillRect(bx, by, cardW, cardH);
       this.ctx.strokeStyle = '#38bdf8';
       this.ctx.lineWidth = 1.5;
-      this.ctx.strokeRect(bx, by, cardW, 110);
+      this.ctx.strokeRect(bx, by, cardW, cardH);
 
       this.ctx.fillStyle = '#38bdf8';
-      this.ctx.font = 'bold 14px Courier New, monospace';
+      this.ctx.font = 'bold 13px Courier New, monospace';
       this.ctx.textAlign = 'center';
-      this.ctx.fillText('WARDEN DUNGEON READY', this.width * 0.5, by + 24);
+      this.ctx.fillText('WARDEN DUNGEON READY', this.width * 0.5, by + 20);
 
-      const maxTextW = cardW - 28;
+      const maxTextW = cardW - 24;
       this.ctx.fillStyle = '#e2e8f0';
-      const bodyFont = '11px Courier New, monospace';
-      const bodyLines = wrapLines(this.ctx, 
+      const bodyFont = '10px Courier New, monospace';
+      const bodyLines = wrapLines(this.ctx,
         'Find the Warden Sigil → unseal the guardian → descend or extract.',
         maxTextW,
         bodyFont
       );
       this.ctx.font = bodyFont;
       bodyLines.slice(0, 2).forEach((line, index) => {
-        this.ctx.fillText(line, this.width * 0.5, by + 46 + index * 14);
+        this.ctx.fillText(line, this.width * 0.5, by + 38 + index * 13);
       });
 
       this.ctx.fillStyle = '#94a3b8';
@@ -984,7 +633,7 @@ export class LCDRenderer {
       this.ctx.fillText(
         `Difficulty D${zone.difficulty}  ·  ${zone.floorCount || 5} floors  ·  12 lantern fuel per floor`,
         this.width * 0.5,
-        by + 78,
+        by + cardH - 28,
         maxTextW
       );
 
@@ -993,9 +642,10 @@ export class LCDRenderer {
       this.ctx.fillText(
         this.touchMode || this.width < 620 ? '[B] START DUNGEON  ·  [C] EXIT' : '[B / SPACE] START DUNGEON  ·  [C / ESC] EXIT',
         this.width * 0.5,
-        by + 98,
+        by + cardH - 10,
         maxTextW
       );
+      this.layoutBoxes.overlay = { type: 'gateway', x: bx, y: by, width: cardW, height: cardH };
     }
   }
 
@@ -1398,14 +1048,20 @@ export class LCDRenderer {
     const elemName = toSp?.element || 'ASTRAL';
     this.renderElementBackground(elemName);
 
+    const stage = this.getStageRect(6);
     const progress = ceremonyState?.progress ?? 1.0; // 0.0 -> 1.0
     const cx = this.width * 0.5;
-    const cy = this.height * 0.36;
-    const size = Math.min(160, Math.floor(this.height * 0.32));
+    const cardW = Math.min(500, stage.width);
+    const cardH = Math.min(195, Math.max(132, Math.floor(stage.height * 0.58)));
+    const by = stage.bottom - cardH;
+    const bx = (this.width - cardW) / 2;
+    const topBand = Math.max(56, by - stage.top - 8);
+    const size = Math.max(48, Math.min(150, Math.floor(topBand * 0.85)));
+    const cy = stage.top + topBand * 0.5;
 
     // Converging Signal Rings
     for (let r = 0; r < 3; r++) {
-      const radius = (size * 0.55) + ((this.animationTick * 4 + r * 35) % 90);
+      const radius = (size * 0.48) + ((this.animationTick * 4 + r * 28) % 64);
       this.ctx.strokeStyle = ceremonyState?.isPenalty ? 'rgba(239, 68, 68, 0.55)' : 'rgba(0, 242, 254, 0.55)';
       this.ctx.lineWidth = 2.5;
       this.ctx.beginPath();
@@ -1421,12 +1077,6 @@ export class LCDRenderer {
       this.ctx.drawImage(spriteCanvas, 0, 0, spriteCanvas.width, spriteCanvas.height, cx - size * 0.5, cy - size * 0.5, size, size);
     }
 
-    // Ascension Summary Card
-    const cardW = Math.min(500, this.width * 0.90);
-    const cardH = 195;
-    const bx = (this.width - cardW) / 2;
-    const by = this.height * 0.54;
-
     this.ctx.fillStyle = 'rgba(7, 10, 18, 0.96)';
     this.ctx.fillRect(bx, by, cardW, cardH);
     this.ctx.strokeStyle = ceremonyState?.isPenalty ? '#ef4444' : '#4ade80';
@@ -1435,60 +1085,60 @@ export class LCDRenderer {
 
     this.ctx.textAlign = 'center';
     this.ctx.fillStyle = ceremonyState?.isPenalty ? '#f87171' : '#4ade80';
-    this.ctx.font = 'bold 15px Courier New, monospace';
+    this.ctx.font = `bold ${stage.short ? 12 : 14}px Courier New, monospace`;
     const banner = ceremonyState?.isPenalty
       ? '⚠️ STAGE MUTATION PENALTY ⚠️'
       : '✨ STAGE ASCENSION COMPLETE! ✨';
-    this.ctx.fillText(banner, cx, by + 26);
+    this.ctx.fillText(banner, cx, by + 22, cardW - 16);
 
     if (toSp) {
       this.ctx.fillStyle = '#ffffff';
-      this.ctx.font = 'bold 16px Courier New, monospace';
-      this.ctx.fillText(`${fromSp?.name || 'Companion'} ➔ ${toSp.name.toUpperCase()}`, cx, by + 50);
+      this.ctx.font = `bold ${stage.short ? 13 : 15}px Courier New, monospace`;
+      this.ctx.fillText(`${fromSp?.name || 'Companion'} ➔ ${toSp.name.toUpperCase()}`, cx, by + 44, cardW - 16);
 
       const elemStr = toSp.secondaryElement ? `${toSp.element} / ${toSp.secondaryElement}` : toSp.element;
       const gains = ceremonyState?.statGains || { maxHp: 0, atk: 0, def: 0, spd: 0 };
-      const narrow = this.width < 520;
+      const narrow = this.width < 520 || stage.short;
       this.ctx.fillStyle = '#38bdf8';
-      this.ctx.font = `${narrow ? 11 : 12}px Courier New, monospace`;
+      this.ctx.font = `${narrow ? 10 : 12}px Courier New, monospace`;
       if (narrow) {
-        // Keep the summary inside the card on phones instead of letting the
-        // element/ability sentence run off the right edge of the canvas.
-        this.ctx.fillText(`Stage: ${toSp.stage} • ${elemStr}`, cx, by + 72);
-        this.ctx.fillText(`Ability: [${toSp.ability || 'Focus'}]`, cx, by + 88);
+        this.ctx.fillText(`Stage: ${toSp.stage} • ${elemStr} · [${toSp.ability || 'Focus'}]`, cx, by + 64, cardW - 16);
         this.ctx.fillStyle = '#fde047';
-        this.ctx.font = 'bold 11px Courier New, monospace';
-        this.ctx.fillText(`+${gains.maxHp} HP  +${gains.atk} ATK  +${gains.def} DEF  +${gains.spd} SPD`, cx, by + 110);
-        this.ctx.fillStyle = '#cbd5e1';
-        this.ctx.font = '10px Courier New, monospace';
-        this.ctx.fillText(`Unlocked: ${toSp.specialMove || 'Signal Burst'}`, cx, by + 130);
+        this.ctx.font = 'bold 10px Courier New, monospace';
+        this.ctx.fillText(`+${gains.maxHp} HP  +${gains.atk} ATK  +${gains.def} DEF  +${gains.spd} SPD`, cx, by + 84, cardW - 16);
+        if (cardH >= 155) {
+          this.ctx.fillStyle = '#cbd5e1';
+          this.ctx.font = '10px Courier New, monospace';
+          this.ctx.fillText(`Unlocked: ${toSp.specialMove || 'Signal Burst'}`, cx, by + 104, cardW - 16);
+        }
       } else {
-        this.ctx.fillText(`Stage: ${toSp.stage} | Element: ${elemStr} | Ability: [${toSp.ability || 'Focus'}]`, cx, by + 72);
+        this.ctx.fillText(`Stage: ${toSp.stage} | Element: ${elemStr} | Ability: [${toSp.ability || 'Focus'}]`, cx, by + 70, cardW - 16);
         this.ctx.fillStyle = '#fde047';
         this.ctx.font = 'bold 12px Courier New, monospace';
         this.ctx.fillText(
           `STAT BOOST: +${gains.maxHp} HP  +${gains.atk} ATK  +${gains.def} DEF  +${gains.spd} SPD`,
           cx,
-          by + 98
+          by + 96,
+          cardW - 16
         );
         this.ctx.fillStyle = '#cbd5e1';
         this.ctx.font = '11px Courier New, monospace';
-        this.ctx.fillText(`Special Technique Unlocked: ${toSp.specialMove || 'Signal Burst'}`, cx, by + 122);
+        this.ctx.fillText(`Special Technique Unlocked: ${toSp.specialMove || 'Signal Burst'}`, cx, by + 120, cardW - 16);
       }
     }
 
-    const btnW = cardW - 60;
-    const btnX = bx + 30;
-    const btnY = by + cardH - 38;
+    const btnW = cardW - 40;
+    const btnX = bx + 20;
+    const btnY = by + cardH - 32;
     this.ctx.fillStyle = 'rgba(56, 189, 248, 0.22)';
-    this.ctx.fillRect(btnX, btnY, btnW, 26);
+    this.ctx.fillRect(btnX, btnY, btnW, 24);
     this.ctx.strokeStyle = '#38bdf8';
     this.ctx.lineWidth = 1.5;
-    this.ctx.strokeRect(btnX, btnY, btnW, 26);
+    this.ctx.strokeRect(btnX, btnY, btnW, 24);
 
     this.ctx.fillStyle = '#ffffff';
-    this.ctx.font = 'bold 11px Courier New, monospace';
-    this.ctx.fillText('TAP ANYWHERE OR PRESS [B / SPACE] TO CONTINUE', cx, btnY + 17);
+    this.ctx.font = 'bold 10px Courier New, monospace';
+    this.ctx.fillText('TAP ANYWHERE OR PRESS [B / SPACE] TO CONTINUE', cx, btnY + 16, btnW - 10);
   }
 
   // 2-TAB VISUAL STATUS, ATTRIBUTES & STAGE BOUNTIES DASHBOARD
@@ -1743,34 +1393,35 @@ export class LCDRenderer {
     this.clear();
     this.renderElementBackground(pet.species.element || 'FIRE');
 
-    const top = this.safeTop + 8;
-    const bottom = this.height - this.safeBottom - 116;
-    const tall = bottom - top >= 230;
-    const size = Math.max(32, Math.min(150, bottom - top - (tall ? 144 : 94), this.width * 0.65));
+    const stage = this.getStageRect(6);
+    const top = stage.top;
+    const bottom = stage.bottom;
+    const tall = stage.height >= 200;
+    const bannerH = stage.short ? 32 : 38;
+    const footerH = tall ? 26 : 6;
+    const playTop = top + bannerH + 14;
+    const playBottom = bottom - footerH;
+    const playH = Math.max(44, playBottom - playTop);
+    const size = Math.max(40, Math.min(150, Math.floor(playH * 0.78), Math.floor(this.width * 0.55)));
     const cx = Math.floor((this.width - size) / 2);
-    const cy = Math.floor((top + 94 + bottom - (tall ? 50 : 0) - size) / 2);
+    const cy = Math.floor(playTop + (playH - size) / 2);
 
-    // Bounding box for baby
     this.hitboxes.pet = { x: cx, y: cy, width: size, height: size };
 
-    // Draw baby pet or hiding blanket
     if (nurseryState.isPeeking) {
       const spriteCanvas = spriteEngine.getSprite(pet.speciesId, 1, pet.species.element);
-      this.ctx.drawImage(spriteCanvas, 0, 0, spriteCanvas.width, spriteCanvas.height, cx, cy - 25, size, size);
-      
-      // Floating joy hearts / giggle stars
+      const peekY = Math.max(playTop + 18, cy - 16);
+      this.ctx.drawImage(spriteCanvas, 0, 0, spriteCanvas.width, spriteCanvas.height, cx, peekY, size, size);
       this.ctx.fillStyle = '#fde047';
-      this.ctx.font = 'bold 24px Courier New, monospace';
+      this.ctx.font = `bold ${stage.short ? 16 : 22}px Courier New, monospace`;
       this.ctx.textAlign = 'center';
-      this.ctx.fillText('\u2728 GIGGLE! \u2728', this.width * 0.5, cy - 40);
+      this.ctx.fillText('\u2728 GIGGLE! \u2728', this.width * 0.5, Math.max(playTop + 14, peekY - 10));
     } else {
-      // Hiding behind soft baby crib / nursery cushion
       const spriteCanvas = spriteEngine.getSprite(pet.speciesId, 0, pet.species.element);
       this.ctx.drawImage(spriteCanvas, 0, 0, spriteCanvas.width, spriteCanvas.height, cx, cy, size, size);
 
-      // Cute playful curtain / hands covering
       const cushionW = size * 1.2;
-      const cushionH = size * 0.7;
+      const cushionH = size * 0.65;
       const cushionX = (this.width - cushionW) / 2;
       const cushionY = cy + size * 0.35;
 
@@ -1781,23 +1432,23 @@ export class LCDRenderer {
       this.ctx.strokeRect(cushionX, cushionY, cushionW, cushionH);
 
       this.ctx.fillStyle = '#ffffff';
-      this.ctx.font = 'bold 16px Courier New, monospace';
+      this.ctx.font = 'bold 15px Courier New, monospace';
       this.ctx.textAlign = 'center';
-      this.ctx.fillText('\ud83d\ude48 PEEK-A-...', this.width * 0.5, cushionY + cushionH * 0.55);
+      this.ctx.fillText('\ud83d\ude48 PEEK-A-...', this.width * 0.5, cushionY + cushionH * 0.58);
     }
 
     this.ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
-    this.ctx.fillRect(this.width * 0.05, top, this.width * 0.9, 38);
+    this.ctx.fillRect(stage.x, top, stage.width, bannerH);
     this.ctx.strokeStyle = '#38bdf8';
-    this.ctx.strokeRect(this.width * 0.05, top, this.width * 0.9, 38);
+    this.ctx.strokeRect(stage.x, top, stage.width, bannerH);
     this.ctx.fillStyle = '#00f0ff';
-    this.ctx.font = 'bold 15px Courier New, monospace';
+    this.ctx.font = `bold ${stage.short ? 12 : 14}px Courier New, monospace`;
     this.ctx.textAlign = 'center';
-    this.ctx.fillText(nurseryState.bannerText || 'Tap baby or press [B]', this.width / 2, top + 24, this.width * 0.85);
+    this.ctx.fillText(nurseryState.bannerText || 'Tap baby or press [B]', this.width / 2, top + bannerH * 0.64, stage.width - 16);
     if (tall) {
       this.ctx.fillStyle = '#f472b6';
-      this.ctx.font = 'bold 13px Courier New, monospace';
-      this.ctx.fillText(`Today's games · ${dailyProgress(pet, 'nursery_peek')}`, this.width / 2, bottom - 12);
+      this.ctx.font = 'bold 12px Courier New, monospace';
+      this.ctx.fillText(`Today's games · ${dailyProgress(pet, 'nursery_peek')}`, this.width / 2, bottom - 6, stage.width);
     }
 
     this.renderPetHearts();
@@ -1808,18 +1459,23 @@ export class LCDRenderer {
     this.clear();
     this.renderElementBackground('WATER');
 
-    const size = Math.min(140, Math.floor(this.height * 0.3));
-    const petX = Math.floor(this.width * 0.2);
-    const petY = Math.floor(this.height * 0.52) - Math.floor(size / 2);
+    const stage = this.getStageRect(6);
+    const bannerH = stage.short ? 32 : 40;
+    const footH = 30;
+    const playTop = stage.top + bannerH + 8;
+    const playBottom = stage.bottom - footH - 8;
+    const playH = Math.max(48, playBottom - playTop);
 
-    // Pet standing on left
+    const size = Math.max(48, Math.min(136, Math.floor(playH * 0.72)));
+    const petX = Math.floor(this.width * 0.2);
+    const petY = Math.floor(playTop + (playH - size) / 2);
+
     const spriteCanvas = spriteEngine.getSprite(pet.speciesId, tossState.isThrowing ? 1 : 0, pet.species.element);
     this.ctx.drawImage(spriteCanvas, 0, 0, spriteCanvas.width, spriteCanvas.height, petX, petY, size, size);
 
-    // Moving Ring Target on right
     const targetX = Math.floor(this.width * 0.75);
-    const targetY = tossState.targetY;
-    const targetR = 28;
+    const targetR = Math.min(28, Math.floor(playH * 0.22));
+    const targetY = Math.max(playTop + targetR, Math.min(playBottom - targetR, tossState.targetY));
 
     this.ctx.fillStyle = 'rgba(239, 68, 68, 0.4)';
     this.ctx.beginPath();
@@ -1833,35 +1489,37 @@ export class LCDRenderer {
     this.ctx.arc(targetX, targetY, targetR * 0.5, 0, Math.PI * 2);
     this.ctx.stroke();
 
-    // Thrown projectile ball / energy orb
     if (tossState.ballActive) {
       this.ctx.fillStyle = '#00f0ff';
       this.ctx.beginPath();
-      this.ctx.arc(tossState.ballX, tossState.ballY, 12, 0, Math.PI * 2);
+      this.ctx.arc(tossState.ballX, Math.max(playTop, Math.min(playBottom, tossState.ballY)), 12, 0, Math.PI * 2);
       this.ctx.fill();
       this.ctx.strokeStyle = '#ffffff';
       this.ctx.lineWidth = 2;
       this.ctx.stroke();
     }
 
-    // Top instruction banner
+    const bannerW = Math.min(540, stage.width);
+    const bannerX = (this.width - bannerW) / 2;
     this.ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
-    this.ctx.fillRect(this.width * 0.15, 70, this.width * 0.7, 44);
+    this.ctx.fillRect(bannerX, stage.top, bannerW, bannerH);
     this.ctx.strokeStyle = '#38bdf8';
     this.ctx.lineWidth = 2;
-    this.ctx.strokeRect(this.width * 0.15, 70, this.width * 0.7, 44);
+    this.ctx.strokeRect(bannerX, stage.top, bannerW, bannerH);
 
     this.ctx.fillStyle = tossState.bannerColor || '#00f0ff';
-    this.ctx.font = 'bold 15px Courier New, monospace';
+    this.ctx.font = `bold ${stage.short ? 11 : 14}px Courier New, monospace`;
     this.ctx.textAlign = 'center';
-    this.ctx.fillText(tossState.bannerText || '\ud83c\udfaf TIMING DRILL: PRESS [B] OR CLICK TO LAUNCH!', this.width * 0.5, 98);
+    this.ctx.fillText(tossState.bannerText || '\ud83c\udfaf TIMING DRILL: PRESS [B] OR CLICK TO LAUNCH!', this.width * 0.5, stage.top + bannerH * 0.64, bannerW - 14);
 
-    // Drills count
+    const footW = Math.min(360, stage.width * 0.85);
+    const footX = (this.width - footW) / 2;
+    const footY = stage.bottom - footH;
     this.ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
-    this.ctx.fillRect(this.width * 0.25, this.height * 0.76, this.width * 0.5, 34);
+    this.ctx.fillRect(footX, footY, footW, footH);
     this.ctx.fillStyle = '#38bdf8';
-    this.ctx.font = 'bold 13px Courier New, monospace';
-    this.ctx.fillText(`BULLSEYES HIT: ${pet.targetDrillsHit || 0} / 5 TARGET`, this.width * 0.5, this.height * 0.76 + 22);
+    this.ctx.font = 'bold 12px Courier New, monospace';
+    this.ctx.fillText(`BULLSEYES HIT: ${pet.targetDrillsHit || 0} / 5 TARGET`, this.width * 0.5, footY + 20, footW - 12);
   }
 
   // FULLSCREEN COSMIC MEDITATION SCENE (APEX STAGE)
@@ -1869,49 +1527,56 @@ export class LCDRenderer {
     this.clear();
     this.renderElementBackground('ASTRAL');
 
-    const size = Math.min(180, Math.floor(this.height * 0.4));
-    const cx = (this.width - size) / 2;
-    const cy = (this.height - size) / 2;
+    const stage = this.getStageRect(6);
+    const bannerH = stage.short ? 32 : 40;
+    const barH = 20;
+    const playTop = stage.top + bannerH + 10;
+    const playBottom = stage.bottom - barH - 12;
+    const playH = Math.max(52, playBottom - playTop);
+    const midY = playTop + playH / 2;
 
-    // Harmonization Rings
-    const pulse = Math.sin(this.animationTick * 0.15) * 20;
+    const size = Math.max(48, Math.min(168, Math.floor(playH * 0.72)));
+    const cx = (this.width - size) / 2;
+    const cy = midY - size / 2;
+
+    const pulse = Math.sin(this.animationTick * 0.15) * Math.min(16, playH * 0.08);
     this.ctx.strokeStyle = 'rgba(192, 132, 252, 0.5)';
     this.ctx.lineWidth = 3;
     this.ctx.beginPath();
-    this.ctx.arc(this.width * 0.5, this.height * 0.5, size * 0.65 + pulse, 0, Math.PI * 2);
+    this.ctx.arc(this.width * 0.5, midY, Math.max(10, size * 0.56 + pulse), 0, Math.PI * 2);
     this.ctx.stroke();
 
     this.ctx.strokeStyle = 'rgba(56, 189, 248, 0.4)';
     this.ctx.lineWidth = 2;
     this.ctx.beginPath();
-    this.ctx.arc(this.width * 0.5, this.height * 0.5, size * 0.9 + pulse * 1.5, 0, Math.PI * 2);
+    this.ctx.arc(this.width * 0.5, midY, Math.max(16, size * 0.76 + pulse * 1.3), 0, Math.PI * 2);
     this.ctx.stroke();
 
     const spriteCanvas = spriteEngine.getSprite(pet.speciesId, (this.animationTick % 2), pet.species.element);
     this.ctx.drawImage(spriteCanvas, 0, 0, spriteCanvas.width, spriteCanvas.height, cx, cy, size, size);
 
-    // Instruction Banner
+    const bannerW = Math.min(540, stage.width);
+    const bannerX = (this.width - bannerW) / 2;
     this.ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
-    this.ctx.fillRect(this.width * 0.15, 70, this.width * 0.7, 44);
+    this.ctx.fillRect(bannerX, stage.top, bannerW, bannerH);
     this.ctx.strokeStyle = '#c084fc';
     this.ctx.lineWidth = 2;
-    this.ctx.strokeRect(this.width * 0.15, 70, this.width * 0.7, 44);
+    this.ctx.strokeRect(bannerX, stage.top, bannerW, bannerH);
 
     this.ctx.fillStyle = '#e9d5ff';
-    this.ctx.font = 'bold 15px Courier New, monospace';
+    this.ctx.font = `bold ${stage.short ? 11 : 14}px Courier New, monospace`;
     this.ctx.textAlign = 'center';
-    this.ctx.fillText(medState.bannerText || '\ud83d\udd2e CELESTIAL HARMONIZATION: HOLD TO CHANNEL', this.width * 0.5, 98);
+    this.ctx.fillText(medState.bannerText || '\ud83d\udd2e CELESTIAL HARMONIZATION: HOLD TO CHANNEL', this.width * 0.5, stage.top + bannerH * 0.64, bannerW - 14);
 
-    // Channel progress bar
-    const barW = Math.min(320, this.width * 0.65);
+    const barW = Math.min(320, stage.width * 0.78);
     const barX = (this.width - barW) / 2;
-    const barY = this.height * 0.78;
+    const barY = stage.bottom - barH;
     this.ctx.fillStyle = '#0f172a';
-    this.ctx.fillRect(barX, barY, barW, 20);
+    this.ctx.fillRect(barX, barY, barW, barH);
     this.ctx.fillStyle = '#c084fc';
-    this.ctx.fillRect(barX, barY, (barW * (medState.progress || 0)) / 100, 20);
+    this.ctx.fillRect(barX, barY, (barW * (medState.progress || 0)) / 100, barH);
     this.ctx.strokeStyle = '#a855f7';
     this.ctx.lineWidth = 2;
-    this.ctx.strokeRect(barX, barY, barW, 20);
+    this.ctx.strokeRect(barX, barY, barW, barH);
   }
 }
