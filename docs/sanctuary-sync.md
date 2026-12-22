@@ -29,6 +29,10 @@ For development only, add exact comma-separated web return URLs such as `http://
 
 The game sends a bearer token without cookies. GET returns the authenticated account ID, revision, update time, snapshot and recovery. PUT carries a base revision and schema 1 snapshot, with either `preserveCurrent: true` to retain the old remote save or `recovery` to retain a displaced local copy. A stale revision returns HTTP 409 and triggers another comparison. Each snapshot has a 256 KiB limit.
 
+### Optional release notice on the authorize page
+
+Returning players on older installed Android or Linux builds (`v1.0.0–v1.2.1`) do not yet have in-app update notifications, but still visit Optimistic Tanuki’s `/api/oauth/authorize` web page when connecting or refreshing Sanctuary Sync. As an optional enhancement in the external Optimistic Tanuki repository, the authorize screen can display a small, non-blocking footer notice when `client_id=something-in-the-static` linking players to the [GitHub Pages Upgrade Hub](https://cjrutherford.github.io/something-in-the-static/#download) or [latest GitHub Release](https://github.com/cjrutherford/something-in-the-static/releases/latest). Keep any such notice strictly informational — never delay or block the OAuth redirect, never require additional scopes, and omit cleanly if unavailable.
+
 ## Verification
 
 Run `node --test tests/sanctuary_sync.test.js` in the game. In OT, run the authentication OAuth, gateway sanctuary controller and CORS specs, then `pnpm nx run sanctuary-sync:test --runInBand` with `SANCTUARY_SYNC_TEST_DATABASE_URL` pointing to a disposable migrated PostgreSQL database for the database tests.

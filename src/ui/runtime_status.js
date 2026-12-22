@@ -1,9 +1,21 @@
 import { mountSync } from '../sync/ui.js';
 import { alertsEnabled, setAlerts } from '../quiet_alerts.js';
 import { isNativeApp, nativePlatform, requestNativeNotificationPermission, checkNativeNotificationPermission } from '../native_bridge.js';
+import { activateModal, escapeHtml } from './overlays.js';
 import './runtime_status.css';
 const appVersion = typeof __APP_VERSION__ === 'string' && __APP_VERSION__ ? __APP_VERSION__ : '0.0.0';
 const updatePlatform = () => (nativePlatform() === 'android' ? 'android' : window.desktopPet ? 'desktop' : 'web');
+const RELEASES_PAGE_URL = 'https://github.com/cjrutherford/something-in-the-static/releases/latest';
+// Snapshot before main.js writes a fresh save on first visit so returning v1.0–v1.2.1
+// web players see the post-upgrade What's New banner while brand-new players don't.
+const HAD_PREEXISTING_SAVE = (() => {
+  try {
+    return ['AETHERIA_SANCTUARY_V2', 'AETHERIA_SANCTUARY_PETS', 'AETHERIA_TUTORIAL_SEEN', 'AETHERIA_ONBOARDING']
+      .some((k) => Boolean(globalThis.localStorage?.getItem?.(k)?.trim()));
+  } catch {
+    return false;
+  }
+})();
 
 // Runtime HUD: tools menu, save status, permission prompts and persistent
 // run/save banners. Kept out of main.js so the app shell stays a coordinator
@@ -212,6 +224,100 @@ export function createRuntimeStatusUI({
 
   let updatesMod = null;
   const loadUpdates = () => (updatesMod ||= import('../updates.js'));
+  let whatsNewMod = null;
+  const loadWhatsNew = () => (whatsNewMod ||= import('../whats_new.js'));
+
+  async function openWhatsNewModal(evalResult = null) {
+    const mod = await loadWhatsNew();
+    const { RELEASE_NOTES } = await mod.loadReleaseNotes();
+    mod.markVersionSeen(appVersion);
+    removeRuntimeBanner('whatsNewBanner');
+
+    let container = document.getElementById('whatsNewModalContainer');
+    if (!container) {
+      container = document.createElement('div');
+      container.id = 'whatsNewModalContainer';
+      document.body.appendChild(container);
+    }
+
+    const platform = updatePlatform();
+    const upgradedFrom = evalResult?.upgradedFromLegacy
+      ? 'Upgraded from an earlier sanctuary build'
+      : evalResult?.lastSeen && evalResult.lastSeen !== appVersion
+        ? `Upgraded from v${evalResult.lastSeen} to v${appVersion}`
+        : `Running v${appVersion}`;
+
+    const items = RELEASE_NOTES.highlights
+      .map((line) => `<li>${escapeHtml(line)}</li>`)
+      .join('');
+    const platformHint = platform === 'android'
+      ? RELEASE_NOTES.upgradeNotes.android
+      : platform === 'desktop'
+        ? RELEASE_NOTES.upgradeNotes.linux
+        : RELEASE_NOTES.upgradeNotes.web;
+
+    container.innerHTML = `
+      <div class="link-modal-backdrop" id="whatsNewBackdrop">
+        <div class="link-modal-card whats-new-card" role="dialog" aria-modal="true" aria-label="What is new in version ${escapeHtml(appVersion)}">
+          <div class="tutorial-modal-header">
+            <span class="icon">✨</span>
+            <span class="tutorial-modal-title">WHAT'S NEW · v${escapeHtml(appVersion)}</span>
+          </div>
+          <div class="tutorial-modal-body whats-new-body">
+            <p class="whats-new-meta">${escapeHtml(upgradedFrom)} · ${escapeHtml(RELEASE_NOTES.headline)}</p>
+            <p class="whats-new-summary">${escapeHtml(RELEASE_NOTES.summary)}</p>
+            <ul class="whats-new-list">${items}</ul>
+            <div class="whats-new-nudge">
+              <strong>📡 On another device (Android / Linux)?</strong>
+              <p>${escapeHtml(RELEASE_NOTES.upgradeNotes.crossDevice)}</p>
+              <p class="whats-new-platform-hint">${escapeHtml(platformHint)}</p>
+            </div>
+          </div>
+          <div class="tutorial-modal-actions whats-new-actions">
+            <button type="button" class="link-connect-btn" id="btnWhatsNewReleases">DOWNLOAD FOR ANDROID / LINUX</button>
+            <button type="button" class="tutorial-btn-secondary" id="btnCloseWhatsNew" data-autofocus>GOT IT</button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    const closeModal = () => { container.innerHTML = ''; };
+    container.querySelector('#btnCloseWhatsNew')?.addEventListener('click', closeModal);
+    container.querySelector('#whatsNewBackdrop')?.addEventListener('click', (e) => {
+      if (e.target.id === 'whatsNewBackdrop') closeModal();
+    });
+    container.querySelector('#btnWhatsNewReleases')?.addEventListener('click', () => {
+      window.open(RELEASES_PAGE_URL, '_blank', 'noopener');
+    });
+    const dialog = container.querySelector('[role="dialog"]');
+    dialog?.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        closeModal();
+      }
+    });
+    activateModal(container);
+  }
+
+  async function checkWhatsNewBanner() {
+    const mod = await loadWhatsNew();
+    const res = mod.evaluateWhatsNew({
+      currentVersion: appVersion,
+      hadPreexistingSave: HAD_PREEXISTING_SAVE
+    });
+    if (!res.show) return;
+    ensureRuntimeBanner(
+      'whatsNewBanner',
+      'whatsnew',
+      `✨ Sanctuary updated to v${appVersion} — see what's new & update your other devices.`,
+      "WHAT'S NEW",
+      () => openWhatsNewModal(res).catch(() => {}),
+      () => {
+        mod.markVersionSeen(appVersion);
+        removeRuntimeBanner('whatsNewBanner');
+      }
+    );
+  }
 
   function showUpdateBanner(res, mod) {
     const verText = res.latestVersion ? `v${res.latestVersion}` : 'a new version';
@@ -269,6 +375,21 @@ export function createRuntimeStatusUI({
     nativeStatusEl.after(checkBtn);
   }
 
+  const checkUpdatesBtn = document.getElementById('btnCheckUpdates');
+  if (checkUpdatesBtn && !document.getElementById('btnWhatsNew')) {
+    const notesBtn = document.createElement('button');
+    notesBtn.type = 'button';
+    notesBtn.id = 'btnWhatsNew';
+    notesBtn.className = 'action-pill-btn tools-wide';
+    notesBtn.textContent = "📜 WHAT'S NEW";
+    notesBtn.title = "View release highlights and cross-device upgrade notes";
+    notesBtn.addEventListener('click', () => {
+      setToolsMenuOpen(false);
+      openWhatsNewModal({ lastSeen: appVersion }).catch(() => {});
+    });
+    checkUpdatesBtn.after(notesBtn);
+  }
+
   if (navigator.serviceWorker) {
     loadUpdates().then((mod) => {
       mod.watchServiceWorkerUpdate(() => {
@@ -277,6 +398,7 @@ export function createRuntimeStatusUI({
     }).catch(() => {});
   }
   setTimeout(() => runUpdateCheck({ force: false }).catch(() => {}), 3500);
+  setTimeout(() => checkWhatsNewBanner().catch(() => {}), 1400);
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) runUpdateCheck({ force: false }).catch(() => {});
   });

@@ -22,6 +22,9 @@ a:focus-visible,button:focus-visible,summary:focus-visible { outline:3px solid c
 .skip { position:fixed; top:-6rem; left:1rem; background:var(--ink); padding:.8rem; z-index:10 }
 .skip:focus { top:1rem }
 header { position:relative; z-index:1; background:#090d1c; border-bottom:1px solid var(--line) }
+.release-ribbon { background:#111730; border-bottom:1px solid var(--line); text-align:center }
+.release-ribbon a { display:inline-block; padding:.62rem .5rem; font:600 .73rem/1.45 var(--mono); letter-spacing:.09em; text-transform:uppercase; color:var(--mint) }
+.release-ribbon a:hover { color:var(--gold) }
 nav,.mark,.links,.actions,footer .wrap,.outline,.primary,.rule,.hatch { display:flex; align-items:center }
 nav { min-height:79px; gap:4vw; font-size:.88rem }
 .mark { font:600 1.08rem var(--serif); gap:.7rem; margin-right:auto }
@@ -110,6 +113,21 @@ small { color:#c7b0f2; padding-left:.4em; font-weight:normal }
 .closing { text-align:center }
 .closing .actions { justify-content:center }
 .closing p { margin:auto; max-width:54ch }
+.release-hub { margin-top:3.2rem; text-align:left; display:grid; gap:1.5rem }
+.hub-grid { display:grid; grid-template-columns:1.05fr 1fr; gap:1.5rem }
+.hub-card,.upgrade-guide { padding:clamp(1.4rem,3vw,2.3rem); border:1px solid #c9bef242; background:#141a33; border-radius:8px }
+.hub-card h3,.upgrade-guide h3 { font-size:clamp(1.45rem,2.1vw,1.85rem); color:var(--gold); margin:.45rem 0 1rem }
+.release-highlights { margin:0; padding-left:1.2rem; display:grid; gap:.65rem; color:var(--smoke); font-size:.95rem }
+.release-highlights li::marker { color:var(--mint) }
+.download-list { list-style:none; margin:0; padding:0; display:grid; gap:.55rem }
+.download-list a { display:flex; align-items:center; justify-content:space-between; gap:1rem; min-height:44px; padding:.55rem .85rem; border:1px solid var(--line); border-radius:6px; background:#0d1226; font-size:.91rem; font-weight:bold; color:var(--ivory) }
+.download-list a:hover { border-color:var(--gold); color:var(--gold) }
+.download-list small { color:var(--mint); font:600 .72rem/1.3 var(--mono); padding-left:0; text-align:right }
+.upgrade-guide { background:#11162c }
+.upgrade-steps { margin:0; display:grid; grid-template-columns:repeat(2,1fr); gap:1.1rem 2rem }
+.upgrade-steps dt { font:600 .74rem/1.5 var(--mono); text-transform:uppercase; letter-spacing:.12em; color:var(--mint); margin-bottom:.3rem }
+.upgrade-steps dd { margin:0; color:var(--smoke); font-size:.93rem }
+.upgrade-steps code { font:600 .84em var(--mono); color:var(--ivory) }
 .closing .fine { margin-top:2.2rem; color:#aab3cb; font-size:.82rem; max-width:66ch }
 footer { border-top:1px solid var(--line); font-size:.82rem; color:var(--smoke) }
 footer .wrap { gap:2rem; padding:2rem 0 }
@@ -126,7 +144,8 @@ footer span { color:var(--gold); margin-right:auto }
 }
 @media(max-width:790px) {
   .links { display:none }
-  .story,.columns,.frequency { grid-template-columns:1fr; gap:2.1rem }
+  .story,.columns,.frequency,.hub-grid,.upgrade-steps { grid-template-columns:1fr; gap:2.1rem }
+  .hub-grid,.upgrade-steps { gap:1.25rem }
   .panorama { width:100%; height:65vw; left:0; object-position:48% 50% }
   .hero::after { background:linear-gradient(0deg,#0c1021 calc(100% - 65vw),transparent calc(100% - 41vw)) }
   .opening { padding:55vw 0 2.2rem; min-height:auto; align-items:center; text-align:center }
@@ -160,5 +179,8 @@ footer span { color:var(--gold); margin-right:auto }
   .region img { height:57vw }
   .closing .actions { flex-direction:column }
   .closing .actions a { width:100% }
+  .download-list a { flex-direction:column; align-items:flex-start; gap:.2rem }
+  .download-list small { text-align:left }
+  .release-ribbon a { font-size:.66rem; letter-spacing:.05em }
   footer span { width:100% }
 }

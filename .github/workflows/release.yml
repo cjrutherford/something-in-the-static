@@ -136,10 +136,20 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: release-downloads
           path: downloads
+      - name: Generate release notes
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: node scripts/release-notes.mjs --format github --version "$VERSION" > /tmp/release-notes.md
       - name: Publish verified downloads
         env:
           GH_TOKEN: ${{ github.token }}
@@ -147,7 +157,15 @@ jobs:
         working-directory: downloads
         run: |
           sha256sum --check SHA256SUMS.txt
-          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
-            --title "Something in the Static $GITHUB_REF_NAME" --generate-notes \
-            --notes "Play at https://cjrutherford.github.io/something-in-the-static/play.html. The web ZIP serves from a site root. Android users should download SomethingInTheStatic-$VERSION.apk. This APK is release-signed. Install over the previous official APK to keep your save. Tap ✦ Float beside the companion slots and allow Display over other apps. Tap the roaming companion for the live DigiVice with full menus and expeditions. Use − to collapse or Full to return to the sanctuary. Tools → Install / Widget Hub → Add Habitat adds the animated 3×2 home-screen widget. Tap the habitat to open the DigiVice. Drag to move or drag down to dismiss. Reduced motion pauses roaming. Linux packages are unsigned. If you have a debug build, use System → Export Save Backup and confirm the .aether file is safe outside the app BEFORE uninstalling. Then install the official APK and use Restore Save Backup. Android cannot upgrade a debug build in place." \
-            "SomethingInTheStatic-$VERSION.apk" ./*.AppImage ./*.deb ./*.zip SHA256SUMS.txt
+          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --clobber \
+              "SomethingInTheStatic-$VERSION.apk" ./*.AppImage ./*.deb ./*.zip SHA256SUMS.txt
+            gh release edit "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
+              --title "Something in the Static $GITHUB_REF_NAME" \
+              --notes-file /tmp/release-notes.md
+          else
+            gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
+              --title "Something in the Static $GITHUB_REF_NAME" --generate-notes \
+              --notes-file /tmp/release-notes.md \
+              "SomethingInTheStatic-$VERSION.apk" ./*.AppImage ./*.deb ./*.zip SHA256SUMS.txt
+          fi

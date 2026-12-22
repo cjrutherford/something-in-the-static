@@ -129,6 +129,78 @@
   color: #a7f3d0;
 }
 
+.runtime-banner-whatsnew {
+  background: rgba(24, 20, 56, 0.95);
+  border: 1px solid rgba(167, 139, 250, 0.65);
+  color: #ddd6fe;
+}
+
+.whats-new-card {
+  max-width: 520px;
+}
+
+.whats-new-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 0.82rem;
+  color: #cbd5e1;
+  line-height: 1.48;
+}
+
+.whats-new-meta {
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #c4b5fd;
+}
+
+.whats-new-summary {
+  margin: 0;
+}
+
+.whats-new-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  color: #e2e8f0;
+}
+
+.whats-new-nudge {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.86);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 0.76rem;
+}
+
+.whats-new-nudge strong {
+  color: #7dd3fc;
+}
+
+.whats-new-nudge p {
+  margin: 0;
+}
+
+.whats-new-platform-hint {
+  color: #94a3b8;
+  font-size: 0.72rem;
+}
+
+.whats-new-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
 .runtime-banner-dismiss {
   flex-shrink: 0;
   min-width: 26px;

@@ -7,6 +7,7 @@ import { arrivals, thresholds } from '../src/journal.js';
 import { EGG_ORIGIN_THEORIES, WARDEN_DOSSIERS } from '../src/lore.js';
 import { finds } from '../src/finds.js';
 import { fieldEntries } from '../src/field_notes.js';
+import { RELEASE_NOTES } from '../src/release_notes.js';
 
 const base = '/' + (process.env.BASE_PATH || '').split('/').filter(Boolean).map(s => s + '/').join('');
 const version = process.env.APK_VERSION || JSON.parse(await readFile('package.json')).version;
@@ -45,6 +46,10 @@ const regions = finds.map(({zone, id, name, note}, i) => {
   </article>`;
 }).join('');
 
+const releaseHighlights = RELEASE_NOTES.highlights
+  .map(item => `<li>${escape(item)}</li>`)
+  .join('');
+
 await rename('dist/index.html', 'dist/play.html');
 const manifest = JSON.parse(await readFile('dist/manifest.json'));
 manifest.start_url = './play.html';
@@ -58,7 +63,10 @@ await build({
     name: 'field-journal',
     transformIndexHtml(html) {
       return html.replace('<!--shells-->', shells).replace('<!--theories-->', theories)
-        .replace('<!--frequency-->', frequency).replace('<!--regions-->', regions).replaceAll('{{version}}', version);
+        .replace('<!--frequency-->', frequency).replace('<!--regions-->', regions)
+        .replaceAll('{{releaseHeadline}}', escape(RELEASE_NOTES.headline))
+        .replaceAll('{{releaseHighlights}}', releaseHighlights)
+        .replaceAll('{{version}}', version);
     }
   }]
 });
