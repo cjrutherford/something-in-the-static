@@ -1,22 +1,22 @@
-// The guided first-egg workflow: prologue, coach marks for Chapter I, chapter
-// cards, and the Caretaker's Ledger. main.js only creates it and calls
-// prologue()/ledger()/note(); everything else hooks in from here.
+// The guided first-egg workflow: prologue, coach marks for Chapters I-III,
+// in-drawer card spotlighting, chapter cards, and the Caretaker's Ledger.
 import './onboarding.css';
 import {
   CHAPTERS, loadState, saveState, migrate, noteEvent, evaluate, currentStep,
-  progress, pendingChapterCards, instrumentPet, instrumentExpedition
+  progress, pendingChapterCards, instrumentPet, instrumentExpedition,
+  prepareGuidedStep, resolveStepPresentation, guidedCardState
 } from '../onboarding.js';
-import { PROLOGUE_PANELS, paintPrologue } from '../render/prologue.js';
+import { bringHome, FIND_DELAY } from '../finds.js';
 import { arrivals } from '../journal.js';
 import { activateModal, escapeHtml } from './overlays.js';
 import { prefersReducedMotion } from '../a11y.js';
 
 const TICK_MS = 600;
-const POPOUT_BUTTONS = ['btnKonfabMode', 'btnBubbleMode', 'btnFloatOnTop'];
+const POPOUT_BUTTONS = ['btnKonfabMode', 'btnBubbleMode', 'btnFloatOnTop', 'btnRoam', 'floatCompanion'];
 
 export function createOnboarding({
-  Pet, ExpeditionEngine, getPet, sound, showToast, announce, tutorialSeen,
-  eggSprite, actions = {}, doc = document
+  Pet, ExpeditionEngine, getPet, getScreenMode = () => 'room', sound, showToast, announce, tutorialSeen,
+  eggSprite, actions = {}, onSillReady, doc = document
 }) {
   const state = migrate(loadState(), { tutorialSeen });
   const host = doc.getElementById('tutorialContainer');
@@ -72,31 +72,63 @@ export function createOnboarding({
 
   const modalOpen = () => !!(host?.childElementCount || doc.getElementById('confirmModalContainer')?.childElementCount);
 
-  // The konfab widget, mobile bubble and minimal pop-out hide the dock the
-  // coach points at, so the coach stays quiet until the sanctuary returns.
-  const compact = () => ['mode-konfab-widget', 'mode-mobile-bubble', 'minimal-popout'].some(c => doc.body?.classList.contains(c));
+  // Keep the coach quiet in compact pop-out modes and active canvas-focus runs.
+  const compact = () => ['mode-konfab-widget', 'mode-mobile-bubble', 'minimal-popout', 'canvas-focus'].some(c => doc.body?.classList.contains(c));
+
+  function activeGuide(screenMode) {
+    if (state.dismissed || prologueOpen || !state.prologueSeen) return null;
+    const step = currentStep(state);
+    const view = resolveStepPresentation(step, getPet());
+    if (!view || !view.guided) return null;
+    if (screenMode && view.drawer !== screenMode) return null;
+    return view;
+  }
+
+  function cardState(screenMode, card) {
+    const step = (!state.dismissed && state.prologueSeen) ? currentStep(state) : null;
+    return guidedCardState(step, screenMode, card, getPet());
+  }
+
+  function drawerBannerMarkup(screenMode) {
+    const guide = activeGuide(screenMode);
+    if (!guide) return '';
+    return `
+      <div class="drawer-guide-banner" role="status">
+        <span class="drawer-guide-pill">✦ ${escapeHtml(guide.chapterTitle)} · ${guide.stepIndex}/${guide.stepTotal}</span>
+        <span><strong>${escapeHtml(guide.title)}:</strong> ${escapeHtml(guide.hint)}</span>
+      </div>`;
+  }
 
   function render() {
+    const pet = getPet();
     const step = currentStep(state);
-    const visible = step && !state.dismissed && !prologueOpen && !modalOpen() && state.prologueSeen && !compact();
+    const view = resolveStepPresentation(step, pet);
+    const screen = getScreenMode?.() || 'room';
+    const insideTargetDrawer = Boolean(view?.drawer && screen === view.drawer);
+    const visible = view && !state.dismissed && !prologueOpen && !modalOpen() && state.prologueSeen && !compact() && !insideTargetDrawer;
     caption.hidden = !visible;
     if (!visible) { ring.hidden = true; return; }
-    if (shownStep !== step.id) {
-      shownStep = step.id;
-      const action = actions[step.id] ? `<button type="button" data-coach="${step.id}">${step.id === 'hatch' ? '✨ First Light' : '✏️ Name it'}</button>` : '';
+    if (shownStep !== view.id) {
+      shownStep = view.id;
+      const pct = Math.round(((view.stepIndex - 1) / view.stepTotal) * 100);
+      const action = view.actionKey && actions[view.actionKey]
+        ? `<button type="button" data-coach="${escapeHtml(view.actionKey)}">${escapeHtml(view.actionLabel || view.title)}</button>`
+        : '';
       caption.innerHTML = `
-        <div class="coach-chapter">${escapeHtml(step.chapter.title)}</div>
-        <div class="coach-title">${escapeHtml(step.title)}</div>
-        <p>${escapeHtml(step.hint)}</p>
+        <div class="coach-head">
+          <span class="coach-chapter">${escapeHtml(view.chapterTitle)}</span>
+          <span class="coach-step-count">STEP ${view.stepIndex}/${view.stepTotal}</span>
+        </div>
+        <div class="coach-progress" aria-hidden="true"><div class="coach-progress-fill" style="width:${pct}%"></div></div>
+        <div class="coach-title">${escapeHtml(view.title)}</div>
+        <p>${escapeHtml(view.hint)}</p>
         <div class="coach-actions">${action}<button type="button" data-coach="ledger">📖 Ledger</button><button type="button" data-coach="hide">Hide</button></div>`;
-      announce?.(`${step.title}. ${step.hint}`);
+      announce?.(`${view.title}. ${view.hint}`);
     }
-    const target = step.guided && step.target ? doc.getElementById(step.target) : null;
+    const target = view.guided && view.target ? doc.getElementById(view.target) : null;
     const box = target?.getBoundingClientRect?.();
     const vh = doc.defaultView?.innerHeight || 800;
     const vw = doc.defaultView?.innerWidth || 1280;
-    // A target that fills most of the screen (the habitat canvas) gets no ring:
-    // ringing the whole viewport reads as noise, and the hint already says "tap the egg".
     const onScreen = box && box.width > 0 && box.height > 0 && box.width * box.height < vw * vh * 0.5;
     ring.hidden = !onScreen;
     if (onScreen) {
@@ -106,8 +138,6 @@ export function createOnboarding({
         width: `${box.width + pad * 2}px`, height: `${box.height + pad * 2}px`
       });
     }
-    // Keep the caption in the free band between the top HUD and the action dock,
-    // so it never covers controls, and on the side of that band away from the target.
     const h = caption.offsetHeight || 120;
     const head = doc.querySelector('.hud-top-bar')?.getBoundingClientRect?.();
     const foot = doc.querySelector('.hud-bottom-controls')?.getBoundingClientRect?.();
@@ -116,7 +146,6 @@ export function createOnboarding({
     const lowest = Math.max(bandTop, bandBottom - h);
     let top = lowest;
     if (onScreen && box.top < bandBottom && box.bottom > bandTop) {
-      // Target sits inside the band: go below it if there is room, else above.
       top = box.bottom + 18 + h <= bandBottom ? box.bottom + 18 : Math.max(bandTop, box.top - h - 18);
     }
     top = Math.min(Math.max(top, bandTop), lowest);
@@ -183,9 +212,13 @@ export function createOnboarding({
   }
 
   // ---- prologue -------------------------------------------------------------
-  function prologue(done = () => {}) {
+  async function prologue(done = () => {}) {
     prologueOpen = true;
     render();
+    let prologueMod;
+    try { prologueMod = await import('../render/prologue.js'); }
+    catch { prologueOpen = false; state.prologueSeen = true; state.chaptersSeen.driftfall = true; saveState(state); render(); done(); return; }
+    const { PROLOGUE_PANELS, paintPrologue } = prologueMod;
     const pet = getPet();
     const sprite = (() => { try { return eggSprite?.(); } catch { return null; } })();
     const lastLine = arrivals[pet?.speciesId] || 'Tonight something came with the current and stopped at my window.';
@@ -250,11 +283,9 @@ export function createOnboarding({
     const pet = getPet();
     if (!pet) return;
     celebrate(evaluate(state, pet));
-    // A first mess to practise on, if the nest is already spotless.
     const step = currentStep(state);
-    if (step?.id === 'clean' && pet.species?.stageLevel > 0 && !pet.isSleeping && !pet.isDead && !(pet.poopCount > 0)) {
-      pet.poopCount = 1;
-    }
+    const prepared = prepareGuidedStep(step, pet, { bringHome, findDelay: FIND_DELAY });
+    if (prepared === 'sill') onSillReady?.();
     chapterCard();
     render();
   }
@@ -263,6 +294,7 @@ export function createOnboarding({
 
   return {
     note, ledger, prologue, render, state,
+    activeGuide, cardState, drawerBannerMarkup,
     track: (fn, event, when = r => r !== false) => (...args) => {
       const r = fn(...args);
       try { if (when(r)) note(event); } catch { /* ignore */ }

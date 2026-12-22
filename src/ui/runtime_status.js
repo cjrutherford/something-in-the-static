@@ -1,7 +1,21 @@
 import { mountSync } from '../sync/ui.js';
 import { alertsEnabled, setAlerts } from '../quiet_alerts.js';
 import { isNativeApp, nativePlatform, requestNativeNotificationPermission, checkNativeNotificationPermission } from '../native_bridge.js';
+import { activateModal, escapeHtml } from './overlays.js';
 import './runtime_status.css';
+const appVersion = typeof __APP_VERSION__ === 'string' && __APP_VERSION__ ? __APP_VERSION__ : '0.0.0';
+const updatePlatform = () => (nativePlatform() === 'android' ? 'android' : window.desktopPet ? 'desktop' : 'web');
+const RELEASES_PAGE_URL = 'https://github.com/cjrutherford/something-in-the-static/releases/latest';
+// Snapshot before main.js writes a fresh save on first visit so returning v1.0–v1.2.1
+// web players see the post-upgrade What's New banner while brand-new players don't.
+const HAD_PREEXISTING_SAVE = (() => {
+  try {
+    return ['AETHERIA_SANCTUARY_V2', 'AETHERIA_SANCTUARY_PETS', 'AETHERIA_TUTORIAL_SEEN', 'AETHERIA_ONBOARDING']
+      .some((k) => Boolean(globalThis.localStorage?.getItem?.(k)?.trim()));
+  } catch {
+    return false;
+  }
+})();
 
 // Runtime HUD: tools menu, save status, permission prompts and persistent
 // run/save banners. Kept out of main.js so the app shell stays a coordinator
@@ -17,23 +31,41 @@ export function createRuntimeStatusUI({
   const toolsMenu = document.getElementById('toolsMenu');
   const toolsToggle = document.getElementById('btnToolsMenu');
   const toolsPanel = document.getElementById('toolsMenuPanel');
+  const floatBtn = document.getElementById('btnFloatOnTop');
   if (nativePlatform() === 'android') {
     for (const id of ['btnKonfabMode', 'btnBubbleMode']) document.getElementById(id).style.display = 'none';
-    const launch = document.getElementById('btnFloatOnTop');
-    launch.textContent = '✦ FLOAT COMPANION';
-    launch.title = 'Allow display over other apps to keep your companion nearby';
+    if (floatBtn) {
+      floatBtn.textContent = '✦ FLOAT COMPANION';
+      floatBtn.title = 'Allow display over other apps to keep your companion nearby';
+    }
+  } else if (window.desktopPet) {
+    if (floatBtn) {
+      floatBtn.textContent = '✦ FLOAT COMPANION';
+      floatBtn.title = 'Float your transparent companion over other desktop windows';
+    }
+  } else if (floatBtn) {
+    floatBtn.textContent = '✦ FLOAT ON SCREEN';
+    floatBtn.title = 'Pop out a live floating companion window over other apps';
   }
-  if (nativePlatform() === 'android' || window.desktopPet) {
-    const shortcut = document.createElement('button');
-    shortcut.id = 'floatCompanion';
-    shortcut.className = 'action-pill-btn';
-    shortcut.textContent = '✦ FLOAT';
-    shortcut.title = 'Float your roaming companion over other apps';
-    shortcut.addEventListener('click', () => {
-      document.getElementById(window.desktopPet ? 'btnRoam' : 'btnFloatOnTop').click();
-    });
-    document.getElementById('petSlotsBar').after(shortcut);
-  }
+  const shortcut = document.createElement('button');
+  shortcut.type = 'button';
+  shortcut.id = 'floatCompanion';
+  shortcut.className = 'action-pill-btn';
+  shortcut.textContent = '✦ FLOAT';
+  shortcut.setAttribute('aria-pressed', 'false');
+  shortcut.title = window.desktopPet || nativePlatform() === 'android'
+    ? 'Float your roaming companion over other apps'
+    : 'Pop out your live companion onto your screen';
+  shortcut.addEventListener('click', () => {
+    document.getElementById(window.desktopPet ? 'btnRoam' : 'btnFloatOnTop')?.click();
+  });
+  document.getElementById('petSlotsBar')?.after(shortcut);
+  window.addEventListener('aetheria-popout-state', (event) => {
+    const active = Boolean(event.detail?.active);
+    shortcut.setAttribute('aria-pressed', String(active));
+    shortcut.classList.toggle('floating-active', active);
+    shortcut.textContent = active ? '✦ FLOATING' : '✦ FLOAT';
+  });
   let nativeAlertStatus = 'prompt';
   mountSync(() => {
     const { conflict, knownRevision, revision } = getSaveCoordinatorState();
@@ -97,10 +129,9 @@ export function createRuntimeStatusUI({
   function updateNativeStatus() {
     const el = document.getElementById('nativeStatus');
     if (!el) return;
-    const platform = nativePlatform();
-    el.textContent = platform === 'web'
-      ? 'NATIVE: WEB / PWA'
-      : `NATIVE: ${String(platform).toUpperCase()} APP`;
+    const target = updatePlatform();
+    const label = target === 'android' ? 'ANDROID APP' : target === 'desktop' ? 'DESKTOP APP' : 'WEB / PWA';
+    el.textContent = `v${appVersion} · ${label}`;
   }
 
   function updateSaveStatusPill(state = {}) {
@@ -126,19 +157,10 @@ export function createRuntimeStatusUI({
     const stack = document.getElementById('runtimeBannerStack');
     const hasBanner = Boolean(stack?.querySelector('.runtime-banner'));
     document.body.classList.toggle('has-runtime-banner', hasBanner);
-
-    requestAnimationFrame(() => {
-      if (!hasBanner) {
-        document.documentElement.style.removeProperty('--drawer-top');
-        return;
-      }
-      const header = document.querySelector('.hud-top-bar');
-      const bottom = header?.getBoundingClientRect().bottom || 78;
-      document.documentElement.style.setProperty('--drawer-top', `${Math.ceil(bottom + 10)}px`);
-    });
+    requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
   }
 
-  function ensureRuntimeBanner(id, tone, message, actionLabel, action) {
+  function ensureRuntimeBanner(id, tone, message, actionLabel, action, onDismiss = null) {
     const stack = document.getElementById('runtimeBannerStack');
     if (!stack) return null;
 
@@ -161,6 +183,21 @@ export function createRuntimeStatusUI({
     const button = banner.querySelector('.runtime-banner-action');
     button.textContent = actionLabel;
     button.onclick = () => action?.();
+
+    let dismissBtn = banner.querySelector('.runtime-banner-dismiss');
+    if (onDismiss) {
+      if (!dismissBtn) {
+        dismissBtn = document.createElement('button');
+        dismissBtn.type = 'button';
+        dismissBtn.className = 'runtime-banner-dismiss';
+        dismissBtn.textContent = '×';
+        dismissBtn.setAttribute('aria-label', 'Dismiss notice');
+        banner.append(dismissBtn);
+      }
+      dismissBtn.onclick = () => onDismiss();
+    } else if (dismissBtn) {
+      dismissBtn.remove();
+    }
     syncRuntimeBannerLayout();
     return banner;
   }
@@ -202,6 +239,187 @@ export function createRuntimeStatusUI({
       () => window.location.reload()
     );
   }
+
+  let updatesMod = null;
+  const loadUpdates = () => (updatesMod ||= import('../updates.js'));
+  let whatsNewMod = null;
+  const loadWhatsNew = () => (whatsNewMod ||= import('../whats_new.js'));
+
+  async function openWhatsNewModal(evalResult = null) {
+    const mod = await loadWhatsNew();
+    const { RELEASE_NOTES } = await mod.loadReleaseNotes();
+    mod.markVersionSeen(appVersion);
+    removeRuntimeBanner('whatsNewBanner');
+
+    let container = document.getElementById('whatsNewModalContainer');
+    if (!container) {
+      container = document.createElement('div');
+      container.id = 'whatsNewModalContainer';
+      document.body.appendChild(container);
+    }
+
+    const platform = updatePlatform();
+    const upgradedFrom = evalResult?.upgradedFromLegacy
+      ? 'Upgraded from an earlier sanctuary build'
+      : evalResult?.lastSeen && evalResult.lastSeen !== appVersion
+        ? `Upgraded from v${evalResult.lastSeen} to v${appVersion}`
+        : `Running v${appVersion}`;
+
+    const items = RELEASE_NOTES.highlights
+      .map((line) => `<li>${escapeHtml(line)}</li>`)
+      .join('');
+    const platformHint = platform === 'android'
+      ? RELEASE_NOTES.upgradeNotes.android
+      : platform === 'desktop'
+        ? RELEASE_NOTES.upgradeNotes.linux
+        : RELEASE_NOTES.upgradeNotes.web;
+
+    container.innerHTML = `
+      <div class="link-modal-backdrop" id="whatsNewBackdrop">
+        <div class="link-modal-card whats-new-card" role="dialog" aria-modal="true" aria-label="What is new in version ${escapeHtml(appVersion)}">
+          <div class="tutorial-modal-header">
+            <span class="icon">✨</span>
+            <span class="tutorial-modal-title">WHAT'S NEW · v${escapeHtml(appVersion)}</span>
+          </div>
+          <div class="tutorial-modal-body whats-new-body">
+            <p class="whats-new-meta">${escapeHtml(upgradedFrom)} · ${escapeHtml(RELEASE_NOTES.headline)}</p>
+            <p class="whats-new-summary">${escapeHtml(RELEASE_NOTES.summary)}</p>
+            <ul class="whats-new-list">${items}</ul>
+            <div class="whats-new-nudge">
+              <strong>📡 On another device (Android / Linux)?</strong>
+              <p>${escapeHtml(RELEASE_NOTES.upgradeNotes.crossDevice)}</p>
+              <p class="whats-new-platform-hint">${escapeHtml(platformHint)}</p>
+            </div>
+          </div>
+          <div class="tutorial-modal-actions whats-new-actions">
+            <button type="button" class="link-connect-btn" id="btnWhatsNewReleases">DOWNLOAD FOR ANDROID / LINUX</button>
+            <button type="button" class="tutorial-btn-secondary" id="btnCloseWhatsNew" data-autofocus>GOT IT</button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    const closeModal = () => { container.innerHTML = ''; };
+    container.querySelector('#btnCloseWhatsNew')?.addEventListener('click', closeModal);
+    container.querySelector('#whatsNewBackdrop')?.addEventListener('click', (e) => {
+      if (e.target.id === 'whatsNewBackdrop') closeModal();
+    });
+    container.querySelector('#btnWhatsNewReleases')?.addEventListener('click', () => {
+      window.open(RELEASES_PAGE_URL, '_blank', 'noopener');
+    });
+    const dialog = container.querySelector('[role="dialog"]');
+    dialog?.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        closeModal();
+      }
+    });
+    activateModal(container);
+  }
+
+  async function checkWhatsNewBanner() {
+    const mod = await loadWhatsNew();
+    const res = mod.evaluateWhatsNew({
+      currentVersion: appVersion,
+      hadPreexistingSave: HAD_PREEXISTING_SAVE
+    });
+    if (!res.show) return;
+    ensureRuntimeBanner(
+      'whatsNewBanner',
+      'whatsnew',
+      `✨ Sanctuary updated to v${appVersion} — see what's new & update your other devices.`,
+      "WHAT'S NEW",
+      () => openWhatsNewModal(res).catch(() => {}),
+      () => {
+        mod.markVersionSeen(appVersion);
+        removeRuntimeBanner('whatsNewBanner');
+      }
+    );
+  }
+
+  function showUpdateBanner(res, mod) {
+    const verText = res.latestVersion ? `v${res.latestVersion}` : 'a new version';
+    const target = updatePlatform();
+    const message = target === 'web'
+      ? `✨ Update ready (${verText}) — reload to load the latest sanctuary build.`
+      : `✨ Update available: ${verText} (running v${appVersion}).`;
+    ensureRuntimeBanner(
+      'updateAvailableBanner',
+      'update',
+      message,
+      res.actionLabel || (res.reload ? 'RELOAD' : 'VIEW RELEASE'),
+      () => {
+        if (res.reload || !res.actionUrl) window.location.reload();
+        else window.open(res.actionUrl, '_blank', 'noopener');
+      },
+      () => {
+        if (res.latestVersion) mod?.dismissUpdate?.(res.latestVersion);
+        removeRuntimeBanner('updateAvailableBanner');
+      }
+    );
+  }
+
+  async function runUpdateCheck({ force = false } = {}) {
+    const mod = await loadUpdates();
+    const res = await mod.checkForUpdates({ force });
+    if (res.status === 'available') {
+      showUpdateBanner(res, mod);
+      if (force) showToast(`✨ Update available: v${res.latestVersion}`);
+    } else if (force) {
+      if (res.status === 'up-to-date') showToast(`✓ Up to date (v${res.currentVersion}).`);
+      else if (res.status === 'offline') showToast('📴 Offline — connect to check for updates.');
+      else showToast('⚠️ Could not check for updates right now.');
+    }
+    return res;
+  }
+
+  const nativeStatusEl = document.getElementById('nativeStatus');
+  if (nativeStatusEl && !document.getElementById('btnCheckUpdates')) {
+    const checkBtn = document.createElement('button');
+    checkBtn.type = 'button';
+    checkBtn.id = 'btnCheckUpdates';
+    checkBtn.className = 'action-pill-btn tools-wide';
+    checkBtn.textContent = '🔄 CHECK FOR UPDATES';
+    checkBtn.title = 'Check for a newer sanctuary release';
+    checkBtn.addEventListener('click', async () => {
+      checkBtn.disabled = true;
+      checkBtn.textContent = '⏳ CHECKING…';
+      try { await runUpdateCheck({ force: true }); }
+      finally {
+        checkBtn.disabled = false;
+        checkBtn.textContent = '🔄 CHECK FOR UPDATES';
+      }
+    });
+    nativeStatusEl.after(checkBtn);
+  }
+
+  const checkUpdatesBtn = document.getElementById('btnCheckUpdates');
+  if (checkUpdatesBtn && !document.getElementById('btnWhatsNew')) {
+    const notesBtn = document.createElement('button');
+    notesBtn.type = 'button';
+    notesBtn.id = 'btnWhatsNew';
+    notesBtn.className = 'action-pill-btn tools-wide';
+    notesBtn.textContent = "📜 WHAT'S NEW";
+    notesBtn.title = "View release highlights and cross-device upgrade notes";
+    notesBtn.addEventListener('click', () => {
+      setToolsMenuOpen(false);
+      openWhatsNewModal({ lastSeen: appVersion }).catch(() => {});
+    });
+    checkUpdatesBtn.after(notesBtn);
+  }
+
+  if (navigator.serviceWorker) {
+    loadUpdates().then((mod) => {
+      mod.watchServiceWorkerUpdate(() => {
+        showUpdateBanner({ latestVersion: null, actionLabel: 'RELOAD', reload: true }, mod);
+      });
+    }).catch(() => {});
+  }
+  setTimeout(() => runUpdateCheck({ force: false }).catch(() => {}), 3500);
+  setTimeout(() => checkWhatsNewBanner().catch(() => {}), 1400);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) runUpdateCheck({ force: false }).catch(() => {});
+  });
 
   toolsToggle?.addEventListener('click', () => {
     setToolsMenuOpen(toolsPanel?.hidden !== false);

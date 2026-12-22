@@ -1,7 +1,7 @@
 // Bounded season discovery records. Kept in its own module so both the Pet
 // runtime and the save sanitiser share one shape without importing each other.
 
-const MAX_KEYS = 64;
+const MAX_KEYS = 256;
 const MAX_ID_LENGTH = 64;
 const ID_RE = /^[a-z0-9][a-z0-9_-]{0,63}$/;
 

@@ -26,6 +26,11 @@
     </nav>
   </header>
   <main id="top">
+    <div class="release-ribbon" role="region" aria-label="Latest release">
+      <div class="wrap">
+        <a href="#download">Latest release · v{{version}} — What's new &amp; upgrade guide ↓</a>
+      </div>
+    </div>
     <div class="hero">
       <img class="panorama" src="%BASE_URL%og-image.jpg" width="1200" height="630" fetchpriority="high" alt="A small, long-eared companion reaches for a glowing egg in a wave of static. Six strange landscapes rise beyond the water.">
       <div class="wrap"><div class="opening">
@@ -107,14 +112,60 @@
     </div></section>
 
     <section class="wrap closing" id="download">
-      <div class="kicker">Your first entry</div>
+      <div class="kicker">Latest release &nbsp; / &nbsp; v{{version}}</div>
       <h2>There’s a sound at<br>your window.</h2>
       <p>Start in the browser, keep a roaming companion on Android, or let it wander across your Linux desktop.</p>
       <div class="actions">
         <a class="primary" href="./play.html">▶ &nbsp; Play in browser</a>
-        <a class="outline" href="https://github.com/cjrutherford/something-in-the-static/releases/download/v{{version}}/SomethingInTheStatic-{{version}}.apk">Android APK ↓</a>
-        <a class="text-link" href="https://github.com/cjrutherford/something-in-the-static/releases/latest">Linux &amp; all releases ↗</a>
+        <a class="outline" href="https://github.com/cjrutherford/something-in-the-static/releases/download/v{{version}}/SomethingInTheStatic-{{version}}.apk">Android APK (v{{version}}) ↓</a>
+        <a class="text-link" href="https://github.com/cjrutherford/something-in-the-static/releases">All releases ↗</a>
       </div>
+
+      <div class="release-hub">
+        <div class="hub-grid">
+          <article class="hub-card">
+            <div class="serial">What’s new &nbsp; / &nbsp; v{{version}}</div>
+            <h3>{{releaseHeadline}}</h3>
+            <ul class="release-highlights">{{releaseHighlights}}</ul>
+          </article>
+          <article class="hub-card">
+            <div class="serial">Direct downloads &nbsp; / &nbsp; v{{version}}</div>
+            <h3>Get this release</h3>
+            <ul class="download-list">
+              <li><a href="./play.html"><span>Play in Browser (Web / PWA)</span><small>Auto-updates</small></a></li>
+              <li><a href="https://github.com/cjrutherford/something-in-the-static/releases/download/v{{version}}/SomethingInTheStatic-{{version}}.apk"><span>Android Signed APK</span><small>SomethingInTheStatic-{{version}}.apk ↓</small></a></li>
+              <li><a href="https://github.com/cjrutherford/something-in-the-static/releases/download/v{{version}}/SomethingInTheStatic-{{version}}-x86_64.AppImage"><span>Linux AppImage (x86_64)</span><small>Portable executable ↓</small></a></li>
+              <li><a href="https://github.com/cjrutherford/something-in-the-static/releases/download/v{{version}}/SomethingInTheStatic-{{version}}-amd64.deb"><span>Linux Debian / Ubuntu (.deb)</span><small>amd64 package ↓</small></a></li>
+              <li><a href="https://github.com/cjrutherford/something-in-the-static/releases/download/v{{version}}/SHA256SUMS.txt"><span>Release Checksums</span><small>SHA256SUMS.txt ↓</small></a></li>
+              <li><a href="https://github.com/cjrutherford/something-in-the-static/releases"><span>All Releases &amp; Release Notes</span><small>GitHub ↗</small></a></li>
+            </ul>
+          </article>
+        </div>
+
+        <aside class="upgrade-guide" aria-labelledby="upgrade-heading">
+          <div class="serial">Upgrade guide</div>
+          <h3 id="upgrade-heading">Upgrading from v1.0–v1.2.1?</h3>
+          <dl class="upgrade-steps">
+            <div>
+              <dt>Web &amp; Installed PWA</dt>
+              <dd>Open or reload the browser game — updates apply automatically in the background while keeping your sanctuary save intact.</dd>
+            </div>
+            <div>
+              <dt>Android APK</dt>
+              <dd>Install the official signed APK directly over your previous official APK to keep your save. Coming from a <strong>debug APK</strong>? Open <em>System → Export Save Backup</em> (or connect Sanctuary Sync) and confirm your <code>.aether</code> file is safe outside the app before uninstalling, then install the signed APK and restore.</dd>
+            </div>
+            <div>
+              <dt>Linux Desktop</dt>
+              <dd>Download the new AppImage or <code>.deb</code> package — your sanctuary save directory in your user profile is preserved across upgrades.</dd>
+            </div>
+            <div>
+              <dt>Future updates</dt>
+              <dd>Once you install v{{version}} on each device, future versions notify you directly in-app (and you can check manually any time under <em>Tools → Check for Updates</em>).</dd>
+            </div>
+          </dl>
+        </aside>
+      </div>
+
       <p class="fine">Saves live on your device. Use System → Export Save Backup to move your companion between installations.</p>
     </section>
   </main>

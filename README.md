@@ -29,6 +29,23 @@ Developer time controls are hidden from the normal menu. Append `?dev=1` to the
 URL (or run the e2e harness, which exercises the player-facing First Light path
 instead) to expose the +2h/+1d/+7d fast-forward cards; `?dev=0` hides them again.
 
+## Upgrading from an earlier version
+
+Players running `v1.0.0–v1.2.1` do not yet have in-app update notifications. Upgrade once per device to receive automatic update alerts going forward:
+
+- **Web / Installed PWA:** Open or reload [GitHub Pages](https://cjrutherford.github.io/something-in-the-static/play.html). The service worker refreshes in the background while preserving your local sanctuary save.
+- **Android (Official Signed APK):** Download the latest `SomethingInTheStatic-<version>.apk` from [Releases](https://github.com/cjrutherford/something-in-the-static/releases/latest) (or the [Upgrade Hub](https://cjrutherford.github.io/something-in-the-static/#download)) and install it directly over your previous official APK to keep your save.
+- **Android (Upgrading from a Debug APK):** Android cannot upgrade a debug build in place. Open **System → Export Save Backup** (or connect Sanctuary Sync) and confirm the `.aether` file is safe outside the app **before** uninstalling, then install the official signed APK and use **Restore Save Backup**.
+- **Linux Desktop (AppImage / `.deb`):** Download the new `.AppImage` or `.deb` from [Releases](https://github.com/cjrutherford/something-in-the-static/releases/latest). Your Electron user-data save directory stays intact across upgrades (exporting a `.aether` backup first is still recommended).
+- **Future updates:** Once updated past `v1.2.1`, future releases notify you directly in-app and can also be checked manually from **Tools → Check for Updates**.
+
+To generate release notes or a shareable community announcement from `src/release_notes.js`, run:
+
+```bash
+node scripts/release-notes.mjs --format github
+node scripts/release-notes.mjs --format announce
+```
+
 ## Game loop
 
 - Egg → Baby I → In-Training → Rookie → Champion → Ascendant, with real-world

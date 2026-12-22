@@ -56,10 +56,12 @@ export function shareFind(pet) {
 export function signalFor(pet) {
   const find = waitingFind(pet);
   if (!find) return [];
+  const stage = pet.species.stageLevel;
   const n = finds.indexOf(find) + pet.sill.rounds + Math.floor(pet.sill.rounds / finds.length) + pet.personality.length;
   const turn = n % 2 ? 1 : 2;
   const pattern = [n % 3, (n + turn) % 3, n % 3, (n + 3 - turn) % 3, (n + turn) % 3];
-  return pattern.slice(0, Math.min(5, 1 + pet.species.stageLevel));
+  const len = Math.min(5, 1 + stage + (stage === 1 && pet.sill.rounds >= 1 ? 1 : 0));
+  return pattern.slice(0, len);
 }
 export function signalReply(signal, input) {
   if (!signal.length || input.some((note, i) => signal[i] !== note)) return 'retry';

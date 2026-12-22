@@ -1,6 +1,68 @@
 // Konfabulator Floating Hardware Desklet, Always-On-Top Document PiP & Android Magnetic Bubble Engine
 import { spriteEngine } from './highres_sprites.js';
 
+if (typeof window !== 'undefined' && typeof document !== 'undefined' && typeof document.createElement === 'function') {
+  import('./ui/popout.css').catch(() => {});
+}
+
+export function selectPopoutStrategy({
+  hasDocPiP = false,
+  hasVideoPiP = false,
+  isMobile = false,
+  preferVideoPiP = false
+} = {}) {
+  if (hasDocPiP && !preferVideoPiP) return 'document-pip';
+  if ((isMobile || preferVideoPiP) && hasVideoPiP) return 'video-pip';
+  if (!isMobile) return 'popup';
+  return 'bubble';
+}
+
+function detectMobileBrowser() {
+  if (typeof navigator !== 'undefined' && /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '')) {
+    return true;
+  }
+  if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+    try {
+      return window.matchMedia('(pointer: coarse) and (max-width: 900px)').matches;
+    } catch { /* ignore */ }
+  }
+  return false;
+}
+
+function detectVideoPiPSupport() {
+  if (typeof document === 'undefined') return false;
+  let hasCanvas = false;
+  if (typeof HTMLCanvasElement !== 'undefined') {
+    hasCanvas = typeof HTMLCanvasElement.prototype?.captureStream === 'function';
+  } else if (typeof document.createElement === 'function') {
+    try {
+      hasCanvas = typeof document.createElement('canvas')?.captureStream === 'function';
+    } catch { /* ignore */ }
+  }
+  if (!hasCanvas) return false;
+  const stdPiP = Boolean(
+    document.pictureInPictureEnabled &&
+    typeof HTMLVideoElement !== 'undefined' &&
+    typeof HTMLVideoElement.prototype?.requestPictureInPicture === 'function'
+  );
+  const safariPiP = Boolean(
+    typeof HTMLVideoElement !== 'undefined' &&
+    typeof HTMLVideoElement.prototype?.webkitSupportsPresentationMode === 'function' &&
+    typeof HTMLVideoElement.prototype?.webkitSetPresentationMode === 'function'
+  );
+  if (stdPiP || safariPiP) return true;
+  if (document.pictureInPictureEnabled && typeof document.createElement === 'function') {
+    try {
+      const video = document.createElement('video');
+      return Boolean(
+        typeof video?.requestPictureInPicture === 'function' ||
+        typeof video?.webkitSetPresentationMode === 'function'
+      );
+    } catch { /* ignore */ }
+  }
+  return false;
+}
+
 export const KONFAB_SKINS = [
   {
     id: 'atomic_purple',
@@ -71,6 +133,10 @@ export class WidgetController {
     this.onQuickAction = options.onQuickAction || options.onAction || (() => {});
     this.onModeChange = options.onModeChange || (() => {});
     this.onToast = options.onToast || (() => {});
+    this.getPet = options.getPet || null;
+    this.getSpeech = options.getSpeech || null;
+    this.onPopoutStateChange = options.onPopoutStateChange || (() => {});
+    this.onPopoutTick = options.onPopoutTick || null;
     this.mode = options.initialMode || 'sanctuary'; // 'sanctuary' | 'konfab' | 'bubble'
     this.skinIndex = 0;
     this.skinId = KONFAB_SKINS[0].id;
@@ -81,7 +147,16 @@ export class WidgetController {
     this.radialOpen = true;
     this.bubbleTrayOpen = false;
     this.pipWindow = null;
+    this.videoPipSession = null;
     this.deferredInstallPrompt = null;
+
+    this._popoutRafId = null;
+    this._popoutIntervalId = null;
+    this._popoutToastTimer = null;
+    this._cleanupPopout = null;
+    this._lastPopoutAnimFrame = -1;
+    this._lastPopoutRenderAt = 0;
+    this._lastPopoutTickAt = 0;
 
     // Positions
     this.konfabPos = { x: null, y: null };
@@ -89,6 +164,10 @@ export class WidgetController {
 
     this.konfabContainer = null;
     this.bubbleContainer = null;
+  }
+
+  get isPoppedOut() {
+    return Boolean((this.pipWindow && !this.pipWindow.closed) || this.videoPipSession);
   }
 
   setMode(newMode) {
@@ -155,7 +234,43 @@ export class WidgetController {
   }
 
   triggerAction(actionId) {
+    if (this.pipWindow && !this.pipWindow.closed) {
+      if (['status', 'evolve', 'system', 'hw_a', 'hw_b', 'hw_c'].includes(actionId)) {
+        try { window.focus?.(); } catch { /* ignore */ }
+      }
+    }
     this.onQuickAction(actionId);
+    if (this.pipWindow && !this.pipWindow.closed && this.getPet) {
+      const pet = this.getPet();
+      if (pet) {
+        const now = Date.now();
+        const frame = Math.floor(now / 400) % 2;
+        this._lastPopoutAnimFrame = frame;
+        this._lastPopoutRenderAt = now;
+        this.renderFrame(pet, frame, this.getSpeech?.() || null);
+      }
+    }
+  }
+
+  showPopoutFeedback(message) {
+    if (!this.pipWindow || this.pipWindow.closed) return;
+    const toastEl =
+      this.pipWindow.document?.getElementById?.('konfabPopoutToast') ||
+      this.konfabContainer?.querySelector?.('#konfabPopoutToast');
+    if (!toastEl) return;
+
+    toastEl.textContent = String(message || '');
+    toastEl.classList?.add?.('visible');
+
+    if (this._popoutToastTimer) {
+      clearTimeout(this._popoutToastTimer);
+      this._popoutToastTimer = null;
+    }
+    this._popoutToastTimer = setTimeout(() => {
+      toastEl.classList?.remove?.('visible');
+      this._popoutToastTimer = null;
+    }, 3200);
+    this._popoutToastTimer?.unref?.();
   }
 
   applySkinToDOM() {
@@ -231,6 +346,16 @@ export class WidgetController {
           <div class="konfab-led-item" title="Evolution Progress"><span class="led-dot led-evo"></span><span id="konfabEvoVal">0%</span></div>
         </div>
 
+        <div id="konfabPopoutToast" class="konfab-popout-toast" role="status" aria-live="polite"></div>
+
+        <div id="konfabPopoutCareBar" class="konfab-popout-care-bar" aria-label="Pop-out quick care">
+          <button class="konfab-popout-btn" id="btnPopoutPrimaryCare" data-popout-act="feed" type="button" title="Feed companion">🍖 FEED</button>
+          <button class="konfab-popout-btn" data-popout-act="clean" type="button" title="Clean habitat">🧹 CLEAN</button>
+          <button class="konfab-popout-btn" data-popout-act="train" type="button" title="Quick drill">🏋️ DRILL</button>
+          <button class="konfab-popout-btn" data-popout-act="sleep" type="button" title="Toggle sleep">💤 SLEEP</button>
+          <button class="konfab-popout-btn" data-popout-act="pet_tap" type="button" title="Pet companion">💖 PET</button>
+        </div>
+
         <div class="konfab-triad-deck">
           <button class="konfab-hw-btn hw-a" data-hw-btn="a" title="Button A (Cycle / Status)">A</button>
           <button class="konfab-hw-btn hw-b" data-hw-btn="b" title="Button B (Confirm / Evolve)">B</button>
@@ -292,7 +417,7 @@ export class WidgetController {
 
   syncDOMVisibility() {
     if (this.konfabContainer) {
-      this.konfabContainer.style.display = this.mode === 'konfab' || this.pipWindow ? 'flex' : 'none';
+      this.konfabContainer.style.display = this.mode === 'konfab' || (this.pipWindow && !this.pipWindow.closed) ? 'flex' : 'none';
     }
     if (this.bubbleContainer) {
       this.bubbleContainer.style.display = this.mode === 'bubble' ? 'flex' : 'none';
@@ -327,14 +452,29 @@ export class WidgetController {
 
     this.konfabContainer.querySelector('#btnKonfabClose')?.addEventListener('click', (e) => {
       e.stopPropagation();
-      if (this.pipWindow) this.pipWindow.close();
-      else this.setMode('sanctuary');
+      if (this.pipWindow) {
+        try { window.focus?.(); } catch { /* ignore */ }
+        this.pipWindow.close();
+      } else {
+        this.setMode('sanctuary');
+      }
     });
 
     this.konfabContainer.querySelectorAll('[data-widget-act]').forEach(btn => {
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
         this.triggerAction(btn.getAttribute('data-widget-act'));
+      });
+    });
+
+    this.konfabContainer.querySelectorAll('[data-popout-act]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        let act = btn.getAttribute('data-popout-act');
+        if (btn.id === 'btnPopoutPrimaryCare' && this.getPet?.()?.species?.stageLevel === 0) {
+          act = 'pet_tap';
+        }
+        if (act) this.triggerAction(act);
       });
     });
 
@@ -357,7 +497,7 @@ export class WidgetController {
     let dragOffsetY = 0;
 
     const startKonfabDrag = (clientX, clientY) => {
-      if (this.locked) return;
+      if (this.locked || this.pipWindow) return;
       isDraggingKonfab = true;
       const rect = this.konfabContainer.getBoundingClientRect();
       dragOffsetX = clientX - rect.left;
@@ -475,6 +615,7 @@ export class WidgetController {
 
   // Render live monster sprite & telemetry into Konfabulator LCD & Mobile Bubble Orb
   renderFrame(pet, animFrame = 0, speechObj = null) {
+    if (this.pipWindow?.closed) this._cleanupPopout?.();
     if (!pet || typeof document === 'undefined') return;
 
     const elem = pet.species?.element || 'FIRE';
@@ -487,7 +628,8 @@ export class WidgetController {
 
     // 1. Update Konfabulator LCD if active or in PiP
     if (this.mode === 'konfab' || this.pipWindow) {
-      const miniCanvas = (this.pipWindow ? this.pipWindow.document : document).getElementById('konfabMiniCanvas');
+      const docRef = this.pipWindow ? this.pipWindow.document : document;
+      const miniCanvas = docRef?.getElementById?.('konfabMiniCanvas');
       if (miniCanvas) {
         const ctx = miniCanvas.getContext('2d');
         ctx.imageSmoothingEnabled = false;
@@ -508,14 +650,14 @@ export class WidgetController {
         ctx.drawImage(spriteCanvas, 0, 0, spriteCanvas.width, spriteCanvas.height, 24, 22 + bobY, 112, 112);
       }
 
-      const docRef = this.pipWindow ? this.pipWindow.document : document;
-      const nameEl = docRef.getElementById('konfabPetName');
-      const epochEl = docRef.getElementById('konfabEpochBadge');
-      const speechEl = docRef.getElementById('konfabSpeechTicker');
-      const foodEl = docRef.getElementById('konfabFoodVal');
-      const nrgEl = docRef.getElementById('konfabNrgVal');
-      const hapEl = docRef.getElementById('konfabHapVal');
-      const evoEl = docRef.getElementById('konfabEvoVal');
+      const nameEl = docRef?.getElementById?.('konfabPetName');
+      const epochEl = docRef?.getElementById?.('konfabEpochBadge');
+      const speechEl = docRef?.getElementById?.('konfabSpeechTicker');
+      const foodEl = docRef?.getElementById?.('konfabFoodVal');
+      const nrgEl = docRef?.getElementById?.('konfabNrgVal');
+      const hapEl = docRef?.getElementById?.('konfabHapVal');
+      const evoEl = docRef?.getElementById?.('konfabEvoVal');
+      const primaryBtn = docRef?.getElementById?.('btnPopoutPrimaryCare');
 
       if (nameEl) nameEl.textContent = `${pet.name} (${pet.species.name})`;
       if (epochEl) epochEl.textContent = forecast.remainingText || 'MAX';
@@ -524,6 +666,12 @@ export class WidgetController {
       if (nrgEl) nrgEl.textContent = `${nrg}%`;
       if (hapEl) hapEl.textContent = `${hap}%`;
       if (evoEl) evoEl.textContent = `${evoPct}%`;
+      if (primaryBtn) {
+        const isEgg = pet.species?.stageLevel === 0;
+        primaryBtn.textContent = isEgg ? '🔥 WARM' : '🍖 FEED';
+        primaryBtn.setAttribute?.('data-popout-act', isEgg ? 'pet_tap' : 'feed');
+        primaryBtn.title = isEgg ? 'Warm egg' : 'Feed companion';
+      }
     }
 
     // 2. Update Mobile Bubble Orb if active
@@ -555,68 +703,268 @@ export class WidgetController {
     }
   }
 
-  // Share the desklet with Document PiP or an ordinary browser window.
-  async launchAlwaysOnTopWidget() {
+  _stopPopoutLoop(pipWin = this.pipWindow) {
+    if (this._popoutRafId !== null) {
+      try {
+        (pipWin?.cancelAnimationFrame || globalThis.cancelAnimationFrame)?.(this._popoutRafId);
+      } catch { /* ignore */ }
+      this._popoutRafId = null;
+    }
+    if (this._popoutIntervalId !== null) {
+      clearInterval(this._popoutIntervalId);
+      this._popoutIntervalId = null;
+    }
+  }
+
+  _startPopoutLoop(pipWin, cleanup) {
+    this._stopPopoutLoop(pipWin);
+    this._lastPopoutAnimFrame = -1;
+    this._lastPopoutRenderAt = 0;
+    this._lastPopoutTickAt = Date.now();
+
+    const step = (forceRender = false) => {
+      if (this.pipWindow !== pipWin) return false;
+      if (pipWin.closed) {
+        cleanup();
+        return false;
+      }
+
+      const now = Date.now();
+      if (typeof document !== 'undefined' && document.hidden && this.onPopoutTick && (now - this._lastPopoutTickAt >= 15000)) {
+        this._lastPopoutTickAt = now;
+        try { this.onPopoutTick(); } catch { /* ignore */ }
+      }
+
+      if (this.getPet) {
+        const frame = Math.floor(now / 400) % 2;
+        if (forceRender || frame !== this._lastPopoutAnimFrame || (now - this._lastPopoutRenderAt >= 250)) {
+          this._lastPopoutAnimFrame = frame;
+          this._lastPopoutRenderAt = now;
+          const pet = this.getPet();
+          if (pet) {
+            this.renderFrame(pet, frame, this.getSpeech?.() || null);
+          }
+        }
+      }
+      return true;
+    };
+
+    step(true);
+
+    if (typeof pipWin.requestAnimationFrame === 'function') {
+      const rafTick = () => {
+        this._popoutRafId = null;
+        if (!step(false)) return;
+        if (this.pipWindow === pipWin && !pipWin.closed) {
+          this._popoutRafId = pipWin.requestAnimationFrame(rafTick);
+        }
+      };
+      this._popoutRafId = pipWin.requestAnimationFrame(rafTick);
+    } else {
+      this._popoutIntervalId = setInterval(() => {
+        step(false);
+      }, 400);
+      this._popoutIntervalId?.unref?.();
+    }
+  }
+
+  async _launchVideoPiPFallback() {
+    try {
+      const mod = await import('./popout_video_pip.js');
+      const session = await mod.launchVideoPiP({
+        getPet: () => this.getPet?.() || null,
+        getSpeech: () => this.getSpeech?.() || null,
+        getSprite: (pet, frame) => {
+          if (!pet) return null;
+          return spriteEngine.getSprite(pet.speciesId, frame, pet.species?.element || 'FIRE');
+        },
+        onCare: (action) => this.triggerAction(action),
+        onStateChange: (active) => {
+          if (!active) this.videoPipSession = null;
+          this.onPopoutStateChange(active);
+        },
+        onToast: (msg) => this.onToast(msg)
+      });
+      if (session) {
+        this.videoPipSession = session;
+        this.onPopoutStateChange(true);
+        this.onToast('Always-on-top Picture-in-Picture opened.');
+        return { method: 'video-pip' };
+      }
+    } catch { /* Fall back gracefully when Video PiP cannot open. */ }
+    return null;
+  }
+
+  // Share the desklet with Document PiP, lazy Video PiP, or an ordinary browser window.
+  async launchAlwaysOnTopWidget({ preferVideoPiP = false } = {}) {
     if (this.launchOverlay) return this.launchOverlay();
     if (typeof window === 'undefined') return false;
 
+    if (this.pipWindow?.closed) this._cleanupPopout?.();
+
     if (this.pipWindow) {
       this.pipWindow.close();
+      if (this.pipWindow?.closed) this._cleanupPopout?.();
       return { method: 'closed' };
     }
-    let pipWin;
-    try {
-      pipWin = await window.documentPictureInPicture?.requestWindow({ width: 340, height: 420 });
-    } catch { /* Windows without PiP can use an ordinary pop-out. */ }
-    const method = pipWin ? 'document-pip' : 'popup';
+
+    if (this.videoPipSession) {
+      const session = this.videoPipSession;
+      this.videoPipSession = null;
+      await session.close();
+      return { method: 'closed' };
+    }
+
+    const hasDocPiP = Boolean(window.documentPictureInPicture?.requestWindow);
+    const hasVideoPiP = detectVideoPiPSupport();
+    const isMobile = detectMobileBrowser();
+    const strategy = selectPopoutStrategy({ hasDocPiP, hasVideoPiP, isMobile, preferVideoPiP });
+
+    if (strategy === 'bubble') {
+      this.setMode('bubble');
+      this.onToast('Floating bubble enabled.');
+      return { method: 'bubble' };
+    }
+
+    if (strategy === 'video-pip') {
+      const videoRes = await this._launchVideoPiPFallback();
+      if (videoRes) return videoRes;
+      if (isMobile) {
+        this.setMode('bubble');
+        this.onToast('Floating bubble enabled.');
+        return { method: 'bubble' };
+      }
+    }
+
+    let pipWin = null;
+    let method = 'popup';
+    if (strategy === 'document-pip' && hasDocPiP) {
+      try {
+        pipWin = await window.documentPictureInPicture.requestWindow({
+          width: 320,
+          height: 470,
+          disallowReturnToOpener: false
+        });
+        if (pipWin) method = 'document-pip';
+      } catch { /* Windows without PiP can use an ordinary pop-out. */ }
+    }
+
     // Move the live controls, never boot a second simulation against the save.
-    pipWin ||= window.open('about:blank', '_blank', 'popup,width=360,height=440');
     if (!pipWin) {
+      pipWin = window.open('about:blank', '_blank', 'popup,width=340,height=490');
+      method = 'popup';
+    }
+
+    if (!pipWin) {
+      if (hasVideoPiP) {
+        const videoRes = await this._launchVideoPiPFallback();
+        if (videoRes) return videoRes;
+      }
       this.onToast('Pop-out blocked. Allow pop-ups or use the in-game desklet.');
       return { method: 'blocked' };
     }
-    this.pipWindow = pipWin;
-    pipWin.document.title = 'Companion';
-    // Copy all stylesheets into the borderless PiP window
-    [...document.styleSheets].forEach((styleSheet) => {
-      try {
-        const cssRules = [...styleSheet.cssRules].map((r) => r.cssText).join('');
-        const style = document.createElement('style');
-        style.textContent = cssRules;
-        pipWin.document.head.appendChild(style);
-      } catch {
-        if (styleSheet.href) {
-          const link = document.createElement('link');
-          link.rel = 'stylesheet';
-          link.href = styleSheet.href;
-          pipWin.document.head.appendChild(link);
-        }
-      }
-    });
 
-    pipWin.document.body.style.background = '#07090e';
-    pipWin.document.body.style.margin = '0';
-    pipWin.document.body.style.display = 'flex';
-    pipWin.document.body.style.alignItems = 'center';
-    pipWin.document.body.style.justifyContent = 'center';
-    pipWin.document.body.style.overflow = 'hidden';
+    this.pipWindow = pipWin;
+    if (pipWin.document) pipWin.document.title = 'Companion';
+
+    const docCreator = typeof pipWin.document?.createElement === 'function' ? pipWin.document : document;
+    if (document.baseURI && pipWin.document?.head && typeof docCreator?.createElement === 'function') {
+      const baseEl = docCreator.createElement('base');
+      baseEl.href = document.baseURI;
+      pipWin.document.head.appendChild(baseEl);
+    }
+
+    // Copy all stylesheets into the borderless PiP window
+    if (pipWin.document?.head && document.styleSheets) {
+      [...document.styleSheets].forEach((styleSheet) => {
+        try {
+          const cssRules = [...styleSheet.cssRules].map((r) => r.cssText).join('');
+          const style = docCreator.createElement('style');
+          style.textContent = cssRules;
+          pipWin.document.head.appendChild(style);
+        } catch {
+          if (styleSheet.href) {
+            const link = docCreator.createElement('link');
+            link.rel = 'stylesheet';
+            link.href = styleSheet.href;
+            pipWin.document.head.appendChild(link);
+          }
+        }
+      });
+    }
+
+    if (pipWin.document?.body?.style) {
+      pipWin.document.body.style.background = '#07090e';
+      pipWin.document.body.style.margin = '0';
+      pipWin.document.body.style.display = 'flex';
+      pipWin.document.body.style.alignItems = 'center';
+      pipWin.document.body.style.justifyContent = 'center';
+      pipWin.document.body.style.overflow = 'hidden';
+      pipWin.document.body.style.minHeight = '100vh';
+    }
 
     const casing = this.konfabContainer;
     const position = casing.style.cssText;
+    const wasRadialOpen = this.radialOpen;
     this.setMode('sanctuary');
     this.radialOpen = false;
-    casing.classList.remove('radial-open');
-    Object.assign(casing.style, { display: 'flex', left: '50%', top: '50%', transform: 'translate(-50%, -50%) scale(var(--konfab-scale))' });
+    casing.classList?.remove?.('radial-open');
+    casing.classList?.add?.('popout-mode');
+
+    const ring = casing.querySelector?.('.konfab-radial-ring');
+    if (ring) {
+      ring.inert = true;
+      ring.setAttribute?.('aria-hidden', 'true');
+    }
+    const radialToggle = casing.querySelector?.('#btnKonfabRadial');
+    if (radialToggle) radialToggle.setAttribute?.('aria-expanded', 'false');
+
+    Object.assign(casing.style, { display: 'flex', left: '', top: '', transform: '' });
     pipWin.document.body.appendChild(casing);
-    const close = () => pipWin.close();
-    window.addEventListener('pagehide', close, { once: true });
-    pipWin.addEventListener('pagehide', () => {
+
+    let cleaned = false;
+    const close = () => {
+      try { pipWin.close(); } catch { /* ignore */ }
+    };
+    const cleanup = () => {
+      if (cleaned) return;
+      cleaned = true;
       window.removeEventListener('pagehide', close);
-      this.pipWindow = null;
+      pipWin.removeEventListener?.('pagehide', cleanup);
+      pipWin.removeEventListener?.('unload', cleanup);
+      this._stopPopoutLoop(pipWin);
+      if (this._popoutToastTimer) {
+        clearTimeout(this._popoutToastTimer);
+        this._popoutToastTimer = null;
+      }
+      if (this.pipWindow === pipWin) this.pipWindow = null;
+      if (this._cleanupPopout === cleanup) this._cleanupPopout = null;
+
+      const toastEl = casing.querySelector?.('#konfabPopoutToast');
+      toastEl?.classList?.remove?.('visible');
+      casing.classList?.remove?.('popout-mode');
+      this.radialOpen = wasRadialOpen;
+      if (wasRadialOpen) casing.classList?.add?.('radial-open');
+      else casing.classList?.remove?.('radial-open');
+      if (ring) {
+        ring.inert = !wasRadialOpen;
+        ring.setAttribute?.('aria-hidden', wasRadialOpen ? 'false' : 'true');
+      }
+      if (radialToggle) radialToggle.setAttribute?.('aria-expanded', wasRadialOpen ? 'true' : 'false');
+
       document.getElementById('app')?.appendChild(casing);
       casing.style.cssText = position;
       this.syncDOMVisibility();
-    }, { once: true });
+      this.onPopoutStateChange(false);
+    };
+
+    this._cleanupPopout = cleanup;
+    window.addEventListener('pagehide', close, { once: true });
+    pipWin.addEventListener('pagehide', cleanup, { once: true });
+    pipWin.addEventListener('unload', cleanup, { once: true });
+
+    this._startPopoutLoop(pipWin, cleanup);
+    this.onPopoutStateChange(true);
     this.onToast(method === 'popup' ? 'Companion window opened.' : 'Floating desklet opened.');
     return { method };
   }

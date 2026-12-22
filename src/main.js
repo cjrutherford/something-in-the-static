@@ -5,25 +5,23 @@ import { sitterActive } from './sitter.js';
 import { bindSitter } from './ui/sitter.js';
 import { bindQuietAlerts } from './quiet_alerts.js';
 import { bindFloatingCare, floatCompanion, nativePlatform } from './native_bridge.js';
-import { publishCompanion } from './companion_surface.js';
+import { publishCompanion, bindDesktopRoamer, toggleDesktopRoamer } from './companion_surface.js';
 import { bindSill } from './ui/sill.js';
 import { waitingFind } from './finds.js';
 import './style.css';
-import { journalMarkup } from './ui/journal.js';
 import { dailyProgress } from './ui/nursery_progress.js';
 import './ui/sanctuary.css';
 import './ui/care_recovery.css';
+import './ui/viewport_layout.css';
 import { stageNotices } from './ui/stage_notices.js';
 import confetti from 'canvas-confetti';
 import { PRODUCT, LABELS, MUSIC_TRACKS } from './brand.js';
 import { homecoming, observation } from './observations.js';
-import { seasonArchive } from './ui/season_archive.js';
-import { WORLD_GLOSSARY, EGG_ORIGIN_THEORIES, EGG_ORIGIN_NOTE } from './lore.js';
 import { spectrumGlyph } from './ui/glyphs.js';
 import { welcomeEgg, scanDrift, acceptArrival, discardArrival, driftfallCooldown } from './driftfall.js';
 import { driftfallMenuOptions } from './ui/driftfall_menu.js';
 import { mountDungeonTouchControls } from './ui/touch_controls.js';
-import { applyRendererViewport, setDungeonMode } from './ui/layout.js';
+import { applyRendererViewport, observeViewportLayout, setDungeonMode } from './ui/layout.js';
 import { Pet } from './pet.js';
 import { LCDRenderer } from './renderer.js';
 import { spriteEngine } from './highres_sprites.js';
@@ -63,7 +61,8 @@ import { showWidgetHubModal as showWidgetHubModalView } from './ui/widget_hub.js
 import { createP2PPanel } from './ui/p2p_panel.js';
 import { createTrustStore } from './p2p_trust.js';
 import { statusDashboardMarkup } from './ui/status_view.js';
-import { codexDetailMarkup } from './ui/codex_view.js';
+import { codexDrawerMarkup, codexDetailMarkup, hydrateMysteryArchive } from './ui/codex_view.js';
+import { createLoreLoop } from './ui/lore_loop.js';
 import { createTutorial } from './ui/tutorial.js';
 import { createOnboarding } from './ui/coach.js';
 import { createRuntimeStatusUI } from './ui/runtime_status.js';
@@ -228,29 +227,29 @@ app.innerHTML = `
   <footer class="hud-bottom-controls" aria-label="Action controls">
     <div class="hud-dock-wrapper">
       <div class="hud-dock" id="mainActionDock">
-        <button class="dock-btn" data-act="ic-care" id="dockBtnCare" title="Meals, Hygiene, Sleep & Medicine">
+        <button class="dock-btn" data-act="ic-care" id="dockBtnCare" aria-label="CARE" title="Meals, Hygiene, Sleep & Medicine">
           <span class="icon" aria-hidden="true">🍖</span>
           <span class="label">CARE</span>
           <span class="dock-badge" id="badgeCare" aria-hidden="true" style="display: none;">!</span>
         </button>
-        <button class="dock-btn" data-act="ic-train" id="dockBtnTrain" title="Stage Bonding, Power Drills, Target Toss & Relic Forge">
+        <button class="dock-btn" data-act="ic-train" id="dockBtnTrain" aria-label="TRAIN" title="Stage Bonding, Power Drills, Target Toss & Relic Forge">
           <span class="icon" aria-hidden="true">🥊</span>
           <span class="label">TRAIN</span>
         </button>
-        <button class="dock-btn" data-act="ic-explore" id="dockBtnExplore" title="Rogue-lite Dungeons, Colosseum Arena & P2P Duels">
+        <button class="dock-btn" data-act="ic-explore" id="dockBtnExplore" aria-label="EXPLORE" title="Rogue-lite Dungeons, Colosseum Arena & P2P Duels">
           <span class="icon" aria-hidden="true">🧭</span>
           <span class="label">EXPLORE</span>
         </button>
-        <button class="dock-btn" data-act="ic-evolve" id="dockBtnEvolve" title="Interactive Evolution Tree & Live Trajectory Forecast">
+        <button class="dock-btn" data-act="ic-evolve" id="dockBtnEvolve" aria-label="EVOLVE" title="Interactive Evolution Tree & Live Trajectory Forecast">
           <span class="icon" aria-hidden="true">🧬</span>
           <span class="label">EVOLVE</span>
           <span class="dock-badge badge-evo" id="badgeEvolve" aria-hidden="true" style="display: none;">READY</span>
         </button>
-        <button class="dock-btn" data-act="ic-status" id="dockBtnStatus" title="Visual RPG Attributes, Care Record & Stage Bounties">
+        <button class="dock-btn" data-act="ic-status" id="dockBtnStatus" aria-label="STATUS" title="Visual RPG Attributes, Care Record & Stage Bounties">
           <span class="icon" aria-hidden="true">📊</span>
           <span class="label">STATUS</span>
         </button>
-        <button class="dock-btn" data-act="ic-system" id="dockBtnSystem" title="${LABELS.codex}, Boutique, Sanctuary, Keymap & Backups">
+        <button class="dock-btn" data-act="ic-system" id="dockBtnSystem" aria-label="SYSTEM" title="${LABELS.codex}, Boutique, Sanctuary, Keymap & Backups">
           <span class="icon" aria-hidden="true">⚙️</span>
           <span class="label">SYSTEM</span>
         </button>
@@ -294,7 +293,14 @@ readings.onclick = () => {
   sound.select();
   updateCompanionCard();
 };
-const { showToast } = createToastController({ onLog: (message) => habitatRails.push(message) });
+let lastToastMessage = '';
+const { showToast } = createToastController({
+  onLog: (message) => {
+    lastToastMessage = message;
+    habitatRails.push(message);
+    if (typeof widgetCtrl !== 'undefined') widgetCtrl.showPopoutFeedback?.(message);
+  }
+});
 
 const canvas = document.getElementById('lcdCanvas');
 const renderer = new LCDRenderer(canvas);
@@ -305,6 +311,7 @@ const sill = bindSill({
     renderer.addPetHeart(canvas.width / 2, canvas.height * 0.45);
     showToast(note, 6500);
     sound.victory();
+    if (typeof loreLoop !== 'undefined') loreLoop.check('sill');
   }
 });
 
@@ -320,10 +327,16 @@ bindQuietAlerts(() => pet);
 
 // Initialize Konfabulator Desklet + Magnetic Mobile Bubble Controller
 const androidOverlay = nativePlatform() === 'android';
+const emitPopoutState = (active) => window.dispatchEvent(new CustomEvent('aetheria-popout-state', { detail: { active } }));
 const widgetCtrl = new WidgetController({
-  launchOverlay: androidOverlay ? () => floatCompanion(showToast) : null,
+  launchOverlay: androidOverlay
+    ? () => floatCompanion(showToast)
+    : (window.desktopPet ? () => toggleDesktopRoamer(() => pet, (p) => getContextualSpeech(p, telemetry.snapshot)) : null),
   getPet: () => pet,
+  getSpeech: () => getContextualSpeech(pet, telemetry.snapshot),
   getTelemetry: () => telemetry.snapshot,
+  onPopoutStateChange: emitPopoutState,
+  onPopoutTick: () => { pet.tick(); autoSave(pet); updateStageActivityUI(); },
   onQuickAction: (actionId) => handleWidgetCareAction(actionId),
   onToast: (message) => showToast(message),
   onModeChange: (newMode) => {
@@ -364,15 +377,7 @@ if (drawerElement) {
   }).observe(drawerElement, { childList: true });
 }
 
-// The top bar wraps differently as fonts and safe areas settle. Keep the
-// companion card attached to its real bottom edge instead of measuring once.
-const topBarElement = document.querySelector('.hud-top-bar');
-if (topBarElement && typeof ResizeObserver !== 'undefined') {
-  const ro = new ResizeObserver(() => positionCompanionCard());
-  ro.observe(topBarElement);
-}
-if (document.fonts?.ready) document.fonts.ready.then(() => positionCompanionCard()).catch(() => {});
-window.addEventListener('load', () => positionCompanionCard());
+const viewportLayout = observeViewportLayout(renderer, () => touchControls, () => positionCompanionCard());
 
 // Apply startup URL mode (`?mode=konfab` or `?mode=bubble`)
 if (startupModeParam === 'konfab' || startupModeParam === 'bubble') {
@@ -618,6 +623,8 @@ function setScreenMode(mode) {
   updateDockBadges();
   updateCompanionCard();
   renderDOMDrawer();
+  if (typeof onboarding !== 'undefined') onboarding.render();
+  if (mode === 'room' && typeof loreLoop !== 'undefined') loreLoop.check();
   announce(describeScreen());
   updateTouchControls();
   runtimeStatus?.updateRunResumeBanner();
@@ -639,7 +646,6 @@ function setScreenMode(mode) {
 function handleResize() {
   applyRendererViewport(renderer, touchControls); updateCompanionCard();
 }
-window.addEventListener('resize', handleResize);
 handleResize();
 function updateKeyLabels() {
   document.getElementById('subKeyA').textContent = userKeyMap.btnA.toUpperCase();
@@ -1159,19 +1165,22 @@ function renderDOMDrawer() {
         <button class="drawer-close-btn" id="drawerCloseBtn">✕ CLOSE</button>
       </div>
       <div class="drawer-body">
+        ${typeof onboarding !== 'undefined' ? onboarding.drawerBannerMarkup(screenMode) : ''}
         <div class="dom-card-grid">
-          ${cfg.cards.map((c, idx) => `
-            <button class="dom-action-card ${idx === hubIndex ? 'selected' : ''} ${c.alert ? 'alert-card' : ''}" data-card-idx="${idx}">
+          ${cfg.cards.map((c, idx) => {
+            const gs = typeof onboarding !== 'undefined' ? onboarding.cardState(screenMode, c) : { spotlight: false, laterStage: false };
+            return `
+            <button class="dom-action-card ${idx === hubIndex ? 'selected' : ''} ${c.alert ? 'alert-card' : ''} ${gs.spotlight ? 'coach-spotlight-card' : ''} ${gs.laterStage ? 'stage-later-card' : ''}" data-card-idx="${idx}">
               <div class="dom-card-top">
                 <span class="dom-card-icon">${c.icon}</span>
                 ${c.badge ? `<span class="dom-card-badge" style="color:${c.badgeColor || '#38bdf8'}; border-color:${c.badgeColor || '#38bdf8'}55;">${c.badge}</span>` : ''}
               </div>
               <div>
-                <div class="dom-card-title">${c.title}</div>
+                <div class="dom-card-title">${c.title}${gs.spotlight ? '<span class="coach-next-pill">NEXT STEP</span>' : ''}</div>
                 <div class="dom-card-desc">${c.subtitle || ''}</div>
               </div>
-            </button>
-          `).join('')}
+            </button>`;
+          }).join('')}
         </div>
       </div>
     `;
@@ -1263,55 +1272,9 @@ function renderDOMDrawer() {
   // 4. SIGNAL CODEX GRID & SPECIES DETAIL
   if (screenMode === 'menu_codex') {
     const speciesList = Object.values(ALL_SPECIES);
-    const discCount = Object.keys(pet.discoveredSpecies || {}).length;
-    drawer.innerHTML = `
-      <div class="drawer-header">
-        <div class="drawer-title-group">
-          <div class="drawer-title">📖 ${LABELS.codexUpper} ENCYCLOPEDIA</div>
-          <div class="drawer-subtitle">Discovered ${discCount} / ${speciesList.length} Virtual Monsters</div>
-        </div>
-        <button class="drawer-close-btn" id="drawerCloseBtn">◀ SYSTEM</button>
-      </div>
-      <div class="drawer-body">
-        ${journalMarkup(pet)}
-        <details class="codex-egg-origins">
-          <summary class="codex-egg-origins-title">Field guide · Words from the Static</summary>
-          <dl>${WORLD_GLOSSARY.map(({ term, text }) => `<dt><strong>${term}</strong></dt><dd>${text}</dd>`).join('')}</dl>
-        </details>
-        <section class="codex-egg-origins" aria-labelledby="eggOriginsTitle">
-          <div class="codex-egg-origins-head">
-            <div class="codex-egg-origins-title" id="eggOriginsTitle">🥚 EGG ORIGINS // THREE ACCOUNTS</div>
-            <div class="codex-egg-origins-note">${EGG_ORIGIN_NOTE}</div>
-          </div>
-          <div class="codex-egg-origins-grid">
-            ${EGG_ORIGIN_THEORIES.map((theory) => `
-              <article class="codex-egg-theory" data-theory="${theory.id}">
-                <h3>${theory.title}</h3>
-                <p>${theory.summary}</p>
-              </article>
-            `).join('')}
-          </div>
-        </section>
-        ${seasonArchive(pet)}
-        <div class="codex-grid">
-          ${speciesList.map(sp => {
-            const isDisc = !!pet.discoveredSpecies[sp.id];
-            const thumb = isDisc ? getSpriteDataUrl(sp.id, sp.element) : '';
-            return `
-              <button class="codex-card ${isDisc ? '' : 'undiscovered'}" data-codex-id="${sp.id}">
-                ${isDisc
-                  ? `<img class="evo-sprite-thumb" src="${thumb}" alt="" />`
-                  : `<div class="evo-sprite-thumb" style="display:flex;align-items:center;justify-content:center;font-weight:900;color:#94a3b8;">???</div>`
-                }
-                <div style="font-size:0.78rem; font-weight:800; color:#fff;">${isDisc ? sp.name : '???'}</div>
-                <div style="font-size:0.65rem; color:#38bdf8;">${sp.stage} • ${spectrumGlyph(sp.element, 12)}${sp.element}</div>
-              </button>
-            `;
-          }).join('')}
-        </div>
-
-      </div>
-    `;
+    drawer.innerHTML = codexDrawerMarkup({ pet, speciesList, labels: LABELS, getSpriteDataUrl });
+    hydrateMysteryArchive(drawer, pet);
+    if (typeof loreLoop !== 'undefined') loreLoop.markCodexRead();
 
     document.getElementById('drawerCloseBtn')?.addEventListener('click', () => {
       sound.cancel();
@@ -1458,8 +1421,9 @@ function startTargetTossActivity() {
     setScreenMode('hub_train');
     return;
   }
+  const tb = renderer.getTargetTossBounds();
   tossState.active = true;
-  tossState.targetY = window.innerHeight * 0.4;
+  tossState.targetY = tb.centerY;
   tossState.targetDir = 3.2;
   tossState.ballActive = false;
   tossState.isThrowing = false;
@@ -1473,7 +1437,7 @@ function launchTargetOrb() {
   tossState.ballActive = true;
   tossState.isThrowing = true;
   tossState.ballX = Math.floor(window.innerWidth * 0.25);
-  tossState.ballY = Math.floor(window.innerHeight * 0.5);
+  tossState.ballY = renderer.getTargetTossBounds().centerY;
   sound.damage();
 
   const targetX = Math.floor(window.innerWidth * 0.75);
@@ -1578,6 +1542,7 @@ function nameCompanion() {
       renderSanctuaryTabs();
       updateCompanionCard();
       if (isDomDrawerMode(screenMode)) renderDOMDrawer();
+      onboarding.note('name');
       showToast(`✏️ Companion renamed to ${name}.`);
     }
   });
@@ -1592,9 +1557,25 @@ const tutorial = createTutorial({
 function showTutorialDialog(stepIndex = 0) { tutorial.show(stepIndex); }
 
 const onboarding = createOnboarding({
-  Pet, ExpeditionEngine, getPet: () => pet, sound, showToast, announce, tutorialSeen: getTutorialSeen(),
+  Pet, ExpeditionEngine, getPet: () => pet, getScreenMode: () => screenMode, sound, showToast, announce, tutorialSeen: getTutorialSeen(),
   eggSprite: () => spriteEngine.getSprite(pet.speciesId, 0, pet.species.element),
-  actions: { name: nameCompanion, hatch: () => activateFirstLight() }
+  onSillReady: () => { sill.sync(); updateCompanionCard(); },
+  actions: {
+    warm: () => { if (pet.warmEgg()) { sound.select(); updateLiveBars(); updateStageActivityUI(); } },
+    name: nameCompanion, hatch: () => activateFirstLight(),
+    feed: () => setScreenMode('hub_care'), play: () => setScreenMode('hub_train'),
+    clean: () => setScreenMode('hub_care'), sleep: () => setScreenMode('hub_care'),
+    wake: () => { if (pet.isSleeping) { pet.toggleSleep(); updateStageActivityUI(); } },
+    train: () => setScreenMode('hub_train'), evolve: () => openEvolutionTree(), expedition: () => setScreenMode('hub_explore')
+  }
+});
+const loreLoop = createLoreLoop({
+  getPet: () => pet,
+  getContext: () => ({ phase: telemetry.snapshot?.circadianPhase, slotCount: sanctuaryList.length, floorIndex: expedition?.floorIndex || 0 }),
+  getScreenMode: () => screenMode,
+  isBusy: () => !onboarding.state?.chaptersSeen?.window,
+  save: autoSave, sound, showToast, announce,
+  openCodex: () => setScreenMode('menu_codex')
 });
 if (!getTutorialSeen() && !startupModeParam) {
   onboarding.prologue(() => {
@@ -1657,8 +1638,10 @@ const expedition = new ExpeditionEngine(pet, (event) => {
   }
 });
 touchControls = mountDungeonTouchControls({
-  getExpedition: () => expedition, getScreenMode: () => screenMode
+  getExpedition: () => expedition, getScreenMode: () => screenMode,
+  onVisibilityChange: () => viewportLayout.schedule()
 });
+viewportLayout.observeTouchBar();
 function updateTouchControls() {
   if (setDungeonMode(Boolean(screenMode === 'expedition' && expedition.inDungeonRun))) handleResize(); else touchControls?.refresh();
 }
@@ -1669,6 +1652,8 @@ if (urlParams.get('debug') === '1') {
   window.__AETHERIA_DEBUG__ = {
     get expedition() { return expedition; },
     get pet() { return pet; },
+    get renderer() { return renderer; },
+    get screenMode() { return screenMode; },
     get guardDrill() { return trainingDrills.guardDrill; },
     get comboDrill() { return trainingDrills.comboDrill; },
     get battleEngine() { return battleEngine; },
@@ -1720,9 +1705,21 @@ if (window.desktopPet) {
   roam.hidden = false;
   roam.onclick = async () => {
     sound.select();
-    const visible = await window.desktopPet.toggle();
-    showToast(visible ? 'Hover to pin or close. Tap your companion to return.' : 'Back in the sanctuary.');
+    const visible = await toggleDesktopRoamer(() => pet, (p) => getContextualSpeech(p, telemetry.snapshot));
+    showToast(visible ? 'Floating on desktop — click sprite for quick care, drag to move, double-click to return.' : 'Back in the sanctuary.');
   };
+  bindDesktopRoamer({
+    getPet: () => pet,
+    getSpeech: (p) => getContextualSpeech(p, telemetry.snapshot),
+    onState: emitPopoutState,
+    onCare: (req) => {
+      const act = req?.action === 'warm' ? 'pet_tap' : req?.action;
+      if (!act) return '';
+      lastToastMessage = '';
+      handleWidgetCareAction(act);
+      return lastToastMessage;
+    }
+  });
 }
 document.getElementById('btnFloatOnTop').onclick = () => {
   sound.select();
@@ -3008,11 +3005,10 @@ function render() {
   } else if (screenMode === 'nursery') {
     renderer.renderNurseryScene(pet, nurseryState);
   } else if (screenMode === 'target_toss') {
-    tossState.targetY += tossState.targetDir;
-    const minY = renderer.height * 0.25;
-    const maxY = renderer.height * 0.65;
-    if (tossState.targetY <= minY) tossState.targetDir = Math.abs(tossState.targetDir);
-    if (tossState.targetY >= maxY) tossState.targetDir = -Math.abs(tossState.targetDir);
+    const tb = renderer.getTargetTossBounds();
+    tossState.targetY = Math.max(tb.minY, Math.min(tb.maxY, tossState.targetY + tossState.targetDir));
+    if (tossState.targetY <= tb.minY) tossState.targetDir = Math.abs(tossState.targetDir);
+    if (tossState.targetY >= tb.maxY) tossState.targetDir = -Math.abs(tossState.targetDir);
     renderer.renderTargetTossScene(pet, tossState);
   } else if (screenMode === 'meditation') {
     renderer.renderMeditationScene(pet, medState);

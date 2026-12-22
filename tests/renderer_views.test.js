@@ -89,3 +89,17 @@ test('renderStatusDashboard and renderQuickHubOverlay populate interactive hitbo
   renderer.renderQuickHubOverlay('CARE & NURTURE HUB', 'Select a care action', cards, 0);
   assert.equal(renderer.hitboxes.hubCards.length, 4);
 });
+
+test('getTargetTossBounds shares safe-stage coordinates across landscape viewports', () => {
+  const canvas = createMockCanvas(844, 390);
+  const renderer = new LCDRenderer(canvas);
+  renderer.safeTop = 42;
+  renderer.safeBottom = 92;
+  const bounds = renderer.getTargetTossBounds();
+
+  assert.ok(bounds.playTop >= 42 + 6, 'play area must clear top safe inset and banner');
+  assert.ok(bounds.playBottom <= 390 - 92 - 6, 'play area must clear bottom safe inset and footer');
+  assert.ok(bounds.minY >= bounds.playTop + bounds.targetR);
+  assert.ok(bounds.maxY <= bounds.playBottom - bounds.targetR);
+  assert.ok(bounds.centerY >= bounds.minY && bounds.centerY <= bounds.maxY, 'ball launch centerY must lie inside target sweep range');
+});

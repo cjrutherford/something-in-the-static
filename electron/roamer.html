@@ -3,18 +3,195 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'self'; style-src 'unsafe-inline'">
 <title>Companion</title>
 <style>
-body { margin:0; color:#fff6df; font:13px system-ui; text-align:center; user-select:none }
-button { cursor:pointer; background:#211b35ed; color:inherit; border:1px solid #dcbf82; border-radius:12px; padding:4px 7px }
-#home { background:none; border:0; padding:0; position:relative }
-img { width:104px; height:104px; image-rendering:pixelated; filter:drop-shadow(0 4px 3px #130f32aa) }
-#mark { position:absolute; top:6px; right:6px; color:#ffe092; text-shadow:0 0 4px #773b14; font-size:22px }
-nav { opacity:0 }
-body[data-pose="peek"] img { transform: rotate(13deg) translateX(7px) }
-body[data-pose="rest"] img { transform: translateY(6px) scaleY(.86); transform-origin:bottom }
-body[data-pose="perch"] img { transform: translateY(6px) }
-body[data-pose="watch"] img { transform: rotate(-8deg) }
-body:hover nav, body:focus-within nav { opacity:1 }
+* { box-sizing: border-box }
+html, body { background: transparent; margin: 0; padding: 0; overflow: hidden; width: 100%; height: 100% }
+body {
+  color: #fff6df;
+  font: 12px/1.25 system-ui, -apple-system, sans-serif;
+  user-select: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  padding: 4px 6px;
+  gap: 4px;
+}
+button {
+  cursor: pointer;
+  background: rgba(33, 27, 53, 0.92);
+  color: inherit;
+  border: 1px solid rgba(220, 191, 130, 0.78);
+  border-radius: 10px;
+  padding: 3px 7px;
+  font: inherit;
+  transition: transform 0.12s ease, background-color 0.12s ease, border-color 0.12s ease;
+}
+button:hover:not(:disabled) { background: rgba(54, 44, 86, 0.96); border-color: #ffe39c }
+button:active:not(:disabled) { transform: scale(0.96) }
+button:disabled { opacity: 0.45; cursor: default }
+#careCard {
+  width: 260px;
+  background: rgba(16, 13, 30, 0.92);
+  border: 1px solid rgba(220, 191, 130, 0.78);
+  border-radius: 14px;
+  padding: 6px 8px;
+  box-shadow: 0 8px 22px rgba(7, 6, 18, 0.62);
+  backdrop-filter: blur(8px);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: left;
+}
+#careCard[hidden] { display: none }
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+#petName {
+  font-weight: 700;
+  font-size: 12.5px;
+  color: #ffe7a8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#btnCloseCard {
+  padding: 0;
+  width: 20px;
+  height: 20px;
+  line-height: 18px;
+  border-radius: 8px;
+  text-align: center;
+  flex: none;
+}
+#petStatus {
+  font-size: 11px;
+  color: #d7cde9;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#vitals {
+  font-size: 11px;
+  color: #f6e7c2;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 8px;
+  padding: 2px 6px;
+  text-align: center;
+  white-space: nowrap;
+}
+#vitals[hidden] { display: none }
+#feedback {
+  font-size: 11px;
+  color: #8df5d2;
+  background: rgba(20, 74, 62, 0.55);
+  border: 1px solid rgba(125, 240, 200, 0.45);
+  border-radius: 8px;
+  padding: 2px 6px;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#feedback[hidden] { display: none }
+.care-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 4px;
+}
+.care-grid button {
+  padding: 4px 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  border-radius: 9px;
+}
+#spriteBtn {
+  background: none;
+  border: 0;
+  padding: 0;
+  width: 104px;
+  height: 104px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+  flex: none;
+}
+#spriteBtn.dragging { cursor: grabbing }
+#spriteImg {
+  width: 104px;
+  height: 104px;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 4px 3px rgba(19, 15, 50, 0.68));
+  pointer-events: none;
+}
+#spriteImg[hidden] { display: none }
+#loadingPulse {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 224, 146, 0.72);
+  background: radial-gradient(circle, rgba(168, 139, 250, 0.42), rgba(24, 18, 48, 0.75));
+  animation: pulse 1.2s ease-in-out infinite;
+}
+#loadingPulse[hidden] { display: none }
+@keyframes pulse {
+  0%, 100% { transform: scale(0.92); opacity: 0.65 }
+  50% { transform: scale(1.04); opacity: 1 }
+}
+#mark {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  color: #ffe092;
+  text-shadow: 0 0 4px #773b14;
+  font-size: 20px;
+  pointer-events: none;
+}
+#miniNav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  opacity: 0;
+  transition: opacity 0.14s ease;
+}
+#miniNav button { font-size: 11px; padding: 2px 6px; border-radius: 9px }
+body.expanded #miniNav,
+body:hover #miniNav,
+body:focus-within #miniNav { opacity: 1 }
+body[data-pose="peek"] #spriteImg { transform: rotate(13deg) translateX(7px) }
+body[data-pose="rest"] #spriteImg { transform: translateY(6px) scaleY(.86); transform-origin: bottom }
+body[data-pose="perch"] #spriteImg { transform: translateY(6px) }
+body[data-pose="watch"] #spriteImg { transform: rotate(-8deg) }
 </style></head>
-<body><button id="home" aria-label="Return to sanctuary"><img alt="" draggable="false"><span id="mark"></span></button>
-<nav><button id="pause">Pin</button> <button id="play" title="Briefly follow the pointer, perch by windows and nap near the taskbar">Play</button> <button id="close">Close</button></nav>
+<body>
+  <section id="careCard" hidden aria-label="Companion quick care">
+    <div class="card-head">
+      <span id="petName">Companion</span>
+      <button id="btnCloseCard" type="button" aria-label="Collapse care card" title="Collapse">−</button>
+    </div>
+    <div id="petStatus">Syncing sanctuary…</div>
+    <div id="vitals" hidden></div>
+    <div id="feedback" hidden role="status" aria-live="polite"></div>
+    <div class="care-grid">
+      <button id="btnPrimaryCare" type="button">🍖 Feed</button>
+      <button id="btnClean" type="button">🧹 Clean</button>
+      <button id="btnPet" type="button">💖 Pet</button>
+      <button id="btnSanctuary" type="button">🏛️ Full</button>
+    </div>
+  </section>
+  <button id="spriteBtn" type="button" aria-label="Companion — click for quick care, double-click for Sanctuary, drag to move">
+    <div id="loadingPulse" aria-hidden="true"></div>
+    <img id="spriteImg" alt="" draggable="false" hidden>
+    <span id="mark"></span>
+  </button>
+  <nav id="miniNav" aria-label="Companion controls">
+    <button id="pause" type="button">Pin</button>
+    <button id="play" type="button" title="Briefly follow the pointer, perch by windows and nap near the taskbar">Play</button>
+    <button id="close" type="button" aria-label="Close floating companion">×</button>
+  </nav>
 <script src="roamer.js"></script></body></html>

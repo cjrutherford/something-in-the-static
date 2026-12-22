@@ -7,17 +7,17 @@
 import './touch_controls.css';
 import { computeTouchState } from '../touch_state.js';
 
-export function createTouchControls({ actions }) {
+export function createTouchControls({ actions, onVisibilityChange }) {
   const root = document.createElement('div');
   root.className = 'touch-dungeon-controls';
   root.id = 'touchDungeonControls';
   root.hidden = true;
   root.innerHTML = `
     <div class="touch-dpad" role="group" aria-label="Dungeon movement">
-      <button type="button" class="touch-btn touch-up" data-dir="N" aria-label="Move north">▲</button>
       <button type="button" class="touch-btn touch-left" data-dir="W" aria-label="Move west">◀</button>
-      <button type="button" class="touch-btn touch-right" data-dir="E" aria-label="Move east">▶</button>
+      <button type="button" class="touch-btn touch-up" data-dir="N" aria-label="Move north">▲</button>
       <button type="button" class="touch-btn touch-down" data-dir="S" aria-label="Move south">▼</button>
+      <button type="button" class="touch-btn touch-right" data-dir="E" aria-label="Move east">▶</button>
     </div>
     <div class="touch-actions" role="group" aria-label="Dungeon actions">
       <button type="button" class="touch-btn touch-primary" data-action="primary">INTERACT</button>
@@ -57,19 +57,22 @@ export function createTouchControls({ actions }) {
       if (next === signature) return;
       signature = next;
 
+      const wasHidden = root.hidden;
       root.hidden = !state.visible;
       primary.textContent = state.canDescend ? 'DESCEND' : state.canInteract ? 'INTERACT' : 'WAIT';
       primary.disabled = !state.canInteract && !state.canDescend;
       primary.classList.toggle('is-ready', Boolean(state.canInteract || state.canDescend));
       extract.hidden = !state.canExtract;
+      if (wasHidden !== root.hidden) onVisibilityChange?.(state.visible);
     }
   };
 }
 
 // Wire the overlay to live game state. The caller supplies getters so this
 // module never reaches into main.js internals.
-export function mountDungeonTouchControls({ getExpedition, getScreenMode }) {
+export function mountDungeonTouchControls({ getExpedition, getScreenMode, onVisibilityChange }) {
   const controls = createTouchControls({
+    onVisibilityChange,
     actions: {
       move: (dir) => {
         const expedition = getExpedition();

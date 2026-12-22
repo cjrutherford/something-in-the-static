@@ -1,5 +1,6 @@
 import { activateModal } from './overlays.js';
 import { pinHabitat } from '../companion_surface.js';
+import { nativePlatform } from '../native_bridge.js';
 import { PRODUCT } from '../brand.js';
 
 // Desktop widget / Android bubble launcher hub modal.
@@ -11,8 +12,16 @@ export function showWidgetHubModal(ctx) {
   if (!container) return;
   sound.select();
 
-  const hasDocPiP = 'documentPictureInPicture' in window;
+  const isAndroid = nativePlatform() === 'android';
+  const isDesktop = Boolean(typeof window !== 'undefined' && window.desktopPet);
+  const hasDocPiP = typeof window !== 'undefined' && 'documentPictureInPicture' in window;
+  const hasVideoPiP = typeof document !== 'undefined' && Boolean(document.pictureInPictureEnabled);
   const notifState = ('Notification' in window) ? Notification.permission : 'unsupported';
+  const floatBadge = hasDocPiP
+    ? 'Always-on-top Document PiP Ready'
+    : hasVideoPiP
+      ? 'Always-on-top Video PiP & Pop-Out'
+      : 'Pop-Out Companion Window';
 
   container.innerHTML = `
     <div class="link-modal-backdrop" id="widgetHubBackdrop">
@@ -23,55 +32,67 @@ export function showWidgetHubModal(ctx) {
         </div>
         <div class="tutorial-modal-body" style="display:flex; flex-direction:column; gap:10px;">
           <p style="font-size:0.82rem; color:#cbd5e1;">
-            Keep <strong>${PRODUCT.name}</strong> nearby. All windows in this session share your active companion.
+            Keep <strong>${PRODUCT.name}</strong> floating on your screen. All windows in this session share your active companion.
           </p>
 
-          ${widgetCtrl.launchOverlay ? `
+          ${isAndroid ? `
           <div style="padding:12px;border:1px solid #62dfcd;border-radius:12px">
             <strong style="color:#6ee7b7">✦ Adaptive companion</strong>
             <p>Allow “Display over other apps” for Something in the Static. Your companion wanders when things are quiet and steps aside when you tap elsewhere.</p>
             <p>Tap for the live DigiVice. Use − to collapse, Full to return to the sanctuary, or drag the roaming pet down to dismiss.</p>
             <button class="link-connect-btn" id="hubBtnPiP">FLOAT COMPANION</button>
-          </div>` : `
+          </div>
+          <div style="padding:12px;border:1px solid #9b805d;border-radius:12px">
+            <strong style="color:#ffe4a4">Twilight habitat</strong>
+            <p>Watch your companion under the stars on your home screen. Tap the habitat to open the DigiVice.</p>
+            <button class="tutorial-btn-secondary" id="hubBtnHabitat">ADD HABITAT</button>
+          </div>` : isDesktop ? `
+          <div style="padding:12px;border:1px solid #62dfcd;border-radius:12px;display:flex;flex-direction:column;gap:8px;">
+            <strong style="color:#6ee7b7">✦ Floating Desktop Companion</strong>
+            <p style="margin:0;font-size:0.78rem;color:#cbd5e1;">Floats transparently over all desktop windows with click-through corners. Drag anywhere across displays, click the sprite for quick care (Warm/Feed/Clean/Pet), double-click to return to Sanctuary, or use the system tray.</p>
+            <button class="link-connect-btn" id="hubBtnPiP">✦ FLOAT ON DESKTOP</button>
+          </div>
           <div style="background:rgba(15,23,42,0.85); border:1px solid rgba(56,189,248,0.35); border-radius:12px; padding:10px; display:flex; justify-content:space-between; align-items:center; gap:10px;">
             <div>
-              <div style="font-size:0.84rem; font-weight:800; color:#38bdf8;">📟 1. Konfabulator Hardware Desklet</div>
-              <div style="font-size:0.73rem; color:#94a3b8;">Sculpted translucent Digivice shell with Radial Petal Action Wheel, 4 skins & scale toggle.</div>
+              <div style="font-size:0.84rem; font-weight:800; color:#38bdf8;">📟 In-Window Konfabulator Desklet</div>
+              <div style="font-size:0.73rem; color:#94a3b8;">Compact hardware Digivice overlay inside the sanctuary window.</div>
+            </div>
+            <button class="link-connect-btn" id="hubBtnKonfab">LAUNCH</button>
+          </div>` : `
+          <div style="background:rgba(15,23,42,0.85); border:1px solid rgba(16,185,129,0.45); border-radius:12px; padding:10px; display:flex; justify-content:space-between; align-items:center; gap:10px;">
+            <div>
+              <div style="font-size:0.84rem; font-weight:800; color:#6ee7b7;">✦ 1. Float on Screen (${floatBadge})</div>
+              <div style="font-size:0.73rem; color:#94a3b8;">Pops your animated companion out over other apps with built-in quick care controls and live feedback.</div>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:5px; flex-shrink:0;">
+              <button class="link-connect-btn" id="hubBtnPiP" style="background:linear-gradient(135deg,#10b981,#059669); color:#fff;">✦ FLOAT NOW</button>
+              ${hasVideoPiP ? `<button class="tutorial-btn-secondary" id="hubBtnVideoPiP" style="padding:4px 8px; font-size:0.68rem;">📺 VIDEO PIP</button>` : ''}
+            </div>
+          </div>
+
+          <div style="background:rgba(15,23,42,0.85); border:1px solid rgba(56,189,248,0.35); border-radius:12px; padding:10px; display:flex; justify-content:space-between; align-items:center; gap:10px;">
+            <div>
+              <div style="font-size:0.84rem; font-weight:800; color:#38bdf8;">📟 2. In-Tab Konfabulator Desklet</div>
+              <div style="font-size:0.73rem; color:#94a3b8;">Sculpted translucent Digivice shell with Radial Petal Action Wheel inside this tab.</div>
             </div>
             <button class="link-connect-btn" id="hubBtnKonfab">LAUNCH</button>
           </div>
 
-          <div style="background:rgba(15,23,42,0.85); border:1px solid rgba(16,185,129,0.35); border-radius:12px; padding:10px; display:flex; justify-content:space-between; align-items:center; gap:10px;">
-            <div>
-              <div style="font-size:0.84rem; font-weight:800; color:#6ee7b7;">📌 2. Floating desklet (${hasDocPiP ? 'Document PiP Ready' : 'Browser window'})</div>
-              <div style="font-size:0.73rem; color:#94a3b8;">A floating desklet. Staying on top depends on your browser.</div>
-            </div>
-            <button class="link-connect-btn" id="hubBtnPiP" style="background:linear-gradient(135deg,#10b981,#059669); color:#fff;">FLOAT</button>
-          </div>
-
           <div style="background:rgba(15,23,42,0.85); border:1px solid rgba(168,85,247,0.35); border-radius:12px; padding:10px; display:flex; justify-content:space-between; align-items:center; gap:10px;">
             <div>
-              <div style="font-size:0.84rem; font-weight:800; color:#e9d5ff;">🫧 3. Magnetic Mobile Companion Bubble</div>
-              <div style="font-size:0.73rem; color:#94a3b8;">Edge-snapping chat-head orb with dual SVG progress rings, plus actionable care notifications when installed as a PWA (${notifState.toUpperCase()}).</div>
+              <div style="font-size:0.84rem; font-weight:800; color:#e9d5ff;">🫧 3. In-Tab Magnetic Companion Bubble</div>
+              <div style="font-size:0.73rem; color:#94a3b8;">Edge-snapping orb inside this tab, plus actionable care alerts when installed as a PWA (${notifState.toUpperCase()}).</div>
             </div>
-            <div style="display:flex; flex-direction:column; gap:5px;">
+            <div style="display:flex; flex-direction:column; gap:5px; flex-shrink:0;">
               <button class="link-connect-btn" id="hubBtnBubble" style="background:linear-gradient(135deg,#a855f7,#7e22ce); color:#fff;">ORB MODE</button>
               <button class="tutorial-btn-secondary" id="hubBtnTestNotif" style="padding:4px 8px; font-size:0.68rem;">🔔 TEST ALERT</button>
             </div>
           </div>
 
-          `}
-
-          ${widgetCtrl.launchOverlay ? `
-          <div style="padding:12px;border:1px solid #9b805d;border-radius:12px">
-            <strong style="color:#ffe4a4">Twilight habitat</strong>
-            <p>Watch your companion under the stars on your home screen. Tap the habitat to open the DigiVice.</p>
-            <button class="tutorial-btn-secondary" id="hubBtnHabitat">ADD HABITAT</button>
-          </div>` : `
           <div style="background:rgba(15,23,42,0.85); border:1px solid rgba(250,204,21,0.35); border-radius:12px; padding:10px; display:flex; justify-content:space-between; align-items:center; gap:10px;">
             <div>
               <div style="font-size:0.84rem; font-weight:800; color:#fde047;">Home screen &amp; installation</div>
-              <div style="font-size:0.73rem; color:#94a3b8;">Install from your browser, or add the native app’s companion from your home screen widget gallery. In the desktop app, choose Tools → Desktop Pet to roam.</div>
+              <div style="font-size:0.73rem; color:#94a3b8;">Install as a standalone app from your browser, or grab the signed Android / Linux builds for true OS roaming overlays.</div>
             </div>
             <button class="tutorial-btn-secondary" id="hubBtnInstallPwa">${installPromptRef.value ? 'INSTALL NOW' : 'HOW TO INSTALL'}</button>
           </div>
@@ -92,6 +113,11 @@ export function showWidgetHubModal(ctx) {
   document.getElementById('hubBtnPiP')?.addEventListener('click', async () => {
     container.innerHTML = '';
     await widgetCtrl.launchAlwaysOnTopWidget();
+  });
+
+  document.getElementById('hubBtnVideoPiP')?.addEventListener('click', async () => {
+    container.innerHTML = '';
+    await widgetCtrl.launchAlwaysOnTopWidget({ preferVideoPiP: true });
   });
 
   document.getElementById('hubBtnBubble')?.addEventListener('click', () => {
@@ -125,7 +151,7 @@ export function showWidgetHubModal(ctx) {
       installPromptRef.value = null;
       container.innerHTML = '';
     } else {
-      showToast('💡 Use Install App in your browser, or Share → Add to Home Screen on iPhone. Native widgets require the app.', 4500);
+      showToast('💡 Use Install App in your browser, or Share → Add to Home Screen on iPhone. Native overlays require the app.', 4500);
     }
   });
 

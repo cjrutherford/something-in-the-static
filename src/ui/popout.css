@@ -1,0 +1,135 @@
+/* Dedicated Pop-Out Desklet Layout, Inline Care Bar & Feedback Toast.
+   Kept separate from src/style.css to respect the stylesheet line budget
+   and keep in-page Konfabulator visual baselines 100% unchanged. */
+
+.konfab-popout-care-bar,
+.konfab-popout-toast {
+  display: none;
+}
+
+#konfabMiniCanvas {
+  cursor: pointer;
+  transition: transform 0.1s ease, filter 0.12s ease;
+}
+
+#konfabMiniCanvas:hover {
+  filter: brightness(1.07);
+}
+
+#konfabMiniCanvas:active {
+  transform: scale(0.95);
+}
+
+.konfab-widget-root.popout-mode {
+  position: relative;
+  top: auto;
+  left: auto;
+  transform: none;
+  width: 100%;
+  height: 100%;
+  max-width: 320px;
+  padding: 8px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.konfab-widget-root.popout-mode .konfab-radial-ring,
+.konfab-widget-root.popout-mode #btnKonfabRadial,
+.konfab-widget-root.popout-mode #btnKonfabScale {
+  display: none !important;
+}
+
+.konfab-widget-root.popout-mode .konfab-hardware-casing {
+  width: 100%;
+  max-width: 296px;
+  padding: 12px 14px 14px;
+  border-radius: 26px;
+  gap: 8px;
+  box-sizing: border-box;
+}
+
+.konfab-widget-root.popout-mode .konfab-top-bezel,
+.konfab-widget-root.popout-mode .konfab-top-bezel:active {
+  cursor: default;
+}
+
+.konfab-widget-root.popout-mode #konfabMiniCanvas {
+  width: 132px;
+  height: 132px;
+}
+
+.konfab-widget-root.popout-mode .konfab-popout-toast {
+  display: block;
+  max-height: 0;
+  opacity: 0;
+  overflow: hidden;
+  padding: 0 8px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: rgba(14, 165, 233, 0.16);
+  color: #e0f2fe;
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+  text-align: center;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  transition: opacity 0.18s ease, max-height 0.18s ease, padding 0.18s ease, border-color 0.18s ease;
+}
+
+.konfab-widget-root.popout-mode .konfab-popout-toast.visible {
+  max-height: 30px;
+  opacity: 1;
+  padding: 4px 8px;
+  border-color: rgba(56, 189, 248, 0.55);
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.22);
+}
+
+.konfab-widget-root.popout-mode .konfab-popout-care-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px;
+}
+
+.konfab-popout-btn {
+  flex: 1 1 30%;
+  min-width: 72px;
+  min-height: 30px;
+  padding: 5px 6px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(9, 15, 28, 0.78);
+  color: #f8fafc;
+  font-size: 0.62rem;
+  font-weight: 900;
+  letter-spacing: 0.4px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  transition: background 0.14s ease, border-color 0.14s ease, transform 0.08s ease;
+}
+
+.konfab-popout-btn:hover {
+  background: rgba(30, 41, 59, 0.94);
+  border-color: var(--konfab-accent, #38bdf8);
+}
+
+.konfab-popout-btn:active {
+  transform: translateY(1px) scale(0.96);
+}
+
+.konfab-popout-btn:focus-visible {
+  outline: 2px solid var(--konfab-accent, #38bdf8);
+  outline-offset: 1px;
+}
+
+.konfab-widget-root.popout-mode .konfab-triad-deck {
+  padding-top: 0;
+  gap: 14px;
+}

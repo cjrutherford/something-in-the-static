@@ -9,7 +9,7 @@
 // Bump CACHE_VERSION whenever the routing/precache logic changes. The activate
 // handler deletes older app caches, so a stale shell cannot survive a deploy.
 const CACHE_PREFIX = 'aetheria-vpet-';
-const CACHE_VERSION = 'v9';
+const CACHE_VERSION = 'v10';
 const CACHE_NAME = `${CACHE_PREFIX}${CACHE_VERSION}`;
 
 // Derive the deployment base from the worker's own URL. This keeps the same
@@ -27,6 +27,7 @@ const INDEX_PATH = appPath(self.GAME_FILE || 'index.html');
 const GAME_URL = self.GAME_FILE ? INDEX_PATH : BASE_PATH;
 const ASSETS_PATH = appPath('assets/');
 const SW_PATH = appPath('sw.js');
+const VERSION_PATH = appPath('version.json');
 
 // The shell is fetched during install. Hashed build assets (Vite's
 // assets/index-*.js and *.css) are discovered from index.html in
@@ -54,6 +55,7 @@ function isCacheable(response) {
 }
 
 function isStaticAsset(url, request) {
+  if (url.pathname === VERSION_PATH) return false;
   if (url.pathname.startsWith(ASSETS_PATH)) return true;
   if (['script', 'style', 'font', 'image', 'manifest', 'worker'].includes(request.destination)) return true;
   return /\.(?:js|mjs|css|png|jpe?g|webp|svg|ico|woff2?|json|aether)$/i.test(url.pathname);
@@ -87,7 +89,7 @@ async function precacheBuildAssets(cache) {
   // never appear in index.html, so follow the chunk names each script names
   // until no new ones turn up. Otherwise a first offline launch has no art.
   const assetDir = new URL('assets/', self.location.origin + BASE_PATH).pathname;
-  const chunkPattern = /["'`](?:\.\/|assets\/)([\w.-]+\.js)["'`]/g;
+  const chunkPattern = /["'`](?:\.\/|assets\/)([\w.-]+\.(?:js|css))["'`]/g;
   const seen = new Set();
   let wave = [...assets];
   while (wave.length) {
@@ -281,10 +283,11 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Never intercept cross-origin (PeerJS, CDNs) or the worker script itself.
-  // Intercepting /sw.js can pin an old worker and delay deploys.
+  // Never intercept cross-origin (PeerJS, CDNs), the worker script itself, or
+  // the deployment version manifest. Intercepting sw.js can pin an old worker
+  // and delay deploys; caching version.json would hide available updates.
   if (url.origin !== self.location.origin) return;
-  if (url.pathname === SW_PATH) return;
+  if (url.pathname === SW_PATH || url.pathname === VERSION_PATH) return;
 
   if (request.mode === 'navigate') {
     event.respondWith(networkFirstNavigation(request));
