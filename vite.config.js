@@ -1,6 +1,24 @@
+import { readFileSync } from 'node:fs';
 import { defineConfig } from 'vite';
 import registry from './art-source/illustrations.json' with { type: 'json' };
 import { approvedPortraits } from './scripts/approved-portraits.mjs';
+
+const pkgVersion = JSON.parse(
+  readFileSync(new URL('./package.json', import.meta.url), 'utf8')
+).version;
+
+function emitVersionManifest() {
+  return {
+    name: 'emit-version-manifest',
+    generateBundle() {
+      this.emitFile({
+        type: 'asset',
+        fileName: 'version.json',
+        source: `${JSON.stringify({ version: pkgVersion, builtAt: new Date().toISOString() })}\n`
+      });
+    }
+  };
+}
 
 // Deploy under a subpath with:
 //   BASE_PATH=/repo-name/ npm run build
@@ -13,7 +31,11 @@ function normalizeBase(value) {
 }
 
 export default defineConfig(() => ({
-  define: { __CODEX_PORTRAITS__: JSON.stringify(approvedPortraits(registry)) },
+  define: {
+    __APP_VERSION__: JSON.stringify(pkgVersion),
+    __CODEX_PORTRAITS__: JSON.stringify(approvedPortraits(registry))
+  },
+  plugins: [emitVersionManifest()],
   base: normalizeBase(process.env.BASE_PATH),
   server: {
     host: '0.0.0.0',

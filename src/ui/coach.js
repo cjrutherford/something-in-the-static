@@ -7,7 +7,6 @@ import {
   prepareGuidedStep, resolveStepPresentation, guidedCardState
 } from '../onboarding.js';
 import { bringHome, FIND_DELAY } from '../finds.js';
-import { PROLOGUE_PANELS, paintPrologue } from '../render/prologue.js';
 import { arrivals } from '../journal.js';
 import { activateModal, escapeHtml } from './overlays.js';
 import { prefersReducedMotion } from '../a11y.js';
@@ -213,9 +212,13 @@ export function createOnboarding({
   }
 
   // ---- prologue -------------------------------------------------------------
-  function prologue(done = () => {}) {
+  async function prologue(done = () => {}) {
     prologueOpen = true;
     render();
+    let prologueMod;
+    try { prologueMod = await import('../render/prologue.js'); }
+    catch { prologueOpen = false; state.prologueSeen = true; state.chaptersSeen.driftfall = true; saveState(state); render(); done(); return; }
+    const { PROLOGUE_PANELS, paintPrologue } = prologueMod;
     const pet = getPet();
     const sprite = (() => { try { return eggSprite?.(); } catch { return null; } })();
     const lastLine = arrivals[pet?.speciesId] || 'Tonight something came with the current and stopped at my window.';

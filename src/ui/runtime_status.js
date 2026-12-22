@@ -2,6 +2,8 @@ import { mountSync } from '../sync/ui.js';
 import { alertsEnabled, setAlerts } from '../quiet_alerts.js';
 import { isNativeApp, nativePlatform, requestNativeNotificationPermission, checkNativeNotificationPermission } from '../native_bridge.js';
 import './runtime_status.css';
+const appVersion = typeof __APP_VERSION__ === 'string' && __APP_VERSION__ ? __APP_VERSION__ : '0.0.0';
+const updatePlatform = () => (nativePlatform() === 'android' ? 'android' : window.desktopPet ? 'desktop' : 'web');
 
 // Runtime HUD: tools menu, save status, permission prompts and persistent
 // run/save banners. Kept out of main.js so the app shell stays a coordinator
@@ -97,10 +99,9 @@ export function createRuntimeStatusUI({
   function updateNativeStatus() {
     const el = document.getElementById('nativeStatus');
     if (!el) return;
-    const platform = nativePlatform();
-    el.textContent = platform === 'web'
-      ? 'NATIVE: WEB / PWA'
-      : `NATIVE: ${String(platform).toUpperCase()} APP`;
+    const target = updatePlatform();
+    const label = target === 'android' ? 'ANDROID APP' : target === 'desktop' ? 'DESKTOP APP' : 'WEB / PWA';
+    el.textContent = `v${appVersion} · ${label}`;
   }
 
   function updateSaveStatusPill(state = {}) {
@@ -129,7 +130,7 @@ export function createRuntimeStatusUI({
     requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
   }
 
-  function ensureRuntimeBanner(id, tone, message, actionLabel, action) {
+  function ensureRuntimeBanner(id, tone, message, actionLabel, action, onDismiss = null) {
     const stack = document.getElementById('runtimeBannerStack');
     if (!stack) return null;
 
@@ -152,6 +153,21 @@ export function createRuntimeStatusUI({
     const button = banner.querySelector('.runtime-banner-action');
     button.textContent = actionLabel;
     button.onclick = () => action?.();
+
+    let dismissBtn = banner.querySelector('.runtime-banner-dismiss');
+    if (onDismiss) {
+      if (!dismissBtn) {
+        dismissBtn = document.createElement('button');
+        dismissBtn.type = 'button';
+        dismissBtn.className = 'runtime-banner-dismiss';
+        dismissBtn.textContent = '×';
+        dismissBtn.setAttribute('aria-label', 'Dismiss notice');
+        banner.append(dismissBtn);
+      }
+      dismissBtn.onclick = () => onDismiss();
+    } else if (dismissBtn) {
+      dismissBtn.remove();
+    }
     syncRuntimeBannerLayout();
     return banner;
   }
@@ -193,6 +209,77 @@ export function createRuntimeStatusUI({
       () => window.location.reload()
     );
   }
+
+  let updatesMod = null;
+  const loadUpdates = () => (updatesMod ||= import('../updates.js'));
+
+  function showUpdateBanner(res, mod) {
+    const verText = res.latestVersion ? `v${res.latestVersion}` : 'a new version';
+    const target = updatePlatform();
+    const message = target === 'web'
+      ? `✨ Update ready (${verText}) — reload to load the latest sanctuary build.`
+      : `✨ Update available: ${verText} (running v${appVersion}).`;
+    ensureRuntimeBanner(
+      'updateAvailableBanner',
+      'update',
+      message,
+      res.actionLabel || (res.reload ? 'RELOAD' : 'VIEW RELEASE'),
+      () => {
+        if (res.reload || !res.actionUrl) window.location.reload();
+        else window.open(res.actionUrl, '_blank', 'noopener');
+      },
+      () => {
+        if (res.latestVersion) mod?.dismissUpdate?.(res.latestVersion);
+        removeRuntimeBanner('updateAvailableBanner');
+      }
+    );
+  }
+
+  async function runUpdateCheck({ force = false } = {}) {
+    const mod = await loadUpdates();
+    const res = await mod.checkForUpdates({ force });
+    if (res.status === 'available') {
+      showUpdateBanner(res, mod);
+      if (force) showToast(`✨ Update available: v${res.latestVersion}`);
+    } else if (force) {
+      if (res.status === 'up-to-date') showToast(`✓ Up to date (v${res.currentVersion}).`);
+      else if (res.status === 'offline') showToast('📴 Offline — connect to check for updates.');
+      else showToast('⚠️ Could not check for updates right now.');
+    }
+    return res;
+  }
+
+  const nativeStatusEl = document.getElementById('nativeStatus');
+  if (nativeStatusEl && !document.getElementById('btnCheckUpdates')) {
+    const checkBtn = document.createElement('button');
+    checkBtn.type = 'button';
+    checkBtn.id = 'btnCheckUpdates';
+    checkBtn.className = 'action-pill-btn tools-wide';
+    checkBtn.textContent = '🔄 CHECK FOR UPDATES';
+    checkBtn.title = 'Check for a newer sanctuary release';
+    checkBtn.addEventListener('click', async () => {
+      checkBtn.disabled = true;
+      checkBtn.textContent = '⏳ CHECKING…';
+      try { await runUpdateCheck({ force: true }); }
+      finally {
+        checkBtn.disabled = false;
+        checkBtn.textContent = '🔄 CHECK FOR UPDATES';
+      }
+    });
+    nativeStatusEl.after(checkBtn);
+  }
+
+  if (navigator.serviceWorker) {
+    loadUpdates().then((mod) => {
+      mod.watchServiceWorkerUpdate(() => {
+        showUpdateBanner({ latestVersion: null, actionLabel: 'RELOAD', reload: true }, mod);
+      });
+    }).catch(() => {});
+  }
+  setTimeout(() => runUpdateCheck({ force: false }).catch(() => {}), 3500);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) runUpdateCheck({ force: false }).catch(() => {});
+  });
 
   toolsToggle?.addEventListener('click', () => {
     setToolsMenuOpen(toolsPanel?.hidden !== false);
